@@ -9,6 +9,8 @@ export interface AudioPlayerProps {
   label: string;
   /** Optional fallback text shown when the browser cannot play audio. */
   fallback?: string;
+  /** Additional Tailwind classes applied to the outer container. */
+  className?: string;
 }
 
 function formatTime(seconds: number): string {
@@ -18,7 +20,7 @@ function formatTime(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
-export default function AudioPlayer({ src, label, fallback }: AudioPlayerProps) {
+export default function AudioPlayer({ src, label, fallback, className = "" }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -78,7 +80,7 @@ export default function AudioPlayer({ src, label, fallback }: AudioPlayerProps) 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <div className="card mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <div className={`card mx-auto flex max-w-2xl flex-col gap-4 p-6 ${className}`.trim()}>
       <audio ref={audioRef} src={src} preload="metadata" className="hidden" aria-label={label} />
 
       <div className="flex items-center gap-4">

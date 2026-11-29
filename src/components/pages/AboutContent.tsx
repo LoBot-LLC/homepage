@@ -50,15 +50,18 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
     <>
       <PageHero eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle} />
 
-      <Section id="anthem">
+      <Section id="anthem" className="space-y-5">
         <SectionHeader title={a.anthem.title} />
-        <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          {a.anthem.desc}
-        </p>
+        <div className="anthem-description max-w-3xl mx-auto text-center">
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {a.anthem.desc}
+          </p>
+        </div>
         <AudioPlayer
           src="/audio/official company anthem.mp3"
           label={a.anthem.title}
           fallback={a.error || "Could not load audio"}
+          className="mx-auto max-w-md"
         />
       </Section>
 
