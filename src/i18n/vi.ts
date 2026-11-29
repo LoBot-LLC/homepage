@@ -166,8 +166,8 @@ const vi: Dict = {
     subtitle:
       "LoBot LLC là startup AI-native chuyển động nhanh, xây dựng giải pháp logistics và kinh doanh giúp tổ chức ở mọi quy mô chuẩn bị cho tương lai.",
     anthem: {
-      title: "Ca khúc anthem chính thức của LoBot",
-      desc: "Nghe ca khúc anthem chính thức của công ty LoBot — âm thanh đặc trưng biểu trưng tinh thần đổi mới, sáng tạo và hướng về tương lai.",
+      title: "Anthem chính thức của LoBot",
+      desc: "Sau đây là ca khúc chính thức của công ty LoBot — âm thanh đặc trưng biểu trưng tinh thần đổi mới, sáng tạo và hướng về tương lai.",
     },
     error: "Không thể tải âm thanh",
     playError: "Không thể phát âm thanh",
