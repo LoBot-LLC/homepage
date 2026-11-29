@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useApp } from "../Providers";
 import { GithubIcon } from "../Icons";
 import { PageHero, Section, SectionHeader } from "../ui";
+import AudioPlayer from "../ui/AudioPlayer";
 import type { CommunityStats, MostActiveDeveloper } from "@/lib/github";
 import { GITHUB_ORG } from "@/lib/site";
 
@@ -48,6 +49,18 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
   return (
     <>
       <PageHero eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle} />
+
+      <Section id="anthem">
+        <SectionHeader title={a.anthem.title} />
+        <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          {a.anthem.desc}
+        </p>
+        <AudioPlayer
+          src="/audio/official company anthem.mp3"
+          label={a.anthem.title}
+          fallback={a.error || "Could not load audio"}
+        />
+      </Section>
 
       <Section id="mission">
         <SectionHeader title={a.mission.title} />

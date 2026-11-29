@@ -204,6 +204,12 @@ const en = {
     title: "Empowering better business decisions through AI and the open source ecosystem",
     subtitle:
       "LoBot LLC is a fast-moving, AI-native startup building logistics and business solutions that help organizations of every size future-proof their operations.",
+    anthem: {
+      title: "LoBot's official anthem",
+      desc: "Listen to LoBot's official company anthem — our signature sound that captures our spirit of innovation, openness, and forward-thinking.",
+    },
+    error: "Could not load audio",
+    playError: "Could not play audio",
     mission: {
       title: "Our core missions",
       items: [
