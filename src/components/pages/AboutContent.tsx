@@ -51,7 +51,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       <PageHero eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle} />
 
       <Section id="anthem">
-        <div className="space-y-6">
+        <div className="space-y-10">
           <SectionHeader title={a.anthem.title} />
           <div className="anthem-description max-w-3xl mx-auto text-center">
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">

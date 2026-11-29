@@ -157,7 +157,7 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 |----------|------------|
 | Framework | Next.js 16.4.5 (App Router, Turbopack) |
 | UI Library | React 19.2.6 |
-| Language | TypeScript 5.9.3 |
+| Language | TypeScript ^5.9.3 |
 | Styling | Tailwind CSS 4.1.17 (PostCSS) |
 | Database | PostgreSQL + Drizzle ORM 0.45.2 (`pg` 8.20.0) |
 | Runtime | Node.js 22+ |
@@ -228,6 +228,8 @@ src/
 
 public/
 ├── images/
+│   ├── badge/                    # GitHub "Most Active Project" badge images
+│   │   └── lobotmostactiveproject.png   # Badge shown for the Most Active Project
 │   └── blog/                     # Blog article images (covers + inline), e.g.:
 │       ├── cathay cargo terminal.jpg                # Cover — Cathay Cargo Terminal × HKIA logistics article
 │       ├── hong kong international airport.jpg      # Inline — HKIA overview
