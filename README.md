@@ -159,7 +159,7 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 | Framework | Next.js 16.4.5 (App Router, Turbopack) |
 | UI Library | React 19.2.6 (react-dom 19.2.6) |
 | Language | TypeScript ^5.9.3 |
-| Styling | Tailwind CSS 4.1.17 (`@tailwindcss/postcss`, PostCSS 8) |
+| Styling | Tailwind CSS 4.1.17 (`@tailwindcss/postcss`, PostCSS 8.5.8) |
 | Database | PostgreSQL + Drizzle ORM 0.45.2 (`pg` 8.20.0) |
 | Database Tooling | drizzle-kit 0.31.10 (`drizzle.config.json`) |
 | Environment | dotenv 17.3.1 |
@@ -210,8 +210,8 @@ src/
 │   │   ├── PolicyContent.tsx       # Company policy page (employee rules + applicant rounds, trilingual via `policy` keys)
 │   │   └── ProductContent.tsx      # TecnoIndicator product page content
 │   ├── CopyEmail.tsx             # Email-copy UI component
-│   ├── Footer.tsx                # Footer with logo, description, links, and social icons (GitHub, LinkedIn, company website)
-│   ├── Icons.tsx                 # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, etc.)
+│   ├── Footer.tsx                # Footer with logo, description, links, and social icons (GitHub, LinkedIn, Facebook, company website)
+│   ├── Icons.tsx                 # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, FacebookIcon, etc.)
 │   ├── Navbar.tsx                # Sticky navbar with dropdowns, theme & language toggles (`nav-policy` testid for /policy link)
 │   ├── Providers.tsx             # React context providers (i18n, theme)
 │   ├── ui.tsx                    # Shared Section, SectionHeader, NumberBadge, and PageHero components
@@ -256,6 +256,7 @@ public/
 ├── robots.txt
 └── sitemap.xml                   # Includes /policy (lastmod 2026-11-14)
 
+.gitignore                          # Ignored paths (dependencies, build output, generated files, .env*)
 audio/                              # Source audio assets (repo-level), e.g. official company anthem.mp3
 images/                             # Project/marketing image assets (repo-level): banners, icon, logo
 next.config.ts                      # Next.js configuration
@@ -265,6 +266,9 @@ drizzle.config.json                 # Drizzle Kit config
 tsconfig.json                       # TypeScript configuration
 package.json / package-lock.json    # npm manifest + lockfile
 AGENT_PROMPT.md                     # Extra guidance for AI agents working on this repo
+LICENSE                             # BSD 3-Clause License
+README.md                           # This documentation
+# generated (gitignored): next-env.d.ts, tsconfig.tsbuildinfo
 ```
 
 `NumberBadge` is shared by the homepage, careers hiring steps, and policy applicant rounds. It displays numbers with a leading zero and keeps its 40px square size in flex layouts instead of shrinking beside text.
