@@ -49,6 +49,9 @@ function renderTextWithCitations(text: string) {
 }
 
 function renderBodyBlock(block: string, index: number) {
+  if (block === "__CAREERS_CTA__") {
+    return null;
+  }
   if (block.startsWith("__IMAGE__:")) {
     const payload = block.slice("__IMAGE__:".length);
     const [src = "", alt = "", caption = ""] = payload.split("|");
@@ -143,6 +146,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
   const { t, lang } = useApp();
   const tr = post.translations[lang] ?? post.translations.en;
   const hasCustomCta = tr.body.some((b) => b === "__CTA__");
+  const hasCareersCta = tr.body.some((b) => b === "__CAREERS_CTA__");
   const isCathayCargoPost = post.slug === "how-cathay-cargo-terminal-powers-hkia-daily-logistics";
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
@@ -171,7 +175,17 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       <div className="mt-10 space-y-6 border-t border-slate-200 pt-10 text-base leading-8 text-slate-700 dark:border-white/10 dark:text-slate-300">
         {tr.body.map((para, i) => renderBodyBlock(para, i))}
       </div>
-      {!isCathayCargoPost && (
+      {hasCareersCta ? (
+        <div className="mt-12 flex flex-wrap gap-3">
+          <Link href="/careers" className="btn-secondary">{t.nav.careers}</Link>
+          <Link
+            href="/careers#apply"
+            className="btn-primary"
+          >
+            {t.blog.applyNow}
+          </Link>
+        </div>
+      ) : !isCathayCargoPost && (
         <div className="mt-12 flex flex-wrap gap-3">
           {hasCustomCta ? (
             <>
