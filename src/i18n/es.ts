@@ -165,6 +165,12 @@ const es: Dict = {
     title: "Impulsando mejores decisiones empresariales con IA y código abierto",
     subtitle:
       "LoBot LLC es una startup ágil y nativa en IA que crea soluciones logísticas y empresariales para que organizaciones de todos los tamaños preparen sus operaciones para el futuro.",
+    anthem: {
+      title: "Himno oficial de LoBot",
+      desc: "El himno oficial de la empresa LoBot, captura nuestro espíritu de innovación, apertura y pensamiento hacia el futuro.",
+    },
+    error: "No se pudo cargar el audio",
+    playError: "No se pudo reproducir el audio",
     mission: {
       title: "Nuestras misiones principales",
       items: [

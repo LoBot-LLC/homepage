@@ -157,7 +157,7 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 |----------|------------|
 | Framework | Next.js 16.4.5 (App Router, Turbopack) |
 | UI Library | React 19.2.6 |
-| Language | TypeScript 5.9.3 |
+| Language | TypeScript ^5.9.3 |
 | Styling | Tailwind CSS 4.1.17 (PostCSS) |
 | Database | PostgreSQL + Drizzle ORM 0.45.2 (`pg` 8.20.0) |
 | Runtime | Node.js 22+ |
@@ -211,7 +211,9 @@ src/
 │   ├── Icons.tsx                 # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, etc.)
 │   ├── Navbar.tsx                # Sticky navbar with dropdowns, theme & language toggles (`nav-policy` testid for /policy link)
 │   ├── Providers.tsx             # React context providers (i18n, theme)
-│   └── ui.tsx                    # Shared Section, SectionHeader, NumberBadge, and PageHero components
+│   ├── ui.tsx                    # Shared Section, SectionHeader, NumberBadge, and PageHero components
+│   └── ui/
+│       └── AudioPlayer.tsx       # Custom play/pause + seek audio player for the About anthem section
 ├── db/
 │   ├── index.ts                  # Lazy-initialized Drizzle client (getDb())
 │   └── schema.ts                 # Blog schema/types (translations, cover image, references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`)
@@ -226,6 +228,8 @@ src/
 
 public/
 ├── images/
+│   ├── badge/                    # GitHub "Most Active Project" badge images
+│   │   └── lobotmostactiveproject.png   # Badge shown for the Most Active Project
 │   └── blog/                     # Blog article images (covers + inline), e.g.:
 │       ├── cathay cargo terminal.jpg                # Cover — Cathay Cargo Terminal × HKIA logistics article
 │       ├── hong kong international airport.jpg      # Inline — HKIA overview
@@ -242,9 +246,11 @@ public/
 │       ├── digital censorship.png                   # Inline — privacy and security article
 │       ├── privacy respecting system.png            # Inline — privacy and security article
 │       └── transparent pricing.png                  # Inline — privacy and security article
+├── audio/
+│   └── official company anthem.mp3                  # LoBot official company anthem (served from public/)
 ├── llms.txt                      # Includes /policy
 ├── robots.txt
-└── sitemap.xml                  # Includes /policy (lastmod 2026-11-14)
+└── sitemap.xml                   # Includes /policy (lastmod 2026-11-14)
 
 images/                             # Project/marketing image assets (repo-level)
 next.config.ts                      # Next.js configuration
