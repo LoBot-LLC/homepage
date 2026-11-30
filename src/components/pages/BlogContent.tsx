@@ -180,7 +180,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
           <Link href="/careers" className="btn-secondary">{t.nav.careers}</Link>
           <Link
             href="/careers#apply"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+            className="btn-primary"
           >
             {t.blog.applyNow}
           </Link>
