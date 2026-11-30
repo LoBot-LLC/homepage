@@ -865,6 +865,63 @@ body: [
       },
     } satisfies BlogTranslations,
   },
+  {
+    slug: "lobot-first-milestone",
+    author: "LoBot LLC Team",
+    coverEmoji: "🏆",
+    coverImage: "/images/blog/lobot first milestone.png",
+    publishedAt: "2026-11-30",
+    translations: {
+      en: {
+        title: "LoBot's first milestone: over 500 commits and 100 pull requests across every repository",
+        excerpt:
+          "Every LoBot repository has now passed 500 commits and 100 pull requests. A quiet, hard-earned milestone that belongs to everyone who built it.",
+        body: [
+          "When LoBot was formed, our Technology department was only a handful of Software and DevOps engineers. There was no grand plan for a large platform, only a shared determination to build things properly and to make them last.",
+          "__SUBTITLE__:From a Small Team to a Solid Foundation",
+          "Today, every LoBot repository has passed 500 commits and 100 pull requests. Those numbers are the visible trace of thousands of late debugging sessions, careful code reviews, rebuilt pipelines and patient refactors. The infrastructure we rely on now exists because our engineers kept choosing quality over shortcuts, again and again.",
+          "__SUBTITLE__:Credit Beyond the Code",
+          "A milestone like this is never only about code. Colleagues across R&D, Operations (HR and ER), and MarCom (Content Manager and Graphic Designer) brought ideas that shaped how LoBot works. Their innovative thinking defined our governance model, from how decisions are made and shared to how our people are supported and our story is told. Technology built the foundation, but these teams gave it its direction and character.",
+          "__SUBTITLE__:Thank You, and What Comes Next",
+          "To every engineer, designer, operator and creator who contributed: congratulations. You turned a small team's ambition into a platform that others can trust. This first milestone is a reason to be proud, not a place to stop. The next hundred pull requests are waiting, and so is the next group of people who will build with us.",
+          "Ready to help us reach the next milestone? Join the LoBot team today.",
+          "__CAREERS_CTA__",
+        ],
+      },
+      es: {
+        title: "El primer hito de LoBot: más de 500 commits y 100 pull requests en todos los repositorios",
+        excerpt:
+          "Todos los repositorios de LoBot ya superan los 500 commits y las 100 pull requests. Un hito silencioso, ganado con esfuerzo, que pertenece a todos los que lo construyeron.",
+        body: [
+          "Cuando se formó LoBot, nuestro departamento de Tecnología era apenas un puñado de ingenieros de software y DevOps. No había un plan grandioso para una plataforma enorme, solo una determinación compartida de hacer las cosas bien y de que perduraran.",
+          "__SUBTITLE__:De un equipo pequeño a una base sólida",
+          "Hoy, cada repositorio de LoBot ha superado los 500 commits y las 100 pull requests. Esas cifras son el rastro visible de incontables sesiones de depuración, revisiones de código cuidadosas, pipelines reconstruidos y refactorizaciones pacientes. La infraestructura en la que confiamos hoy existe porque nuestros ingenieros eligieron una y otra vez la calidad frente a los atajos.",
+          "__SUBTITLE__:El crédito va más allá del código",
+          "Un hito así nunca depende solo del código. Colegas de I+D, Operaciones (RR. HH. y ER) y MarCom (gestora de contenidos y diseñador gráfico) aportaron ideas que dieron forma a la manera en que funciona LoBot. Su pensamiento innovador definió nuestro modelo de gobernanza, desde cómo se toman y comparten las decisiones hasta cómo apoyamos a nuestra gente y contamos nuestra historia. Tecnología construyó la base, pero estos equipos le dieron dirección y carácter.",
+          "__SUBTITLE__:Gracias, y lo que viene después",
+          "A cada ingeniero, diseñador, operador y creador que contribuyó: felicidades. Convirtieron la ambición de un equipo pequeño en una plataforma en la que otros pueden confiar. Este primer hito es motivo de orgullo, no un punto final. Las próximas cien pull requests nos esperan, y también la siguiente generación de personas que construirá con nosotros.",
+          "¿Listo para ayudarnos a alcanzar el próximo hito? Únete hoy al equipo de LoBot.",
+          "__CAREERS_CTA__",
+        ],
+      },
+      vi: {
+        title: "Cột mốc đầu tiên của LoBot: hơn 500 commit và 100 pull request trên mọi kho mã",
+        excerpt:
+          "Mọi kho mã của LoBot nay đã vượt 500 commit và 100 pull request. Một cột mốc lặng lẽ, đạt được bằng nỗ lực, thuộc về tất cả những ai đã xây dựng nên nó.",
+        body: [
+          "Khi LoBot được thành lập, bộ phận Công nghệ của chúng tôi chỉ là một nhóm nhỏ kỹ sư Phần mềm và DevOps. Không có kế hoạch lớn lao cho một nền tảng đồ sộ, chỉ có quyết tâm chung là làm mọi thứ thật đúng đắn và bền vững.",
+          "__SUBTITLE__:Từ một đội nhỏ đến nền tảng vững chắc",
+          "Hôm nay, mọi kho mã của LoBot đã vượt 500 commit và 100 pull request. Những con số ấy là dấu vết hữu hình của vô số buổi gỡ lỗi, các đợt review mã tỉ mỉ, pipeline được xây lại và những lần tái cấu trúc kiên nhẫn. Hạ tầng mà chúng ta dựa vào hôm nay có được là nhờ các kỹ sư luôn chọn chất lượng thay vì lối tắt.",
+          "__SUBTITLE__:Ghi nhận vượt ra ngoài mã nguồn",
+          "Một cột mốc như thế không bao giờ chỉ là chuyện của mã nguồn. Các đồng nghiệp ở R&D, Vận hành (HR và ER) và MarCom (Content Manager và Graphic Designer) đã đưa ra những ý tưởng định hình cách LoBot vận hành. Tư duy đổi mới của họ đã xác lập mô hình quản trị của chúng tôi, từ cách đưa ra và chia sẻ quyết định, đến cách chúng tôi hỗ trợ con người và kể câu chuyện của mình. Công nghệ xây nên nền móng, nhưng các đội này trao cho nó định hướng và bản sắc.",
+          "__SUBTITLE__:Cảm ơn, và chặng đường phía trước",
+          "Gửi đến mọi kỹ sư, nhà thiết kế, người vận hành và người sáng tạo đã đóng góp: xin chúc mừng. Các bạn đã biến tham vọng của một đội nhỏ thành một nền tảng mà người khác có thể tin cậy. Cột mốc đầu tiên này là niềm tự hào, không phải điểm dừng. Một trăm pull request tiếp theo đang chờ, cùng với những người sẽ cùng chúng ta xây dựng.",
+          "Sẵn sàng giúp chúng tôi chạm tới cột mốc tiếp theo? Hãy tham gia đội ngũ LoBot ngay hôm nay.",
+          "__CAREERS_CTA__",
+        ],
+      },
+    } satisfies BlogTranslations,
+  },
 ];
 
 let ready: Promise<void> | null = null;

@@ -123,6 +123,7 @@ The blog is powered by a seeded editorial data pipeline (`src/lib/blog.ts`). Pos
 
 | Published | Slug | Topic |
 |-----------|-----------------------|-------|
+| 2026-11-30 | `lobot-first-milestone` | LoBot's first milestone — every repository has passed 500 commits and 100 pull requests, with credit to the Technology, R&D, Operations and MarCom teams (incl. a Careers call-to-action) |
 | 2026-11-18 | `lobots-stance-on-user-privacy-and-security` | LoBot's stance on user privacy and security — Big Tech data practices, vendor lock-in, hidden fees and censorship-by-protection (incl. documented data misuse cases cited via [13]–[16]), and LoBot's alternative: minimal sign-in, open and portable software, public data, honest pricing and a 100% refund guarantee |
 | 2026-11-13 | `how-cathay-cargo-terminal-powers-hkia-daily-logistics` | How Cathay Cargo Terminal powers the daily logistics of HKIA, the world’s busiest cargo airport — import/export flows, exception handling, live-animal care, and the HKIA Cargo Data Platform |
 | 2026-11-07 | `how-operation-epic-fury-inspired-lobot-tecnoindicator` | How the 2026 Middle East conflict inspired LoBot TecnoIndicator |
@@ -156,13 +157,15 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 | Category | Technology |
 |----------|------------|
 | Framework | Next.js 16.4.5 (App Router, Turbopack) |
-| UI Library | React 19.2.6 |
+| UI Library | React 19.2.6 (react-dom 19.2.6) |
 | Language | TypeScript ^5.9.3 |
-| Styling | Tailwind CSS 4.1.17 (PostCSS) |
+| Styling | Tailwind CSS 4.1.17 (`@tailwindcss/postcss`, PostCSS 8) |
 | Database | PostgreSQL + Drizzle ORM 0.45.2 (`pg` 8.20.0) |
+| Database Tooling | drizzle-kit 0.31.10 (`drizzle.config.json`) |
+| Environment | dotenv 17.3.1 |
 | Runtime | Node.js 22+ |
 | Package Manager | npm (with `package-lock.json` for reproducibility) |
-| Linting | ESLint 9 + eslint-config-next |
+| Linting | ESLint ^9.39.5 + eslint-config-next 16.2.6 |
 | CI/CD | GitHub Actions (`.github/workflows/nextjs.yml`, `nodejs.yml` — Node.js `latest`) |
 | Analytics | Vercel Analytics (`@vercel/analytics`) + Speed Insights (`@vercel/speed-insights`) |
 | GitHub Integration | REST API for live community statistics (repos, contributors, commits, MAD, Most Active Project) |
@@ -218,7 +221,7 @@ src/
 │   ├── index.ts                  # Lazy-initialized Drizzle client (getDb())
 │   └── schema.ts                 # Blog schema/types (translations, cover image, references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`)
 ├── lib/
-│   ├── blog.ts                    # Blog data layer + seed posts (en/es/vi) with IEEE references, cover images, inline images, and `__SUBTITLE__` section subtitles
+│   ├── blog.ts                    # Blog data layer + seed posts (en/es/vi) with IEEE references, cover images, inline images, `__SUBTITLE__` section subtitles, and `__CAREERS_CTA__` careers buttons
 │   ├── github.ts                  # GitHub helpers (community stats + Most Active Developer + Most Active Project)
 │   └── site.ts                    # Site constants (email, URLs)
 └── i18n/
@@ -239,6 +242,7 @@ public/
 │       ├── operation epic fury.png                  # Cover — Operation Epic Fury article
 │       ├── oil rigs.png / oil price rise.png        # Inline — Operation Epic Fury article
 │       ├── logistics.png / tecnoindicator promotion.png  # Inline — Operation Epic Fury article
+│       ├── lobot first milestone.png                # Cover — first milestone article
 │       ├── lobot privacy & security.png             # Cover — user privacy and security article
 │       ├── vendor lock in.png                       # Inline — privacy and security article
 │       ├── predatory pricing.png                    # Inline — privacy and security article
@@ -252,7 +256,8 @@ public/
 ├── robots.txt
 └── sitemap.xml                   # Includes /policy (lastmod 2026-11-14)
 
-images/                             # Project/marketing image assets (repo-level)
+audio/                              # Source audio assets (repo-level), e.g. official company anthem.mp3
+images/                             # Project/marketing image assets (repo-level): banners, icon, logo
 next.config.ts                      # Next.js configuration
 postcss.config.mjs                  # PostCSS (Tailwind) configuration
 eslint.config.mjs                   # ESLint configuration
