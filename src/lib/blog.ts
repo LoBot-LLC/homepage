@@ -62,7 +62,7 @@ export const SEED_POSTS: PublicPost[] = [
           "__SUBTITLE__:Ghi nhận vượt ra ngoài mã nguồn",
           "Một cột mốc như thế không bao giờ chỉ là chuyện của mã nguồn. Các đồng nghiệp ở R&D, Operations (HR và ER) và MarCom (Content Manager và Graphic Designer) đã đưa ra những ý tưởng mang tính sáng tạo định hình cách LoBot vận hành trong thời đại ngày nay. Tư duy đổi mới của họ đã góp phần xác lập mô hình quản trị của chúng tôi, từ cách đưa ra và chia sẻ quyết định, đến cách chúng tôi hỗ trợ con người và chia sẻ câu chuyện của mình.",
           "__SUBTITLE__:Cảm ơn, và chặng đường phía trước",
-          "Gửi đến mọi kỹ sư, nhà thiết kế, người vận hành và người sáng tạo đã đóng góp: xin chúc mừng. Các bạn đã biến tham vọng của một đội nhỏ thành một nền tảng mà mọi người đều có thể tin tưởng sử dụng và phát triển nền tảng của họ dựa trên nền tảng của chúng mình. Cột mốc đầu tiên này là một điều chúng tôi cảm thấy luôn tự hào. Hơn 1000 pull request tiếp theo đang chờ, cùng với những người sẽ cùng chúng ta xây dựng và viết tiếp tương lai của LoBot.",
+          "Gửi đến mọi kỹ sư, nhà thiết kế, người vận hành và người sáng tạo đã đóng góp: xin chúc mừng các bạn. Các bạn đã biến tham vọng của một đội nhỏ thành một nền tảng mà mọi người đều có thể tin tưởng sử dụng và phát triển nền tảng của họ dựa trên nền tảng của chúng mình. Cột mốc đầu tiên này là một điều chúng tôi cảm thấy luôn tự hào. Hơn 1000 pull request tiếp theo đang chờ, cùng với những người sẽ cùng chúng ta xây dựng và viết tiếp tương lai của LoBot.",
           "Sẵn sàng giúp chúng tôi chạm tới cột mốc tiếp theo? Hãy tham gia đội ngũ LoBot ngay hôm nay.",
           "__CAREERS_CTA__",
         ],
