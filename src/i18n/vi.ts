@@ -323,7 +323,7 @@ const vi: Dict = {
         title: "Vòng một — hồ sơ ứng tuyển",
         items: [
           "Phải có CV có đính kèm địa chỉ email của bạn.",
-          "SWE / DevOps: đính kèm URL repository trong đó có ít nhất 1 project và hơn 50% số đó là sản phẩm hoàn chỉnh (trừ các repo liên quan đến API, MCP và các protocol khác) — web app đã deploy lên Vercel hoặc Cloud Run, desktop app có file .exe + .flatpak, mobile app có file .apk cài được.",
+          "SWE / DevOps: đính kèm URL repository. Repository phải có ít nhất 1 project. (1) Đối với các project thuộc một trong 3 nhóm (ứng dụng desktop, ứng dụng web hoặc ứng dụng di động), bạn phải deploy hơn 50% số đó thành sản phẩm hoàn chỉnh có thể sử dụng và đính kèm link ở nơi EBs dễ dàng tìm thấy, cài đặt và sử dụng. Định dạng sản phẩm hoàn chỉnh bắt buộc: ứng dụng desktop = file .exe (Windows) + file .flatpak (Linux); ứng dụng web = deploy trên bất kỳ nền tảng hosting web nào; ứng dụng di động = file .apk (Android). (2) Đối với các project KHÔNG thuộc 3 nhóm này, bạn phải cung cấp tài liệu xuất sắc, dễ đọc và truy xuất được để hướng dẫn EBs cách cài đặt, deploy và sử dụng sản phẩm. LƯU Ý: các repository liên quan đến API, MCP hoặc các protocol khác được miễn yêu cầu về sản phẩm hoàn chỉnh.",
           "HR / ER: nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
           "Market Research: nêu 2 khu vực hoặc nền tảng bạn đã nghiên cứu, bài học bạn rút ra, và đường dẫn repository (CSV hoặc Markdown kèm các định dạng khác).",
           "Content Manager: nêu 2 dự án nội dung bạn đã tạo, kèm URL.",
