@@ -32,8 +32,8 @@ export const SEED_POSTS: PublicPost[] = [
           "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|A ten-year energy price forecast with low, average and high scenario bands|Scenario bands put a realistic range around every ten-year price forecast.",
           "__SUBTITLE__:What it means for your business",
           "For business owners and logistics managers, timing is everything. Plan fuel, power and water costs before contracts, routes and budgets are locked. Fewer surprises, faster decisions, and a defensible basis for the next negotiation.",
-          "__IMAGE__:/images/blog/business contract.png|A signed business contract on a desk|A forecast before signature means a contract signed with fewer unknowns.",
           "Open the forecast studio now and plan your next contract with confidence.",
+
           "__LAUNCH_CTA__",
         ],
       },
@@ -50,8 +50,8 @@ export const SEED_POSTS: PublicPost[] = [
           "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|Pronóstico energético a diez años con bandas de escenario baja, media y alta|Las bandas de escenario sitúan cada pronóstico a diez años en un rango realista.",
           "__SUBTITLE__:Qué significa para su empresa",
           "Para propietarios de negocios y responsables de logística, el momento lo es todo. Planifique los costes de combustible, electricidad y agua antes de cerrar contratos, rutas y presupuestos. Menos sorpresas, decisiones más rápidas y una base sólida para la próxima negociación.",
-          "__IMAGE__:/images/blog/business contract.png|Un contrato comercial firmado sobre una mesa|Un pronóstico previo a la firma reduce las incógnitas del contrato.",
           "Abra ahora el estudio de pronósticos y prepare su próximo contrato con confianza.",
+
           "__LAUNCH_CTA__",
         ],
       },
@@ -67,8 +67,8 @@ export const SEED_POSTS: PublicPost[] = [
           "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|Biểu đồ dự báo năng lượng 10 năm với ba kịch bản giá|Ba kịch bản giúp doanh nghiệp thấy khoảng giá thực tế của thập kỷ tới.",
           "__SUBTITLE__:Ý nghĩa với doanh nghiệp và quản lý logistics",
           "Đối với chủ doanh nghiệp và quản lý logistics, thời điểm có ý nghĩa quyết định. Hãy tính chi phí nhiên liệu, điện và nước trước khi ký hợp đồng, chốt tuyến và ngân sách. Ít bất ngờ hơn, quyết định nhanh hơn, đàm phán chắc chắn hơn.",
-          "__IMAGE__:/images/blog/business contract.png|Hợp đồng kinh doanh đã ký trên bàn làm việc|Dự báo trước khi ký giúp hợp đồng ít biến số hơn.",
           "Trải nghiệm ngay LoBot TecnoIndicator để chủ động trước hợp đồng tiếp theo.",
+
           "__LAUNCH_CTA__",
         ],
       },

@@ -243,7 +243,6 @@ public/
 │   └── blog/                     # Blog article images (covers + inline), e.g.:
 │       ├── lobot tecnoindicator release v1.0.png    # Cover — LoBot TecnoIndicator v1.0 launch article
 │       ├── lobot tecnoindicator energy forecast.png # Inline — launch article (ten-year energy forecast)
-│       ├── business contract.png                    # Inline — launch article (business/logistics impact)
 │       ├── cathay cargo terminal.jpg                # Cover — Cathay Cargo Terminal × HKIA logistics article
 │       ├── hong kong international airport.jpg      # Inline — HKIA overview
 │       ├── hong kong air cargo handling.png         # Inline — air cargo handling/ramp operations
