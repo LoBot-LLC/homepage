@@ -45,7 +45,7 @@ export const SEED_POSTS: PublicPost[] = [
         body: [
           "__SUBTITLE__:El anuncio",
           "LoBot TecnoIndicator versión 1.0 ya está disponible oficialmente.",
-          "Nuestras producto insignia convierte datos públicos en pronósticos a diez años para el petróleo, la electricidad y el agua. Todo se calcula en el navegador, sin cajas negras ni esperas: una imagen clara de lo que pueden costar la energía y el agua durante la próxima década."
+          "Nuestras producto insignia convierte datos públicos en pronósticos a diez años para el petróleo, la electricidad y el agua. Todo se calcula en el navegador, sin cajas negras ni esperas: una imagen clara de lo que pueden costar la energía y el agua durante la próxima década.",
           "__SUBTITLE__:Qué ofrece la versión 1.0",
           "El estudio cubre cinco regiones —Américas, Europa, Asia, África y Oceanía— con bandas de escenario bajo, medio y alto en cada pronóstico. Doce factores clave y una matriz de correlación de ocho factores muestran qué afectar los precios del mercado. Las estrategias de IA convierten los números en opciones; las alertas por umbral de precio avisan en la aplicación; los resultados se exportan en PNG, CSV o Markdown.",
           "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|Pronóstico energético a diez años con bandas de escenario baja, media y alta|Las bandas de escenario sitúan cada pronóstico a diez años en un rango realista.",
