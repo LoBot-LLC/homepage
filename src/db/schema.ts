@@ -12,6 +12,7 @@ export type BlogTranslation = {
   // - "__SUBTITLE__:{text}" — section subheading marker
   // - "__CTA__" — custom call-to-action sentinel (exact match)
   // - "__CAREERS_CTA__" — renders Careers and Apply now! buttons in place of the default CTAs (exact match)
+  // - "__LAUNCH_CTA__" — renders same-tab launch buttons (exact match)
   /** Optional references section rendered at the end of the article. */
   references?: BlogReference[];
 };
