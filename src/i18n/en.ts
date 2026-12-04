@@ -371,7 +371,7 @@ const en = {
         title: "First round — application",
         items: [
           "Your CV is required and must include your email address.",
-          "SWE / DevOps: include a repository URL where you must include at least 1 project and more than 50% of your projects are viable end products (except repositories related to API, MCP or other protocols) — web apps deployed to Vercel or Cloud Run, desktop apps with an exported .exe + .flatpak, mobile apps with an installable .apk.",
+          "SWE / DevOps: include a repository URL. The repository must contain at least 1 project. (1) For projects that fall into one of 3 categories (desktop application, web application, or mobile application), you must deploy more than 50% of them as usable end products and attach links where the EBs can easily find, install, and use them. Required end-product formats: desktop application = .exe file (Windows) + .flatpak file (Linux); web application = deployed to any web hosting platform; mobile application = .apk file (Android). (2) For projects that do NOT fall into these 3 categories, you must provide excellent, readable, and traceable documentation to the EBs on how to install, deploy, and use your product. Repositories related to API, MCP, or other protocols are exempt from the end-product requirement.",
           "HR / ER: show 2 organizations you have worked with, with images.",
           "Market Research: show 2 regions or platforms you have researched, what you learned, and a repository (CSV or Markdown plus other formats).",
           "Content Managers: show 2 content projects you have created, with URLs.",
