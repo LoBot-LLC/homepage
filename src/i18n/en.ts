@@ -119,7 +119,7 @@ const en = {
         },
         {
           title: "Forecast bands",
-          desc: "AI-assisted 11-year forecast bands blend fundamentals with live signals, refreshed every night.",
+          desc: "AI-assisted 10-year forecast bands blend fundamentals with live signals, refreshed every night.",
         },
       ],
       flowTitle: "How it works",
