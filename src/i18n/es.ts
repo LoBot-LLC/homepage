@@ -350,7 +350,7 @@ const es: Dict = {
     resources: "Recursos",
     blogs: "Blogs",
     company: "Empresa",
-    about: "Acerca de",
+    about: "Acerca",
     policy: "Política",
     careers: "Empleo",
     rights: "LoBot, LLC - Todos los derechos reservados",
