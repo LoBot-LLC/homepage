@@ -82,7 +82,7 @@ const vi: Dict = {
         { title: "Báo giá trực tiếp", desc: "Tác nhân AI tìm kiếm và lấy giá thị trường hiện tại từ nguồn công khai uy tín, sau đó trích xuất dữ liệu có cấu trúc." },
         { title: "Phân tích yếu tố động", desc: "Mô hình chọn ra 8 yếu tố ảnh hưởng giá lớn nhất trên toàn cầu và từng khu vực, đánh giá mức độ và chiều hướng." },
         { title: "AI phân tích chiến lược", desc: "Tối đa 3 khuyến nghị được tạo từ chính các yếu tố người dùng nhìn thấy — hoàn toàn truy xuất được." },
-        { title: "Dải dự báo", desc: "Dải dự báo 11 năm có AI hỗ trợ, kết hợp yếu tố cơ bản và tín hiệu trực tiếp, được refresh mỗi đêm." },
+        { title: "Dải dự báo", desc: "Dải dự báo 10 năm có AI hỗ trợ, kết hợp yếu tố cơ bản và tín hiệu trực tiếp, được refresh mỗi đêm." },
       ],
       flowTitle: "Cách hoạt động",
       poweredBy: "Vận hành bởi",
