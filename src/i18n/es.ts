@@ -82,7 +82,7 @@ const es: Dict = {
         { title: "Cotizaciones en vivo", desc: "Agentes de IA buscan y obtienen precios actuales de fuentes públicas fiables y extraen valores estructurados." },
         { title: "Análisis dinámico de factores", desc: "Los modelos seleccionan los 8 factores de precio más influyentes, global y regionalmente, y califican su impacto." },
         { title: "Análisis estratégico con IA", desc: "Hasta 3 recomendaciones a medida generadas a partir de los mismos factores que ve el usuario: totalmente trazables." },
-        { title: "Bandas de prostico", desc: "Bandas de 11 años asistidas por IA que combinan fundamentos y señales en vivo, actualizadas cada che." },
+        { title: "Bandas de prostico", desc: "Bandas de 10 años asistidas por IA que combinan fundamentos y señales en vivo, actualizadas cada che." },
       ],
       flowTitle: "Cómo funciona",
       poweredBy: "Desarrollado con",
