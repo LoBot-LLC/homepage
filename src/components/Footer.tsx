@@ -76,7 +76,6 @@ export function Footer() {
             <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">{t.footer.resources}</h3>
             <ul className="mt-4 space-y-3">
               <li><Link href="/blog" className={linkCls}>{t.footer.blogs}</Link></li>
-              <li><Link href="/products/tecnoindicator" className={linkCls}>TecnoIndicator</Link></li>
             </ul>
           </div>
           <div>
