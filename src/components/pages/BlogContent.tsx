@@ -6,7 +6,7 @@ import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
 import { PageHero, Section } from "../ui";
 import type { PublicPost } from "@/lib/blog";
-import { TECNO_URL } from "@/lib/site";
+import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
 
 function formatDate(iso: string, lang: Lang) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -50,6 +50,9 @@ function renderTextWithCitations(text: string) {
 
 function renderBodyBlock(block: string, index: number) {
   if (block === "__CAREERS_CTA__") {
+    return null;
+  }
+  if (block === "__LAUNCH_CTA__") {
     return null;
   }
   if (block.startsWith("__IMAGE__:")) {
@@ -151,6 +154,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
   const tr = post.translations[lang] ?? post.translations.en;
   const hasCustomCta = tr.body.some((b) => b === "__CTA__");
   const hasCareersCta = tr.body.some((b) => b === "__CAREERS_CTA__");
+  const hasLaunchCta = tr.body.some((b) => b === "__LAUNCH_CTA__");
   const isCathayCargoPost = post.slug === "how-cathay-cargo-terminal-powers-hkia-daily-logistics";
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
@@ -179,7 +183,12 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       <div className="mt-10 space-y-6 border-t border-slate-200/80 pt-10 text-base leading-8 text-slate-700 dark:border-white/10 dark:text-slate-300">
         {tr.body.map((para, i) => renderBodyBlock(para, i))}
       </div>
-      {hasCareersCta ? (
+      {hasLaunchCta ? (
+        <div className="mt-12 flex flex-wrap gap-3">
+          <a href={TECNO_LAUNCH_URL} className="btn-primary">{t.blog.tryTecnoIndicator}</a>
+          <Link href="/careers#apply" className="btn-secondary">{t.blog.applyNow}</Link>
+        </div>
+      ) : hasCareersCta ? (
         <div className="mt-12 flex flex-wrap gap-3">
           <Link href="/careers" className="btn-secondary">{t.nav.careers}</Link>
           <Link

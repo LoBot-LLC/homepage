@@ -13,6 +13,70 @@ function byPublishedAtDesc(a: PublicPost, b: PublicPost): number {
 
 export const SEED_POSTS: PublicPost[] = [
   {
+    slug: "lobot-tecnoindicator-v1-0-official-launch",
+    author: "LoBot LLC Team",
+    coverEmoji: "🚀",
+    coverImage: "/images/blog/lobot tecnoindicator release v1.0.png",
+    publishedAt: "2026-12-04",
+    translations: {
+      en: {
+        title:
+          "LoBot TecnoIndicator version 1.0 is here",
+        excerpt:
+          "LoBot officially launches LoBot TecnoIndicator version 1.0: a browser-based studio for ten-year oil, electricity and water forecasts, with scenario bands, AI strategies, alerts and exports.",
+        body: [
+          "__SUBTITLE__:The announcement",
+          "LoBot TecnoIndicator version 1.0 is officially live. Our flagship product turns publicly sourced data into ten-year forecasts for oil, electricity and water, computed in the browser and ready to use in seconds. No black box, no waiting: just a clear view of what energy and water costs could look like over the next decade.",
+          "__SUBTITLE__:What v1.0 delivers",
+          "The studio covers five regions — the Americas, Europe, Asia, Africa and Oceania — with low, average and high scenario bands around every forecast. Twelve key drivers and an eight-factor correlation matrix show what moves the market prices. AI-curated strategies turn the numbers into options, price-threshold alerts arrive as in-app notifications, and results export as PNG, CSV or Markdown.",
+          "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|A ten-year energy price forecast with low, average and high scenario bands|Scenario bands put a realistic range around every ten-year price forecast.",
+          "__SUBTITLE__:What it means for your business",
+          "For business owners and logistics managers, timing is everything. Plan fuel, power and water costs before contracts, routes and budgets are locked. Fewer surprises, faster decisions, and a defensible basis for the next negotiation.",
+          "Open the forecast studio now - so your business can adapt with better confidence!",
+
+          "__LAUNCH_CTA__",
+        ],
+      },
+      es: {
+        title:
+          "LoBot TecnoIndicator estrena official la versión 1.0.",
+        excerpt:
+          "LoBot lanza oficialmente LoBot TecnoIndicator versión 1.0: un estudio de pronósticos a diez años de petróleo, electricidad y agua, con bandas de escenario, estrategias con IA, alertas y exportación.",
+        body: [
+          "__SUBTITLE__:El anuncio",
+          "LoBot TecnoIndicator versión 1.0 ya está disponible oficialmente.",
+          "Nuestras producto insignia convierte datos públicos en pronósticos a diez años para el petróleo, la electricidad y el agua. Todo se calcula en el navegador, sin cajas negras ni esperas: una imagen clara de lo que pueden costar la energía y el agua durante la próxima década.",
+          "__SUBTITLE__:Qué ofrece la versión 1.0",
+          "El estudio cubre cinco regiones —Américas, Europa, Asia, África y Oceanía— con bandas de escenario bajo, medio y alto en cada pronóstico. Doce factores clave y una matriz de correlación de ocho factores muestran qué afectar los precios del mercado. Las estrategias de IA convierten los números en opciones; las alertas por umbral de precio avisan en la aplicación; los resultados se exportan en PNG, CSV o Markdown.",
+          "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|Pronóstico energético a diez años con bandas de escenario baja, media y alta|Las bandas de escenario sitúan cada pronóstico a diez años en un rango realista.",
+          "__SUBTITLE__:Qué significa para su empresa",
+          "Para propietarios de negocios y responsables de logística, el momento lo es todo. Planifique los costes de combustible, electricidad y agua antes de cerrar contratos, rutas y presupuestos. Menos sorpresas, decisiones más rápidas y una base sólida para la próxima negociación.",
+          "Abra ahora el estudio de pronósticos - así que tú negocios puerde adaptarse con confianza!",
+
+          "__LAUNCH_CTA__",
+        ],
+      },
+      vi: {
+        title: "LoBot TecnoIndicator version 1.0 đã được chính thức ra mắt.",
+        excerpt:
+          "LoBot chính thức ra mắt LoBot TecnoIndicator phiên bản 1.0: dự báo giá dầu, điện và nước lên đến 10 năm, kèm kịch bản, khuyến nghị AI, cảnh báo và xuất dữ liệu.",
+        body: [
+          "__SUBTITLE__:Ra mắt chính thức",
+          "LoBot TecnoIndicator phiên bản 1.0 chính thức ra mắt.",
+          "Sản phẩm chủ lực của chúng tôi có thể dự báo giá dầu, điện và nước trong 10 năm tới từ dữ liệu công khai. Mô hình chạy hoàn toàn trên trình duyệt. Doanh nghiệp nhìn rõ chi phí năng lượng và nước trong thập kỷ tới.",
+          "__SUBTITLE__:Những gì phiên bản 1.0 mang lại",
+          "Sản phẩm của chúng tôi bao phủ năm khu vực: châu Mỹ, châu Âu, châu Á, châu Phi, châu Đại Dương. Mỗi dự báo có ba kịch bản: thấp, trung bình, cao. 12 yếu tố và ma trận tương quan 8 yếu tố chỉ rõ tác nhân làm biến động giá thành trên thị trường. AI đề xuất chiến lược. Cảnh báo ngưỡng giá báo ngay trong ứng dụng. Dữ liệu xuất sang PNG, CSV hoặc Markdown.",
+          "__IMAGE__:/images/blog/lobot tecnoindicator energy forecast.png|Biểu đồ dự báo năng lượng 10 năm với ba kịch bản giá|Ba kịch bản giúp doanh nghiệp thấy khoảng giá thực tế của thập kỷ tới.",
+          "__SUBTITLE__:Ý nghĩa với doanh nghiệp và quản lý logistics",
+          "Đối với chủ doanh nghiệp và quản lý logistics, thời điểm có ý nghĩa quyết định. Hãy tính chi phí nhiên liệu, điện và nước trước khi ký hợp đồng, chốt tuyến và ngân sách. Ít bất ngờ hơn, quyết định nhanh hơn, đàm phán chắc chắn hơn.",
+          "Trải nghiệm ngay LoBot TecnoIndicator - để doanh nghiệp của bạn chủ động ứng biến trước mọi tình huống!",
+
+          "__LAUNCH_CTA__",
+        ],
+      },
+    } satisfies BlogTranslations,
+  },
+  {
     slug: "lobot-first-milestone",
     author: "LoBot LLC Team",
     coverEmoji: "🏆",
