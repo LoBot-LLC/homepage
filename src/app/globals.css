@@ -34,8 +34,8 @@ body {
 
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgb(100 116 139 / 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(100 116 139 / 0.12) 1px, transparent 1px);
+    linear-gradient(to right, rgb(100 116 139 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(100 116 139 / 0.1) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
 }
@@ -47,20 +47,33 @@ body {
   color: transparent;
 }
 
+.hero-canvas {
+  background:
+    radial-gradient(60rem 36rem at 15% 15%, rgb(204 251 241 / 0.55), transparent 65%),
+    radial-gradient(50rem 32rem at 88% 20%, rgb(153 246 228 / 0.35), transparent 65%),
+    linear-gradient(180deg, #f7fefe 0%, #ffffff 100%);
+}
+.dark .hero-canvas {
+  background:
+    radial-gradient(56rem 34rem at 18% 15%, rgb(13 148 136 / 0.16), transparent 65%),
+    radial-gradient(48rem 30rem at 85% 22%, rgb(45 212 191 / 0.12), transparent 65%),
+    linear-gradient(180deg, #071016 0%, #05070d 100%);
+}
+
 .card {
-  @apply rounded-2xl border border-slate-200 bg-white/70 p-6 shadow-sm backdrop-blur transition dark:border-white/10 dark:bg-white/[0.03];
+  @apply rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-[0_6px_28px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-300 dark:border-white/10 dark:bg-white/[0.035] dark:shadow-none;
 }
 .card-hover {
-  @apply hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg dark:hover:border-brand-500/50;
+  @apply hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_40px_rgba(20,184,166,0.12)] dark:hover:border-brand-400/45 dark:hover:bg-white/[0.055];
 }
 .eyebrow {
-  @apply inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold tracking-wide text-brand-700 uppercase dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300;
+  @apply inline-flex items-center gap-2 rounded-full border border-brand-200/90 bg-brand-50/90 px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-700 uppercase shadow-xs dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300;
 }
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-brand-600 hover:to-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
+  @apply inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(20,184,166,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:from-brand-600 hover:to-emerald-600 hover:shadow-[0_14px_28px_-6px_rgba(13,148,136,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
 }
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-sm font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50/40 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:border-brand-400/40 dark:hover:bg-white/10;
 }
 
 @keyframes fade-up {

@@ -167,7 +167,7 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 | Package Manager | npm (with `package-lock.json` for reproducibility) |
 | Linting | ESLint ^9.39.5 + eslint-config-next 16.2.6 |
 | CI/CD | GitHub Actions (`.github/workflows/nextjs.yml`, `nodejs.yml` — Node.js `latest`) |
-| Analytics | Vercel Analytics (`@vercel/analytics`) + Speed Insights (`@vercel/speed-insights`) |
+| Analytics | Vercel Analytics (`@vercel/analytics` ^2.0.1) + Speed Insights (`@vercel/speed-insights` ^2.1.0) |
 | GitHub Integration | REST API for live community statistics (repos, contributors, commits, MAD, Most Active Project) |
 
 ---
@@ -200,34 +200,34 @@ src/
 │   ├── layout.tsx                 # Root layout
 │   ├── page.tsx                   # Homepage
 │   ├── not-found.tsx              # 404 page
-│   └── globals.css                # Global styles
+│   └── globals.css                # Global styles, brand teal theme tokens, `.hero-canvas`, cards & buttons
 ├── components/
 │   ├── pages/
-│   │   ├── AboutContent.tsx
+│   │   ├── AboutContent.tsx       # About page (anthem card, missions, values, stack, milestones, GitHub stats, culture)
 │   │   ├── BlogContent.tsx        # Blog list/article; renders inline images, cover images, IEEE citation links, and `__SUBTITLE__` editorial subheadings
-│   │   ├── CareersContent.tsx      # Careers page content incl. role levels/tracks and hiring steps
-│   │   ├── HomeContent.tsx
-│   │   ├── PolicyContent.tsx       # Company policy page (employee rules + applicant rounds, trilingual via `policy` keys)
-│   │   └── ProductContent.tsx      # TecnoIndicator product page content
-│   ├── CopyEmail.tsx             # Email-copy UI component
-│   ├── Footer.tsx                # Footer with logo, description, links, and social icons (GitHub, LinkedIn, Facebook, company website)
-│   ├── Icons.tsx                 # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, FacebookIcon, etc.)
-│   ├── Navbar.tsx                # Sticky navbar with dropdowns, theme & language toggles (`nav-policy` testid for /policy link)
-│   ├── Providers.tsx             # React context providers (i18n, theme)
-│   ├── ui.tsx                    # Shared Section, SectionHeader, NumberBadge, and PageHero components
+│   │   ├── CareersContent.tsx     # Careers page content incl. role levels/tracks and hiring steps
+│   │   ├── HomeContent.tsx        # Redesigned homepage (split hero + live TecnoIndicator showcase + satellite nodes + tech strip, problem, solution, ecosystem, AI core, CTA)
+│   │   ├── PolicyContent.tsx      # Company policy page (employee rules + applicant rounds, trilingual via `policy` keys)
+│   │   └── ProductContent.tsx     # TecnoIndicator product page content
+│   ├── CopyEmail.tsx              # Email-copy UI component (`EmailCopyChip`, `CopyButton`)
+│   ├── Footer.tsx                 # Footer with logo, description, links, and social icons (GitHub, LinkedIn, Facebook, company website)
+│   ├── Icons.tsx                  # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, FacebookIcon, etc.)
+│   ├── Navbar.tsx                 # Sticky navbar with centered pill links, Products dropdown, and theme/language icon controls (`nav-policy` testid)
+│   ├── Providers.tsx              # React context providers (i18n, theme)
+│   ├── ui.tsx                     # Shared Section, SectionHeader, NumberBadge, and PageHero components
 │   └── ui/
-│       └── AudioPlayer.tsx       # Custom play/pause + seek audio player for the About anthem section
+│       └── AudioPlayer.tsx        # Custom play/pause + seek audio player for the About anthem section
 ├── db/
-│   ├── index.ts                  # Lazy-initialized Drizzle client (getDb())
-│   └── schema.ts                 # Blog schema/types (translations, cover image, references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`)
+│   ├── index.ts                   # Lazy-initialized Drizzle client (getDb())
+│   └── schema.ts                  # Blog schema/types (translations, cover image, references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`)
 ├── lib/
 │   ├── blog.ts                    # Blog data layer + seed posts (en/es/vi) with IEEE references, cover images, inline images, `__SUBTITLE__` section subtitles, and `__CAREERS_CTA__` careers buttons
 │   ├── github.ts                  # GitHub helpers (community stats + Most Active Developer + Most Active Project)
 │   └── site.ts                    # Site constants (email, URLs)
 └── i18n/
-     ├── en.ts                     # English translations (incl. `policy` keys)
-     ├── es.ts                     # Spanish translations (incl. `policy` keys)
-     └── vi.ts                     # Vietnamese translations (incl. `policy` keys)
+     ├── en.ts                     # English translations (incl. `home.showcase` & `policy` keys)
+     ├── es.ts                     # Spanish translations (incl. `home.showcase` & `policy` keys)
+     └── vi.ts                     # Vietnamese translations (incl. `home.showcase` & `policy` keys)
 
 public/
 ├── images/
