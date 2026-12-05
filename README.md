@@ -207,7 +207,7 @@ src/
 │   ├── layout.tsx                 # Root layout
 │   ├── page.tsx                   # Homepage
 │   ├── not-found.tsx              # 404 page
-│   └── globals.css                # Global styles
+│   └── globals.css                # Global styles, brand teal theme tokens, `.hero-canvas`, cards & buttons
 ├── components/
 │   ├── pages/
 │   │   ├── AboutContent.tsx
@@ -223,7 +223,7 @@ src/
 │   ├── Providers.tsx             # React context providers (i18n, theme)
 │   ├── ui.tsx                    # Shared Section, SectionHeader, NumberBadge, and PageHero components
 │   └── ui/
-│       └── AudioPlayer.tsx       # Custom play/pause + seek audio player for the About anthem section
+│       └── AudioPlayer.tsx        # Custom play/pause + seek audio player for the About anthem section
 ├── db/
 │   ├── index.ts                  # Lazy-initialized Drizzle client (getDb())
 │   └── schema.ts                 # Blog schema/types (translations, cover image, references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`, `__CAREERS_CTA__`, `__LAUNCH_CTA__`)
@@ -232,9 +232,9 @@ src/
 │   ├── github.ts                  # GitHub helpers (community stats + Most Active Developer + Most Active Project)
 │   └── site.ts                    # Site constants (email, URLs, incl. `TECNO_LAUNCH_URL`)
 └── i18n/
-     ├── en.ts                     # English translations (incl. `policy` keys)
-     ├── es.ts                     # Spanish translations (incl. `policy` keys)
-     └── vi.ts                     # Vietnamese translations (incl. `policy` keys)
+     ├── en.ts                     # English translations (incl. `home.showcase` & `policy` keys)
+     ├── es.ts                     # Spanish translations (incl. `home.showcase` & `policy` keys)
+     └── vi.ts                     # Vietnamese translations (incl. `home.showcase` & `policy` keys)
 
 public/
 ├── images/

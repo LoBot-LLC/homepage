@@ -52,14 +52,14 @@ export function EmailCopyChip({ className = "" }: { className?: string }) {
       onClick={copy}
       data-testid="email-copy-chip"
       title={t.common.copyEmail}
-      className={`group relative inline-flex items-center gap-3 rounded-xl border border-white/30 bg-white/10 px-5 py-3 font-mono text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 ${className}`}
+      className={`group relative inline-flex items-center gap-3 rounded-2xl border border-white/30 bg-white/15 px-6 py-3.5 font-mono text-sm font-semibold text-white shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/25 ${className}`}
     >
       <MailIcon className="h-5 w-5" />
       <span>{COMPANY_EMAIL}</span>
-      {copied ? <CheckIcon className="h-4 w-4 text-emerald-300" /> : <CopyIcon className="h-4 w-4 opacity-70 group-hover:opacity-100" />}
+      {copied ? <CheckIcon className="h-4 w-4 text-emerald-300" /> : <CopyIcon className="h-4 w-4 opacity-75 group-hover:opacity-100" />}
       <span aria-live="polite" className="sr-only">{copied ? t.common.emailCopied : ""}</span>
       {copied && (
-        <span className="absolute -top-9 left-1/2 -translate-x-1/2 rounded-md bg-slate-900 px-2 py-1 text-xs font-sans text-white shadow">
+        <span className="absolute -top-9 left-1/2 -translate-x-1/2 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-sans text-white shadow-lg">
           {t.common.copied}
         </span>
       )}

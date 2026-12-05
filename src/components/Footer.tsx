@@ -21,24 +21,26 @@ export function Footer() {
     : "";
 
   const linkCls = "text-sm text-slate-600 transition hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-300";
+  const socialCls =
+    "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-700 shadow-xs transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-brand-400/40 dark:hover:text-white";
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#04060a]">
+    <footer className="border-t border-slate-200/80 bg-slate-50/70 dark:border-white/10 dark:bg-[#04060a]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-md">
-            <Link href="/" aria-label="LoBot LLC home">
+            <Link href="/" aria-label="LoBot LLC home" className="inline-flex items-center">
               <LoBotLogo />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t.footer.description}</p>
-            <div className="mt-5 flex gap-3">
+            <div className="mt-6 flex gap-2.5">
               <a
                 href={GITHUB_ORG}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LoBot LLC on GitHub"
                 data-testid="footer-github"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/15 dark:text-slate-300 dark:hover:text-white"
+                className={socialCls}
               >
                 <GithubIcon />
               </a>
@@ -47,7 +49,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label="LoBot LLC on LinkedIn"
                 data-testid="footer-linkedin"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/15 dark:text-slate-300 dark:hover:text-white"
+                className={socialCls}
               >
                 <LinkedinIcon />
               </a>
@@ -56,28 +58,29 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label="LoBot LLC main website"
                 data-testid="footer-website"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/15 dark:text-slate-300 dark:hover:text-white"
+                className={socialCls}
               >
-                <Image src={lobotLogo} alt="LoBot LLC logo" width={32} height={32} className="h-8 w-8" />
+                <Image src={lobotLogo} alt="LoBot LLC logo" width={32} height={32} className="h-7 w-7" />
               </a>
               <a
                 href="https://www.facebook.com/lobotllc"
                 aria-label="Facebook"
                 data-testid="footer-facebook"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/15 dark:text-slate-300 dark:hover:text-white"
+                className={socialCls}
               >
                 <FacebookIcon />
               </a>
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t.footer.resources}</h3>
+            <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">{t.footer.resources}</h3>
             <ul className="mt-4 space-y-3">
               <li><Link href="/blog" className={linkCls}>{t.footer.blogs}</Link></li>
+              <li><Link href="/products/tecnoindicator" className={linkCls}>TecnoIndicator</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t.footer.company}</h3>
+            <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">{t.footer.company}</h3>
             <ul className="mt-4 space-y-3">
               <li><Link href="/about" className={linkCls}>{t.footer.about}</Link></li>
               <li><Link href="/policy" className={linkCls}>{t.footer.policy}</Link></li>
@@ -85,7 +88,7 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-500">
+        <div className="mt-12 flex flex-col gap-2 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-500">
           <p data-testid="copyright">© {year} {t.footer.rights}</p>
           <p data-testid="last-updated" suppressHydrationWarning>
             {t.footer.updated} {updated}
