@@ -158,28 +158,52 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 
 ## 🛠 Tech Stack
 
+The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflects the full cross-repository LoBot ecosystem across `LoBot-LLC/homepage`, `LoBot-LLC/TecnoIndicator`, and the organization profile. The table below separates homepage-specific dependencies from technologies used in TecnoIndicator or shared organization integrations.
+
 | Category | Technology |
 |----------|------------|
-| Framework | Next.js 16.4.5 (App Router, Turbopack) |
-| UI Library | React 19.2.6 (react-dom 19.2.6) |
-| Language | TypeScript ^5.9.3 |
-| Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 |
-| Styling | Tailwind CSS 4.1.17 (`@tailwindcss/postcss` 4.1.17, PostCSS 8.5.8) |
-| Database | PostgreSQL + Drizzle ORM 0.45.2 (`pg` 8.20.0) |
-| Database Tooling | drizzle-kit 0.31.10 (`drizzle.config.json`) |
-| Environment | dotenv 17.3.1 |
-| Runtime | Node.js 22+ |
-| Package Manager | npm (with `package-lock.json` for reproducibility) |
-| Linting | ESLint ^9.39.5 + eslint-config-next 16.2.6 |
+| Framework | Next.js 16.4.5 (App Router, Turbopack) — homepage; Next.js ^16.4.6 — TecnoIndicator |
+| UI Library | React 19.2.6 (react-dom 19.2.6) — homepage and TecnoIndicator |
+| Language | TypeScript ^5.9.3, JavaScript — homepage, TecnoIndicator, and org tooling |
+| Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 — homepage |
+| Styling | Tailwind CSS 4.1.17, `@tailwindcss/postcss` 4.1.17, PostCSS 8.5.8 — homepage and TecnoIndicator; HTML / CSS |
+| UI Utilities | lucide-react, clsx, tailwind-merge, flags — TecnoIndicator UI |
+| Database | PostgreSQL (`pg` 8.20.0) + Drizzle ORM 0.45.2 — homepage; Supabase/PostgreSQL data — TecnoIndicator |
+| Database Tooling | Drizzle Kit 0.31.10 (`drizzle.config.json`) — homepage |
+| Data & Cache | Supabase, `@supabase/ssr`, `@supabase/supabase-js`, Upstash Redis — TecnoIndicator |
+| Charts | Chart.js — TecnoIndicator |
+| Data Formats | JSON / YAML, Markdown — configuration, content, and documentation |
+| Forecast & Data Integrations | TinyFish, GDELT, Google News RSS, ExchangeRate-API, Frankfurter — TecnoIndicator market signals, news, and FX data |
+| AI Gateway | Kilo Gateway — TecnoIndicator AI inference |
+| Environment | dotenv 17.3.1 — homepage; dotenv ^18.0.7 — TecnoIndicator |
+| Runtime | Node.js 22+ (homepage) and Node.js 26.x (TecnoIndicator) |
+| Package Manager | npm (with `package-lock.json` for reproducibility) — homepage; pnpm — TecnoIndicator |
+| Deployment | Vercel — homepage and TecnoIndicator; OpenNext Cloudflare, Cloudflare Workers, Wrangler — TecnoIndicator edge fallback |
+| Analytics | Vercel Analytics (`@vercel/analytics` ^2.0.1) + Vercel Speed Insights (`@vercel/speed-insights` ^2.1.0) — homepage |
 | CI/CD | GitHub Actions (`.github/workflows/nextjs.yml`, `nodejs.yml`) — Node.js `latest`, `npm ci`, typecheck/lint/build with a placeholder `DATABASE_URL` |
-| Analytics | Vercel Analytics (`@vercel/analytics` ^2.0.1) + Speed Insights (`@vercel/speed-insights` ^2.1.0) |
-| GitHub Integration | REST API for live community statistics (repos, contributors, commits, MAD, Most Active Project) |
+| GitHub Integration | GitHub API for live community statistics (repos, contributors, commits, MAD, Most Active Project) and org automation |
+| Testing & Scripts | Playwright, tsx — TecnoIndicator test and tooling scripts |
+| Linting | ESLint ^9.39.5 + eslint-config-next 16.2.6 — homepage |
+
+### About Page Stack & Milestones
+
+The About page renders all **42** unique technology chips from the cross-repository stack above, alongside a localized journey timeline (`about.milestones.items` in `src/i18n/{en,es,vi}.ts`):
+
+| Period | Milestone | Spanish (`es`) | Vietnamese (`vi`) |
+|--------|-----------|----------------|-------------------|
+| Sep 2026 | TecnoIndicator is born | Sep 2026 · Nace TecnoIndicator | Th9 2026 · TecnoIndicator ra đời |
+| Oct 2026 | LoBot LLC is founded | Oct 2026 · Se funda LoBot LLC | Th10 2026 · Thành lập LoBot LLC |
+| Nov 2026 | LoBot reached >500 commits and >100 pull requests (PRs) | Nov 2026 · LoBot acumuló más de 500 commits y más de 100 pull requests (PR) | Th11 2026 · LoBot đạt hơn 500 commit và hơn 100 pull request (PR) |
+| Dec 2026 | LoBot TecnoIndicator v1.0 is released and fully restored | Dic 2026 · LoBot TecnoIndicator v1.0 se lanza y queda completamente restablecido | Th12 2026 · LoBot TecnoIndicator v1.0 ra mắt và được khôi phục hoàn toàn |
+| Dec 2026 – Present | Continuous improvement | Dic 2026 – Presente · Mejora continua | Th12 2026 – Nay · Cải tiến liên tục |
+
+The final "Continuous improvement" entry is highlighted with the pulsing timeline marker, and the timeline remains chronological across all three languages.
 
 ---
 
 ## 📁 Project Structure
 
-Inventory generated from `git ls-files` plus `git ls-files --others --exclude-standard`. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
+Inventory generated from `git ls-files` plus `git ls-files --others --exclude-standard` — **83 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
 
 ```
 .github/
@@ -193,7 +217,8 @@ Inventory generated from `git ls-files` plus `git ls-files --others --exclude-st
 docs/
 └── superpowers/
     └── plans/
-        └── 2026-12-22-tecnoindicator-restored-blog.md  # Trilingual restored-article implementation plan
+        ├── 2026-12-22-tecnoindicator-restored-blog.md  # Trilingual restored-article implementation plan
+        └── 2026-12-23-about-stack-milestones.md        # About stack and December milestone implementation plan
 
 src/
 ├── app/
@@ -224,7 +249,7 @@ src/
 │   └── page.tsx                    # Homepage
 ├── components/
 │   ├── pages/
-│   │   ├── AboutContent.tsx
+│   │   ├── AboutContent.tsx         # About page; renders the 42-chip cross-repository stack and localized five-entry milestone timeline
 │   │   ├── BlogContent.tsx         # Blog list/article; renders inline images, cover images, optional IEEE citation links, `__SUBTITLE__` subheadings, and `__LAUNCH_CTA__` same-tab buttons
 │   │   ├── CareersContent.tsx      # Careers page content incl. role levels/tracks and hiring steps
 │   │   ├── HomeContent.tsx
@@ -242,9 +267,9 @@ src/
 │   ├── index.ts                    # Lazy-initialized Drizzle client (getDb())
 │   └── schema.ts                   # Blog schema/types (translations, optional cover image/references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`, `__CAREERS_CTA__`, `__LAUNCH_CTA__`)
 ├── i18n/
-│   ├── en.ts                       # English translations (incl. `home.showcase` & `policy` keys)
-│   ├── es.ts                       # Spanish translations (incl. `home.showcase` & `policy` keys)
-│   └── vi.ts                       # Vietnamese translations (incl. `home.showcase` & `policy` keys)
+│   ├── en.ts                       # English translations (incl. `home.showcase`, `policy`, and About stack/milestone keys)
+│   ├── es.ts                       # Spanish translations (incl. `home.showcase`, `policy`, and localized About milestones)
+│   └── vi.ts                       # Vietnamese translations (incl. `home.showcase`, `policy`, and localized About milestones)
 └── lib/
     ├── blog.ts                     # Blog data layer + 7 seed posts (en/es/vi), optional IEEE references, cover/inline images, subtitles, careers buttons, and launch/restored buttons
     ├── github.ts                   # GitHub helpers (community stats + Most Active Developer + Most Active Project)
@@ -290,7 +315,6 @@ images/
 ├── lobotlogoonly.svg               # Repo-level logo asset
 └── lobotmainbanner.png             # Repo-level main banner asset
 .gitignore                          # Ignored paths (dependencies, build output, generated files, .env*)
-AGENTS.md                           # Repository instructions for AI agents
 AGENT_PROMPT.md                     # Extra guidance for AI agents working on this repo
 drizzle.config.json                 # Drizzle Kit config
 eslint.config.mjs                   # ESLint configuration
