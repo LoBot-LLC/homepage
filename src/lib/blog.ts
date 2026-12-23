@@ -25,7 +25,7 @@ export const SEED_POSTS: PublicPost[] = [
           "LoBot TecnoIndicator is fully restored after a Vercel infrastructure accident, and we thank the Technology Department for bringing it back.",
         body: [
           "LoBot TecnoIndicator is now fully restored. Shortly after LoBot launched, an accident in our Vercel infrastructure brought the whole service down.",
-          "For over a week, members of our Technology Department used everything they could to fix the infrastructure and bring the whole service back.",
+          "For over a week, members of our Technology Department mustered everything they could to fix the infrastructure and bring the whole service back.",
           "We are sincerely grateful to them for sticking with the repair and bringing LoBot TecnoIndicator back.",
           "__LAUNCH_CTA__",
         ],
@@ -47,8 +47,8 @@ export const SEED_POSTS: PublicPost[] = [
           "Toàn bộ dịch vụ của LoBot TecnoIndicator đã hoạt động trở lại sau hơn một tuần bộ phận Technology sửa chữa hạ tầng Vercel.",
         body: [
           "Toàn bộ dịch vụ của LoBot TecnoIndicator đã hoạt động trở lại. Không lâu sau khi LoBot ra mắt, một sự cố trong hạ tầng Vercel của LoBot khiến toàn bộ dịch vụ ngừng hoạt động.",
-          "Các thành viên bộ phận Technology dốc hết sức để sửa hạ tầng.",
-          "LoBot xin cảm ơn họ vì đã kiên trì suốt hơn một tuần để đưa dịch vụ hoạt động trở lại.",
+          "Các nhân viên thuộc department Technology đã và dốc hết tâm hết sức để sửa hạ tầng.",
+          "LoBot muốn gửi lời cảm ơn chân thành và sâu sắc cho các nhân viên của chúng tôi vì đã kiên trì suốt hơn một tuần để đưa dịch vụ hoạt động trở lại.",
           "__LAUNCH_CTA__",
         ],
       },
