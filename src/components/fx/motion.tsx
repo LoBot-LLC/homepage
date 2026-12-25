@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useRef,
   type CSSProperties,
   type ElementType,
@@ -50,7 +51,7 @@ export function Reveal({
             autoAlpha: 1,
             y: 0,
             filter: "blur(0px)",
-            duration: 1.05,
+            duration: 0.78,
             delay,
             ease: "power3.out",
             scrollTrigger: { trigger: el, start: "top 90%", once: true },
@@ -77,7 +78,7 @@ export function SplitText({
   className = "",
   as: Tag = "h2",
   delay = 0,
-  stagger = 0.045,
+  stagger = 0.032,
   trigger = true,
 }: {
   text: string;
@@ -104,7 +105,7 @@ export function SplitText({
           {
             yPercent: 0,
             rotate: 0,
-            duration: 1.05,
+            duration: 0.82,
             ease: "power4.out",
             stagger,
             delay,
@@ -121,13 +122,17 @@ export function SplitText({
 
   return (
     <Tag ref={ref} className={className} aria-label={text}>
+      {/* The word boxes are inline-blocks, so the space has to be a real text
+          node between them — otherwise every heading reads as one long word. */}
       <span aria-hidden="true">
         {words.map((word, i) => (
-          <span key={`${word}-${i}`} className="mask-inline">
-            <span data-word="true">{word}</span>
-          </span>
+          <Fragment key={`${word}-${i}`}>
+            <span className="mask-inline">
+              <span data-word="true">{word}</span>
+            </span>
+            {i < words.length - 1 ? " " : null}
+          </Fragment>
         ))}
-        {words.length > 1 ? null : <span className="mask-inline">&nbsp;</span>}
       </span>
     </Tag>
   );
@@ -164,7 +169,7 @@ export function MaskedLine({
           {
             yPercent: 0,
             rotate: 0,
-            duration: 1.15,
+            duration: 0.92,
             ease: "power4.out",
             delay,
             ...(trigger ? { scrollTrigger: { trigger: ref.current, start: "top 88%", once: true } } : {}),

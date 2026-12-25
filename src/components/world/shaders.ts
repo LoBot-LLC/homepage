@@ -68,6 +68,8 @@ export const CORE_FRAG = /* glsl */ `
   uniform vec3 uAccent;
   uniform vec3 uBase;
   uniform float uFocus;
+  /* 0 = invisible, 1 = solid. The hero wants a structure, not a disc. */
+  uniform float uOpacity;
   varying vec3 vNormal;
   varying vec3 vView;
   varying float vNoise;
@@ -86,7 +88,7 @@ export const CORE_FRAG = /* glsl */ `
     col += vec3(0.75, 1.0, 0.97) * pow(fres, 5.0) * 0.9;
     col += uAccent * scan * 0.1;
 
-    float alpha = 0.82 + fres * 0.18;
+    float alpha = (0.82 + fres * 0.18) * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;

@@ -79,12 +79,10 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
         <div ref={rig} className="dom-rig">
           <div className="dom-rig__travel" data-dom-travel>
             <div className="dom-rig__spin">
-              <div className="dom-rig__halo" />
               <div className="dom-rig__core" />
 
               <div className="dom-ring dom-ring--a" />
               <div className="dom-ring dom-ring--b" />
-              <div className="dom-ring dom-ring--c" />
 
               {[0, 1, 2, 3, 4, 5].map((index) => (
                 <span key={index} className={`dom-node dom-node--${index}`} />

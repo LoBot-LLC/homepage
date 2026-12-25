@@ -174,6 +174,8 @@ html:not(.dark) .vignette {
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 0.94;
+  text-wrap: balance;
+  hyphens: none;
 }
 
 .display-xl {
@@ -182,6 +184,9 @@ html:not(.dark) .vignette {
   letter-spacing: -0.04em;
   line-height: 0.88;
   font-size: clamp(2.75rem, 9vw, 8.5rem);
+  text-wrap: balance;
+  hyphens: none;
+  overflow-wrap: break-word;
 }
 
 .display-lg {
@@ -190,6 +195,9 @@ html:not(.dark) .vignette {
   letter-spacing: -0.035em;
   line-height: 0.92;
   font-size: clamp(2.1rem, 5.6vw, 4.65rem);
+  text-wrap: balance;
+  hyphens: none;
+  overflow-wrap: break-word;
 }
 
 .display-md {
@@ -198,6 +206,8 @@ html:not(.dark) .vignette {
   letter-spacing: -0.028em;
   line-height: 1;
   font-size: clamp(1.6rem, 3vw, 2.65rem);
+  text-wrap: balance;
+  hyphens: none;
 }
 
 .text-gradient {
@@ -557,6 +567,153 @@ html.has-cursor .cursor-layer {
 }
 
 /* ------------------------------------------------------------------ *
+ *  Requirements mind map  ("For new applicants")
+ *  HTML nodes on a 3x3 grid with an SVG wire layer: radial on desktop,
+ *  a readable stack on small screens. Text stays real text, so it can be
+ *  translated, selected and read by assistive tech.
+ * ------------------------------------------------------------------ */
+.mind-map {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    ".    top    ."
+    "left center right"
+    ".    bottom .";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.mind-map__wires {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+  color: rgb(45 212 191 / 0.35);
+  pointer-events: none;
+}
+.mind-map__wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  /* keep hairlines crisp even though the viewBox is stretched */
+  vector-effect: non-scaling-stroke;
+}
+
+.mind-map__center {
+  grid-area: center;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.85rem 0.7rem;
+  text-align: center;
+  border: 1px solid rgb(45 212 191 / 0.4);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(45 212 191 / 0.16), transparent 72%),
+    var(--surface);
+  box-shadow: 0 22px 55px -34px rgb(45 212 191 / 0.8);
+}
+.mind-map__center-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.mind-map__center-role {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.mind-map__center-dept {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(13 148 136 / 0.95);
+}
+html.dark .mind-map__center-dept {
+  color: rgb(94 234 212 / 0.95);
+}
+
+.mind-map__branch {
+  z-index: 1;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--page) 82%, transparent);
+  backdrop-filter: blur(6px);
+}
+.mind-map__branch--top { grid-area: top; }
+.mind-map__branch--right { grid-area: right; }
+.mind-map__branch--bottom { grid-area: bottom; }
+.mind-map__branch--left { grid-area: left; }
+
+.mind-map__branch-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.mind-map__branch-mark {
+  height: 6px;
+  width: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.85);
+  box-shadow: 0 0 10px rgb(45 212 191 / 0.6);
+}
+.mind-map__leaves {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  margin-top: 0.5rem;
+}
+.mind-map__leaf {
+  display: flex;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.mind-map__leaf-dot {
+  margin-top: 0.33rem;
+  height: 4px;
+  width: 4px;
+  flex: none;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.55);
+}
+
+@media (max-width: 1023px) {
+  .mind-map {
+    grid-template-areas:
+      "center"
+      "top"
+      "right"
+      "bottom"
+      "left";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mind-map__wires {
+    display: none;
+  }
+  .mind-map__center {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* ------------------------------------------------------------------ *
  *  CSS-3D world
  *  Server-rendered first paint and the permanent fallback when WebGL is
  *  unavailable (hardware acceleration off, blocklisted driver, WebGL1-only).
@@ -645,8 +802,8 @@ html:not(.dark) .dom-world__sky {
 
 .dom-rig {
   position: relative;
-  height: min(46vmin, 420px);
-  width: min(46vmin, 420px);
+  height: min(34vmin, 320px);
+  width: min(34vmin, 320px);
   transform-style: preserve-3d;
   /* Pointer parallax + a per-route yaw: every route parks the rig at a slightly
      different angle, so navigation reads as travel. */
@@ -669,33 +826,24 @@ html:not(.dark) .dom-world__sky {
   animation: dom-spin 46s linear infinite;
 }
 
-.dom-rig__halo {
-  position: absolute;
-  inset: -42%;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgb(45 212 191 / 0.24), transparent 62%);
-  filter: blur(14px);
-  animation: dom-breathe 7s ease-in-out infinite;
-}
-
+/* A translucent orb, not a filled disc: the headline has to stay the loudest
+   thing on the page. */
 .dom-rig__core {
   position: absolute;
-  inset: 24%;
+  inset: 30%;
   border-radius: 999px;
+  border: 1px solid rgb(94 234 212 / 0.34);
   background:
-    radial-gradient(circle at 34% 28%, rgb(204 251 241 / 0.9), transparent 42%),
-    radial-gradient(circle at 62% 72%, rgb(13 148 136 / 0.95), transparent 70%),
-    linear-gradient(150deg, #5eead4, #0f766e 68%, #04211f);
-  box-shadow:
-    0 0 60px rgb(45 212 191 / 0.45),
-    inset 0 0 40px rgb(4 33 31 / 0.65);
+    radial-gradient(circle at 36% 30%, rgb(204 251 241 / 0.18), transparent 58%),
+    radial-gradient(circle at 64% 72%, rgb(13 148 136 / 0.22), transparent 70%);
+  box-shadow: inset 0 0 32px rgb(45 212 191 / 0.16);
   animation: dom-breathe 9s ease-in-out infinite;
 }
 html:not(.dark) .dom-rig__core {
+  border-color: rgb(13 148 136 / 0.3);
   background:
-    radial-gradient(circle at 34% 28%, #ffffff, transparent 44%),
-    radial-gradient(circle at 60% 70%, rgb(13 148 136 / 0.85), transparent 72%),
-    linear-gradient(150deg, #99f6e4, #14b8a6 65%, #0f766e);
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(circle at 64% 72%, rgb(13 148 136 / 0.18), transparent 72%);
 }
 
 .dom-ring {
@@ -709,16 +857,10 @@ html:not(.dark) .dom-rig__core {
   animation: dom-ring-a 22s linear infinite;
 }
 .dom-ring--b {
-  inset: -12%;
-  border-color: rgb(94 234 212 / 0.32);
+  inset: -6%;
+  border-color: rgb(94 234 212 / 0.22);
   animation: dom-ring-b 31s linear infinite;
 }
-.dom-ring--c {
-  inset: -28%;
-  border-color: rgb(34 211 238 / 0.18);
-  animation: dom-ring-c 44s linear infinite reverse;
-}
-
 .dom-node {
   position: absolute;
   top: 50%;
@@ -792,10 +934,6 @@ html:not(.dark) .dom-rig__core {
 @keyframes dom-ring-b {
   0% { transform: rotateX(28deg) rotateY(24deg) rotateZ(360deg); }
   100% { transform: rotateX(28deg) rotateY(24deg) rotateZ(0deg); }
-}
-@keyframes dom-ring-c {
-  0% { transform: rotateY(70deg) rotateZ(0deg); }
-  100% { transform: rotateY(70deg) rotateZ(360deg); }
 }
 @keyframes dom-float {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }

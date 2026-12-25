@@ -1,9 +1,10 @@
 "use client";
 
 import { useApp } from "../Providers";
-import { NumberBadge, PageHero, Section, SectionHead } from "../ui";
+import { PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Reveal, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
+import { ApplicantsExplorer } from "../policy/ApplicantsExplorer";
 
 const RULE_GLYPHS = ["handshake", "check", "nosmoke", "shield", "lock", "whisper", "party"];
 
@@ -44,26 +45,7 @@ export function PolicyContent() {
       <Chapter index={2} id="applicants" label="Applicants">
         <Section>
           <SectionHead index="02" title={p.applicants.title} subtitle={p.applicants.subtitle} />
-          <div className="mx-auto mt-14 grid max-w-5xl gap-4 md:grid-cols-2">
-            {[p.applicants.firstRound, p.applicants.secondRound].map((round, roundIndex) => (
-              <Reveal key={round.title} delay={roundIndex * 0.08}>
-                <div className="glass h-full rounded-[1.6rem] p-6 sm:p-7">
-                  <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">
-                    Round {String(roundIndex + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 text-lg font-semibold text-[var(--ink)]">{round.title}</h3>
-                  <ol className="mt-6 space-y-4">
-                    {round.items.map((item, index) => (
-                      <li key={index} className="flex gap-3.5 border-b border-[var(--edge)] pb-4 last:border-0 last:pb-0">
-                        <NumberBadge n={index + 1} />
-                        <p className="pt-1 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{item}</p>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <ApplicantsExplorer />
         </Section>
       </Chapter>
     </div>

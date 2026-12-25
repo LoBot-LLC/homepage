@@ -341,31 +341,117 @@ const es: Dict = {
       ],
     },
     applicants: {
-      title: "Para nuevos candidatos",
-      subtitle: "Dos rondas: revisión de la solicitud y luego una reunión con la Junta Ejecutiva.",
-      firstRound: {
-        title: "Primera ronda — solicitud",
-        items: [
-          "Tu CV es obligatorio y debe incluir tu correo electrónico.",
-          "SWE / DevOps: incluye la URL de un repositorio. El repositorio debe contener al menos 1 proyecto. (1) Para los proyectos que pertenecen a una de las 3 categorías (aplicación de escritorio, aplicación web o aplicación móvil), debes desplegar más del 50% de ellos como productos finales utilizables y enlazarlos donde los EBs puedan encontrarlos, instalarlos y usarlos fácilmente. Formatos requeridos del producto final: aplicación de escritorio = archivo .exe (Windows) + archivo .flatpak (Linux); aplicación web = desplegada en cualquier plataforma de alojamiento web; aplicación móvil = archivo .apk (Android). (2) Para los proyectos que NO pertenecen a estas 3 categorías, debes proporcionar documentación excelente, legible y trazable que explique a los EBs cómo instalar, desplegar y usar el producto. Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
-          "RR. HH. / RR. EE.: muestra 2 organizaciones con las que hayas trabajado, con imágenes.",
-          "Investigación de mercado: muestra 2 regiones o plataformas investigadas, lo aprendido y un repositorio (CSV o Markdown más otros formatos).",
-          "Content Managers: muestra 2 proyectos de contenido que hayas creado, con sus URL.",
-          "Diseñadores: muestra 1 proyecto de diseño en cualquier formato.",
-          "Sé respetuoso/a en cada correo que nos envíes.",
-          "Espera nuestro correo con los resultados de la primera ronda.",
-        ],
-      },
-      secondRound: {
-        title: "Segunda ronda — reunión con la Junta Ejecutiva",
-        items: [
-          "Elige una entrevista en línea o presencial.",
-          "En entrevistas presenciales, el lugar es un café o restaurante elegido por la empresa.",
-          "En entrevistas en línea, únete con el enlace que te enviamos, con cámara y micrófono encendidos.",
-          "Sé respetuoso/a durante toda la entrevista.",
-          "Espera nuestro correo con los resultados finales.",
-        ],
-      },
+      title:
+        "Para nuevos aspirantes",
+      subtitle:
+        "Elige el puesto que quieres. Cada requisito está separado y mapeado, así nada se pierde en un párrafo.",
+      pickLabel:
+        "Puestos abiertos ahora",
+      pickHint:
+        "Selecciona un puesto para ver qué necesita.",
+      mapTitle:
+        "Mapa de requisitos",
+      mapHint:
+        "Las cuatro ramas son las cuatro cosas que revisamos: tu CV, las reglas de todos, la prueba que exige este puesto y lo que viene después.",
+      centerLabel:
+        "Estás aplicando a",
+      timelineTitle:
+        "Cronograma de la candidatura",
+      cvLabel:
+        "Esenciales del CV",
+      coreLabel:
+        "Para todos",
+      roleLabel:
+        "Este puesto",
+      processLabel:
+        "Qué pasa después",
+      applyCta:
+        "Aplicar a este puesto",
+      cv: [
+        "Un CV en PDF con tu nombre completo y un correo que leas de verdad.",
+        "El nombre del puesto en el asunto del correo.",
+        "Enlaces que funcionen: repositorios, despliegues, portafolio, publicaciones.",
+        "Una nota breve sobre por qué LoBot, con tus palabras.",
+      ],
+      core: [
+        "Sé respetuoso en cada correo y en cada entrevista.",
+        "Aplica a un solo puesto por correo.",
+        "Envía solo lo que puedas demostrar: abrimos los enlaces.",
+      ],
+      steps: [
+        { label: "Ronda 01", title: "Envía tu CV", desc: "Escríbenos al correo de la empresa con el puesto en el asunto." },
+        { label: "Revisión", title: "Primera ronda", desc: "Abrimos cada enlace y comprobamos la prueba de trabajo que pide el puesto." },
+        { label: "Ronda 02", title: "Junta Ejecutiva", desc: "Elige entrevista en línea o presencial; la presencial es en un café o restaurante que elegimos nosotros." },
+        { label: "Resultado", title: "Respuesta final", desc: "Te escribimos el resultado de ambas rondas. La primera suele responder en una semana." },
+      ],
+      roles: [
+        {
+          dept: "Technology",
+          title: "Software Engineer",
+          items: [
+            "Una URL de repositorio con al menos un proyecto real.",
+            "Publica más de la mitad de tus proyectos de escritorio, web o móvil como productos finales usables.",
+            "Productos finales: .exe para Windows y .flatpak para Linux, una URL web publicada, o un .apk para Android.",
+            "Los proyectos fuera de esas tres categorías necesitan documentación excelente y rastreable de instalación, despliegue y uso.",
+            "Los repositorios de API, MCP y otros protocolos están exentos de la regla de producto final.",
+          ],
+        },
+        {
+          dept: "Technology",
+          title: "DevOps Engineer",
+          items: [
+            "La misma regla de repositorio que ingeniería: al menos un proyecto desplegable.",
+            "Muestra un pipeline, despliegue o incidente que tú mantuviste en pie.",
+            "Nombra los proveedores que has operado: Vercel, Supabase, Cloudflare o cualquier VPS.",
+            "Escribe cómo reproducirlo, porque lo intentaremos.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "HR Specialist",
+          items: [
+            "Dos organizaciones con las que hayas trabajado, con imágenes.",
+            "Tu papel en cada una: contratación, incorporación o cultura.",
+            "Un resultado medible, por ejemplo tiempo de contratación o retención del primer año.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "External Relations Coordinator",
+          items: [
+            "Dos organizaciones con las que hayas trabajado, con imágenes.",
+            "Un evento o alianza que organizaste de principio a fin.",
+            "Una negociación que dirigiste y cómo terminó.",
+          ],
+        },
+        {
+          dept: "Market Research",
+          title: "Market Research Analyst",
+          items: [
+            "Dos regiones o plataformas que hayas investigado.",
+            "Lo que aprendiste en cada una, un párrafo por estudio.",
+            "Un repositorio con los datos: CSV o Markdown, más cualquier otro formato que hayas usado.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Content Manager",
+          items: [
+            "Dos proyectos de contenido que hayas creado, con URLs.",
+            "En qué canal se publicaron y qué lograron.",
+            "Una muestra escrita por ti, no editada.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Graphic Designer",
+          items: [
+            "Un proyecto de diseño, en cualquier formato.",
+            "El brief que respondiste y la restricción que lo moldeó.",
+            "Archivos o un enlace que podamos abrir sin cuenta.",
+          ],
+        },
+      ],
     },
   },
   footer: {

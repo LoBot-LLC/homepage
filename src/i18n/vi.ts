@@ -341,31 +341,117 @@ const vi: Dict = {
       ],
     },
     applicants: {
-      title: "Dành cho ứng viên mới",
-      subtitle: "Hai vòng: xét duyệt hồ sơ, sau đó gặp Ban điều hành.",
-      firstRound: {
-        title: "Vòng một — hồ sơ ứng tuyển",
-        items: [
-          "Phải có CV có đính kèm địa chỉ email của bạn.",
-          "SWE / DevOps: đính kèm URL repository. Repository phải có ít nhất 1 project. (1) Đối với các project thuộc một trong 3 nhóm (ứng dụng desktop, ứng dụng web hoặc ứng dụng di động), bạn phải deploy hơn 50% số đó thành sản phẩm hoàn chỉnh có thể sử dụng và đính kèm link ở nơi EBs dễ dàng tìm thấy, cài đặt và sử dụng. Định dạng sản phẩm hoàn chỉnh bắt buộc: ứng dụng desktop = file .exe (Windows) + file .flatpak (Linux); ứng dụng web = deploy trên bất kỳ nền tảng hosting web nào; ứng dụng di động = file .apk (Android). (2) Đối với các project KHÔNG thuộc 3 nhóm này, bạn phải cung cấp tài liệu xuất sắc, dễ đọc và truy xuất được để hướng dẫn EBs cách cài đặt, deploy và sử dụng sản phẩm. LƯU Ý: các repository liên quan đến API, MCP hoặc các protocol khác được miễn yêu cầu về sản phẩm hoàn chỉnh.",
-          "HR / ER: nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
-          "Market Research: nêu 2 khu vực hoặc nền tảng bạn đã nghiên cứu, bài học bạn rút ra, và đường dẫn repository (CSV hoặc Markdown kèm các định dạng khác).",
-          "Content Manager: nêu 2 dự án nội dung bạn đã tạo, kèm URL.",
-          "Designer: nêu 1 dự án thiết kế ở bất kỳ định dạng nào.",
-          "Hãy lịch sự, tôn trọng trong mọi email gửi cho chúng tôi.",
-          "Chờ email thông báo kết quả vòng một của chúng tôi.",
-        ],
-      },
-      secondRound: {
-        title: "Vòng hai — gặp Ban điều hành",
-        items: [
-          "Chọn phỏng vấn trực tuyến hoặc trực tiếp.",
-          "Với phỏng vấn trực tiếp, địa điểm là quán cà phê hoặc nhà hàng do công ty chọn.",
-          "Với phỏng vấn trực tuyến, tham gia qua link chúng tôi gửi, bật camera và micro.",
-          "Hãy tôn trọng, lịch sự trong suốt buổi phỏng vấn.",
-          "Chờ email thông báo kết quả cuối cùng của chúng tôi.",
-        ],
-      },
+      title:
+        "Dành cho ứng viên mới",
+      subtitle:
+        "Chọn vị trí bạn muốn. Mọi yêu cầu được tách riêng và lập bản đồ để không điều gì bị thất lạc trong một đoạn văn.",
+      pickLabel:
+        "Vị trí đang tuyển",
+      pickHint:
+        "Chọn một vị trí để xem yêu cầu.",
+      mapTitle:
+        "Bản đồ yêu cầu",
+      mapHint:
+        "Bốn nhánh là bốn điều chúng tôi kiểm tra: CV của bạn, quy định chung, bằng chứng cho vị trí này và các bước tiếp theo.",
+      centerLabel:
+        "Bạn đang ứng tuyển",
+      timelineTitle:
+        "Lộ trình ứng tuyển",
+      cvLabel:
+        "CV cần có",
+      coreLabel:
+        "Mọi ứng viên",
+      roleLabel:
+        "Vị trí này",
+      processLabel:
+        "Điều gì xảy ra tiếp theo",
+      applyCta:
+        "Ứng tuyển vị trí này",
+      cv: [
+        "Một CV dạng PDF, có họ tên đầy đủ và email bạn thực sự đọc.",
+        "Tên vị trí ứng tuyển ở tiêu đề email.",
+        "Liên kết còn hoạt động: kho mã, bản triển khai, hồ sơ năng lực, bài viết.",
+        "Một đoạn ngắn vì sao chọn LoBot, bằng lời của bạn.",
+      ],
+      core: [
+        "Lịch sự trong mọi email và mọi buổi phỏng vấn.",
+        "Mỗi email chỉ ứng tuyển một vị trí.",
+        "Chỉ gửi những gì bạn chứng minh được — chúng tôi mở từng liên kết.",
+      ],
+      steps: [
+        { label: "Vòng 01", title: "Gửi CV", desc: "Gửi CV tới email công ty với tên vị trí ở tiêu đề." },
+        { label: "Xem xét", title: "Vòng một", desc: "Chúng tôi mở từng liên kết và kiểm tra bằng chứng công việc mà vị trí yêu cầu." },
+        { label: "Vòng 02", title: "Ban Điều hành", desc: "Chọn phỏng vấn trực tuyến hoặc trực tiếp; trực tiếp diễn ra tại quán cà phê hoặc nhà hàng do chúng tôi chọn." },
+        { label: "Kết quả", title: "Trả lời cuối", desc: "Chúng tôi gửi kết quả cả hai vòng qua email. Vòng một thường phản hồi trong một tuần." },
+      ],
+      roles: [
+        {
+          dept: "Technology",
+          title: "Software Engineer",
+          items: [
+            "Đường dẫn kho mã có ít nhất một dự án thật.",
+            "Triển khai hơn một nửa số dự án desktop, web hoặc di động thành sản phẩm dùng được.",
+            "Sản phẩm cuối: .exe cho Windows kèm .flatpak cho Linux, một URL web đã triển khai, hoặc .apk cho Android.",
+            "Dự án ngoài ba loại đó cần tài liệu cài đặt, triển khai và sử dụng rõ ràng, có thể lần theo.",
+            "Kho mã API, MCP và các giao thức khác được miễn yêu cầu sản phẩm cuối.",
+          ],
+        },
+        {
+          dept: "Technology",
+          title: "DevOps Engineer",
+          items: [
+            "Cùng quy định kho mã như kỹ thuật: ít nhất một dự án có thể triển khai.",
+            "Cho thấy một pipeline, lần triển khai hoặc sự cố mà chính bạn giữ cho chạy.",
+            "Nêu các nhà cung cấp bạn từng vận hành: Vercel, Supabase, Cloudflare hoặc VPS bất kỳ.",
+            "Ghi lại cách tái lập, vì chúng tôi sẽ thử.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "HR Specialist",
+          items: [
+            "Hai tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
+            "Vai trò của bạn ở mỗi nơi: tuyển dụng, hội nhập hoặc văn hoá.",
+            "Một kết quả đo được, ví dụ thời gian tuyển dụng hoặc tỷ lệ giữ chân năm đầu.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "External Relations Coordinator",
+          items: [
+            "Hai tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
+            "Một sự kiện hoặc quan hệ đối tác bạn tổ chức từ đầu đến cuối.",
+            "Một cuộc đàm phán bạn dẫn dắt và kết quả ra sao.",
+          ],
+        },
+        {
+          dept: "Market Research",
+          title: "Market Research Analyst",
+          items: [
+            "Hai khu vực hoặc nền tảng bạn đã nghiên cứu.",
+            "Điều bạn học được ở mỗi nơi, một đoạn cho mỗi nghiên cứu.",
+            "Một kho mã chứa dữ liệu: CSV hoặc Markdown, kèm định dạng khác bạn đã dùng.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Content Manager",
+          items: [
+            "Hai dự án nội dung bạn đã tạo, kèm URL.",
+            "Chúng chạy trên kênh nào và tạo ra kết quả gì.",
+            "Một mẫu do chính bạn viết, không qua biên tập.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Graphic Designer",
+          items: [
+            "Một dự án thiết kế, ở bất kỳ định dạng nào.",
+            "Brief bạn đã trả lời và ràng buộc định hình nó.",
+            "Tệp hoặc liên kết mở được mà không cần tài khoản.",
+          ],
+        },
+      ],
     },
   },
   footer: {

@@ -100,6 +100,30 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 | Count-up statistics | `Counter` | GitHub community numbers animate on first view |
 | Marquee technology strip | `ui.tsx` → `Marquee` | CSS-driven, pauses on hover |
 
+### The applicants explorer
+
+The policy page used to answer "what do I need to apply?" with two cards of prose — one of them a
+900-character paragraph hiding five separate requirements. It is now an explorer
+(`src/components/policy/ApplicantsExplorer.tsx`):
+
+1. **Seven role cards** — every role LoBot hires for, grouped by department, real `<button>`s with
+   `aria-pressed`. The first role is selected on load, so the panel is never empty.
+2. **A requirements mind map** (`RoleMindMap.tsx`) — the role sits in the centre; four branches carry
+   *CV essentials*, *every applicant*, *this role* and *what happens next*. Each requirement is its own
+   leaf, so nothing hides inside a sentence. The wires are an SVG layer drawn with `strokeDasharray`
+   over a CSS grid of real HTML nodes: the labels stay selectable, translatable and readable by
+   assistive tech, which a canvas would have cost.
+3. **A timeline** of the four stages (send CV → first round → Executive Board → final answer), plus a
+   ready-made `mailto:` for the selected role.
+
+The data lives in `policy.applicants` in all three locale files as structured arrays
+(`cv[]`, `core[]`, `steps[]`, `roles[]`), and `scripts/i18n-policy.test.mjs` fails the build if a
+locale loses a branch or lets a requirement grow back into a paragraph.
+
+Layout: radial on `lg+` with bezier wires, a stacked rail below that breakpoint (wires hidden).
+Motion: GSAP draws the wires and staggers the branches on every selection, and is skipped entirely
+under `prefers-reduced-motion`.
+
 ### Performance & accessibility budget
 
 - **Quality tiers**: the probe picks the renderer (see *Three renderers, one design*), then `detectQuality()` downgrades `webgl` further on a coarse pointer, a viewport under 900 px or ≤ 4 cores. `lite` and `dom` already run the reduced particle counts (420 dust points instead of 2,600, 36 neural nodes instead of 90, and so on).
@@ -109,6 +133,11 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 - **Reduced motion** (`prefers-reduced-motion: reduce`) disables Lenis smoothing, GSAP reveals, parallax, tilt, the preloader and post-processing, freezes the camera drift, and leaves a static, fully readable composition.
 - **No WebGL?** The `dom` tier is a full CSS-3D world (not a gradient placeholder), `webglcontextlost` downgrades to it live, and all content is server-rendered HTML either way. The three.js chunk is never even fetched in `dom` mode.
 - The canvas is `pointer-events-none` and `aria-hidden`; every interaction target is real DOM.
+- **Backgrounds stay quiet.** The hero orb was cut back hard in this pass: the additive glow disc is
+  gone from the WebGL chapter and the CSS rig lost its halo and outer ring, so no large opaque shape
+  sits under the headline.
+- **Split headings keep their spaces.** `SplitText` emits a real space text node between its masked
+  word boxes; before that fix every heading read as one long word.
 
 ---
 
@@ -207,7 +236,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-112 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+116 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
 
 ```
 .github/
@@ -279,6 +308,10 @@ src/
 │   │   ├── ScrollRail.tsx         # fixed chapter index + page progress line
 │   │   └── WorldToggle.tsx        # footer Auto / Full / Static renderer switch + live mode badge
 │   │
+│   ├── policy/                    # POLICY PAGE FEATURE
+│   │   ├── ApplicantsExplorer.tsx  # role cards → mind map + timeline + mailto CTA
+│   │   └── RoleMindMap.tsx         # radial map: HTML nodes, SVG wires, GSAP draw-in
+│   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
 │   │   ├── ProductContent.tsx     # TecnoIndicator: interactive scenario chart, comparison
@@ -308,7 +341,8 @@ src/
 │
 ├── scripts/
 │   ├── world-mode.test.mjs        # pure resolver/probe unit tests
-│   └── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
+│   ├── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
+│   └── i18n-policy.test.mjs       # locale shape guard for the applicants explorer
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
@@ -320,6 +354,7 @@ src/
     ├── github.ts                  # live community stats + fallback snapshot
     └── site.ts                    # company email, social + product URLs
 
+AGENT_PLAN.md                      # the plan this pass was executed from
 next.config.ts                     # image remotePatterns (GitHub avatars)
 eslint.config.mjs                  # flat config + react-three-fiber immutability override
 tsconfig.json                      # strict, @/* path alias
@@ -422,7 +457,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe + boot-path tests (17 assertions, no browser needed)
+npm test            # renderer probe, boot path and locale-shape tests (20, no browser needed)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -433,11 +468,14 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 17/17 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot.
+- `npm test` — 20/20 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, plus the applicants locale-shape guard.
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
 - Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200`; `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
+
+- `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
+  requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
 
 **Runtime notes**
 
