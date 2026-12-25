@@ -124,6 +124,12 @@ const es: Dict = {
     },
   },
   product: {
+    chart: {
+      avg: "Media",
+      min: "Mín",
+      max: "Máx",
+      hint: "Línea más alta = previsión más alta.",
+    },
     back: "Todos los productos",
     tagline: "Pronósticos en tiempo real a 10 años de los precios globales de petróleo, electricidad y agua.",
     intro:
@@ -225,7 +231,7 @@ const es: Dict = {
       ],
     },
     community: {
-      title: "Comunidad open source",
+      title: "La comunidad open‑source de LoBot",
       subtitle: "Estadísticas en vivo de la organización LoBot-LLC en GitHub.",
       developers: "Desarrolladores (est.)",
       developersNote: "desarrolladores + agentes de IA",

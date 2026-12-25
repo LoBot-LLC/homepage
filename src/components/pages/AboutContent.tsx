@@ -97,26 +97,26 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         <Section className="pt-4">
           <div className="glass relative overflow-hidden rounded-[2rem] p-7 sm:p-10">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(45,212,191,0.14),transparent_70%)]" />
-            <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-              <div>
+            <div className="relative flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-xl">
                 <SectionHead index="01" title={a.anthem.title} subtitle={a.anthem.desc} />
-                <div className="mt-6 flex items-end gap-1" aria-hidden="true">
-                  {Array.from({ length: 28 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className="bar-breathe w-1 rounded-full bg-gradient-to-t from-teal-500/40 to-teal-300/90"
-                      style={{ height: `${12 + Math.abs(Math.sin(i * 1.4)) * 34}px`, animationDelay: `${i * 0.08}s` }}
-                    />
-                  ))}
-                </div>
               </div>
-              <AudioPlayer
-                src="/audio/official company anthem.mp3"
-                label={a.anthem.title}
-                fallback={a.error || "Could not load audio"}
-                className="!max-w-none"
-              />
+              <div className="flex items-end gap-1 pb-1" aria-hidden="true">
+                {Array.from({ length: 28 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="bar-breathe w-1 rounded-full bg-gradient-to-t from-teal-500/40 to-teal-300/90"
+                    style={{ height: `${12 + Math.abs(Math.sin(i * 1.4)) * 34}px`, animationDelay: `${i * 0.08}s` }}
+                  />
+                ))}
+              </div>
             </div>
+            <AudioPlayer
+              src="/audio/official company anthem.mp3"
+              label={a.anthem.title}
+              fallback={a.error || "Could not load audio"}
+              className="relative mt-8"
+            />
           </div>
         </Section>
       </Chapter>

@@ -1,109 +1,128 @@
-# Agent plan — pass 4 ("Type & Truth")
+# Agent plan — pass 5 ("Alignment, Air & Truth")
 
 Working plan for the current change set. Every task names its files, its acceptance test and its
 dependencies, so the waves can be handed to parallel workers unchanged.
 
 Branch: `arena/ca74c928-lobot-homepage`
-Methodology: the `awwwards` skill (type system → art direction → motion → QA bar) plus the repo's
-own quality gates. Prior passes (renderer tiers with GPU off, applicants explorer, hero de-cluttering)
-stay in force; nothing here may regress them.
+Base: `4eba95e` (pass 4 — type system + forecast geometry)
+Methodology: the `awwwards` skill (type → art direction → motion → QA bar) applied as a written
+checklist, plus the repo's own gates. Passes 2–4 (renderer tiers with GPU off, applicants explorer,
+hero de-cluttering, type system, chart geometry) stay in force; nothing here may regress them.
 
 ## 0. Brief
 
 | Question | Answer |
 |---|---|
-| Report | (a) the site still "looks AI slop" — specifically its **type**, (b) the TecnoIndicator chart shows the **min** series when **Max** is selected (and vice versa) |
-| Audiences | Enterprise buyers; applicants reading /policy |
-| Constraint carried over | Must keep running three.js, and must stay usable with hardware acceleration off |
-| Non-goal | Re-skinning colour, layout or the 3D world — the previous two passes own that |
+| Report | (a) *"LoBot's open-source community"* is **not properly indented**, (b) the anthem **music bar is too short**, (c) clicking **Min** still shows the **Max** chart |
+| Audiences | Enterprise buyers; applicants reading /policy; partners on /about |
+| Constraint carried over | three.js keeps running with hardware acceleration off; teal/emerald hues; no huge background circle; no glued words |
+| Non-goal | New sections, new colour, new world geometry — this pass only repairs what was reported |
 
 ## 1. Findings before coding
 
-- **Type root cause.** `--font-display` was `"Helvetica Now Display", "Inter Tight", …` and
-  `--font-sans` was the system stack: *no font file was ever loaded*. Every heading was drawn in the
-  visitor's OS Helvetica/Arial, which is why the pages read as an untouched template.
-- **Chart root cause.** `ProductContent.tsx` hard-coded three SVG path strings. In SVG, `y` grows
-  downwards, so the series labelled `max` (`M0 74 … 46`) was drawn **below** `min` (`M0 62 … 30`).
-  The buttons were wired correctly; the geometry was inverted. The markers were also hard-coded to the
-  average line (`cy={68 - i * 3.4}`) regardless of selection.
+Research first (per standing process): the 2026 award-site typography surveys (2,190 sites) and the CSS
+text-decoration references were re-read before touching type; the vertical-alignment/optical-margin
+material is what produced the `hanging-punctuation` decision below.
 
-Research sources: 2026 font-pairing survey of 2,190 award-gallery sites (Inter dominant, Bricolage
-Grotesque the display alternative, ABC Diatype the studio grotesque, Instrument Serif the most-paired
-display serif), Google Fonts / foundry availability checks, and the Fontsource catalogue for
-self-hosting. Awwwards typography category used as the live reference.
+- **Heading root cause (a).** Two separate mechanisms, both now removed:
+  1. `.display-*` carried `text-indent: -0.03em` as a "hanging indent". `text-indent` applies to the
+     **first line only**, so line one was pushed ~1.5 px left of the column while line two was not —
+     a heading with two lines looked individually indented.
+  2. `SplitText` wrapped each word in an `overflow: hidden` mask with padding/margin compensation. The
+     boxes distorted line rhythm and let the hyphenated compound break as *"Open-/source"*.
+  Fix: `hanging-punctuation: first last` (the actual optical-margin feature) + plain
+  `[data-word]` inline-block spans separated by real spaces, animated on `transform`/`opacity` only, and
+  a U+2011 non-breaking hyphen in `about.community.title` for all three locales.
+- **Player root cause (b).** `AudioPlayer` had `mx-auto max-w-2xl` and sat in the right-hand column of a
+  `lg:grid-cols-[0.9fr_1.1fr]` grid, so the seek track was ~40 % of the card. The caller's `!max-w-none`
+  override could not help: the grid column was the real cap. Fix: no width cap in the component, its own
+  full-width row in `AboutContent`, and a shared `.seek` class (8 px track, 18 px thumb).
+- **Chart root cause (c).** The pass-4 geometry is correct — SSR shows `y(max) 9.0 < y(avg) 31.6 <
+  y(min) 49.9`, i.e. max drawn highest. What remained was **semantic**: the buttons were ordered
+  `Avg / Min / Max` while the lines stack `Max / Avg / Min`, no line was labelled with its value, and
+  the inactive lines were still 30 % opaque. A reader maps the middle button to the middle line, so
+  "Min" visibly appeared to select "Max". Fix: buttons stacked like the chart (`SCENARIO_ORDER`), every
+  line named with its ten-year value at its right end, inactive lines down to 18 %, legend strings
+  moved into `product.chart` (en/es/vi) with the reading rule printed under the buttons.
 
 ## 2. Tasks
 
-### T1 — Self-hosted type system — *wave 1*
+### T1 — Headings: optical alignment without indents — *wave 1*
 
-Files: `src/app/fonts.css` (new), `src/app/layout.tsx`, `src/app/globals.css`, `package.json`.
+Files: `src/app/globals.css`, `src/components/fx/motion.tsx`, `src/i18n/{en,es,vi}.ts`.
 
-- Four OFL families via Fontsource, imported as CSS with `unicode-range` subsets:
-  Bricolage Grotesque Variable (display), Geist Variable (text), Geist Mono Variable (labels),
-  Instrument Serif 400 roman + italic (accent).
-- Re-point the tokens: `--font-display`, `--font-sans`, `--font-mono`, `--font-serif`.
-- **Acceptance:** the production CSS bundle contains all four `@font-face` families; `woff2` files are
-  emitted under `_next/static/media`; no request leaves the origin; body text is Geist, headings
-  Bricolage, labels Geist Mono.
+- Drop every `text-indent` from the display classes in favour of `hanging-punctuation: first last`,
+  `text-align: left`, `padding-inline-start: 0`.
+- Replace `.mask-inline*` with `.split-word` (inline-block, no clip, baseline-aligned).
+- Rewrite `SplitText`: `[data-word]` spans + literal space nodes, `gsap.fromTo(autoAlpha/y)`,
+  `stagger 0.028`, `scrollTrigger once`, `accentLast` → `.serif-accent`.
+- `open‑source` with U+2011 in all locales.
+- **Acceptance:** zero `text-indent` declarations in the repo; SSR `/about` shows
+  `</span> <span` between words and no `mask-inline`; `scripts/ui-regressions.test.mjs` green.
 
-### T2 — Typographic detail ("indent them properly") — *wave 1*
+### T2 — Anthem player: a long bar — *wave 2*
 
-Files: `src/app/globals.css`, `src/components/fx/motion.tsx`, `src/components/ui.tsx`,
-`src/components/pages/HomeContent.tsx`.
+Files: `src/components/ui/AudioPlayer.tsx`, `src/components/pages/AboutContent.tsx`,
+`src/app/globals.css`.
 
-- Per-size tracking (`-0.045em` at `display-xl` → `-0.026em` at `display-md`), `font-optical-sizing:
-  auto`, **hanging indent** (`text-indent: -0.03em`) so the first glyph sits flush with the column,
-  `text-wrap: balance` / `pretty`, `hyphens: none`, `overflow-wrap: break-word`.
-- `accentLast` on `SplitText` and `MaskedLine`: the final word of a headline is set in Instrument Serif
-  italic (`PageHero` everywhere, home hero's "leaders"). The mask wrapper is padded so the italic
-  overhang is not clipped by the word reveal.
-- `font-variant-numeric: tabular-nums lining-nums` on `body` so prices, dates and stats align.
-- **Acceptance:** server HTML for `/policy` ends its `h1` with `.serif-accent`; no clipped glyphs in the
-  reveal (mask padding compensates); reduced-motion path unchanged.
+- Remove `max-w-2xl` from the component; `AboutContent` renders the player on its own row
+  (`className="relative mt-8"`) instead of inside the two-column grid.
+- Range input → `className="seek mt-2.5"`; `.seek` styles the track (8 px), the WebKit/Moz thumb
+  (18 px, teal ring, grab cursor) and the focus ring.
+- Keep elapsed / duration / remaining time and the failure alert; add the track title on the bar.
+- **Acceptance:** SSR root classes contain `w-full` and no `max-w`; the seek input is `class="seek
+  mt-2.5"`; no horizontal overflow at 320 px.
 
-### T3 — Chart geometry from data — *wave 2*
+### T3 — Min / Avg / Max: the button names the series it shows — *wave 3*
 
-Files: `src/lib/forecast.ts` (new), `src/components/pages/ProductContent.tsx`,
-`scripts/forecast.test.mjs` (new).
+Files: `src/components/pages/ProductContent.tsx`, `src/i18n/{en,es,vi}.ts`,
+`scripts/ui-regressions.test.mjs`.
 
-- Move the scenario numbers to `src/lib/forecast.ts`; derive points and paths with one shared y-domain
-  where **higher value ⇒ smaller y**. Markers follow the selected series.
-- **Acceptance:** at every horizon `y(max) < y(avg) < y(min)`; paths stay inside the viewBox; the
-  button order and colours are unchanged; `npm test` fails if the geometry is inverted again.
+- Button list keyed by slug and ordered `max, avg, min` (matching `SCENARIO_ORDER`, never indexed).
+- Name every line at its right end with its ten-year value (`Max 86.1`, `Avg 75.9`, `Min 68.6`);
+  inactive lines at 18 % opacity; markers follow `active`.
+- `product.chart = { avg, min, max, hint }` in three locales; hint printed under the buttons.
+- **Acceptance:** SSR order `Max/Avg/Min`, `<text>` tags carry the values, `npm test` guards the
+  ordering, slug keys and translated legend.
 
-### T4 — Documentation — *wave 3*
+### T4 — Documentation + gate — *wave 4*
 
 Files: `README.md`, `AGENT_PLAN.md`.
 
-- README: type-system section (families, axes, why, the details list), forecast-chart section, tech
-  stack row, file tree (`fonts.css`, `lib/forecast.ts`, `scripts/forecast.test.mjs`), test count 26.
-- **Acceptance:** file count in the README matches `find` (119); every new directory listed.
+- README: type-system bullets corrected (no `text-indent`), forecast-chart section extended with the
+  semantic fix, new *anthem player* subsection, file tree (`scripts/ui-regressions.test.mjs`, updated
+  player comment), test count 35, design-system rows (`.split-word`, `.seek`).
+- **Acceptance:** README matches `find` output; every claim in the Quality Checks block re-verified.
 
 ## 3. Verification gate (must pass before commit)
 
 ```bash
-npm test                      # 26 tests: renderer tiers, locale shape, chart geometry
-npm run typecheck             # next typegen + tsc
-npm run lint                  # eslint flat config
-DATABASE_URL=… npm run build  # production build
-DATABASE_URL=… npx next start -p 3100   # smoke: 10 URLs + HTML/CSS assertions
+npm test                       # 35 tests: renderer tiers, locale shape, chart geometry, UI regressions
+npm run typecheck              # next typegen + tsc --noEmit
+npm run lint                   # eslint flat config
+DATABASE_URL=… npm run build   # production build
+DATABASE_URL=… npx next start -p 3100 -H 0.0.0.0   # smoke: 10 URLs + HTML assertions
 ```
 
-HTML/CSS assertions: four font families present in the emitted CSS, `woff2` files emitted, `.serif-accent`
-in page headlines, seven policy role buttons, chart paths that never put max under min.
+HTML assertions: `/about` returns `200` with `class="seek mt-2.5"` and `data-word` spans;
+`/products/tecnoindicator` returns `200` with `<text>…Max 86.1`, `Avg 75.9`, `Min 68.6` and buttons in
+`Max, Avg, Min` order; every locale still renders the community heading.
+
+Nothing is committed until all of the above is green; the branch is pushed to the remote afterwards.
 
 ## 4. Wave / ownership map
 
 | Wave | Tasks | Files | Depends on |
 |---|---|---|---|
-| 1 | T1, T2 | `app/fonts.css`, `app/layout.tsx`, `app/globals.css`, `fx/motion.tsx`, `ui.tsx`, `pages/HomeContent.tsx` | — |
-| 2 | T3 | `lib/forecast.ts`, `pages/ProductContent.tsx`, `scripts/forecast.test.mjs` | — |
-| 3 | T4 | `README.md`, `AGENT_PLAN.md` | T1–T3 |
+| 1 | T1 | `app/globals.css`, `fx/motion.tsx`, `i18n/*` | — |
+| 2 | T2 | `ui/AudioPlayer.tsx`, `pages/AboutContent.tsx` | T1 (`.seek` lives in `globals.css`) |
+| 3 | T3 | `pages/ProductContent.tsx`, `i18n/*`, `scripts/ui-regressions.test.mjs` | — |
+| 4 | T4 | `README.md`, `AGENT_PLAN.md` | T1–T3 |
 | Gate | — | — | all |
 
-Waves 1 and 2 are disjoint (`globals.css` belongs to wave 1 only; the chart touches no CSS), so they
-can run concurrently. Two workers is enough; the CSS file must never be edited by both.
+Waves 1 and 3 touch different files and can run concurrently; `globals.css` and the locale files are
+single-owner, so at most **2 workers** run in parallel and at most **4** in total for the pass.
 
 > Environment note: this sandbox exposes no subagent tool and no `skill` tool. The plan is executed
 > directly, and the `awwwards` skill is applied as a written methodology (`SKILL.md` fetched from the
-> skills repo) rather than as a tool invocation.
+> skills repository) rather than as a tool invocation.

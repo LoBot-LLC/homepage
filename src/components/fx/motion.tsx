@@ -71,14 +71,19 @@ export function Reveal({
 }
 
 /* ------------------------------------------------------------------ *
- *  SplitText — masked word reveal for display headings.
+ *  SplitText — a display heading with a per-word rise.
+ *
+ *  Words are plain inline-block spans separated by real spaces, animated with a
+ *  short translate and opacity only. No overflow masks, no line-height tricks:
+ *  every word keeps the position the browser gave it, so a heading can never
+ *  look mis-indented or re-ordered — not at rest, not mid-animation.
  * ------------------------------------------------------------------ */
 export function SplitText({
   text,
   className = "",
   as: Tag = "h2",
   delay = 0,
-  stagger = 0.032,
+  stagger = 0.028,
   trigger = true,
   accentLast = false,
 }: {
@@ -104,44 +109,35 @@ export function SplitText({
       mm.add(MOTION_OK, () => {
         gsap.fromTo(
           targets,
-          { yPercent: 118, rotate: 2.5 },
+          { autoAlpha: 0, y: 22 },
           {
-            yPercent: 0,
-            rotate: 0,
-            duration: 0.82,
-            ease: "power4.out",
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.62,
+            ease: "power3.out",
             stagger,
             delay,
             ...(trigger
-              ? { scrollTrigger: { trigger: el, start: "top 88%", once: true } }
+              ? { scrollTrigger: { trigger: el, start: "top 90%", once: true } }
               : {}),
           },
         );
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    { scope: ref, dependencies: [text] },
   );
 
   return (
-    <Tag ref={ref} className={className} aria-label={text}>
-      {/* The word boxes are inline-blocks, so the space has to be a real text
-          node between them — otherwise every heading reads as one long word. */}
-      <span aria-hidden="true">
-        {words.map((word, i) => {
-          const accent = accentLast && i === words.length - 1;
-          return (
-            <Fragment key={`${word}-${i}`}>
-              <span className={accent ? "mask-inline mask-inline--accent" : "mask-inline"}>
-                <span data-word="true" className={accent ? "serif-accent" : undefined}>
-                  {word}
-                </span>
-              </span>
-              {i < words.length - 1 ? " " : null}
-            </Fragment>
-          );
-        })}
-      </span>
+    <Tag ref={ref} className={className}>
+      {words.map((word, i) => (
+        <Fragment key={`${word}-${i}`}>
+          <span data-word="true" className={accentLast && i === words.length - 1 ? "split-word serif-accent" : "split-word"}>
+            {word}
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
     </Tag>
   );
 }

@@ -192,8 +192,9 @@ html:not(.dark) .vignette {
   font-optical-sizing: auto;
   text-wrap: balance;
   hyphens: none;
-  /* optical alignment: pull the first glyph flush with the column edge */
-  text-indent: -0.028em;
+  /* Optical margin alignment, done properly: punctuation hangs into the margin
+     instead of shifting the whole first line with `text-indent`. */
+  hanging-punctuation: first last;
 }
 
 .display-xl {
@@ -206,7 +207,7 @@ html:not(.dark) .vignette {
   text-wrap: balance;
   hyphens: none;
   overflow-wrap: break-word;
-  text-indent: -0.03em;
+  hanging-punctuation: first last;
 }
 
 .display-lg {
@@ -219,7 +220,11 @@ html:not(.dark) .vignette {
   text-wrap: balance;
   hyphens: none;
   overflow-wrap: break-word;
-  text-indent: -0.026em;
+  /* Optical alignment: let punctuation hang in the margin instead of shifting
+     the first line with `text-indent`. */
+  hanging-punctuation: first last;
+  text-align: left;
+  padding-inline-start: 0;
 }
 
 .display-md {
@@ -231,7 +236,7 @@ html:not(.dark) .vignette {
   font-optical-sizing: auto;
   text-wrap: balance;
   hyphens: none;
-  text-indent: -0.02em;
+  hanging-punctuation: first last;
 }
 
 /* One italic serif word inside an otherwise grotesque headline: the cheapest
@@ -356,6 +361,41 @@ html:not(.dark) .glass {
 }
 .tilt:hover .sheen {
   opacity: 1;
+}
+
+/* Range input used by the anthem player: a long, calm track with a real thumb. */
+.seek {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+.seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  border: 3px solid #2dd4bf;
+  box-shadow: 0 2px 12px rgb(45 212 191 / 0.55);
+  cursor: grab;
+}
+.seek::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+.seek::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  border: 3px solid #2dd4bf;
+  box-shadow: 0 2px 12px rgb(45 212 191 / 0.55);
+}
+.seek:focus-visible {
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 0.35);
 }
 
 /* ------------------------------------------------------------------ *
@@ -589,25 +629,14 @@ html.has-cursor .cursor-layer {
   }
 }
 
-/* Inline word mask used by split headings */
-.mask-inline {
+/* One word of a split heading. Inline-block so the transform applies, in flow
+   so the browser's line breaking is never disturbed. */
+.split-word {
   display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.09em;
-  margin-bottom: -0.09em;
-}
-.mask-inline > span {
-  display: inline-block;
-  will-change: transform;
-}
-/* The italic serif overhangs its box: give the mask room so the accent is not
-   clipped by the reveal, then pull the slack back out of the layout. */
-.mask-inline--accent {
-  padding-right: 0.07em;
-  margin-right: -0.07em;
-  padding-bottom: 0.17em;
-  margin-bottom: -0.17em;
+  margin: 0;
+  padding: 0 0.02em 0 0;
+  vertical-align: baseline;
+  will-change: transform, opacity;
 }
 
 /* ------------------------------------------------------------------ *

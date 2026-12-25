@@ -124,8 +124,10 @@ The details that do the work:
 
 - **Optical sizing + per-size tracking**: `font-optical-sizing: auto`, with `-0.045em` at `display-xl`
   down to `-0.026em` at `display-md` (the bigger the type, the tighter the tracking).
-- **Hanging indent**: display classes carry a small negative `text-indent` so the first glyph sits
-  flush with the column edge instead of optically indenting itself.
+- **Optical alignment, not a fake indent**: display classes use `hanging-punctuation: first last` and an
+  explicit `padding-inline-start: 0`, so quote marks and asterisks may hang into the margin while the
+  first glyph stays flush with the column. `text-indent` is gone from the codebase — it only ever moved
+  the *first* line, which made headings such as *"LoBot's open‑source community"* look mis-set.
 - **One serif accent word**: `SplitText` / `MaskedLine` take `accentLast`, which sets the final word in
   Instrument Serif italic (`PageHero` uses it everywhere, so "A clear policy for every employee at
   *LoBot*" ends on the serif; the home hero accents *leaders*). The mask around the accent is padded so
@@ -142,6 +144,18 @@ the SVG from them. This replaced hand-written path strings that had the min and 
 way round: SVG `y` grows downwards, so the "max" line was drawn under the "min" line and the Min / Max
 buttons looked swapped. A higher forecast is now always a higher line, the markers follow whichever
 scenario is selected, and `scripts/forecast.test.mjs` fails if the geometry is ever inverted again.
+
+The second half of that bug was semantic, not geometric, and is what made it come back:
+
+- **Buttons are keyed by slug**, never by the position of an item in an array, and they are stacked in
+  the same order as the lines (`Max`, `Avg`, `Min` — `SCENARIO_ORDER`). The top button therefore always
+  highlights the top line, so "Min" can no longer read as "Max".
+- **Every line is named at its right end together with its ten-year value** (`Max 86.1`, `Avg 75.9`,
+  `Min 68.6`), and the legend under the buttons repeats the reading rule (higher line = higher
+  forecast), translated through `product.chart` in all three locales.
+- Inactive lines drop to 18 % opacity, so the selected series is unmistakable at a glance.
+
+`scripts/ui-regressions.test.mjs` asserts the button order, the slug keys and the value tags.
 
 ### The applicants explorer
 
@@ -167,6 +181,16 @@ Layout: radial on `lg+` with bezier wires, a stacked rail below that breakpoint 
 Motion: GSAP draws the wires and staggers the branches on every selection, and is skipped entirely
 under `prefers-reduced-motion`.
 
+### The anthem player
+
+The About page opens on LoBot's anthem. The player is a single long bar that spans the card instead of
+a boxed-in strip: the component itself carries no width cap, `AboutContent` gives it its own full-width
+row under the chapter head (it used to sit in the narrow column of a `0.9fr / 1.1fr` grid, which is why
+the seek track looked stubby), and the range input uses the shared `.seek` class — an 8 px track with an
+18 px teal thumb, a grab cursor and a focus ring — instead of the default 6 px browser slider. Time
+elapsed, remaining time and the track title sit on the bar, and playback errors fall back to a
+translated alert.
+
 ### Performance & accessibility budget
 
 - **Quality tiers**: the probe picks the renderer (see *Three renderers, one design*), then `detectQuality()` downgrades `webgl` further on a coarse pointer, a viewport under 900 px or ≤ 4 cores. `lite` and `dom` already run the reduced particle counts (420 dust points instead of 2,600, 36 neural nodes instead of 90, and so on).
@@ -179,8 +203,11 @@ under `prefers-reduced-motion`.
 - **Backgrounds stay quiet.** The hero orb was cut back hard in this pass: the additive glow disc is
   gone from the WebGL chapter and the CSS rig lost its halo and outer ring, so no large opaque shape
   sits under the headline.
-- **Split headings keep their spaces.** `SplitText` emits a real space text node between its masked
-  word boxes; before that fix every heading read as one long word.
+- **Split headings keep their spaces.** `SplitText` renders plain `[data-word]` inline-block spans
+  separated by real space text nodes and animates only `transform` / `opacity`. The earlier per-word
+  `overflow: hidden` masks were removed: they distorted line rhythm, forced hyphenated compounds to
+  break, and required padding hacks. `scripts/ui-regressions.test.mjs` now fails if the masks, the
+  `text-indent` or a glued-together word list ever come back.
 
 ---
 
@@ -373,7 +400,7 @@ src/
 │   ├── Glyphs.tsx                 # 30 hand-drawn stroke icons (replaces emoji)
 │   ├── Icons.tsx                  # brand marks + platform icons + small line icons
 │   ├── CopyEmail.tsx              # clipboard chip / copy button with tooltips
-│   └── ui/AudioPlayer.tsx         # anthem player (seek, time, errors)
+│   └── ui/AudioPlayer.tsx         # full-width anthem player (.seek track, time, remaining, errors)
 │
 ├── db/
 │   ├── index.ts                   # lazy pg pool + drizzle client
@@ -388,7 +415,8 @@ src/
 │   ├── world-mode.test.mjs        # pure resolver/probe unit tests
 │   ├── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
 │   ├── i18n-policy.test.mjs       # locale shape guard for the applicants explorer
-│   └── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
+│   ├── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
+│   └── ui-regressions.test.mjs    # heading split, player width and scenario-button wiring guards
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
@@ -504,7 +532,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape and chart geometry (26, no browser needed)
+npm test            # renderer probe, boot path, locale shape, chart geometry + UI regressions (35, no browser needed)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -515,7 +543,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 26/26 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, and the forecast-chart orientation guard.
+- `npm test` — 35/35 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and nine source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend).
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
@@ -551,8 +579,8 @@ The server renders English; the selected language is restored from `localStorage
 ## 🎨 Design System
 
 - **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live.
-- **Type** — system display stack with tight negative tracking for headlines (`display-xl/lg/md`), monospace micro-labels for HUD copy, and generous measure for body text.
-- **Surfaces** — `.glass` (blur + hairline + inset highlight), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.mask` for line reveals.
+- **Type** — Bricolage Grotesque display with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`.
+- **Surfaces** — `.glass` (blur + hairline + inset highlight), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
 - **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world.
 - **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 30-glyph stroke set drawn on a 24px grid.
 

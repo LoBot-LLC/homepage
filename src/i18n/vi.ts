@@ -124,6 +124,12 @@ const vi: Dict = {
     },
   },
   product: {
+    chart: {
+      avg: "TB",
+      min: "Thấp",
+      max: "Cao",
+      hint: "Đường càng cao, dự báo càng cao.",
+    },
     back: "Sản phẩm",
     tagline: "Dự báo thời gian thực 10 năm cho giá dầu, điện & nước toàn cầu.",
     intro:
@@ -225,7 +231,7 @@ const vi: Dict = {
       ],
     },
     community: {
-      title: "Cộng đồng mã nguồn mở",
+      title: "Cộng đồng mã nguồn mở của LoBot",
       subtitle: "Số liệu trực tiếp từ tổ chức LoBot-LLC trên GitHub.",
       developers: "Nhà phát triển (ước tính)",
       developersNote: "developer + AI agents",

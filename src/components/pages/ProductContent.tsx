@@ -7,26 +7,34 @@ import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
-import { SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
+import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
 
 const FEATURE_GLYPHS = ["target", "columns", "globe", "sliders", "globe", "brain", "arrowUpRight", "unlock"];
 const AUDIENCE_GLYPHS = ["truck", "box", "briefcase", "factory", "chart", "rocket"];
 
 const CHART = buildChart();
 
-function ScenarioChart({ labels }: { labels: { avg: string; min: string; max: string } }) {
+function ScenarioChart({
+  labels,
+  hint,
+}: {
+  labels: { avg: string; min: string; max: string };
+  hint: string;
+}) {
   const [active, setActive] = useState<Scenario>("avg");
+  // Button order mirrors the chart stack (highest forecast on top) so the
+  // top button always means the top line — Min can never read as Max.
   const scenarios: { key: Scenario; label: string }[] = [
+    { key: "max", label: labels.max },
     { key: "avg", label: labels.avg },
     { key: "min", label: labels.min },
-    { key: "max", label: labels.max },
   ];
 
   return (
     <div className="relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
       <div className="relative flex items-center justify-between">
-        <p className="font-mono text-[10px] tracking-[0.2em] text-teal-200/80 uppercase">1Y — 10Y horizon</p>
+        <p className="font-mono text-[10px] tracking-[0.2em] text-teal-200/80 uppercase">1Y — 10Y horizon · USD</p>
         <span className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">
           <span className="h-1.5 w-1.5 rounded-full bg-teal-400" /> live
         </span>
@@ -43,9 +51,9 @@ function ScenarioChart({ labels }: { labels: { avg: string; min: string; max: st
               d={CHART.paths[key]}
               fill="none"
               stroke={SCENARIO_COLORS[key]}
-              strokeWidth={active === key ? 2.6 : 1.2}
+              strokeWidth={active === key ? 2.6 : 1}
               strokeLinecap="round"
-              opacity={active === key ? 1 : 0.3}
+              opacity={active === key ? 1 : 0.18}
               style={{ transition: "opacity 400ms ease, stroke-width 400ms ease" }}
             />
           ))}
@@ -53,6 +61,29 @@ function ScenarioChart({ labels }: { labels: { avg: string; min: string; max: st
           {CHART.points[active].map((point) => (
             <circle key={point.x} cx={point.x} cy={point.y} r="2" fill={SCENARIO_COLORS[active]} />
           ))}
+          {/* Name every line at its right end with its 10-year value, so the
+              top line is provably the highest forecast and Min can never read
+              as Max. */}
+          {(Object.keys(SCENARIOS) as Scenario[]).map((key) => {
+            const points = CHART.points[key];
+            const end = points[points.length - 1];
+            const value = SCENARIOS[key][SCENARIOS[key].length - 1];
+            return (
+              <text
+                key={`tag-${key}`}
+                x={CHART_W - 1}
+                y={Math.max(9, end.y - 4)}
+                textAnchor="end"
+                fontSize="7"
+                letterSpacing="0.9"
+                fill={SCENARIO_COLORS[key]}
+                opacity={active === key ? 1 : 0.55}
+                style={{ fontFamily: "var(--font-mono)", textTransform: "uppercase" }}
+              >
+                {labels[key]} {value.toFixed(1)}
+              </text>
+            );
+          })}
         </svg>
       </div>
 
@@ -73,6 +104,7 @@ function ScenarioChart({ labels }: { labels: { avg: string; min: string; max: st
           </button>
         ))}
       </div>
+      <p className="relative mt-2 font-mono text-[9px] tracking-[0.12em] text-white/35 uppercase">{hint}</p>
     </div>
   );
 }
@@ -117,7 +149,7 @@ export function ProductContent() {
               <ActionButtons />
             </div>
           </div>
-          <ScenarioChart labels={{ avg: "Avg", min: "Min", max: "Max" }} />
+          <ScenarioChart labels={p.chart} hint={p.chart.hint} />
         </div>
       </PageHero>
 

@@ -163,6 +163,12 @@ const en = {
     },
   },
   product: {
+    chart: {
+      avg: "Avg",
+      min: "Min",
+      max: "Max",
+      hint: "Higher line = higher forecast.",
+    },
     back: "All products",
     tagline: "Real-time 10-year forecasts for global oil, electricity & water prices.",
     intro:
@@ -267,7 +273,7 @@ const en = {
       ],
     },
     community: {
-      title: "LoBot's Open-source community",
+      title: "LoBot's open‑source community",
       subtitle: "Live statistics from the LoBot-LLC GitHub organization.",
       developers: "Developers (est.)",
       developersNote: "developers + AI agents",
