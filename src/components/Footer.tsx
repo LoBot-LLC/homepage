@@ -25,7 +25,7 @@ export function Footer() {
     "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-700 shadow-xs transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-brand-400/40 dark:hover:text-white";
 
   return (
-    <footer className="border-t border-slate-200/80 bg-slate-50/70 dark:border-white/10 dark:bg-[#04060a]">
+    <footer className="border-t border-slate-200/80 bg-slate-50/72 backdrop-blur-md dark:border-white/10 dark:bg-[#04060a]/78">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-md">

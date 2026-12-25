@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useApp } from "../Providers";
 import { GithubIcon } from "../Icons";
 import { PageHero, Section, SectionHeader } from "../ui";
+import { Tilt3DCard } from "../motion/Tilt3DCard";
 import AudioPlayer from "../ui/AudioPlayer";
 import type { CommunityStats } from "@/lib/github";
 import { GITHUB_ORG } from "@/lib/site";
@@ -15,6 +16,9 @@ const STACK = [
   { name: "JavaScript", color: "#f7df1e" },
   { name: "Next.js", color: "#888888" },
   { name: "React", color: "#61dafb" },
+  { name: "Three.js", color: "#14b8a6" },
+  { name: "GSAP", color: "#88ce02" },
+  { name: "WebGL / GLSL", color: "#38bdf8" },
   { name: "Node.js", color: "#5fa04e" },
   { name: "Tailwind CSS", color: "#38bdf8" },
   { name: "PostCSS", color: "#dd3a0a" },
@@ -76,10 +80,10 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
   return (
     <>
-      <PageHero eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle} />
+      <PageHero eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle} sceneVariant="about" />
 
       <Section id="anthem">
-        <div className="mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-brand-50/60 via-white to-teal-50/40 p-8 shadow-sm sm:p-10 dark:border-white/10 dark:from-[#08161c] dark:via-white/[0.03] dark:to-[#061116]">
+        <div data-gsap="scale-in" className="mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-brand-50/60 via-white to-teal-50/40 p-8 shadow-sm sm:p-10 dark:border-white/10 dark:from-[#08161c] dark:via-white/[0.03] dark:to-[#061116]">
           <SectionHeader title={a.anthem.title} subtitle={a.anthem.desc} />
           <div className="mt-8">
             <AudioPlayer
@@ -94,15 +98,17 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="mission" className="pt-4">
         <SectionHeader title={a.mission.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-gsap="stagger">
           {a.mission.items.map((m, i) => (
-            <div key={m.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {missionIcons[i]}
+            <Tilt3DCard key={m.title} className="rounded-3xl">
+              <div className="card card-hover h-full">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
+                  {missionIcons[i]}
+                </div>
+                <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">{m.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{m.desc}</p>
               </div>
-              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">{m.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{m.desc}</p>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
@@ -136,7 +142,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="milestones">
         <SectionHeader title={a.milestones.title} />
-        <ol className="relative mx-auto mt-12 max-w-3xl border-l-2 border-brand-200 pl-8 dark:border-brand-500/30">
+        <ol className="relative mx-auto mt-12 max-w-3xl border-l-2 border-brand-200 pl-8 dark:border-brand-500/30" data-gsap="stagger">
           {a.milestones.items.map((m, i) => (
             <li key={m.title} className="relative mb-8 last:mb-0">
               <span className={`absolute top-6 -left-[41px] h-5 w-5 rounded-full border-4 border-white dark:border-[#05070d] ${i === a.milestones.items.length - 1 ? "animate-pulse bg-teal-400" : "bg-brand-500"}`} />
@@ -152,13 +158,15 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="community" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={c.title} subtitle={c.subtitle} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-gsap="stagger">
           {statCards.map((s) => (
-            <div key={s.label} className="card card-hover text-center">
-              <p className="text-gradient text-4xl font-extrabold">{s.value}</p>
-              <p className="mt-2 font-bold text-slate-900 dark:text-white">{s.label}</p>
-              {s.note && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{s.note}</p>}
-            </div>
+            <Tilt3DCard key={s.label} className="rounded-3xl">
+              <div className="card card-hover h-full text-center">
+                <p className="text-gradient text-4xl font-extrabold">{s.value}</p>
+                <p className="mt-2 font-bold text-slate-900 dark:text-white">{s.label}</p>
+                {s.note && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{s.note}</p>}
+              </div>
+            </Tilt3DCard>
           ))}
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-6">
@@ -214,15 +222,17 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="culture">
         <SectionHeader title={a.culture.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-gsap="stagger">
           {a.culture.items.map((cu, i) => (
-            <div key={cu.title} className={`card card-hover ${i === 6 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {cultureIcons[i]}
+            <Tilt3DCard key={cu.title} className={`rounded-3xl ${i === 6 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
+              <div className="card card-hover h-full">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
+                  {cultureIcons[i]}
+                </div>
+                <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{cu.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{cu.desc}</p>
               </div>
-              <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{cu.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{cu.desc}</p>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>

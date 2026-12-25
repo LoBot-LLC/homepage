@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
 import { PageHero, Section } from "../ui";
+import { Tilt3DCard } from "../motion/Tilt3DCard";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
 
@@ -99,16 +100,17 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
   const { t, lang } = useApp();
   return (
     <>
-      <PageHero eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle} />
+      <PageHero eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle} sceneVariant="blog" />
       <Section>
         {posts.length === 0 ? (
           <p className="text-center text-slate-500">{t.blog.empty}</p>
         ) : (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3" data-gsap="stagger">
             {posts.map((p) => {
               const tr = p.translations[lang] ?? p.translations.en;
               return (
-                <Link key={p.slug} href={`/blog/${p.slug}`} data-testid="blog-card" className="card card-hover group flex flex-col overflow-hidden p-0">
+                <Tilt3DCard key={p.slug} intensity={5} className="rounded-3xl">
+                  <Link href={`/blog/${p.slug}`} data-testid="blog-card" className="card card-hover group flex h-full flex-col overflow-hidden p-0">
                   <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800">
                     {p.coverImage ? (
                       <Image
@@ -139,7 +141,8 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                       {t.blog.readMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
                   </div>
-                </Link>
+                  </Link>
+                </Tilt3DCard>
               );
             })}
           </div>
@@ -161,7 +164,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       <Link href="/blog" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-4 py-1.5 text-sm font-medium text-brand-600 shadow-xs transition hover:border-brand-300 dark:border-white/10 dark:bg-white/5 dark:text-brand-300">
         <ArrowLeft className="h-4 w-4" /> {t.blog.back}
       </Link>
-      <div className="relative mt-8 flex h-60 items-center justify-center overflow-hidden rounded-[2rem] border border-slate-200/70 bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800 shadow-lg dark:border-white/10">
+      <div data-gsap="scale-in" className="relative mt-8 flex h-60 items-center justify-center overflow-hidden rounded-[2rem] border border-slate-200/70 bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800 shadow-lg dark:border-white/10">
         {post.coverImage ? (
           <Image
             src={post.coverImage}

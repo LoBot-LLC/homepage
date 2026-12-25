@@ -5,6 +5,7 @@ import { useApp } from "../Providers";
 import { MailIcon } from "../Icons";
 import { CopyButton } from "../CopyEmail";
 import { NumberBadge, PageHero, Section, SectionHeader } from "../ui";
+import { Tilt3DCard } from "../motion/Tilt3DCard";
 import { COMPANY_EMAIL } from "@/lib/site";
 
 const believeIcons = ["🤝", "🎯", "🌐", "🧭", "⚖️", "🤖"];
@@ -49,7 +50,8 @@ function RoleCard({ role, t }: RoleCardProps) {
     "rounded-xl border border-slate-200 text-slate-700 bg-white/70 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-brand-400/40 dark:hover:text-brand-300";
 
   return (
-    <div key={role.title} className="card card-hover flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <Tilt3DCard intensity={5} className="rounded-3xl">
+      <div key={role.title} className="card card-hover flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
           {t.type}
@@ -92,7 +94,8 @@ function RoleCard({ role, t }: RoleCardProps) {
       <a href={mailto(buildSubject())} className="btn-secondary shrink-0 px-6">
         {t.apply}
       </a>
-    </div>
+      </div>
+    </Tilt3DCard>
   );
 }
 
@@ -102,7 +105,7 @@ export function CareersContent() {
 
   return (
     <>
-      <PageHero eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
+      <PageHero eyebrow={c.eyebrow} title={c.title} subtitle={c.message} sceneVariant="careers">
         <div className="mt-8 flex justify-center">
           <a href="#apply" className="btn-primary px-6 py-3.5">{c.cta.title}</a>
         </div>
@@ -110,30 +113,34 @@ export function CareersContent() {
 
       <Section id="believe">
         <SectionHeader title={c.believe.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-gsap="stagger">
           {c.believe.items.map((b, i) => (
-            <div key={b.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {believeIcons[i]}
+            <Tilt3DCard key={b.title} className="rounded-3xl">
+              <div className="card card-hover h-full">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
+                  {believeIcons[i]}
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{b.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{b.desc}</p>
               </div>
-              <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{b.desc}</p>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
 
       <Section id="operate" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={c.operate.title} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5" data-gsap="stagger">
           {c.operate.items.map((o, i) => (
-            <div key={o.title} className="card card-hover text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {operateIcons[i]}
+            <Tilt3DCard key={o.title} className="rounded-3xl">
+              <div className="card card-hover h-full text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
+                  {operateIcons[i]}
+                </div>
+                <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{o.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{o.desc}</p>
               </div>
-              <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{o.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{o.desc}</p>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
@@ -166,19 +173,21 @@ export function CareersContent() {
 
       <Section id="hiring" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={c.hiring.title} />
-        <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
+        <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2" data-gsap="stagger">
           {c.hiring.steps.map((s, i) => (
-            <div key={s.title} className="card card-hover">
-              <NumberBadge n={i + 1} />
-              <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{s.desc}</p>
-            </div>
+            <Tilt3DCard key={s.title} className="rounded-3xl">
+              <div className="card card-hover h-full">
+                <NumberBadge n={i + 1} />
+                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{s.desc}</p>
+              </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
 
       <Section id="apply">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
+        <div data-gsap="scale-in" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
           <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
           <h2 className="relative text-4xl font-extrabold tracking-tight text-white">{c.cta.title}</h2>
           <p className="relative mx-auto mt-4 max-w-2xl text-lg text-brand-50">{c.cta.subtitle}</p>

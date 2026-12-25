@@ -5,6 +5,8 @@ import { useApp } from "../Providers";
 import { ArrowRight, LoBotMark, TecnoLogo } from "../Icons";
 import { EmailCopyChip } from "../CopyEmail";
 import { NumberBadge, Section, SectionHeader } from "../ui";
+import { HeroOrbScene } from "../three/HeroOrbScene";
+import { Tilt3DCard } from "../motion/Tilt3DCard";
 
 const problemIcons = ["📉", "🔒", "🗂️", "🐢"];
 const solutionIcons = ["🔭", "🧠", "🎯", "🌍"];
@@ -73,7 +75,7 @@ export function HomeContent() {
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1.15fr] lg:gap-10 lg:px-8 lg:pt-16 lg:pb-20">
           {/* LEFT COLUMN */}
-          <div className="animate-fade-up">
+          <div className="animate-fade-up relative z-10">
             <span className="eyebrow">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
               {h.hero.badge}
@@ -113,8 +115,12 @@ export function HomeContent() {
             </dl>
           </div>
 
-          {/* RIGHT COLUMN — CENTERPIECE INTERFACE SHOWCASE */}
+          {/* RIGHT COLUMN — 3D FLUID ENERGY ORB + CENTERPIECE INTERFACE SHOWCASE */}
           <div className="relative mx-auto w-full max-w-[540px] py-4 sm:py-6">
+            {/* Live Three.js 3D AI & Energy Globe orbital scene */}
+            <div className="pointer-events-none absolute -inset-12 z-0 opacity-90 sm:-inset-16">
+              <HeroOrbScene variant="home" className="h-full w-full" />
+            </div>
             {/* Subtle curved connector + glowing node */}
             <svg
               viewBox="0 0 540 420"
@@ -358,26 +364,28 @@ export function HomeContent() {
           title={h.problem.title}
           subtitle={h.problem.subtitle}
         />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-gsap="stagger">
           {h.problem.items.map((it, i) => (
-            <div key={it.title} className="card card-hover relative flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-2xl dark:bg-rose-500/10">
-                    {problemIcons[i]}
+            <Tilt3DCard key={it.title} className="rounded-3xl">
+              <div className="card card-hover relative flex h-full flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-2xl dark:bg-rose-500/10">
+                      {problemIcons[i]}
+                    </div>
+                    <span className="font-mono text-xs font-bold text-slate-300 dark:text-white/20">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-300 dark:text-white/20">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                    {it.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {it.desc}
+                  </p>
                 </div>
-                <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                  {it.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {it.desc}
-                </p>
               </div>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
@@ -389,21 +397,23 @@ export function HomeContent() {
           title={h.solution.title}
           subtitle={h.solution.subtitle}
         />
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
+        <div className="mt-14 grid gap-6 md:grid-cols-2" data-gsap="stagger">
           {h.solution.items.map((it, i) => (
-            <div key={it.title} className="card card-hover flex gap-5 p-7">
-              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {solutionIcons[i]}
+            <Tilt3DCard key={it.title} className="rounded-3xl">
+              <div className="card card-hover flex h-full gap-5 p-7">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
+                  {solutionIcons[i]}
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    {it.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {it.desc}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {it.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {it.desc}
-                </p>
-              </div>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
@@ -415,14 +425,14 @@ export function HomeContent() {
           title={h.ecosystem.title}
           subtitle={h.ecosystem.subtitle}
         />
-        <div className="mx-auto mt-14 max-w-5xl space-y-6">
+        <div className="mx-auto mt-14 max-w-5xl space-y-6" data-gsap="scale-in">
           {h.ecosystem.products.map((p) => (
-            <Link
-              key={p.name}
-              href="/products/tecnoindicator"
-              data-testid="ecosystem-tecnoindicator"
-              className="card card-hover group grid gap-8 overflow-hidden ring-1 ring-teal-400/35 sm:p-9 lg:grid-cols-[1.35fr_1fr] lg:items-center"
-            >
+            <Tilt3DCard key={p.name} intensity={4} className="rounded-3xl">
+              <Link
+                href="/products/tecnoindicator"
+                data-testid="ecosystem-tecnoindicator"
+                className="card card-hover group relative grid gap-8 overflow-hidden ring-1 ring-teal-400/35 sm:p-9 lg:grid-cols-[1.35fr_1fr] lg:items-center"
+              >
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-3.5">
                   <TecnoLogo className="h-14 w-14 shrink-0 drop-shadow-[0_0_18px_rgba(45,212,191,0.35)]" />
@@ -478,6 +488,7 @@ export function HomeContent() {
                 </div>
               </div>
             </Link>
+            </Tilt3DCard>
           ))}
         </div>
       </Section>
@@ -489,22 +500,24 @@ export function HomeContent() {
           title={h.ai.title}
           subtitle={h.ai.subtitle}
         />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-gsap="stagger">
           {h.ai.features.map((f, i) => (
-            <div key={f.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl dark:bg-teal-400/10">
-                {aiIcons[i]}
+            <Tilt3DCard key={f.title} className="rounded-3xl">
+              <div className="card card-hover h-full">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl dark:bg-teal-400/10">
+                  {aiIcons[i]}
+                </div>
+                <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                  {f.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {f.desc}
+                </p>
               </div>
-              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                {f.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {f.desc}
-              </p>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
-        <div className="mt-12 rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#0a2a30] p-8 text-white shadow-xl sm:p-10 dark:border-white/10">
+        <div data-gsap="scale-in" className="mt-12 rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#0a2a30] p-8 text-white shadow-xl sm:p-10 dark:border-white/10">
           <h3 className="text-center text-xs font-bold tracking-widest text-brand-200 uppercase">
             {h.ai.flowTitle}
           </h3>
@@ -552,7 +565,7 @@ export function HomeContent() {
 
       {/* CTA */}
       <Section id="contact" className="pt-0">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
+        <div data-gsap="scale-in" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
           <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-teal-300/15 blur-2xl" />
           <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-4xl">

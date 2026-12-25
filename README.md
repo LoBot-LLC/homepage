@@ -164,6 +164,8 @@ The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflec
 |----------|------------|
 | Framework | Next.js 16.4.5 (App Router, Turbopack) — homepage; Next.js ^16.4.6 — TecnoIndicator |
 | UI Library | React 19.2.6 (react-dom 19.2.6) — homepage and TecnoIndicator |
+| 3D & Fluid Motion | Three.js `^0.188.0` (`@types/three ^0.188.0`), custom GLSL fBM & Fresnel displacement shaders, WebGL — homepage |
+| Animation & Scroll | GSAP `^3.15.1` (`ScrollTrigger`, ticker-synced rendering, 3D perspective tilt cards) — homepage |
 | Language | TypeScript ^5.9.3, JavaScript — homepage, TecnoIndicator, and org tooling |
 | Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 — homepage |
 | Styling | Tailwind CSS 4.1.17, `@tailwindcss/postcss` 4.1.17, PostCSS 8.5.8 — homepage and TecnoIndicator; HTML / CSS |
@@ -187,7 +189,7 @@ The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflec
 
 ### About Page Stack & Milestones
 
-The About page renders all **42** unique technology chips from the cross-repository stack above, alongside a localized journey timeline (`about.milestones.items` in `src/i18n/{en,es,vi}.ts`):
+The About page renders all **45** unique technology chips from the cross-repository stack above (including `Three.js`, `GSAP`, and `WebGL / GLSL`), alongside a localized journey timeline (`about.milestones.items` in `src/i18n/{en,es,vi}.ts`):
 
 | Period | Milestone | Spanish (`es`) | Vietnamese (`vi`) |
 |--------|-----------|----------------|-------------------|
@@ -201,9 +203,18 @@ The final "Continuous improvement" entry is highlighted with the pulsing timelin
 
 ---
 
+## ✨ 3D Fluid Animation & Interactive Policy Explorer
+
+- **Global 3D Fluid Shader Backdrop** (`src/components/three/FluidBackground.tsx`) — Persistent full-viewport Three.js WebGL canvas running a custom domain-warped fBM/simplex-noise GLSL shader with pointer ripples, scroll modulation, route-aware domain shifts, smooth Light/Dark theme tweening, `visibilitychange` pausing, `prefers-reduced-motion` support, and automatic CSS fallback when WebGL is unavailable.
+- **Content-Relevant 3D Hero Scenes** (`src/components/three/HeroOrbScene.tsx`) — Reusable Three.js scene with 6 route-specific variants (`home`, `product`, `about`, `careers`, `policy`, `blog`) combining custom Fresnel-displaced meshes (sphere, torus knot, icosahedron), geodesic wireframes, orbital commodity/network rings, and drifting particle constellations synced to GSAP's ticker.
+- **GSAP Scroll Choreography & Tactile 3D Cards** (`src/components/motion/GsapScrollEffects.tsx`, `src/components/motion/Tilt3DCard.tsx`) — Global scroll-progress indicator, route-safe `ScrollTrigger` reveals (`fade-up`, `stagger`, `scale-in`) with proper teardown on App Router navigation, and pointer-tracked 3D perspective tilt cards with radial teal sheen across all pages.
+- **Policy — "For new applicants" Role Explorer** (`src/components/policy/ApplicantRolesExplorer.tsx`, `src/components/policy/RoleLogos.tsx`) — Tabbed Policy menu (`For internal employees` / `For new applicants` with `#employees` & `#applicants` hash routing). Inside **For new applicants**, all **7 LoBot roles** are displayed with custom representative SVG logos; clicking any role opens its requirements in **Timeline** (semantic `<ol>` progressive disclosure) and **Mindmap** (interactive curved Bézier node graph) views, preserving every **uniform requirement** verbatim alongside the role-specific proof of work, plus a prominent **Return to menu** button to return to the Policy tab menu. Fully translated in `en`, `es`, and `vi`.
+
+---
+
 ## 📁 Project Structure
 
-Inventory generated from `git ls-files` plus `git ls-files --others --exclude-standard` — **83 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
+Inventory generated from `git ls-files --cached --others --exclude-standard` — **88 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
 
 ```
 .github/
@@ -213,12 +224,6 @@ Inventory generated from `git ls-files` plus `git ls-files --others --exclude-st
 └── workflows/
     ├── nextjs.yml                  # Next.js CI workflow (Node latest, npm ci, typecheck/lint/build)
     └── nodejs.yml                  # Node.js CI workflow (Node latest, npm ci, build)
-
-docs/
-└── superpowers/
-    └── plans/
-        ├── 2026-12-22-tecnoindicator-restored-blog.md  # Trilingual restored-article implementation plan
-        └── 2026-12-23-about-stack-milestones.md        # About stack and December milestone implementation plan
 
 src/
 ├── app/
@@ -243,36 +248,45 @@ src/
 │   │   ├── tecnoindicator/
 │   │   │   └── page.tsx            # TecnoIndicator product page
 │   │   └── page.tsx                # Products index
-│   ├── globals.css                 # Global styles, brand teal theme tokens, `.hero-canvas`, cards & buttons
-│   ├── layout.tsx                  # Root layout
-│   ├── not-found.tsx               # 404 page
+│   ├── globals.css                 # Global styles, brand teal tokens, glassmorphic cards, `.tilt-3d`, reduced motion
+│   ├── layout.tsx                  # Root layout mounting FluidBackground + GsapScrollEffects + app shell
+│   ├── not-found.tsx               # 404 page with 3D HeroOrbScene accent
 │   └── page.tsx                    # Homepage
 ├── components/
+│   ├── motion/
+│   │   ├── GsapScrollEffects.tsx   # Global GSAP ScrollTrigger choreography & scroll progress bar
+│   │   └── Tilt3DCard.tsx          # Interactive GSAP 3D perspective-tilt card wrapper with cursor sheen
 │   ├── pages/
-│   │   ├── AboutContent.tsx         # About page; renders the 42-chip cross-repository stack and localized five-entry milestone timeline
-│   │   ├── BlogContent.tsx         # Blog list/article; renders inline images, cover images, optional IEEE citation links, `__SUBTITLE__` subheadings, and `__LAUNCH_CTA__` same-tab buttons
-│   │   ├── CareersContent.tsx      # Careers page content incl. role levels/tracks and hiring steps
-│   │   ├── HomeContent.tsx
-│   │   ├── PolicyContent.tsx       # Company policy page (employee rules + applicant rounds, trilingual via `policy` keys)
-│   │   └── ProductContent.tsx      # TecnoIndicator product page content
+│   │   ├── AboutContent.tsx        # About page; 45-chip cross-repository stack, anthem, milestones, GitHub stats
+│   │   ├── BlogContent.tsx         # Blog list/article; inline/cover images, optional IEEE citations, CTAs
+│   │   ├── CareersContent.tsx      # Careers page with 3D tilt role cards, levels/tracks, hiring steps
+│   │   ├── HomeContent.tsx         # Homepage with 3D orbital energy showcase, GSAP reveals, 3D tilt cards
+│   │   ├── PolicyContent.tsx       # Tabbed Policy page (`#employees` / `#applicants`) + return-to-menu flow
+│   │   └── ProductContent.tsx      # TecnoIndicator product page with 3D torus-knot scene & GSAP reveals
+│   ├── policy/
+│   │   ├── ApplicantRolesExplorer.tsx # Interactive 7-role cards + Timeline & Mindmap views + Return to menu
+│   │   └── RoleLogos.tsx           # Bespoke representative SVG logos & accent tokens for all 7 LoBot roles
+│   ├── three/
+│   │   ├── FluidBackground.tsx     # Persistent Three.js GLSL fBM fluid background reacting to mouse/scroll/theme
+│   │   └── HeroOrbScene.tsx        # Route-aware 3D Three.js hero orbital globe, wireframes & particles
 │   ├── ui/
 │   │   └── AudioPlayer.tsx         # Custom play/pause + seek audio player for the About anthem section
 │   ├── CopyEmail.tsx               # Email-copy UI component
-│   ├── Footer.tsx                  # Footer with logo, description, links, and social icons (GitHub, LinkedIn, Facebook, company website)
-│   ├── Icons.tsx                   # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, FacebookIcon, etc.)
-│   ├── Navbar.tsx                  # Sticky navbar with dropdowns, theme & language toggles (`nav-policy` testid for /policy link)
+│   ├── Footer.tsx                  # Glassmorphic footer with logo, links, and social icons
+│   ├── Icons.tsx                   # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, etc.)
+│   ├── Navbar.tsx                  # Sticky navbar with dropdowns, theme & language toggles
 │   ├── Providers.tsx               # React context providers (i18n, theme)
-│   └── ui.tsx                      # Shared Section, SectionHeader, NumberBadge, and PageHero components
+│   └── ui.tsx                      # Shared Section, SectionHeader, NumberBadge, and 3D-enabled PageHero
 ├── db/
 │   ├── index.ts                    # Lazy-initialized Drizzle client (getDb())
-│   └── schema.ts                   # Blog schema/types (translations, optional cover image/references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`, `__CAREERS_CTA__`, `__LAUNCH_CTA__`)
+│   └── schema.ts                   # Blog schema/types + body sentinel patterns
 ├── i18n/
-│   ├── en.ts                       # English translations (incl. `home.showcase`, `policy`, and About stack/milestone keys)
-│   ├── es.ts                       # Spanish translations (incl. `home.showcase`, `policy`, and localized About milestones)
-│   └── vi.ts                       # Vietnamese translations (incl. `home.showcase`, `policy`, and localized About milestones)
+│   ├── en.ts                       # English translations (incl. `policy.explorer` labels)
+│   ├── es.ts                       # Spanish translations (incl. `policy.explorer` labels)
+│   └── vi.ts                       # Vietnamese translations (incl. `policy.explorer` labels)
 └── lib/
-    ├── blog.ts                     # Blog data layer + 7 seed posts (en/es/vi), optional IEEE references, cover/inline images, subtitles, careers buttons, and launch/restored buttons
-    ├── github.ts                   # GitHub helpers (community stats + Most Active Developer + Most Active Project)
+    ├── blog.ts                     # Blog data layer + 7 seed posts (en/es/vi)
+    ├── github.ts                   # GitHub helpers (community stats, MAD, Most Active Project)
     └── site.ts                     # Site constants (email, URLs, incl. `TECNO_LAUNCH_URL`)
 
 public/
@@ -282,30 +296,33 @@ public/
 │   ├── badge/
 │   │   └── lobotmostactiveproject.png       # GitHub "Most Active Project" badge
 │   └── blog/
-│       ├── HKIA air cargo data platform.jpg         # Inline — HKIA Cargo Data Platform
-│       ├── adobe scandal.png                        # Inline — privacy and security article
-│       ├── cargo warning.jpg                        # Inline — special/exception cargo handling
-│       ├── cathay cargo terminal.jpg                # Cover — Cathay Cargo Terminal × HKIA logistics article
-│       ├── digital censorship.png                   # Inline — privacy and security article
-│       ├── hong kong air cargo handling.png         # Inline — air cargo handling/ramp operations
-│       ├── hong kong international airport.jpg      # Inline — HKIA overview
-│       ├── lobot first milestone.png                # Cover — first milestone article
-│       ├── lobot privacy & security.png             # Cover — user privacy and security article
-│       ├── lobot tecnoindicator energy forecast.png # Inline — v1.0 launch article (ten-year energy forecast)
-│       ├── lobot tecnoindicator release v1.0.png    # Cover — LoBot TecnoIndicator v1.0 launch article
-│       ├── lobot tecnoindicator restored.png        # Cover — LoBot TecnoIndicator fully restored article
-│       ├── logistics.png                            # Inline — Operation Epic Fury article
-│       ├── oil price rise.png                       # Inline — Operation Epic Fury article
-│       ├── oil rigs.png                             # Inline — Operation Epic Fury article
-│       ├── operation epic fury.png                  # Cover — Operation Epic Fury article
-│       ├── predatory pricing.png                    # Inline — privacy and security article
-│       ├── privacy respecting system.png            # Inline — privacy and security article
-│       ├── tecnoindicator promotion.png             # Inline — Operation Epic Fury article
-│       ├── transparent pricing.png                  # Inline — privacy and security article
-│       └── vendor lock in.png                       # Inline — privacy and security article
-├── llms.txt                        # Site sections, v1.0 latest release, fully restored latest update (Last Updated 2026-12-22)
+│       ├── HKIA air cargo data platform.jpg
+│       ├── adobe scandal.png
+│       ├── cargo warning.jpg
+│       ├── cathay cargo terminal.jpg
+│       ├── digital censorship.png
+│       ├── hong kong air cargo handling.png
+│       ├── hong kong international airport.jpg
+│       ├── lobot first milestone.png
+│       ├── lobot privacy & security.png
+│       ├── lobot tecnoindicator energy forecast.png
+│       ├── lobot tecnoindicator release v1.0.png
+│       ├── lobot tecnoindicator restored.png
+│       ├── logistics.png
+│       ├── oil price rise.png
+│       ├── oil rigs.png
+│       ├── operation epic fury.png
+│       ├── predatory pricing.png
+│       ├── privacy respecting system.png
+│       ├── tecnoindicator promotion.png
+│       ├── transparent pricing.png
+│       └── vendor lock in.png
+├── video/
+│   └── blog/
+│       └── official tecnoindicator launch.mp4 # Official TecnoIndicator launch video
+├── llms.txt                        # Site sections & latest updates for LLM crawlers
 ├── robots.txt                      # Crawler rules and sitemap location
-└── sitemap.xml                     # Includes restored post and blog index (lastmod 2026-12-22), plus v1.0 launch (2026-12-04)
+└── sitemap.xml                     # XML sitemap
 
 audio/
 └── official company anthem.mp3     # Repo-level source audio asset
@@ -320,7 +337,7 @@ drizzle.config.json                 # Drizzle Kit config
 eslint.config.mjs                   # ESLint configuration
 LICENSE                             # BSD 3-Clause License
 next.config.ts                      # Next.js configuration
-package.json                        # npm manifest
+package.json                        # npm manifest (incl. three, gsap, @types/three)
 package-lock.json                   # npm lockfile
 postcss.config.mjs                  # PostCSS (Tailwind) configuration
 README.md                           # This documentation
