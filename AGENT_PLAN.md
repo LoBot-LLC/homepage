@@ -1,126 +1,120 @@
-# Agent plan — pass 6 ("Role emblems")
+# Agent plan — pass 7 ("Core problem, mapped in 3D")
 
 Working plan for the current change set. Every task names its files, its acceptance test and its
 dependencies, so the waves can be handed to parallel workers unchanged.
 
 Branch: `arena/ca74c928-lobot-homepage`
-Base: `33449da` (pass 5 — optical alignment, long anthem bar, honest min/max buttons)
+Base: `50f5700` (pass 6 — role emblems in the applicants card)
 Methodology: the `awwwards` skill (type → art direction → motion → QA bar) applied as a written
-checklist. Passes 2–5 (renderer tiers with GPU off, applicants explorer, hero de-cluttering, type
-system, chart semantics, heading alignment) stay in force; nothing here may regress them.
+checklist. Passes 2–6 (renderer tiers with GPU off, applicants explorer, hero de-cluttering, type
+system, chart semantics, heading alignment, role emblems) stay in force; nothing here may regress them.
 
 ## 0. Brief
 
 | Question | Answer |
 |---|---|
-| Report | inside the **"You are applying for …"** card on `/policy`, add **a relatable, well-indented icon representing all the roles at LoBot** (screenshot: the centre node of the requirements map carries only text) |
-| Audiences | applicants reading `/policy`; recruiters who forward the page |
-| Constraint carried over | three.js keeps running with hardware acceleration off; teal/emerald hues; no huge background circle; no glued words; one serif accent word per headline |
-| Non-goal | re-laying-out the mind map, adding sections, new colour |
+| Report | the **"Core problem"** chapter of `/products/tecnoindicator` lists four facts as glowing cards; it should be a **3D mind map** of the core problems instead |
+| Audiences | enterprise buyers evaluating TecnoIndicator; procurement/finance/ops readers who skim |
+| Constraint carried over | three.js keeps running with hardware acceleration off; teal/emerald hues; no huge background circle; no glued words; the four statements must stay translatable |
+| Non-goal | re-writing the copy, adding sections, changing the page's chapter order |
 
 ## 1. Findings before coding
 
 Research first (standing process), then code:
 
-- **Icon triangle** — style, size and optical alignment must be calibrated together; a mismatched pair
-  reads as unfinished even when nobody can name it (`marcusandrey.com`, *Icons: style, size and optical
-  alignment*).
-- **24 px grid, 20 px live area, 2 px padding, one stroke weight** — icons are drawn on a square box so
-  a row of them shares a baseline; recolouring per file is how one row ends up with five greys, so the
-  root element keeps `stroke="currentColor"` (`dev.to`, *The 24px icon grid, in numbers*).
-- **Same-size container, not a baseline** — "in a slide or a card, give every icon a same-size
-  container and centre it there; do not align icons to the baseline of a text bullet"
-  (`dev.to`, *SVG line icons in React*).
-- **Optical ≠ geometric** — a glyph inside a square reads low, so raise it ~1 px; centred text with
-  trailing `letter-spacing` reads shifted left, so cancel it (`marcusandrey.com` §5).
-- **Current repo state** — `src/components/Glyphs.tsx` already holds a 43-glyph 24 px stroke set
-  (`strokeWidth 1.6`, `currentColor`), and `RoleMindMap.tsx` renders the centre node as three plain
-  `<span>`s: label, role, department. Nothing in the card identified *which* kind of role it was.
+- **Radial map anatomy** — a hub in the centre, branches on a shell, bezier *filament* links, breathing
+  drift, and labels that fade with distance are the recurring parts of a 3D mind map
+  (`github.com/nweissberg/mind-map-3d`, `github.com/ikhanai777/Mindmap`).
+- **Accessibility is the hard part** — the best of the references ships an ARIA outline tree, a 2D
+  fallback view, honoured reduced motion and a high-contrast mode, and it states plainly that a canvas
+  cannot carry the labels (`github.com/nathan9ja-sys/Atlas-3D-Mini-Mind-Map-`). That is the reason this
+  implementation keeps every statement as real DOM text and treats the canvas as the depth layer.
+- **Icon/label craft** — the pass-6 rules still apply to node labels: one stroke weight, one grid,
+  `currentColor`, optical (not mathematical) centring.
+- **Repo state** — the world already proves the tier contract (`webgl` / `lite` / `dom` via
+  `src/lib/world-mode.ts` + `useWorld()`), `globals.css` already owns the "glass + hairline" surface
+  language, and the products chapter (`ProductContent.tsx`, `Chapter index={1}`) renders the four
+  statements from `product.problem.items`.
 
-Decision: the emblem is **per role**, not one shared pictogram, because "represents all the roles"
-means the card must be right for every role a visitor can pick. Seven roles → seven distinct glyphs,
-all from the existing set except three new draws, with a department fallback so the card can never be
-empty. The same emblem is repeated on that role's button in the picker, so button and card agree.
+Decision: **two depth layers, one map.** A small, cheap three.js scene at the hub (icosahedral core,
+tilted ring of four satellites, additive filaments, seeded dust) that mounts only when WebGL exists,
+plus a CSS-3D stage (perspective, per-card `translateZ`, SVG tethers, pointer tilt) that is the entire
+map when WebGL does not. Text never enters the canvas.
 
 ## 2. Tasks
 
-### T1 — Draw the missing emblems — *wave 1*
+### T1 — Pure geometry module — *wave 1*
 
-Files: `src/components/Glyphs.tsx`.
+Files: `src/lib/coremap.ts` (new), `scripts/coremap.test.mjs` (new).
 
-- Add `pipeline` (two nodes joined by a deploy arrow), `pen` (pencil, nib down) and `link` (two-part
-  chain) to the existing `PATHS` map. Same 24 × 24 viewBox, ~20 px live area, one 1.6 px stroke,
-  round caps/joins, `fill="none"`.
-- Rasterise every candidate at shipping size before committing to it: the first proof sheet rejected
-  `palette` (its dots vanish at 20 px) and `handshake` (reads as a squiggle), which is why the final
-  set is `code / pipeline / users / link / search / pen / layers`.
-- **Acceptance:** all seven emblems legible at 20 px in a proof sheet; no glyph exceeds the live area;
-  `Glyph` still falls back to `spark` for an unknown name.
+- `CORE_RING` (radius 1.05, tilt 0.52, count 4), `ringPoint(index)` with the tilt applied so the ring
+  reads as an ellipse, `CARD_ANCHORS` / `HUB_TARGETS` in a 0–100 tether box, `wirePath()` (one cubic),
+  and the derived `WIRES`.
+- Six tests: one ring (equal 3D radius), even spacing (equal edges + diagonals = square), determinism
+  across counts, one wire per card, every wire ending on the hub, a single cubic per wire.
+- **Acceptance:** `node --experimental-strip-types --test scripts/coremap.test.mjs` green; no component
+  holds a hard-coded coordinate that also exists in this module.
 
-### T2 — Name the emblem per role — *wave 1*
+### T2 — The three.js hub — *wave 2*
+
+Files: `src/components/product/CoreProblemScene.tsx` (new).
+
+- Wireframe icosahedral core + inner glow + two slow orbit rings; four satellites on the ring with an
+  additive halo and a 1.5× highlight when their card is hovered; filaments as drei `<Line>` (declarative
+  — the react-compiler `immutability` rule rejects mutating a `useMemo` material, which is why the first
+  draft was rewritten); a seeded `rand()` dust field, matching the pattern the world zones already use
+  (`react-hooks/purity` forbids `Math.random` during render).
+- Tier contract: `dpr 0.7` + `low-power` + 70 dust points on `lite`; `[1, 1.6]` + 220 points otherwise.
+  `frameloop="never"` when the section is off screen. `alpha: true` so it composites over the card.
+- **Acceptance:** `npx eslint` clean (the react-compiler rules pass), build clean, no post-processing
+  (the section must stay cheaper than the world).
+
+### T3 — The CSS-3D stage — *wave 2*
+
+Files: `src/components/product/CoreProblemMap.tsx` (new), `src/app/globals.css`.
+
+- Hub badge at the centre (count + label + `volatility` glyph) with a dashed orbit ring that rotates;
+  four `<li>` cards in a 2 × 2 grid at `--depth` 34/10/10/34 px; SVG tether layer under the cards;
+  `perspective: 1400px` + `preserve-3d` rig; `gsap.quickTo` pointer tilt (±7° / ±9°); hover lifts the
+  card 26 px, brightens its tether and lights its satellite.
+- `IntersectionObserver` mounts the dynamic scene at 240 px and pauses it when it leaves.
+- Reduced motion: no tilt, no orbit animation, no transitions. Mobile (< 1024 px): no perspective, no
+  wires, no canvas — hub on top, cards in a single rail.
+- **Acceptance:** `column-gap: clamp(7rem, 16vw, 12rem)` always exceeds the hub width (checked at 1024,
+  1280 and 1536 px: 14 / 28 / 28 px of slack per side); SSR ships the whole map except the canvas.
+
+### T4 — Copy contract — *wave 1*
 
 Files: `src/i18n/en.ts`, `src/i18n/es.ts`, `src/i18n/vi.ts`, `scripts/i18n-policy.test.mjs`.
 
-- `roles[]` gains `icon: "<glyph>"` after `title`; the mapping is identical in every locale (a locale
-  may translate the text, never the emblem). `Dict = typeof en` makes TypeScript enforce it.
-- Test: seven roles, seven **distinct** glyphs, every glyph present in `Glyphs.tsx`, identical across
-  locales.
-- **Acceptance:** `npm test` fails if a role loses its icon, reuses another's, or names a glyph that
-  is not drawn.
-
-### T3 — Render the emblem tile in the centre card — *wave 2*
-
-Files: `src/components/policy/RoleMindMap.tsx`, `src/components/policy/ApplicantsExplorer.tsx`,
-`src/app/globals.css`.
-
-- `RoleMindMap` takes `icon?: string`, resolves it through `roleGlyph({ dept, icon })`
-  (`role.icon → DEPT_GLYPH[dept] → "users"`) and renders a 40 px tile above the label:
-  `data-testid="policy-role-icon"`, `data-glyph`, `aria-hidden="true"`, `<Glyph className="h-5 w-5" />`.
-- The picker buttons show the same emblem at 14 px next to the department, so the selection and the
-  card read as one object.
-- GSAP: the tile gets its own short `autoAlpha`/`scale` pop (`back.out(2)`, 0.34 s) inside the existing
-  per-role timeline, so switching roles re-plays card and emblem together and reduced motion still
-  skips all of it.
-- **Acceptance:** SSR `/policy` contains `data-glyph="code"` in the centre card and seven distinct
-  `data-glyph` values across the picker; no layout shift when the role changes (tile is fixed-size).
-
-### T4 — Optical alignment of the tile — *wave 2*
-
-Files: `src/app/globals.css`.
-
-- `.mind-map__center-icon`: `2.5rem` square, `place-items: center`, `padding-bottom: 1px` (optical
-  lift), `margin: 0 auto 0.5rem` (same optical axis as the centred text), teal hairline, radial tint,
-  soft shadow, `html.dark` variant.
-- `.mind-map__center-label` / `-dept`: `margin-inline-end: -0.2em / -0.16em` to cancel trailing
-  letter-spacing, which otherwise drags centred monospace text left.
-- `.mind-map__center-icon svg`: fixed `1.25rem`, `flex: none` — one size for every emblem.
-- **Acceptance:** `scripts/ui-regressions.test.mjs` asserts the tile box, the optical lift, the
-  letter-spacing compensation and the fixed glyph size.
+- `product.problem` gains `tags[4]` (one-word node labels), `mapLabel` (hub) and `mapHint` (caption) in
+  all three locales; `Dict = typeof en` forces the other two to follow.
+- Test: tag count equals item count, tags ≤ 26 characters, label and hint non-empty, in every locale.
+- **Acceptance:** `npm test` fails if a locale loses a node label or a tag grows into a sentence.
 
 ### T5 — Documentation + gate — *wave 3*
 
 Files: `README.md`, `AGENT_PLAN.md`.
 
-- README: new *Role emblems* subsection with the role → emblem table and the icon rules; file tree
-  (`Glyphs.tsx` 43 glyphs, `RoleMindMap.tsx` emblem tile); locale contract (`roles[].icon`); test
-  count 40; design-system iconography row.
-- **Acceptance:** README matches the tree and the test run; every claim re-verified against a fresh
-  `npm test`, `typecheck`, `lint`, `build` and a production smoke.
+- README: *The core-problem mind map* section (both layers, why the text stays in the DOM), file tree
+  (`components/product/*`, `lib/coremap.ts`, `scripts/coremap.test.mjs`), tech-stack row for the
+  section-level canvas, test count 52, smoke assertions for `/products/tecnoindicator`.
+- **Acceptance:** README matches `find` and a fresh gate run; every number in it re-verified.
 
 ## 3. Verification gate (must pass before commit)
 
 ```bash
-npm test                       # 40 tests: renderer tiers, locale shape, role emblems, chart, UI regressions
+npm test                       # 52 tests: renderer tiers, locale shape, chart + mind-map geometry, UI regressions
 npm run typecheck              # next typegen + tsc --noEmit
-npm run lint                   # eslint flat config
+npm run lint                   # eslint flat config (react-compiler rules included)
 DATABASE_URL=… npm run build   # production build
-DATABASE_URL=… npx next start -p 3100 -H 0.0.0.0   # smoke: 10 URLs + HTML assertions
+DATABASE_URL=… npx next start -p 3100 -H 0.0.0.0   # smoke: 8 URLs + HTML assertions
 ```
 
-HTML assertions: `/policy` returns `200`, one `data-testid="policy-role-icon"` inside
-`.mind-map__center`, seven distinct `data-glyph` values, one `mailto:` CTA, seven `policy-role`
-buttons; every other route unchanged (`/products` 307, unknown 404, `/api/health` 500 only without
-Postgres).
+HTML assertions: `/products/tecnoindicator` returns `200` with one `data-coremap` stage, four
+`data-coremap-card`, four `data-coremap-wire`, one `data-coremap-hub` and **zero** `data-coremap-scene`
+(the canvas is client-only, so first paint is the CSS-3D map); every other route unchanged
+(`/products` 307, unknown 404, `/api/health` 500 only without Postgres).
 
 Nothing is committed until all of the above is green; the branch is pushed to the remote afterwards.
 
@@ -128,16 +122,17 @@ Nothing is committed until all of the above is green; the branch is pushed to th
 
 | Wave | Tasks | Files | Depends on |
 |---|---|---|---|
-| 1 | T1, T2 | `Glyphs.tsx`, `i18n/*`, `scripts/i18n-policy.test.mjs` | — |
-| 2 | T3, T4 | `policy/RoleMindMap.tsx`, `policy/ApplicantsExplorer.tsx`, `app/globals.css` | T1, T2 |
-| 3 | T5 | `README.md`, `AGENT_PLAN.md` | T1–T4 |
+| 1 | T1, T4 | `lib/coremap.ts`, `scripts/coremap.test.mjs`, `i18n/*`, `scripts/i18n-policy.test.mjs` | — |
+| 2 | T2, T3 | `product/CoreProblemScene.tsx`, `product/CoreProblemMap.tsx`, `app/globals.css`, `pages/ProductContent.tsx` | T1 |
+| 3 | T5 | `README.md`, `AGENT_PLAN.md` | T1–T3 |
 | Gate | — | — | all |
 
-Wave 1 splits cleanly: the glyph sheet and the locale keys are different files, so two workers can run
-them concurrently; wave 2 is single-owner (`globals.css` must never be edited by two workers). At most
+Wave 1 is two disjoint file sets (geometry + tests vs. locale copy), so two workers can run it in
+parallel; wave 2 is single-owner for `globals.css`, and `ProductContent.tsx` is touched once. At most
 **2 workers** in parallel and **4** in total for the pass.
 
 > Environment note: this sandbox exposes no subagent tool and no `skill` tool. The plan is executed
 > directly, and the `awwwards` skill is applied as a written methodology (`SKILL.md` fetched from the
-> skills repository) rather than as a tool invocation. Icon proofs were rasterised locally
-> (`svglib` + `reportlab`) because the sandbox has no browser.
+> skills repository) rather than as a tool invocation. There is no browser either, so composition was
+> verified numerically (grid maths at three widths) and by rasterising an SVG mock of the stage; the
+> three.js layer is verified through the build, the lint rules and the pure-geometry tests.

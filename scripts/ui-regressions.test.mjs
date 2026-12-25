@@ -22,6 +22,10 @@ const player = read("src/components/ui/AudioPlayer.tsx");
 const mindMap = read("src/components/policy/RoleMindMap.tsx");
 const explorer = read("src/components/policy/ApplicantsExplorer.tsx");
 const glyphs = read("src/components/Glyphs.tsx");
+const coreMap = read("src/components/product/CoreProblemMap.tsx");
+const coreScene = read("src/components/product/CoreProblemScene.tsx");
+const coreLib = read("src/lib/coremap.ts");
+const productPage = read("src/components/pages/ProductContent.tsx");
 const en = read("src/i18n/en.ts");
 const es = read("src/i18n/es.ts");
 const vi = read("src/i18n/vi.ts");
@@ -178,4 +182,60 @@ test("the new emblems are drawn on the shared 24px grid", () => {
   }
   assert.match(glyphs, /viewBox="0 0 24 24"/);
   assert.match(glyphs, /stroke="currentColor"/);
+});
+
+/* ---------------------------------------------------------------- *
+ *  5. The core-problem mind map (products page)
+ * ---------------------------------------------------------------- */
+
+test("the core problem is a mind map, not a list of cards", () => {
+  assert.match(productPage, /import \{ CoreProblemMap \} from "\.\.\/product\/CoreProblemMap"/);
+  assert.match(productPage, /<CoreProblemMap[\s\S]{0,320}items=\{p\.problem\.items\}/);
+  // the old glowing-card list is gone
+  assert.doesNotMatch(productPage, /<ol className="space-y-3">/);
+  assert.doesNotMatch(productPage, /p\.problem\.items\.map/);
+});
+
+test("the map renders a hub, four tethers and four nodes from the i18n data", () => {
+  assert.match(coreMap, /data-coremap /);
+  assert.match(coreMap, /data-coremap-hub/);
+  assert.match(coreMap, /WIRES\.map/);
+  assert.match(coreMap, /data-coremap-card=\{index\}/);
+  assert.match(coreMap, /items\.map\(\(item, index\)/);
+  // the four statements stay real DOM text: a canvas could not carry them
+  assert.match(coreMap, /<p className="coremap__text">\{item\}<\/p>/);
+});
+
+test("the 3D scene is client-only, lazy, and pauses off screen", () => {
+  assert.match(coreMap, /dynamic\(\(\) => import\("\.\/CoreProblemScene"\), \{ ssr: false \}\)/);
+  assert.match(coreMap, /IntersectionObserver/);
+  assert.match(coreMap, /setRunning\(entry\.isIntersecting\)/);
+  assert.match(coreMap, /const webgl = mode === "webgl" \|\| mode === "lite"/);
+  assert.match(coreMap, /\{webgl && mounted \? <Scene/);
+  assert.match(coreScene, /frameloop=\{running \? "always" : "never"\}/);
+  // the software-raster tier gets a cheaper scene, never a different look
+  assert.match(coreScene, /dpr=\{lite \? 0\.7 : \[1, 1\.6\]\}/);
+  assert.match(coreScene, /powerPreference: lite \? "low-power" : "high-performance"/);
+  assert.match(coreScene, /count=\{lite \? 70 : 220\}/);
+});
+
+test("the CSS-3D stage stands on its own when WebGL is off", () => {
+  const stage = css.match(/\.coremap \{[^}]*\}/);
+  assert.ok(stage, ".coremap missing");
+  assert.match(stage[0], /perspective: 1400px/);
+  const rig = css.match(/\.coremap__rig \{[^}]*\}/);
+  assert.match(rig[0], /transform-style: preserve-3d/);
+  assert.match(css, /\.coremap__card \{[^}]*translateZ\(var\(--depth, 0px\)\)/);
+  assert.match(css, /\.coremap__card\.is-active \{[^}]*translateZ\(calc\(var\(--depth, 0px\) \+ 26px\)\)/);
+  // mobile: no perspective, no wires, no canvas — a clean stacked rail
+  const mobile = css.slice(css.indexOf("@media (max-width: 1023px)"));
+  assert.match(mobile, /\.coremap__wires,\s*\n\s*\.coremap__scene \{\s*\n\s*display: none;/);
+});
+
+test("the map honours reduced motion and keeps the ring geometry pure", () => {
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,220}\.coremap__rig \{\s*\n\s*transform: none !important;/);
+  assert.match(coreMap, /world\.reduced \|\| !window\.matchMedia/);
+  assert.match(coreLib, /export function ringPoint/);
+  assert.match(coreLib, /export const WIRES/);
+  assert.match(coreScene, /ringPoint\(index\)/);
 });

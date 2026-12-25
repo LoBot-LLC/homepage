@@ -157,6 +157,33 @@ The second half of that bug was semantic, not geometric, and is what made it com
 
 `scripts/ui-regressions.test.mjs` asserts the button order, the slug keys and the value tags.
 
+### The core-problem mind map
+
+The "Core problem" chapter of `/products/tecnoindicator` used to be four glowing cards in a column. It
+is now a mind map: one hub, four satellites, four tethers — three-dimensional, and built out of two
+independent depth layers so it survives a machine with no WebGL at all.
+
+**Layer 1 — three.js (`src/components/product/CoreProblemScene.tsx`).** A wireframe icosahedral core,
+two slow orbit rings, four satellites on a tilted ring (`ringPoint()` in `src/lib/coremap.ts`), additive
+filaments and a seeded dust field. The canvas is `ssr: false` + `dynamic()`, mounts only when the GPU
+probe reports `webgl` or `lite`, and only once the section is within 240 px of the viewport; it stops its
+loop (`frameloop="never"`) as soon as it leaves. The `lite` tier gets `dpr 0.7`, `low-power` and 70 dust
+points instead of 220 — the same picture, a third of the work.
+
+**Layer 2 — CSS 3D (`src/components/product/CoreProblemMap.tsx` + `.coremap*` in `globals.css`).**
+`perspective: 1400px` with a `preserve-3d` rig, the four cards at different `translateZ` depths
+(`--depth`), an SVG tether layer stretched over the grid, a dashed orbit ring around the hub badge, and a
+pointer-driven tilt (`gsap.quickTo`) that leans the whole stage a few degrees. Hovering a card lifts it
+26 px, brightens its tether and lights the matching satellite. This layer is the *entire* map when
+WebGL is unavailable, so hardware acceleration being off changes the depth, not the reading.
+
+**Why the text stays in the DOM.** The four faults are real `<p>` elements inside `<li>` nodes, not
+canvas textures: they stay selectable, searchable, translatable and readable by a screen reader, and the
+wording still lives in `product.problem.items` with a one-word `tags[]` parallel array (the node label).
+The geometry is a pure module, so `scripts/coremap.test.mjs` can assert that the satellites share one
+tilted ring, that they are evenly spaced, that every card gets exactly one wire and that every wire ends
+at the hub — the failures a screenshot would show but never name.
+
 ### The applicants explorer
 
 The policy page used to answer "what do I need to apply?" with two cards of prose — one of them a
@@ -315,6 +342,7 @@ npm run start
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
 | Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
 | Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
+| Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`) that reuses the same tier decision as the world; CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
@@ -414,6 +442,10 @@ src/
 │   │   ├── ApplicantsExplorer.tsx  # role cards → mind map + timeline + mailto CTA
 │   │   └── RoleMindMap.tsx         # radial map: HTML nodes, SVG wires, GSAP draw-in, emblem tile
 │   │
+│   ├── product/                   # TECNOINDICATOR FEATURE
+│   │   ├── CoreProblemMap.tsx     # 3D mind map stage: hub, cards, tethers, tilt, lazy scene
+│   │   └── CoreProblemScene.tsx   # three.js half: core, orbit rings, satellites, filaments, dust
+│   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
 │   │   ├── ProductContent.tsx     # TecnoIndicator: interactive scenario chart, comparison
@@ -444,14 +476,16 @@ src/
 ├── scripts/
 │   ├── world-mode.test.mjs        # pure resolver/probe unit tests
 │   ├── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
-│   ├── i18n-policy.test.mjs       # locale shape guard for the applicants explorer
+│   ├── i18n-policy.test.mjs       # locale guards: applicants explorer + core-problem map copy
 │   ├── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
-│   └── ui-regressions.test.mjs    # heading split, player width and scenario-button wiring guards
+│   ├── coremap.test.mjs           # mind-map ring + tether geometry (even spacing, wires land on hub)
+│   └── ui-regressions.test.mjs    # heading split, player width, scenario buttons, mind-map guards
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
     ├── forecast.ts                # TecnoIndicator scenario data → SVG geometry (pure + testable)
+    ├── coremap.ts                 # mind-map geometry: tilted ring points + SVG tether paths (pure)
     ├── use-world.ts               # useSyncExternalStore hook over the world snapshot
     ├── gsap.ts                    # single plugin registration point
     ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
@@ -562,7 +596,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart geometry + UI regressions (40, no browser needed)
+npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions (52)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -573,7 +607,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 40/40 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and thirteen source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules and the three new role glyphs), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set).
+- `npm test` — 52/52 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and eighteen source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the three new role glyphs, the core-problem map rendering a hub/four tethers/four DOM nodes, the lazy client-only scene with its off-screen pause, the CSS-3D stage standing alone without WebGL, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem in every locale) and six mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, a single cubic curve per tether).
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
@@ -581,6 +615,10 @@ Verified for this redesign:
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
+- `/products/tecnoindicator` smoke assertions — the SSR HTML ships one `data-coremap` stage with four
+  `data-coremap-card` nodes, four `data-coremap-wire` paths and one `data-coremap-hub`, and **no**
+  `data-coremap-scene`: the three.js layer is client-only by design, so the first paint is the CSS-3D
+  map and the canvas upgrades it.
 - Typography — the production CSS bundle contains the four `@font-face` families over 18 emitted
   `woff2` subsets (Latin-only payload: 78 KB Bricolage, 29 KB Geist, 23 KB Geist Mono, 22 KB Instrument
   Serif italic; the browser downloads only the `unicode-range` that matches the page language), and page

@@ -143,6 +143,9 @@ const vi: Dict = {
         "Các nguồn miễn phí thì rời rạc, thường ngắn hạn (1–2 năm) và hiếm khi giải thích nguyên nhân đằng sau các con số.",
         "Các nhóm cuối cùng dùng bảng tính với giả định cũ, phản ứng với cú sốc giá thay vì lên kế hoạch trước.",
       ],
+      tags: ["Biến động", "Chi phí dữ liệu", "Phân mảnh", "Đội ngũ bị động"],
+      mapLabel: "Vấn đề cốt lõi",
+      mapHint: "Bốn lỗi, một tâm — rê chuột lên một nút để lần theo nó về tâm.",
     },
     features: {
       title: "Tính năng chính",

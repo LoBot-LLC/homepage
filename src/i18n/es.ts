@@ -143,6 +143,9 @@ const es: Dict = {
         "Las fuentes están fragmentadas, suelen ser de corto plazo (1–2 años) y rara vez explican los factores detrás de las cifras.",
         "Los equipos terminan con hojas de cálculo de supuestos obsoletos, reaccionando a los choques de precios en vez de planificarlos.",
       ],
+      tags: ["Volatilidad", "Precio del dato", "Fragmentación", "Equipos reactivos"],
+      mapLabel: "Problema de fondo",
+      mapHint: "Cuatro fallos, un centro: pasa el cursor por un nodo para seguirlo hasta el centro.",
     },
     features: {
       title: "Funciones clave",

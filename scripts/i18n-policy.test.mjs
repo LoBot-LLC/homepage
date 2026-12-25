@@ -100,3 +100,16 @@ test("every role names a glyph that exists in the icon set", async () => {
     assert.deepEqual(dict.policy.applicants.roles.map((role) => role.icon), base, `${code} changed the emblems`);
   }
 });
+
+test("the core-problem map has one tag per problem in every locale", () => {
+  for (const [code, dict] of Object.entries(locales)) {
+    const problem = dict.product.problem;
+    assert.equal(problem.tags.length, problem.items.length, `${code}: tag count must match the four problems`);
+    for (const tag of problem.tags) {
+      assert.ok(tag.trim().length > 1, `${code}: empty tag`);
+      assert.ok(tag.length <= 26, `${code}: tag "${tag}" is too long for a node label`);
+    }
+    assert.ok(problem.mapLabel.trim().length > 1, `${code}: hub label missing`);
+    assert.ok(problem.mapHint.trim().length > 10, `${code}: map hint missing`);
+  }
+});

@@ -399,6 +399,241 @@ html:not(.dark) .glass {
 }
 
 /* ------------------------------------------------------------------ *
+ *  Core-problem mind map (products page)
+ *
+ *  Two layers of depth: the three.js hub graph sits behind the badge, and the
+ *  whole stage is a CSS-3D rig (perspective + preserve-3d) whose cards float at
+ *  different translateZ depths and lean with the pointer. With WebGL off the
+ *  CSS layer is the whole map, so it never falls back to a plain list.
+ * ------------------------------------------------------------------ */
+.coremap {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+.coremap__rig {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.coremap__wires {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: rgb(251 113 133 / 0.45);
+}
+.coremap__wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.5;
+  /* the tether box is stretched over the grid, so keep the hairline crisp */
+  vector-effect: non-scaling-stroke;
+  transition:
+    opacity 0.3s ease,
+    stroke 0.3s ease;
+}
+.coremap__wire.is-active {
+  opacity: 1;
+  stroke-width: 1.6;
+  stroke: rgb(251 113 133 / 0.95);
+}
+
+.coremap__scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: min(30rem, 84%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.coremap__hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  gap: 0.12rem;
+  width: clamp(6.5rem, 18vw, 8.5rem);
+  height: clamp(6.5rem, 18vw, 8.5rem);
+  padding: 0.6rem;
+  transform: translate(-50%, -50%) translateZ(72px);
+  border: 1px solid rgb(251 113 133 / 0.4);
+  border-radius: 999px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 20%, rgb(251 113 133 / 0.18), transparent 70%),
+    color-mix(in oklab, var(--page) 74%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 24px 60px -30px rgb(251 113 133 / 0.85),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+/* A dashed orbit around the badge: the 3D graph's rings, in CSS, so the hub
+   still reads as a solid core when WebGL is unavailable. */
+.coremap__hub::before {
+  content: "";
+  position: absolute;
+  inset: -0.85rem;
+  border: 1px dashed rgb(251 113 133 / 0.32);
+  border-radius: 999px;
+  animation: coremap-orbit 28s linear infinite;
+  pointer-events: none;
+}
+@keyframes coremap-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.coremap__hub-glyph {
+  display: grid;
+  place-items: center;
+  color: rgb(251 113 133 / 0.9);
+}
+.coremap__hub-count {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.coremap__hub-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  /* trailing letter-spacing would drag the centred label left */
+  margin-inline-end: -0.18em;
+}
+
+.coremap__cards {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(7rem, 16vw, 12rem);
+  row-gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.coremap__card {
+  transform: translateZ(var(--depth, 0px));
+  transition: transform 0.42s var(--ease-out-expo);
+}
+.coremap__card.is-active {
+  transform: translateZ(calc(var(--depth, 0px) + 26px));
+}
+.coremap__card-inner {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 44px -34px rgb(2 6 12 / 0.9);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.coremap__card.is-active .coremap__card-inner {
+  border-color: rgb(251 113 133 / 0.55);
+  box-shadow: 0 26px 64px -34px rgb(251 113 133 / 0.7);
+}
+.coremap__card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.coremap__index {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: rgb(225 29 72 / 0.85);
+}
+html.dark .coremap__index {
+  color: rgb(251 113 133 / 0.9);
+}
+.coremap__tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.coremap__text {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.coremap__hint {
+  margin-top: 1.35rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coremap__rig {
+    transform: none !important;
+  }
+  .coremap__hub::before {
+    animation: none;
+  }
+  .coremap__card,
+  .coremap__card.is-active {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .coremap {
+    perspective: none;
+  }
+  .coremap__rig {
+    transform: none !important;
+  }
+  .coremap__wires,
+  .coremap__scene {
+    display: none;
+  }
+  .coremap__hub {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0 auto 1.1rem;
+    transform: none;
+  }
+  .coremap__cards {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .coremap__card,
+  .coremap__card.is-active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
  *  Buttons
  * ------------------------------------------------------------------ */
 .btn {

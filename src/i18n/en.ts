@@ -182,6 +182,9 @@ const en = {
         "Sources (government outlooks, news) are fragmented, usually short-term (1–2 years) and rarely explain the drivers behind the numbers.",
         "Teams end up with spreadsheets of stale assumptions, reacting to price shocks instead of planning for them.",
       ],
+      tags: ["Volatility", "Price of insight", "Fragmentation", "Reactive teams"],
+      mapLabel: "Core problem",
+      mapHint: "Four faults, one hub — hover a node to trace it back to the centre.",
     },
     features: {
       title: "Key features",

@@ -5,6 +5,7 @@ import { useApp } from "../Providers";
 import { CheckIcon, CloseIcon, ExternalIcon, GithubIcon, TecnoLogo } from "../Icons";
 import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { CoreProblemMap } from "../product/CoreProblemMap";
 import { Glyph } from "../Glyphs";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
 import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
@@ -159,18 +160,13 @@ export function ProductContent() {
             <div className="self-start lg:sticky lg:top-28">
               <SectionHead index="01" title={p.problem.title} subtitle={p.problem.lead} />
             </div>
-            <ol className="space-y-3">
-              {p.problem.items.map((item, index) => (
-                <Reveal key={index} delay={index * 0.05}>
-                  <li className="glass flex gap-5 rounded-2xl p-5 sm:p-6">
-                    <span className="font-mono text-[11px] tracking-[0.2em] text-rose-300/80">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{item}</p>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
+            <CoreProblemMap
+              items={p.problem.items}
+              tags={p.problem.tags}
+              hubLabel={p.problem.mapLabel}
+              hint={p.problem.mapHint}
+              label={p.problem.title}
+            />
           </div>
         </Section>
       </Chapter>

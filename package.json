@@ -7,7 +7,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:world": "node --experimental-strip-types --test scripts/world-mode.test.mjs scripts/world-boot.test.mjs scripts/i18n-policy.test.mjs scripts/forecast.test.mjs scripts/ui-regressions.test.mjs",
+    "test:world": "node --experimental-strip-types --test scripts/world-mode.test.mjs scripts/world-boot.test.mjs scripts/i18n-policy.test.mjs scripts/forecast.test.mjs scripts/ui-regressions.test.mjs scripts/coremap.test.mjs",
     "test": "npm run test:world"
   },
   "dependencies": {
