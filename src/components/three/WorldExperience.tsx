@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import * as THREE from "three";
@@ -91,6 +91,7 @@ function getRouteScrollBias(pathname: string): number {
 /** Persistent full-viewport 3D world canvas with scroll-driven camera spline flythrough. */
 export function WorldExperience() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [webglActive, setWebglActive] = useState(true);
   const pathname = usePathname();
   const routeBiasRef = useRef<number>(getRouteScrollBias(pathname));
   const currentBiasRef = useRef<number>(getRouteScrollBias(pathname));
@@ -107,18 +108,30 @@ export function WorldExperience() {
     const isDarkInit = document.documentElement.classList.contains("dark");
     const pal = isDarkInit ? DARK_THEME : LIGHT_THEME;
 
-    let renderer: THREE.WebGLRenderer;
+    let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: window.innerWidth >= 768,
-        powerPreference: "high-performance",
         alpha: false,
       });
+      const gl = renderer.getContext();
+      if (!gl || gl.isContextLost()) {
+        throw new Error("WebGL context unavailable");
+      }
     } catch {
+      if (renderer) renderer.dispose();
       canvas.style.display = "none";
+      setWebglActive(false);
       return;
     }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      canvas.style.display = "none";
+      setWebglActive(false);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
 
     const isMobile = window.innerWidth < 768;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5));
@@ -149,7 +162,7 @@ export function WorldExperience() {
       color: pal.wire.clone(),
       wireframe: true,
       transparent: true,
-      opacity: isDarkInit ? 0.2 : 0.16,
+      opacity: isDarkInit ? 0.24 : 0.26,
     });
     disposables.push(floorGeo, floorMat);
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
@@ -514,6 +527,7 @@ export function WorldExperience() {
     return () => {
       gsap.ticker.remove(tick);
       themeObs.disconnect();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("resize", onResize);
@@ -523,10 +537,31 @@ export function WorldExperience() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-    />
+    <>
+      {!webglActive && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[radial-gradient(circle_at_72%_24%,rgba(20,184,166,0.22),transparent_44%),radial-gradient(circle_at_18%_78%,rgba(14,165,233,0.16),transparent_46%)]"
+        >
+          <div
+            className="absolute inset-x-[-20%] bottom-[-18%] h-[62vh] opacity-35 dark:opacity-28"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(15,118,110,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,118,110,0.45) 1px, transparent 1px)",
+              backgroundSize: "52px 52px",
+              transform: "perspective(520px) rotateX(62deg)",
+              transformOrigin: "center bottom",
+              maskImage: "linear-gradient(to top, rgba(0,0,0,0.9), transparent 95%)",
+              WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,0.9), transparent 95%)",
+            }}
+          />
+        </div>
+      )}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      />
+    </>
   );
 }
