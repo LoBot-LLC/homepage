@@ -175,26 +175,26 @@ export function ApplicantRolesExplorer({ onReturnToMenu }: { onReturnToMenu: () 
   return (
     <div className="space-y-10">
       {/* Top contextual bar with Return to menu button */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/75 px-5 py-3.5 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04]">
+      <div className="monolith hud-corners flex flex-wrap items-center justify-between gap-4 px-5 py-4">
         <button
           type="button"
           onClick={onReturnToMenu}
           data-testid="return-to-policy-menu"
-          className="inline-flex items-center gap-2 rounded-xl border border-brand-300/80 bg-brand-50/80 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:-translate-x-0.5 hover:bg-brand-100 dark:border-brand-400/40 dark:bg-brand-500/15 dark:text-brand-300 dark:hover:bg-brand-500/25"
+          className="btn-primary px-5 py-2.5 text-sm"
         >
           <ArrowLeft className="h-4 w-4" />
           {ex.returnToMenu}
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 dark:bg-white/10">
-            <span className="h-2 w-2 rounded-full bg-brand-500" />
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold text-slate-700 dark:text-teal-100">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-teal-500/30 bg-teal-500/12 px-3 py-1 uppercase">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-teal-400" />
             {rolesData.length} {ex.rolesCountLabel}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/15 px-3 py-1 text-emerald-700 uppercase dark:text-emerald-300">
             {ex.uniformBadge}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/15 px-3 py-1 text-amber-700 uppercase dark:text-amber-300">
             {ex.roleSpecificBadge}
           </span>
         </div>
@@ -237,16 +237,16 @@ export function ApplicantRolesExplorer({ onReturnToMenu }: { onReturnToMenu: () 
                     onClick={() => handleSelectRole(roleKey)}
                     aria-pressed={isSelected}
                     data-testid={`policy-role-card-${roleKey}`}
-                    className={`group flex h-full w-full flex-col justify-between rounded-3xl border p-6 text-left transition-all duration-300 backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
+                    className={`group flex h-full w-full flex-col justify-between rounded-[1.5rem] border p-6 text-left transition-all duration-300 backdrop-blur-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
                       isSelected
-                        ? "border-brand-500 bg-brand-50/80 shadow-[0_18px_40px_rgba(20,184,166,0.22)] ring-2 ring-brand-400/50 dark:border-brand-400 dark:bg-brand-500/15"
-                        : "border-slate-200/80 bg-white/80 shadow-[0_6px_28px_rgba(15,23,42,0.04)] hover:border-brand-300 hover:shadow-[0_18px_40px_rgba(20,184,166,0.14)] dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-brand-400/50"
+                        ? "border-teal-400 bg-teal-500/18 shadow-[0_22px_50px_rgba(20,184,166,0.34)] ring-2 ring-teal-400/50 dark:border-teal-300 dark:bg-teal-400/18"
+                        : "border-teal-900/12 bg-white/62 shadow-[0_14px_38px_-14px_rgba(13,148,136,0.18),inset_0_1px_0_rgba(255,255,255,0.82)] hover:border-teal-400/60 hover:shadow-[0_22px_48px_-10px_rgba(20,184,166,0.28)] dark:border-teal-300/18 dark:bg-[#071420]/62 dark:hover:border-teal-300/55"
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div
-                          className={`flex h-14 w-14 items-center justify-center rounded-2xl border bg-gradient-to-br transition-transform duration-300 group-hover:scale-105 ${style.bg} ${style.ring} ${style.text}`}
+                          className={`emblem-3d flex h-15 w-15 items-center justify-center rounded-2xl border bg-gradient-to-br shadow-[0_12px_26px_-6px_rgba(20,184,166,0.45),inset_0_1px_1px_rgba(255,255,255,0.55)] transition-transform duration-300 group-hover:scale-110 ${style.bg} ${style.ring} ${style.text}`}
                         >
                           <RoleLogo role={roleKey} className="h-8 w-8" />
                         </div>

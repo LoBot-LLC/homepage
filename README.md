@@ -164,8 +164,8 @@ The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflec
 |----------|------------|
 | Framework | Next.js 16.4.5 (App Router, Turbopack) — homepage; Next.js ^16.4.6 — TecnoIndicator |
 | UI Library | React 19.2.6 (react-dom 19.2.6) — homepage and TecnoIndicator |
-| 3D & Fluid Motion | Three.js `^0.188.0` (`@types/three ^0.188.0`), custom GLSL fBM & Fresnel displacement shaders, WebGL — homepage |
-| Animation & Scroll | GSAP `^3.15.1` (`ScrollTrigger`, ticker-synced rendering, 3D perspective tilt cards) — homepage |
+| 3D World & Charts | Three.js `^0.188.0` (`@types/three ^0.188.0`), custom GLSL Fresnel displacement shaders, `CatmullRomCurve3` scroll-driven camera flythrough, interactive 3D forecast cityscape (`Forecast3DChart`) — homepage |
+| Motion & Smooth Scroll | GSAP `^3.15.1` (`ScrollTrigger`, ticker-synced rendering, 3D tilt monoliths) + Lenis smooth momentum scrolling — homepage |
 | Language | TypeScript ^5.9.3, JavaScript — homepage, TecnoIndicator, and org tooling |
 | Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 — homepage |
 | Styling | Tailwind CSS 4.1.17, `@tailwindcss/postcss` 4.1.17, PostCSS 8.5.8 — homepage and TecnoIndicator; HTML / CSS |
@@ -189,7 +189,7 @@ The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflec
 
 ### About Page Stack & Milestones
 
-The About page renders all **45** unique technology chips from the cross-repository stack above (including `Three.js`, `GSAP`, and `WebGL / GLSL`), alongside a localized journey timeline (`about.milestones.items` in `src/i18n/{en,es,vi}.ts`):
+The About page renders all **46** unique technology chips from the cross-repository stack above (including `Three.js`, `GSAP`, `Lenis`, and `WebGL / GLSL`), alongside an alternating 3D journey spine (`about.milestones.items` in `src/i18n/{en,es,vi}.ts`):
 
 | Period | Milestone | Spanish (`es`) | Vietnamese (`vi`) |
 |--------|-----------|----------------|-------------------|
@@ -203,18 +203,19 @@ The final "Continuous improvement" entry is highlighted with the pulsing timelin
 
 ---
 
-## ✨ 3D Fluid Animation & Interactive Policy Explorer
+## ✨ Spatial 3D World UI & Interactive Policy Explorer
 
-- **Global 3D Fluid Shader Backdrop** (`src/components/three/FluidBackground.tsx`) — Persistent full-viewport Three.js WebGL canvas running a custom domain-warped fBM/simplex-noise GLSL shader with pointer ripples, scroll modulation, route-aware domain shifts, smooth Light/Dark theme tweening, `visibilitychange` pausing, `prefers-reduced-motion` support, and automatic CSS fallback when WebGL is unavailable.
-- **Content-Relevant 3D Hero Scenes** (`src/components/three/HeroOrbScene.tsx`) — Reusable Three.js scene with 6 route-specific variants (`home`, `product`, `about`, `careers`, `policy`, `blog`) combining custom Fresnel-displaced meshes (sphere, torus knot, icosahedron), geodesic wireframes, orbital commodity/network rings, and drifting particle constellations synced to GSAP's ticker.
-- **GSAP Scroll Choreography & Tactile 3D Cards** (`src/components/motion/GsapScrollEffects.tsx`, `src/components/motion/Tilt3DCard.tsx`) — Global scroll-progress indicator, route-safe `ScrollTrigger` reveals (`fade-up`, `stagger`, `scale-in`) with proper teardown on App Router navigation, and pointer-tracked 3D perspective tilt cards with radial teal sheen across all pages.
-- **Policy — "For new applicants" Role Explorer** (`src/components/policy/ApplicantRolesExplorer.tsx`, `src/components/policy/RoleLogos.tsx`) — Tabbed Policy menu (`For internal employees` / `For new applicants` with `#employees` & `#applicants` hash routing). Inside **For new applicants**, all **7 LoBot roles** are displayed with custom representative SVG logos; clicking any role opens its requirements in **Timeline** (semantic `<ol>` progressive disclosure) and **Mindmap** (interactive curved Bézier node graph) views, preserving every **uniform requirement** verbatim alongside the role-specific proof of work, plus a prominent **Return to menu** button to return to the Policy tab menu. Fully translated in `en`, `es`, and `vi`.
+- **Persistent 3D World Engine** (`src/components/three/WorldExperience.tsx`) — Full-viewport Three.js WebGL world spanning the entire scroll journey via a `CatmullRomCurve3` camera spline flythrough across **5 spatial chapters**: undulating energy-ocean terrain, Fresnel AI core sphere with 3 gyro rings & 3D Oil/Power/Water satellite sculptures, fractured volatility monolith field, 3D harmonic scenario tube ribbons, open-source constellation prism, and a 4-gate hexagonal neural warp tunnel. Automatically adapts to Light/Dark themes and honors `prefers-reduced-motion`.
+- **Interactive 3D Energy Forecast Stage** (`src/components/three/Forecast3DChart.tsx`) — Real WebGL 3D extruded bar cityscape, 3 glowing scenario curves (`OPT`, `AVG`, `MAX`), sweeping holographic scan plane, drag-to-orbit camera, and live `Oil / Power / Water` + `1Y–10Y` horizon slider morphing 3D bars in real time on both the homepage and `/products/tecnoindicator`.
+- **Volumetric 3D Icon System** (`src/components/ui/Emblem3D.tsx`) — Beveled, multi-layered `preserve-3d` glass-cube geometric emblems replacing flat emoji glyphs across all pages while preserving LoBot's brand teal/emerald/cyan hues without exhausting WebGL contexts.
+- **Spatial Monolith UI + Lenis Smooth Scroll** (`src/app/globals.css`, `src/components/motion/LenisSmoothScroll.tsx`, `src/components/motion/GsapScrollEffects.tsx`, `src/components/motion/Tilt3DCard.tsx`) — Complete architectural glass UI overhaul featuring `.monolith` beveled panels with corner HUD reticles, floating command dock navbar (`3D // LIVE`), right-edge scroll `DEPTH` gauge, Lenis momentum scroll synced to `gsap.ticker` (`lagSmoothing(0)`), asymmetric Bento grids, department filters on Careers, alternating 3D journey spine on About, and featured magazine archive on Blog.
+- **Policy — "For new applicants" Role Explorer** (`src/components/policy/ApplicantRolesExplorer.tsx`, `src/components/policy/RoleLogos.tsx`) — Tabbed Policy menu (`01 // For internal employees` / `02 // For new applicants` with `#employees` & `#applicants` hash routing). Inside **For new applicants**, all **7 LoBot roles** are displayed with beveled 3D representative logos; clicking any role opens its requirements in **Timeline** (semantic `<ol>` progressive disclosure) and **Mindmap** (interactive curved Bézier node graph) views, preserving every **uniform requirement** verbatim alongside the role-specific proof of work, plus a prominent **Return to menu** button to return to the Policy tab menu. Fully translated in `en`, `es`, and `vi`.
 
 ---
 
 ## 📁 Project Structure
 
-Inventory generated from `git ls-files --cached --others --exclude-standard` — **88 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
+Inventory generated from `git ls-files --cached --others --exclude-standard` — **90 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
 
 ```
 .github/
@@ -248,35 +249,37 @@ src/
 │   │   ├── tecnoindicator/
 │   │   │   └── page.tsx            # TecnoIndicator product page
 │   │   └── page.tsx                # Products index
-│   ├── globals.css                 # Global styles, brand teal tokens, glassmorphic cards, `.tilt-3d`, reduced motion
-│   ├── layout.tsx                  # Root layout mounting FluidBackground + GsapScrollEffects + app shell
-│   ├── not-found.tsx               # 404 page with 3D HeroOrbScene accent
+│   ├── globals.css                 # Spatial Command Glass design system (`.monolith`, `.hud-corners`, `.emblem-3d`, teal hues)
+│   ├── layout.tsx                  # Root layout mounting WorldExperience + LenisSmoothScroll + GsapScrollEffects
+│   ├── not-found.tsx               # Spatial portal 404 page
 │   └── page.tsx                    # Homepage
 ├── components/
 │   ├── motion/
 │   │   ├── GsapScrollEffects.tsx   # Global GSAP ScrollTrigger choreography & scroll progress bar
+│   │   ├── LenisSmoothScroll.tsx   # Lenis smooth momentum scrolling synced to gsap.ticker + DEPTH rail
 │   │   └── Tilt3DCard.tsx          # Interactive GSAP 3D perspective-tilt card wrapper with cursor sheen
 │   ├── pages/
-│   │   ├── AboutContent.tsx        # About page; 45-chip cross-repository stack, anthem, milestones, GitHub stats
-│   │   ├── BlogContent.tsx         # Blog list/article; inline/cover images, optional IEEE citations, CTAs
-│   │   ├── CareersContent.tsx      # Careers page with 3D tilt role cards, levels/tracks, hiring steps
-│   │   ├── HomeContent.tsx         # Homepage with 3D orbital energy showcase, GSAP reveals, 3D tilt cards
-│   │   ├── PolicyContent.tsx       # Tabbed Policy page (`#employees` / `#applicants`) + return-to-menu flow
-│   │   └── ProductContent.tsx      # TecnoIndicator product page with 3D torus-knot scene & GSAP reveals
+│   │   ├── AboutContent.tsx        # Spatial dossier: 3D spinning anthem disc, 46-chip stack, alternating 3D timeline, podium stats
+│   │   ├── BlogContent.tsx         # Signal archive: featured lead story + asymmetric Bento grid + glass article frame
+│   │   ├── CareersContent.tsx      # Talent launchpad: 3D emblem Bento, department filter tabs, chamfered role rows
+│   │   ├── HomeContent.tsx         # 5-chapter 3D world hero, interactive Forecast3DChart, asymmetric Bento, 4-gate AI tunnel
+│   │   ├── PolicyContent.tsx       # Tabbed Policy command deck (`#employees` / `#applicants`) + return-to-menu flow
+│   │   └── ProductContent.tsx      # TecnoIndicator command center with live Forecast3DChart & holographic matrix
 │   ├── policy/
-│   │   ├── ApplicantRolesExplorer.tsx # Interactive 7-role cards + Timeline & Mindmap views + Return to menu
+│   │   ├── ApplicantRolesExplorer.tsx # Interactive 7-role 3D emblem cards + Timeline & Mindmap views + Return to menu
 │   │   └── RoleLogos.tsx           # Bespoke representative SVG logos & accent tokens for all 7 LoBot roles
 │   ├── three/
-│   │   ├── FluidBackground.tsx     # Persistent Three.js GLSL fBM fluid background reacting to mouse/scroll/theme
-│   │   └── HeroOrbScene.tsx        # Route-aware 3D Three.js hero orbital globe, wireframes & particles
+│   │   ├── Forecast3DChart.tsx     # Interactive Three.js 3D bar cityscape, scenario curves, scan plane & horizon controls
+│   │   └── WorldExperience.tsx     # Full-viewport 3D world with scroll-driven CatmullRomCurve3 camera flythrough
 │   ├── ui/
-│   │   └── AudioPlayer.tsx         # Custom play/pause + seek audio player for the About anthem section
+│   │   ├── AudioPlayer.tsx         # Custom play/pause + seek audio player for the About anthem section
+│   │   └── Emblem3D.tsx            # Volumetric multi-layered 3D glass-cube icon system (replaces flat emojis)
 │   ├── CopyEmail.tsx               # Email-copy UI component
-│   ├── Footer.tsx                  # Glassmorphic footer with logo, links, and social icons
+│   ├── Footer.tsx                  # Spatial footer dock with horizon rule, watermark & 3D social icon cubes
 │   ├── Icons.tsx                   # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, etc.)
-│   ├── Navbar.tsx                  # Sticky navbar with dropdowns, theme & language toggles
+│   ├── Navbar.tsx                  # Floating detached spatial command dock with `3D // LIVE` status indicator
 │   ├── Providers.tsx               # React context providers (i18n, theme)
-│   └── ui.tsx                      # Shared Section, SectionHeader, NumberBadge, and 3D-enabled PageHero
+│   └── ui.tsx                      # Spatial Section, SectionHeader, NumberBadge, and open-world PageHero
 ├── db/
 │   ├── index.ts                    # Lazy-initialized Drizzle client (getDb())
 │   └── schema.ts                   # Blog schema/types + body sentinel patterns
@@ -337,7 +340,7 @@ drizzle.config.json                 # Drizzle Kit config
 eslint.config.mjs                   # ESLint configuration
 LICENSE                             # BSD 3-Clause License
 next.config.ts                      # Next.js configuration
-package.json                        # npm manifest (incl. three, gsap, @types/three)
+package.json                        # npm manifest (incl. three, gsap, lenis, @types/three)
 package-lock.json                   # npm lockfile
 postcss.config.mjs                  # PostCSS (Tailwind) configuration
 README.md                           # This documentation

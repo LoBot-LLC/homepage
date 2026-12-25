@@ -1,15 +1,16 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useApp } from "../Providers";
 import { MailIcon } from "../Icons";
 import { CopyButton } from "../CopyEmail";
 import { NumberBadge, PageHero, Section, SectionHeader } from "../ui";
+import { Emblem3D, type EmblemKind } from "../ui/Emblem3D";
 import { Tilt3DCard } from "../motion/Tilt3DCard";
 import { COMPANY_EMAIL } from "@/lib/site";
 
-const believeIcons = ["🤝", "🎯", "🌐", "🧭", "⚖️", "🤖"];
-const operateIcons = ["🕊️", "🔍", "⚡", "☀️", "🏅"];
+const believeEmblems: EmblemKind[] = ["shield", "target", "globe", "compass", "scale", "nodes"];
+const operateEmblems: EmblemKind[] = ["flame", "search", "bolt", "spark", "award"];
 
 function mailto(subject: string) {
   return `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}`;
@@ -23,17 +24,13 @@ type RoleItem = {
   levels?: string[];
 };
 
-type RoleCardProps = {
+function RoleRow({
+  role,
+  t,
+}: {
   role: RoleItem;
-  t: {
-    type: string;
-    chooseLevel: string;
-    chooseOne: string;
-    apply: string;
-  };
-};
-
-function RoleCard({ role, t }: RoleCardProps) {
+  t: { type: string; chooseLevel: string; chooseOne: string; apply: string };
+}) {
   const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
 
@@ -45,55 +42,60 @@ function RoleCard({ role, t }: RoleCardProps) {
   };
 
   const selectedCls =
-    "rounded-xl border border-brand-400 text-brand-700 bg-brand-50 shadow-xs transition dark:border-brand-400 dark:text-brand-300 dark:bg-brand-900/25";
+    "rounded-lg border border-teal-400 bg-teal-500/20 text-teal-800 shadow-xs dark:text-teal-100";
   const unselectedCls =
-    "rounded-xl border border-slate-200 text-slate-700 bg-white/70 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-brand-400/40 dark:hover:text-brand-300";
+    "rounded-lg border border-teal-900/15 bg-white/60 text-slate-700 hover:border-teal-400 dark:border-teal-300/20 dark:bg-white/[0.04] dark:text-teal-100/80";
 
   return (
-    <Tilt3DCard intensity={5} className="rounded-3xl">
-      <div key={role.title} className="card card-hover flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-          {t.type}
-        </span>
-        <h3 className="mt-2.5 text-lg font-bold text-slate-900 dark:text-white">{role.title}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{role.desc}</p>
-
-        {role.levels && role.levels.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.chooseLevel}</span>
-            {role.levels.map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setSelectedLevel(selectedLevel === level ? null : level)}
-                className={`px-3 py-1 text-xs font-semibold ${selectedLevel === level ? selectedCls : unselectedCls}`}
-              >
-                {level}
-              </button>
-            ))}
+    <Tilt3DCard intensity={4} className="rounded-[1.5rem]">
+      <div className="monolith monolith-hover flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-teal-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-teal-800 uppercase dark:bg-teal-400/18 dark:text-teal-200">
+              {role.dept}
+            </span>
+            <span className="rounded bg-slate-200/70 px-2.5 py-0.5 font-mono text-[10px] font-bold text-slate-700 uppercase dark:bg-white/10 dark:text-slate-300">
+              {t.type}
+            </span>
           </div>
-        )}
+          <h3 className="mt-3 text-xl font-black text-slate-900 dark:text-white">{role.title}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-teal-50/75">{role.desc}</p>
 
-        {role.tracks.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.chooseOne}</span>
-            {role.tracks.map((tr) => (
-              <button
-                key={tr}
-                type="button"
-                onClick={() => setSelectedTrack(selectedTrack === tr ? null : tr)}
-                className={`px-3 py-1 text-xs font-semibold ${selectedTrack === tr ? selectedCls : unselectedCls}`}
-              >
-                {tr}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <a href={mailto(buildSubject())} className="btn-secondary shrink-0 px-6">
-        {t.apply}
-      </a>
+          {role.levels && role.levels.length > 0 && (
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase text-slate-500 dark:text-teal-200/65">{t.chooseLevel}</span>
+              {role.levels.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => setSelectedLevel(selectedLevel === level ? null : level)}
+                  className={`px-3 py-1 font-mono text-xs font-bold transition ${selectedLevel === level ? selectedCls : unselectedCls}`}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {role.tracks.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase text-slate-500 dark:text-teal-200/65">{t.chooseOne}</span>
+              {role.tracks.map((tr) => (
+                <button
+                  key={tr}
+                  type="button"
+                  onClick={() => setSelectedTrack(selectedTrack === tr ? null : tr)}
+                  className={`px-3 py-1 font-mono text-xs font-bold transition ${selectedTrack === tr ? selectedCls : unselectedCls}`}
+                >
+                  {tr}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <a href={mailto(buildSubject())} className="btn-primary shrink-0 px-7">
+          {t.apply}
+        </a>
       </div>
     </Tilt3DCard>
   );
@@ -102,43 +104,42 @@ function RoleCard({ role, t }: RoleCardProps) {
 export function CareersContent() {
   const { t } = useApp();
   const c = t.careers;
+  const [activeDept, setActiveDept] = useState<string>("ALL");
+
+  const depts = Array.from(new Set(c.roles.items.map((r) => r.dept)));
+  const visibleRoles =
+    activeDept === "ALL" ? c.roles.items : c.roles.items.filter((r) => r.dept === activeDept);
 
   return (
     <>
-      <PageHero eyebrow={c.eyebrow} title={c.title} subtitle={c.message} sceneVariant="careers">
-        <div className="mt-8 flex justify-center">
-          <a href="#apply" className="btn-primary px-6 py-3.5">{c.cta.title}</a>
-        </div>
+      <PageHero eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
+        <a href="#apply" className="btn-primary px-7 py-4">{c.cta.title}</a>
       </PageHero>
 
       <Section id="believe">
-        <SectionHeader title={c.believe.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-gsap="stagger">
+        <SectionHeader eyebrow="01 // PRINCIPLES" title={c.believe.title} />
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-gsap="stagger">
           {c.believe.items.map((b, i) => (
-            <Tilt3DCard key={b.title} className="rounded-3xl">
-              <div className="card card-hover h-full">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                  {believeIcons[i]}
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{b.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{b.desc}</p>
+            <Tilt3DCard key={b.title} className="rounded-[1.5rem]">
+              <div className="monolith monolith-hover group h-full p-7">
+                <Emblem3D kind={believeEmblems[i]} tone={i % 2 === 0 ? "teal" : "emerald"} size="md" />
+                <h3 className="mt-5 text-lg font-black text-slate-900 dark:text-white">{b.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-teal-50/75">{b.desc}</p>
               </div>
             </Tilt3DCard>
           ))}
         </div>
       </Section>
 
-      <Section id="operate" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader title={c.operate.title} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5" data-gsap="stagger">
+      <Section id="operate">
+        <SectionHeader eyebrow="02 // OPERATING SYSTEM" title={c.operate.title} />
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-gsap="stagger">
           {c.operate.items.map((o, i) => (
-            <Tilt3DCard key={o.title} className="rounded-3xl">
-              <div className="card card-hover h-full text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                  {operateIcons[i]}
-                </div>
-                <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{o.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{o.desc}</p>
+            <Tilt3DCard key={o.title} className="rounded-[1.5rem]">
+              <div className="monolith monolith-hover group flex h-full flex-col items-center p-6 text-center">
+                <Emblem3D kind={operateEmblems[i]} tone={i % 2 === 0 ? "sky" : "teal"} size="md" />
+                <h3 className="mt-4 font-black text-slate-900 dark:text-white">{o.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-teal-50/75">{o.desc}</p>
               </div>
             </Tilt3DCard>
           ))}
@@ -146,40 +147,42 @@ export function CareersContent() {
       </Section>
 
       <Section id="roles">
-        <SectionHeader title={c.roles.title} subtitle={c.roles.subtitle} />
-        <div className="mx-auto mt-12 max-w-4xl space-y-8">
-          {Object.entries(
-            c.roles.items.reduce<Record<string, RoleItem[]>>((acc, role) => {
-              (acc[role.dept] ||= []).push(role);
-              return acc;
-            }, {})
-          ).map(([dept, roles]) => (
-            <Fragment key={dept}>
-              <div>
-                <h3 className="mb-4 flex items-center gap-2 text-xl font-extrabold text-slate-900 dark:text-white">
-                  <span className="h-2 w-2 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-                  {dept}
-                </h3>
-                <div className="space-y-4">
-                  {roles.map((r) => (
-                    <RoleCard key={r.title} role={r} t={c.roles} />
-                  ))}
-                </div>
-              </div>
-            </Fragment>
+        <SectionHeader eyebrow="03 // OPEN ROLES" title={c.roles.title} subtitle={c.roles.subtitle} />
+
+        {/* Department Filter Deck */}
+        <div className="mt-10 flex flex-wrap justify-center gap-2">
+          {["ALL", ...depts].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => setActiveDept(d)}
+              className={`rounded-xl border px-4 py-2 font-mono text-xs font-bold tracking-wider uppercase transition ${
+                activeDept === d
+                  ? "border-teal-400 bg-brand-600 text-white shadow-md dark:bg-teal-400 dark:text-slate-950"
+                  : "border-teal-900/15 bg-white/60 text-slate-700 hover:border-teal-400 dark:border-teal-300/20 dark:bg-white/[0.05] dark:text-teal-100"
+              }`}
+            >
+              {d === "ALL" ? `All (${c.roles.items.length})` : d}
+            </button>
+          ))}
+        </div>
+
+        <div className="mx-auto mt-10 max-w-4xl space-y-4">
+          {visibleRoles.map((r) => (
+            <RoleRow key={r.title} role={r} t={c.roles} />
           ))}
         </div>
       </Section>
 
-      <Section id="hiring" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader title={c.hiring.title} />
-        <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2" data-gsap="stagger">
+      <Section id="hiring">
+        <SectionHeader eyebrow="04 // PROCESS" title={c.hiring.title} />
+        <div className="mx-auto mt-14 grid max-w-4xl gap-6 md:grid-cols-2" data-gsap="stagger">
           {c.hiring.steps.map((s, i) => (
-            <Tilt3DCard key={s.title} className="rounded-3xl">
-              <div className="card card-hover h-full">
+            <Tilt3DCard key={s.title} className="rounded-[1.5rem]">
+              <div className="monolith monolith-hover hud-corners h-full p-8">
                 <NumberBadge n={i + 1} />
-                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{s.desc}</p>
+                <h3 className="mt-5 text-xl font-black text-slate-900 dark:text-white">{s.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-teal-50/75">{s.desc}</p>
               </div>
             </Tilt3DCard>
           ))}
@@ -187,13 +190,15 @@ export function CareersContent() {
       </Section>
 
       <Section id="apply">
-        <div data-gsap="scale-in" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <h2 className="relative text-4xl font-extrabold tracking-tight text-white">{c.cta.title}</h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-brand-50">{c.cta.subtitle}</p>
-          <div className="relative mx-auto mt-8 flex max-w-xl flex-col items-stretch gap-3 rounded-2xl bg-white p-2.5 shadow-xl sm:flex-row sm:items-center dark:bg-slate-900">
-            <span data-testid="careers-email" className="flex flex-1 items-center gap-2 px-3 py-2 font-mono text-sm font-semibold text-slate-800 select-all dark:text-slate-100">
-              <MailIcon className="h-5 w-5 text-brand-500" /> {COMPANY_EMAIL}
+        <div
+          data-gsap="scale-in"
+          className="monolith hud-corners relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-cyan-600 px-6 py-20 text-center text-white shadow-[0_30px_80px_-20px_rgba(20,184,166,0.55)] sm:px-12"
+        >
+          <h2 className="relative text-4xl font-black tracking-tight sm:text-5xl">{c.cta.title}</h2>
+          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-teal-50/90">{c.cta.subtitle}</p>
+          <div className="relative mx-auto mt-9 flex max-w-xl flex-col items-stretch gap-3 rounded-2xl bg-white/95 p-2.5 shadow-2xl sm:flex-row sm:items-center dark:bg-[#051019]">
+            <span data-testid="careers-email" className="flex flex-1 items-center gap-2 px-3 py-2 font-mono text-sm font-bold text-slate-900 select-all dark:text-teal-100">
+              <MailIcon className="h-5 w-5 text-teal-500" /> {COMPANY_EMAIL}
             </span>
             <CopyButton />
             <a href={mailto("Application: [Role]")} className="btn-primary">{c.cta.button}</a>

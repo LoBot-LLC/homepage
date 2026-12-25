@@ -53,7 +53,7 @@ function Dropdown({
         onClick={() => setOpen((o) => !o)}
         className={
           buttonClassName ||
-          "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+          "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase transition hover:bg-teal-500/12 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-400/15 dark:hover:text-teal-200"
         }
       >
         {button}
@@ -61,7 +61,7 @@ function Dropdown({
       {open && (
         <div
           role="menu"
-          className={`animate-fade-up absolute top-full z-50 mt-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/95 ${align === "right" ? "right-0" : "left-0"}`}
+          className={`monolith animate-fade-up absolute top-full z-50 mt-3 p-2 ${align === "right" ? "right-0" : "left-0"}`}
         >
           {children(close)}
         </div>
@@ -82,11 +82,10 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  // Close the menu after any navigation, including browser back/forward.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -101,60 +100,69 @@ export function Navbar() {
   const currentLang = LANGS.find((l) => l.code === lang) ?? LANGS[0];
 
   const linkCls = (href: string) =>
-    `rounded-full px-3.5 py-2 text-sm font-medium transition ${
+    `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs font-bold tracking-wider uppercase transition ${
       pathname.startsWith(href)
-        ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-        : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+        ? "bg-teal-500/18 text-teal-800 shadow-[inset_0_0_0_1px_rgba(20,184,166,0.45)] dark:bg-teal-400/18 dark:text-teal-200"
+        : "text-slate-700 hover:bg-teal-500/10 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-400/12 dark:hover:text-teal-200"
     }`;
 
   const iconBtnCls =
-    "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/85 px-3 text-sm font-medium text-slate-700 shadow-xs backdrop-blur transition hover:border-brand-300 hover:text-slate-900 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:border-brand-400/40 dark:hover:text-white";
+    "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-teal-900/15 bg-white/60 px-2.5 font-mono text-xs font-bold text-slate-800 backdrop-blur-md transition hover:border-teal-400/60 dark:border-teal-300/20 dark:bg-white/[0.06] dark:text-teal-100 dark:hover:border-teal-300/55";
 
   const productsMenu = (close: () => void) => (
     <div className="w-80 p-1">
-      <p className="px-3 pt-2 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">{t.nav.productsHint}</p>
+      <p className="px-3 pt-2 pb-1 font-mono text-[10px] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+        {t.nav.productsHint}
+      </p>
       <Link
         href="/products/tecnoindicator"
         onClick={close}
         role="menuitem"
         data-testid="nav-tecnoindicator"
-        className="flex items-start gap-3 rounded-xl p-3 transition hover:bg-brand-50/60 dark:hover:bg-white/5"
+        className="flex items-start gap-3 rounded-xl p-3 transition hover:bg-teal-500/10 dark:hover:bg-teal-400/10"
       >
         <TecnoLogo className="h-10 w-10 shrink-0" />
         <span>
-          <span className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+          <span className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
             TecnoIndicator
-            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-700 uppercase dark:bg-teal-400/15 dark:text-teal-300">
+            <span className="rounded bg-teal-400/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-teal-700 uppercase dark:text-teal-300">
               {t.nav.flagship}
             </span>
           </span>
-          <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{t.product.tagline}</span>
+          <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{t.product.tagline}</span>
         </span>
       </Link>
-      <p className="border-t border-slate-100 px-3 pt-2 pb-1 text-xs text-slate-400 dark:border-white/5">{t.nav.moreSoon}</p>
+      <p className="border-t border-slate-200/70 px-3 pt-2 pb-1 font-mono text-[10px] text-slate-400 uppercase dark:border-white/10">
+        {t.nav.moreSoon}
+      </p>
     </div>
   );
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full border-b transition-all duration-200 ${
-        scrolled
-          ? "border-slate-200/80 bg-white/85 shadow-[0_4px_20px_rgba(15,23,42,0.04)] backdrop-blur-xl dark:border-white/10 dark:bg-[#05070d]/85"
-          : "border-transparent bg-transparent"
-      }`}
-    >
-      <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          aria-label="LoBot LLC home"
-          data-testid="brand"
-          className="inline-flex items-center rounded-xl transition hover:opacity-90"
-        >
-          <LoBotLogo />
-        </Link>
+    <header className="sticky top-0 z-40 w-full px-3 pt-3 sm:px-5">
+      <nav
+        className={`mx-auto flex h-[62px] max-w-7xl items-center justify-between rounded-2xl border px-4 transition-all duration-300 sm:px-5 ${
+          scrolled
+            ? "border-teal-500/30 bg-white/74 shadow-[0_14px_40px_-10px_rgba(13,148,136,0.22)] backdrop-blur-2xl dark:border-teal-300/25 dark:bg-[#050f19]/78 dark:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.85)]"
+            : "border-teal-900/12 bg-white/50 shadow-sm backdrop-blur-xl dark:border-teal-300/18 dark:bg-[#050f19]/52"
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <Link href="/" aria-label="LoBot LLC home" data-testid="brand" className="inline-flex items-center transition hover:opacity-90">
+            <LoBotLogo />
+          </Link>
+          <span className="hidden items-center gap-1.5 rounded border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[9px] font-bold tracking-widest text-teal-700 uppercase xl:inline-flex dark:border-teal-300/30 dark:bg-teal-400/10 dark:text-teal-300">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-400 shadow-[0_0_6px_#2dd4bf]" />
+            3D // LIVE
+          </span>
+        </div>
 
-        <div className="hidden items-center gap-1 rounded-full border border-slate-200/70 bg-white/75 px-2 py-1 shadow-xs backdrop-blur-md lg:flex dark:border-white/10 dark:bg-white/[0.04]">
-          <Dropdown label={t.nav.products} testId="nav-products" button={<>{t.nav.products}<ChevronDown className="h-4 w-4" /></>}>
+        <div className="hidden items-center gap-1 lg:flex">
+          <Dropdown
+            label={t.nav.products}
+            testId="nav-products"
+            button={<>{t.nav.products}<ChevronDown className="h-3.5 w-3.5" /></>}
+          >
             {productsMenu}
           </Dropdown>
           <Link href="/about" className={linkCls("/about")}>{t.nav.about}</Link>
@@ -169,7 +177,7 @@ export function Navbar() {
             align="right"
             testId="theme-toggle"
             button={currentTheme.icon}
-            buttonClassName={`${iconBtnCls} w-10 px-0`}
+            buttonClassName={`${iconBtnCls} w-9 px-0`}
           >
             {(close) => (
               <div className="w-40">
@@ -179,8 +187,8 @@ export function Navbar() {
                     role="menuitemradio"
                     aria-checked={theme === th.value}
                     onClick={() => { setTheme(th.value); close(); }}
-                    className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition hover:bg-slate-100 dark:hover:bg-white/5 ${
-                      theme === th.value ? "font-semibold text-brand-600 dark:text-brand-300" : "text-slate-700 dark:text-slate-300"
+                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition hover:bg-teal-500/10 ${
+                      theme === th.value ? "font-bold text-teal-700 dark:text-teal-300" : "text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     {th.icon}{th.label}
@@ -193,7 +201,7 @@ export function Navbar() {
             label={t.nav.language}
             align="right"
             testId="lang-toggle"
-            button={<><GlobeIcon className="h-4 w-4" /><span className="text-xs font-bold">{currentLang.short}</span><ChevronDown className="h-3 w-3" /></>}
+            button={<><GlobeIcon className="h-3.5 w-3.5" /><span>{currentLang.short}</span><ChevronDown className="h-3 w-3" /></>}
             buttonClassName={iconBtnCls}
           >
             {(close) => (
@@ -205,12 +213,12 @@ export function Navbar() {
                     aria-checked={lang === l.code}
                     data-testid={`lang-${l.code}`}
                     onClick={() => { setLang(l.code); close(); }}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition hover:bg-slate-100 dark:hover:bg-white/5 ${
-                      lang === l.code ? "font-semibold text-brand-600 dark:text-brand-300" : "text-slate-700 dark:text-slate-300"
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition hover:bg-teal-500/10 ${
+                      lang === l.code ? "font-bold text-teal-700 dark:text-teal-300" : "text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     <span>{l.name}</span>
-                    <span className="text-xs text-slate-400">{l.short}</span>
+                    <span className="font-mono text-xs text-slate-400">{l.short}</span>
                   </button>
                 ))}
               </div>
@@ -218,7 +226,7 @@ export function Navbar() {
           </Dropdown>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white/85 text-slate-700 transition hover:border-brand-300 lg:hidden dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-teal-900/15 bg-white/60 text-slate-700 transition hover:border-teal-400 lg:hidden dark:border-teal-300/20 dark:bg-white/[0.06] dark:text-slate-200"
             aria-label={t.nav.menu}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((o) => !o)}
@@ -229,8 +237,8 @@ export function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200/80 bg-white/95 px-4 pb-5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#05070d]/95">
-          <p className="pt-3 pb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">{t.nav.products}</p>
+        <div className="monolith mx-auto mt-2 max-w-7xl p-4 lg:hidden">
+          <p className="pb-1 font-mono text-[10px] font-bold tracking-widest text-slate-500 uppercase">{t.nav.products}</p>
           {productsMenu(() => setMobileOpen(false))}
           <div className="mt-2 flex flex-col gap-1">
             <Link href="/about" className={linkCls("/about")}>{t.nav.about}</Link>

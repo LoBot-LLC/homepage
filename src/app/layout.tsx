@@ -4,7 +4,8 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { FluidBackground } from "@/components/three/FluidBackground";
+import { WorldExperience } from "@/components/three/WorldExperience";
+import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { GsapScrollEffects } from "@/components/motion/GsapScrollEffects";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -28,7 +29,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="relative flex min-h-screen flex-col">
-        <FluidBackground />
+        <WorldExperience />
+        <LenisSmoothScroll />
         <GsapScrollEffects />
         <div className="relative z-10 flex min-h-screen flex-col">
           <Providers>
