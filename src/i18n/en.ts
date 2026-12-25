@@ -184,7 +184,7 @@ const en = {
       ],
       tags: ["Volatility", "Price of insight", "Fragmentation", "Reactive teams"],
       mapLabel: "Core problem",
-      mapHint: "Hover a node to light its branch, click to lock the map onto it, drag to orbit the whole constellation.",
+      mapHint: "Hover a node to light its branch. Click to lock the map onto it.",
       mapReset: "Reset view",
       mapDrag: "Drag to orbit",
     },

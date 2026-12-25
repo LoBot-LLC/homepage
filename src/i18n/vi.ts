@@ -145,7 +145,7 @@ const vi: Dict = {
       ],
       tags: ["Biến động", "Chi phí dữ liệu", "Phân mảnh", "Đội ngũ bị động"],
       mapLabel: "Vấn đề cốt lõi",
-      mapHint: "Rê chuột lên một nút để thắp sáng nhánh của nó, nhấp để khóa bản đồ vào nút đó, kéo để xoay cả chòm sao.",
+      mapHint: "Rê chuột lên một nút để thắp sáng nhánh của nó. Nhấp để khóa bản đồ vào nút đó.",
       mapReset: "Đặt lại góc nhìn",
       mapDrag: "Kéo để xoay",
     },

@@ -258,16 +258,24 @@ export function CoreProblemMap({
           })}
         </ol>
 
+      </div>
+
+      {/*
+        The affordances live here, in flow, one row: the orbit hint on the left and
+        the reset chip on the right. Neither is absolutely positioned, so neither
+        can land on the caption underneath — and both keep their box when hidden
+        (`visibility: hidden`), so nothing shifts when they come and go.
+      */}
+      <div className="coremap__bar">
+        <p className="coremap__drag" data-visible={!dragged} aria-hidden="true">
+          <span className="coremap__drag-dot" />
+          {dragLabel}
+        </p>
         <div className="coremap__controls" data-coremap-controls data-visible={dragged || focused !== null}>
           <button type="button" className="coremap__reset" data-coremap-reset onClick={reset}>
             {resetLabel}
           </button>
         </div>
-
-        <p className="coremap__drag" data-visible={!dragged} aria-hidden="true">
-          <span className="coremap__drag-dot" />
-          {dragLabel}
-        </p>
       </div>
 
       <p className="coremap__hint">{hint}</p>

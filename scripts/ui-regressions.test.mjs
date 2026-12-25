@@ -264,7 +264,44 @@ test("the CSS-3D stage stands on its own when WebGL is off", () => {
   assert.match(css, /\.coremap__card\.is-focused \{[^}]*translateZ\(calc\(var\(--depth, 0px\) \+ 44px\)\)/);
   // mobile: no perspective, no wires, no canvas, no orbit controls
   const mobile = css.slice(css.indexOf("@media (max-width: 1023px)"));
-  assert.match(mobile, /\.coremap__wires,[\s\S]{0,80}\.coremap__scene,[\s\S]{0,80}\.coremap__controls,[\s\S]{0,80}\.coremap__drag \{[\s\S]{0,40}display: none;/);
+  assert.match(mobile, /\.coremap__wires,[\s\S]{0,80}\.coremap__scene,[\s\S]{0,80}\.coremap__drag \{[\s\S]{0,40}display: none;/);
+});
+
+test("the map's controls sit under the stage, never on top of the caption", () => {
+  // absolute positioning inside the stage put "Reset view" straight through the
+  // caption: the affordances are now one in-flow row above it
+  const bar = css.match(/\.coremap__bar \{[^}]*\}/);
+  assert.ok(bar, ".coremap__bar missing");
+  assert.match(bar[0], /display: grid/);
+  assert.match(bar[0], /grid-template-columns: 1fr auto/);
+  assert.match(bar[0], /min-height:/);
+
+  for (const [name, className] of [
+    ["controls", ".coremap__controls"],
+    ["drag hint", ".coremap__drag"],
+    ["caption", ".coremap__hint"],
+  ]) {
+    const rule = css.match(new RegExp(`\\${className} \\{[^}]*\\}`));
+    assert.ok(rule, `${className} missing`);
+    assert.doesNotMatch(rule[0], /position: absolute/, `${name} is still out of flow`);
+    assert.doesNotMatch(rule[0], /bottom: -/, `${name} still hangs below the stage`);
+  }
+
+  // the caption keeps its own measure and cannot be crowded
+  assert.match(css, /\.coremap__hint \{[^}]*max-width: 32rem/);
+  assert.match(css, /\.coremap__hint \{[^}]*text-wrap: balance/);
+
+  // a chip that appears later reserves its box instead of shifting the row
+  assert.match(css, /\.coremap__controls \{[^}]*visibility: hidden/);
+  assert.match(css, /\.coremap__controls\[data-visible="true"\] \{[^}]*visibility: visible/);
+  assert.match(css, /\.coremap__drag \{[^}]*visibility: hidden/);
+
+  // and in the markup the whole bar comes before the caption
+  const barAt = coreMap.indexOf('className="coremap__bar"');
+  const hintAt = coreMap.indexOf('className="coremap__hint"');
+  assert.ok(barAt > 0 && hintAt > barAt, "the caption must follow the bar");
+  assert.match(coreMap, /coremap__bar[\s\S]{0,600}data-coremap-controls/);
+  assert.match(coreMap, /coremap__bar[\s\S]{0,300}data-visible=\{!dragged\}/);
 });
 
 test("the map honours reduced motion and keeps the ring geometry pure", () => {

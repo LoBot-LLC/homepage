@@ -145,7 +145,7 @@ const es: Dict = {
       ],
       tags: ["Volatilidad", "Precio del dato", "Fragmentación", "Equipos reactivos"],
       mapLabel: "Problema de fondo",
-      mapHint: "Pasa el cursor por un nodo para encender su rama, haz clic para fijar el mapa en él y arrastra para orbitar la constelación.",
+      mapHint: "Pasa el cursor por un nodo para encender su rama. Haz clic para fijar el mapa en él.",
       mapReset: "Restablecer vista",
       mapDrag: "Arrastra para orbitar",
     },

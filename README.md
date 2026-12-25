@@ -196,10 +196,21 @@ responds, it just stops moving on its own.
 **Layer 2 — CSS 3D (`src/components/product/CoreProblemMap.tsx` + `.coremap*` in `globals.css`).**
 `perspective: 1400px` with a `preserve-3d` rig, the four cards at two different `translateZ` depths
 (`--depth`: 34 px for the leading pair, 10 px for the trailing pair), an SVG tether layer stretched over
-the stage, a hub badge that reads out the focused problem inside a dashed orbit ring, a drag hint that
-retires after the first drag and a reset control that only appears once there is something to reset.
-Without WebGL this layer is the *entire* map: hardware acceleration being off changes the depth, not
-the reading.
+the stage, and a hub badge that reads out the focused problem inside a dashed orbit ring. Without WebGL
+this layer is the *entire* map: hardware acceleration being off changes the depth, not the reading.
+
+**The control bar.** Everything you can *do* to the map lives in one in-flow row directly under the
+stage — the "Drag to orbit" hint on the left, the "Reset view" chip on the right — and the caption
+sentence sits below that bar, never beside it. That is a fix, not a flourish: the first version
+absolutely positioned both chips inside the stage (`bottom: -2.6rem`, `bottom: -2.4rem`), which takes
+them out of the flow, so "Reset view" printed itself straight across the caption
+([thoughtbot on absolute positioning vs. grid stacks](https://thoughtbot.com/blog/absolute-positioning-with-css-grid)).
+Both chips now keep their box when hidden (`visibility: hidden`, not `display: none` or bare
+`opacity: 0`), so the reset chip can appear the moment there is something to reset without moving a
+single pixel of the row — and while hidden it is out of the tab order and out of the accessibility tree
+([Sablonnière on grid stacks and reserved space](https://www.hsablonniere.com/prevent-layout-shifts-with-css-grid-stacks--qcj5jo/)). The bar also has a reserved `min-height`, the caption is capped
+at `32rem` with `text-wrap: balance`, and on touch the drag chip drops out while the reset chip stays
+(tapping a card still focuses it).
 
 **Why the text stays in the DOM.** The four faults are real `<span>`s inside real `<button>`s inside a
 real `<ol>`: they stay selectable, searchable, translatable, tab-reachable and readable by a screen
@@ -473,7 +484,7 @@ src/
 │   │   └── RoleMindMap.tsx         # radial map: HTML nodes, SVG wires, GSAP draw-in, emblem tile
 │   │
 │   ├── product/                   # TECNOINDICATOR FEATURE
-│   │   ├── CoreProblemMap.tsx     # mind map stage: orbit drag, hover/focus, reset, lazy scene
+│   │   ├── CoreProblemMap.tsx     # mind map: orbit drag, hover/focus, in-flow control bar, lazy scene
 │   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
 │   │
 │   ├── pages/                     # one client view per route
@@ -626,7 +637,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions (57)
+npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions (58)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -637,7 +648,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 57/57 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself).
+- `npm test` — 58/58 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself).
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.

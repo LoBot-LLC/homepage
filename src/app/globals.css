@@ -654,20 +654,37 @@ html.dark .coremap__index {
   color: var(--ink-soft);
 }
 
-/* ---- controls + captions ---------------------------------------- */
+/* ---- controls + captions ---------------------------------------- *
+ * These live *below* the stage, in normal flow, as a two-column bar. An
+ * absolutely positioned control inside the stage hangs out of the flow and lands
+ * on whatever comes after it — which is exactly how "Reset view" ended up
+ * printed on top of the caption. And because the reset chip only appears once
+ * there is something to reset, its slot is reserved with `visibility: hidden`
+ * rather than `opacity: 0`: the box keeps its space (no shift when it appears)
+ * while the button stays out of the tab order and out of the a11y tree.
+ * ------------------------------------------------------------------ */
+.coremap__bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  /* one row of chip, always: the caption below can never be pushed around */
+  min-height: 2.15rem;
+  margin-top: 1.15rem;
+}
 .coremap__controls {
-  position: absolute;
-  right: 0;
-  bottom: -2.6rem;
-  z-index: 7;
+  grid-column: 2;
+  justify-self: end;
+  /* reserved, not removed: no layout shift, no invisible tab stop */
+  visibility: hidden;
   opacity: 0;
-  transform: translateZ(60px);
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s;
 }
 .coremap__controls[data-visible="true"] {
+  visibility: visible;
   opacity: 1;
-  pointer-events: auto;
 }
 .coremap__reset {
   display: inline-flex;
@@ -698,22 +715,25 @@ html.dark .coremap__index {
   outline-offset: 2px;
 }
 .coremap__drag {
-  position: absolute;
-  left: 0;
-  bottom: -2.4rem;
-  z-index: 6;
+  grid-column: 1;
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-mute);
+  /* retires after the first drag, but never moves the reset chip while doing it */
+  visibility: hidden;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
 }
 .coremap__drag[data-visible="true"] {
+  visibility: visible;
   opacity: 1;
 }
 .coremap__drag-dot {
@@ -736,10 +756,15 @@ html.dark .coremap__index {
   }
 }
 .coremap__hint {
-  margin-top: 3rem;
+  /* measure in rem, not ch: with 0.18em tracking a ch-based cap wraps this line
+     three times over */
+  max-width: 32rem;
+  margin: 1rem auto 0;
   text-align: center;
+  text-wrap: balance;
   font-family: var(--font-mono);
   font-size: 9px;
+  line-height: 1.7;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-mute);
@@ -766,11 +791,16 @@ html.dark .coremap__index {
     height: auto;
     transform: none !important;
   }
+  /* no canvas and no orbit on touch: the wires and the drag chip go away,
+     the reset chip stays (tapping a card still focuses it) */
   .coremap__wires,
   .coremap__scene,
-  .coremap__controls,
   .coremap__drag {
     display: none;
+  }
+  .coremap__bar {
+    grid-template-columns: 1fr;
+    margin-top: 0.9rem;
   }
   .coremap__hub {
     position: relative;
