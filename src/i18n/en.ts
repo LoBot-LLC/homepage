@@ -375,6 +375,106 @@ const en = {
     title: "A clear policy for every employee at LoBot",
     subtitle:
       "These rules keep our workplace respectful, safe and fun — and make our hiring process transparent for every applicant.",
+    menu: {
+      label: "Policy sections",
+      policy: "Policy",
+      applications: "For new applications",
+      back: "Return to menu",
+    },
+    applications: {
+      eyebrow: "For new applications",
+      title: "Find your role at LoBot",
+      subtitle:
+        "Explore all 7 roles we offer and see each role's specific requirements alongside the process that applies to every applicant.",
+      rolesTitle: "Open roles",
+      rolesSubtitle: "Select a role to see its requirements as an application timeline and a mindmap.",
+      cta: "View requirements",
+      ctaActive: "Requirements shown",
+      selectHint: "Choose a role above to view its requirements.",
+      timeline: {
+        title: "Application timeline",
+        subtitle: "Follow every stage, from preparing your CV to the final result.",
+        steps: [
+          {
+            title: "Prepare your CV",
+            desc: "Make sure your CV is complete, easy to read and includes the right details.",
+          },
+          {
+            title: "Build role-specific proof",
+            desc: "Prepare the proof of work that matches the role you are applying for.",
+          },
+          {
+            title: "Send your application email",
+            desc: "Email us your CV, clearly stating the position you are applying for in the subject line.",
+          },
+          {
+            title: "First-round review & results",
+            desc: "We review every application and email you the result of the first round.",
+          },
+          {
+            title: "Executive Board interview",
+            desc: "Meet our Executive Board (EBs) online or offline.",
+          },
+          {
+            title: "Final results",
+            desc: "We email you the final decision after the interview.",
+          },
+        ],
+      },
+      mindmap: {
+        title: "Requirements mindmap",
+        subtitle: "Everything you need to prepare, grouped into three branches around your role.",
+        centerLabel: "Selected role",
+        branches: {
+          role: "Role-specific requirements",
+          uniform: "Uniform requirements (all roles)",
+          second: "Second round — EB interview",
+        },
+      },
+      roles: [
+        {
+          requirements: [
+            "Include a repository URL.",
+            "Your repository must contain at least 1 project.",
+            "For projects in one of 3 categories (desktop, web or mobile), deploy MORE than 50% of them as usable end products and attach links the EBs can easily find, install and use.",
+            "Desktop application = .exe file (Windows) + .flatpak file (Linux).",
+            "Web application = deployed to any web hosting platform.",
+            "Mobile application = .apk file (Android).",
+            "For projects that do NOT fall into these 3 categories, provide excellent, readable and traceable documentation on how to install, deploy and use the product.",
+            "Repositories related to API, MCP or other protocols are exempt from the end-product requirement.",
+          ],
+        },
+        {
+          requirements: [
+            "Include a repository URL.",
+            "Your repository must contain at least 1 project.",
+            "For projects in one of 3 categories (desktop, web or mobile), deploy MORE than 50% of them as usable end products and attach links the EBs can easily find, install and use.",
+            "Desktop application = .exe file (Windows) + .flatpak file (Linux).",
+            "Web application = deployed to any web hosting platform.",
+            "Mobile application = .apk file (Android).",
+            "For projects that do NOT fall into these 3 categories, provide excellent, readable and traceable documentation on how to install, deploy and use the product.",
+            "Repositories related to API, MCP or other protocols are exempt from the end-product requirement.",
+          ],
+        },
+        {
+          requirements: ["Show 2 organizations you have worked with, with images."],
+        },
+        {
+          requirements: ["Show 2 organizations you have worked with, with images."],
+        },
+        {
+          requirements: [
+            "Show 2 regions or platforms you have researched, what you learned, and a repository (CSV or Markdown plus other formats).",
+          ],
+        },
+        {
+          requirements: ["Show 2 content projects you have created, with URLs."],
+        },
+        {
+          requirements: ["Show 1 design project in any format."],
+        },
+      ],
+    },
     employees: {
       title: "For all internal employees",
       subtitle: "Here are the rules all employees must adhere to:",

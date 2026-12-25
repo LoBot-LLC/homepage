@@ -327,6 +327,106 @@ const vi: Dict = {
     title: "Chính sách rõ ràng cho tất cả nhân viên ở LoBot",
     subtitle:
       "Các quy định này giữ cho nơi làm việc tôn trọng, an toàn và vui vẻ — đồng thời giúp quy trình tuyển dụng minh bạch với mọi ứng viên.",
+    menu: {
+      label: "Các mục chính sách",
+      policy: "Chính sách",
+      applications: "Dành cho ứng viên mới",
+      back: "Quay lại menu",
+    },
+    applications: {
+      eyebrow: "Dành cho ứng viên mới",
+      title: "Tìm vai trò của bạn tại LoBot",
+      subtitle:
+        "Khám phá tất cả 7 vai trò chúng tôi tuyển dụng và xem yêu cầu riêng của từng vai trò cùng quy trình chung dành cho mọi ứng viên.",
+      rolesTitle: "Các vai trò đang tuyển",
+      rolesSubtitle: "Chọn một vai trò để xem yêu cầu dưới dạng dòng thời gian và sơ đồ tư duy.",
+      cta: "Xem yêu cầu",
+      ctaActive: "Đang xem yêu cầu",
+      selectHint: "Chọn một vai trò ở trên để xem yêu cầu của vai trò đó.",
+      timeline: {
+        title: "Dòng thời gian ứng tuyển",
+        subtitle: "Theo dõi từng bước, từ chuẩn bị CV đến kết quả cuối cùng.",
+        steps: [
+          {
+            title: "Chuẩn bị CV",
+            desc: "Đảm bảo CV đầy đủ, dễ đọc và có đầy đủ thông tin cần thiết.",
+          },
+          {
+            title: "Chuẩn bị minh chứng cho vai trò",
+            desc: "Chuẩn bị những sản phẩm, dự án thể hiện năng lực phù hợp với vai trò bạn ứng tuyển.",
+          },
+          {
+            title: "Gửi email ứng tuyển",
+            desc: "Gửi CV cho chúng tôi kèm tên vai trò ứng tuyển rõ ràng trong tiêu đề email.",
+          },
+          {
+            title: "Xét duyệt và kết quả vòng một",
+            desc: "Chúng tôi xem xét mọi hồ sơ và gửi kết quả vòng một qua email.",
+          },
+          {
+            title: "Phỏng vấn Ban điều hành",
+            desc: "Gặp Ban điều hành (EBs) trực tuyến hoặc trực tiếp.",
+          },
+          {
+            title: "Kết quả cuối cùng",
+            desc: "Chúng tôi gửi quyết định cuối cùng qua email sau buổi phỏng vấn.",
+          },
+        ],
+      },
+      mindmap: {
+        title: "Sơ đồ tư duy yêu cầu",
+        subtitle: "Mọi điều bạn cần chuẩn bị, được nhóm thành ba nhánh quanh vai trò của bạn.",
+        centerLabel: "Vai trò đã chọn",
+        branches: {
+          role: "Yêu cầu riêng của vai trò",
+          uniform: "Yêu cầu chung (mọi vai trò)",
+          second: "Vòng hai — phỏng vấn EB",
+        },
+      },
+      roles: [
+        {
+          requirements: [
+            "Đính kèm URL repository.",
+            "Repository phải có ít nhất 1 project.",
+            "Đối với các project thuộc một trong 3 nhóm (desktop, web hoặc di động), hãy deploy HƠN 50 % số đó thành sản phẩm hoàn chỉnh có thể sử dụng và đính kèm link để EBs dễ dàng tìm thấy, cài đặt và sử dụng.",
+            "Ứng dụng desktop = file .exe (Windows) + file .flatpak (Linux).",
+            "Ứng dụng web = deploy trên bất kỳ nền tảng hosting web nào.",
+            "Ứng dụng di động = file .apk (Android).",
+            "Đối với các project KHÔNG thuộc 3 nhóm này, hãy cung cấp tài liệu xuất sắc, dễ đọc và truy xuất được về cách cài đặt, deploy và sử dụng sản phẩm.",
+            "Các repository liên quan đến API, MCP hoặc các protocol khác được miễn yêu cầu về sản phẩm hoàn chỉnh.",
+          ],
+        },
+        {
+          requirements: [
+            "Đính kèm URL repository.",
+            "Repository phải có ít nhất 1 project.",
+            "Đối với các project thuộc một trong 3 nhóm (desktop, web hoặc di động), hãy deploy HƠN 50 % số đó thành sản phẩm hoàn chỉnh có thể sử dụng và đính kèm link để EBs dễ dàng tìm thấy, cài đặt và sử dụng.",
+            "Ứng dụng desktop = file .exe (Windows) + file .flatpak (Linux).",
+            "Ứng dụng web = deploy trên bất kỳ nền tảng hosting web nào.",
+            "Ứng dụng di động = file .apk (Android).",
+            "Đối với các project KHÔNG thuộc 3 nhóm này, hãy cung cấp tài liệu xuất sắc, dễ đọc và truy xuất được về cách cài đặt, deploy và sử dụng sản phẩm.",
+            "Các repository liên quan đến API, MCP hoặc các protocol khác được miễn yêu cầu về sản phẩm hoàn chỉnh.",
+          ],
+        },
+        {
+          requirements: ["Nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh."],
+        },
+        {
+          requirements: ["Nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh."],
+        },
+        {
+          requirements: [
+            "Nêu 2 khu vực hoặc nền tảng bạn đã nghiên cứu, bài học bạn rút ra, và repository (CSV hoặc Markdown kèm các định dạng khác).",
+          ],
+        },
+        {
+          requirements: ["Nêu 2 dự án nội dung bạn đã tạo, kèm URL."],
+        },
+        {
+          requirements: ["Nêu 1 dự án thiết kế ở bất kỳ định dạng nào."],
+        },
+      ],
+    },
     employees: {
       title: "Dành cho tất cả các nhân viên nội bộ",
       subtitle: "Sau đây là một số quy định mọi thành viên đều phải tuân thủ:",

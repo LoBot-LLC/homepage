@@ -49,15 +49,39 @@ body {
 
 .hero-canvas {
   background:
-    radial-gradient(60rem 36rem at 15% 15%, rgb(204 251 241 / 0.55), transparent 65%),
-    radial-gradient(50rem 32rem at 88% 20%, rgb(153 246 228 / 0.35), transparent 65%),
-    linear-gradient(180deg, #f7fefe 0%, #ffffff 100%);
+    radial-gradient(60rem 36rem at 15% 15%, rgb(204 251 241 / 0.42), transparent 65%),
+    radial-gradient(50rem 32rem at 88% 20%, rgb(153 246 228 / 0.3), transparent 65%),
+    linear-gradient(180deg, rgb(247 254 254 / 0.62) 0%, rgb(255 255 255 / 0.42) 100%);
 }
 .dark .hero-canvas {
   background:
-    radial-gradient(56rem 34rem at 18% 15%, rgb(13 148 136 / 0.16), transparent 65%),
+    radial-gradient(56rem 34rem at 18% 15%, rgb(13 148 136 / 0.18), transparent 65%),
     radial-gradient(48rem 30rem at 85% 22%, rgb(45 212 191 / 0.12), transparent 65%),
-    linear-gradient(180deg, #071016 0%, #05070d 100%);
+    linear-gradient(180deg, rgb(7 16 22 / 0.58) 0%, rgb(5 7 13 / 0.42) 100%);
+}
+
+/* Static fallback layers shown behind/without the WebGL fluid canvas. */
+.fluid-fallback {
+  background:
+    radial-gradient(60rem 40rem at 12% 18%, rgb(45 212 191 / 0.16), transparent 62%),
+    radial-gradient(52rem 36rem at 86% 24%, rgb(56 189 248 / 0.12), transparent 62%),
+    radial-gradient(48rem 36rem at 55% 92%, rgb(16 185 129 / 0.1), transparent 65%),
+    #f7fefe;
+}
+.dark .fluid-fallback {
+  background:
+    radial-gradient(60rem 40rem at 12% 18%, rgb(13 148 136 / 0.24), transparent 62%),
+    radial-gradient(52rem 36rem at 86% 24%, rgb(79 70 229 / 0.18), transparent 62%),
+    radial-gradient(48rem 36rem at 55% 92%, rgb(16 185 129 / 0.14), transparent 65%),
+    #05070d;
+}
+.hero-orb-fallback {
+  background: radial-gradient(circle at center, rgb(45 212 191 / 0.24) 0%, rgb(56 189 248 / 0.1) 38%, transparent 68%);
+  filter: blur(6px);
+  transform: scale(0.92);
+}
+.dark .hero-orb-fallback {
+  background: radial-gradient(circle at center, rgb(45 212 191 / 0.3) 0%, rgb(99 102 241 / 0.16) 40%, transparent 70%);
 }
 
 .card {
@@ -91,4 +115,24 @@ body {
 .pulse-line {
   stroke-dasharray: 60;
   animation: pulse-line 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up,
+  .pulse-line {
+    animation: none;
+  }
+  .card,
+  .btn-primary,
+  .btn-secondary {
+    transition: none;
+  }
+  .card-hover:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: none;
+  }
 }

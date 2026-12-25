@@ -327,6 +327,106 @@ const es: Dict = {
     title: "Una política clara para todos empleados en LoBot",
     subtitle:
       "Estas normas mantienen un lugar de trabajo respetuoso, seguro y divertido, y hacen que la contratación sea transparente para cada candidato.",
+    menu: {
+      label: "Secciones de la política",
+      policy: "Política",
+      applications: "Para nuevas solicitudes",
+      back: "Volver al menú",
+    },
+    applications: {
+      eyebrow: "Para nuevas solicitudes",
+      title: "Encuentra tu puesto en LoBot",
+      subtitle:
+        "Explora los 7 puestos que ofrecemos y consulta los requisitos específicos de cada uno junto con el proceso común para todos los candidatos.",
+      rolesTitle: "Puestos disponibles",
+      rolesSubtitle: "Selecciona un puesto para ver sus requisitos en una línea de tiempo y un mapa mental.",
+      cta: "Ver requisitos",
+      ctaActive: "Requisitos mostrados",
+      selectHint: "Elige un puesto arriba para ver sus requisitos.",
+      timeline: {
+        title: "Línea de tiempo de la solicitud",
+        subtitle: "Recorre cada etapa, desde preparar tu CV hasta el resultado final.",
+        steps: [
+          {
+            title: "Prepara tu CV",
+            desc: "Asegúrate de que tu CV esté completo, sea fácil de leer e incluya los datos necesarios.",
+          },
+          {
+            title: "Prepara pruebas específicas del puesto",
+            desc: "Prepara trabajos que demuestren tus capacidades para el puesto al que postulas.",
+          },
+          {
+            title: "Envía tu correo de solicitud",
+            desc: "Envíanos tu CV indicando claramente el puesto al que postulas en el asunto.",
+          },
+          {
+            title: "Revisión y resultados de la primera ronda",
+            desc: "Revisamos todas las solicitudes y te enviamos el resultado de la primera ronda por correo.",
+          },
+          {
+            title: "Entrevista con la Junta Ejecutiva",
+            desc: "Reúnete con nuestra Junta Ejecutiva (EBs) en línea o en persona.",
+          },
+          {
+            title: "Resultados finales",
+            desc: "Te enviamos la decisión final por correo después de la entrevista.",
+          },
+        ],
+      },
+      mindmap: {
+        title: "Mapa mental de requisitos",
+        subtitle: "Todo lo que necesitas preparar, agrupado en tres ramas alrededor de tu puesto.",
+        centerLabel: "Puesto seleccionado",
+        branches: {
+          role: "Requisitos específicos del puesto",
+          uniform: "Requisitos comunes (todos los puestos)",
+          second: "Segunda ronda — entrevista con la EB",
+        },
+      },
+      roles: [
+        {
+          requirements: [
+            "Incluye la URL de un repositorio.",
+            "El repositorio debe contener al menos 1 proyecto.",
+            "Para los proyectos de una de las 3 categorías (escritorio, web o móvil), despliega MÁS del 50 % como productos finales utilizables y adjunta enlaces donde los EBs puedan encontrarlos, instalarlos y usarlos fácilmente.",
+            "Aplicación de escritorio = archivo .exe (Windows) + archivo .flatpak (Linux).",
+            "Aplicación web = desplegada en cualquier plataforma de alojamiento web.",
+            "Aplicación móvil = archivo .apk (Android).",
+            "Para los proyectos que NO pertenecen a estas 3 categorías, proporciona documentación excelente, legible y trazable sobre cómo instalar, desplegar y usar el producto.",
+            "Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
+          ],
+        },
+        {
+          requirements: [
+            "Incluye la URL de un repositorio.",
+            "El repositorio debe contener al menos 1 proyecto.",
+            "Para los proyectos de una de las 3 categorías (escritorio, web o móvil), despliega MÁS del 50 % como productos finales utilizables y adjunta enlaces donde los EBs puedan encontrarlos, instalarlos y usarlos fácilmente.",
+            "Aplicación de escritorio = archivo .exe (Windows) + archivo .flatpak (Linux).",
+            "Aplicación web = desplegada en cualquier plataforma de alojamiento web.",
+            "Aplicación móvil = archivo .apk (Android).",
+            "Para los proyectos que NO pertenecen a estas 3 categorías, proporciona documentación excelente, legible y trazable sobre cómo instalar, desplegar y usar el producto.",
+            "Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
+          ],
+        },
+        {
+          requirements: ["Muestra 2 organizaciones con las que hayas trabajado, con imágenes."],
+        },
+        {
+          requirements: ["Muestra 2 organizaciones con las que hayas trabajado, con imágenes."],
+        },
+        {
+          requirements: [
+            "Muestra 2 regiones o plataformas que hayas investigado, lo que aprendiste y un repositorio (CSV o Markdown además de otros formatos).",
+          ],
+        },
+        {
+          requirements: ["Muestra 2 proyectos de contenido que hayas creado, con sus URL."],
+        },
+        {
+          requirements: ["Muestra 1 proyecto de diseño en cualquier formato."],
+        },
+      ],
+    },
     employees: {
       title: "Para todos los empleados internos",
       subtitle: "Aquí tienes las siguientes regulaciones que debes seguir:",

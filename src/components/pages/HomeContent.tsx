@@ -5,6 +5,8 @@ import { useApp } from "../Providers";
 import { ArrowRight, LoBotMark, TecnoLogo } from "../Icons";
 import { EmailCopyChip } from "../CopyEmail";
 import { NumberBadge, Section, SectionHeader } from "../ui";
+import { Reveal } from "../Reveal";
+import { HomeHero3D } from "../three/HomeHero3D";
 
 const problemIcons = ["📉", "🔒", "🗂️", "🐢"];
 const solutionIcons = ["🔭", "🧠", "🎯", "🌍"];
@@ -70,6 +72,16 @@ export function HomeContent() {
       <div className="hero-canvas relative overflow-hidden border-b border-slate-200/80 dark:border-white/10">
         <div className="bg-grid pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute -top-32 left-1/2 h-[30rem] w-[62rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-400/20 via-sky-300/15 to-teal-300/20 blur-3xl dark:from-brand-600/20 dark:via-indigo-500/10 dark:to-teal-500/15" />
+        {/* 3D AI + logistics/energy centerpiece */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full opacity-45 md:w-[68%] md:opacity-100 lg:w-[60%]"
+          style={{
+            maskImage: "linear-gradient(to right, transparent, black 34%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent, black 34%)",
+          }}
+        >
+          <HomeHero3D className="h-full w-full" />
+        </div>
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1.15fr] lg:gap-10 lg:px-8 lg:pt-16 lg:pb-20">
           {/* LEFT COLUMN */}
@@ -321,7 +333,7 @@ export function HomeContent() {
         </div>
 
         {/* BOTTOM ANNOUNCEMENT BAR + 5-LOGO TECH STRIP */}
-        <div className="relative border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#05070d]/90">
+        <div className="relative border-t border-slate-200/80 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-[#05070d]/55">
           <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-center gap-2 text-center text-xs sm:text-sm">
               <span className="font-bold text-slate-900 dark:text-white">{sc.bannerLead}</span>
@@ -353,76 +365,86 @@ export function HomeContent() {
 
       {/* PROBLEM */}
       <Section id="problem" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader
-          eyebrow={h.problem.eyebrow}
-          title={h.problem.title}
-          subtitle={h.problem.subtitle}
-        />
+        <Reveal>
+          <SectionHeader
+            eyebrow={h.problem.eyebrow}
+            title={h.problem.title}
+            subtitle={h.problem.subtitle}
+          />
+        </Reveal>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {h.problem.items.map((it, i) => (
-            <div key={it.title} className="card card-hover relative flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-2xl dark:bg-rose-500/10">
-                    {problemIcons[i]}
+            <Reveal key={it.title} delay={i * 0.07} className="h-full">
+              <div className="card card-hover relative flex h-full flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-2xl dark:bg-rose-500/10">
+                      {problemIcons[i]}
+                    </div>
+                    <span className="font-mono text-xs font-bold text-slate-300 dark:text-white/20">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-300 dark:text-white/20">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                    {it.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {it.desc}
+                  </p>
                 </div>
-                <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                  {it.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {it.desc}
-                </p>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </Section>
 
       {/* SOLUTION */}
       <Section id="solution">
-        <SectionHeader
-          eyebrow={h.solution.eyebrow}
-          title={h.solution.title}
-          subtitle={h.solution.subtitle}
-        />
+        <Reveal>
+          <SectionHeader
+            eyebrow={h.solution.eyebrow}
+            title={h.solution.title}
+            subtitle={h.solution.subtitle}
+          />
+        </Reveal>
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           {h.solution.items.map((it, i) => (
-            <div key={it.title} className="card card-hover flex gap-5 p-7">
-              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {solutionIcons[i]}
+            <Reveal key={it.title} delay={i * 0.08} className="h-full">
+              <div className="card card-hover flex h-full gap-5 p-7">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
+                  {solutionIcons[i]}
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    {it.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {it.desc}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {it.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {it.desc}
-                </p>
-              </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </Section>
 
       {/* ECOSYSTEM */}
       <Section id="ecosystem" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader
-          eyebrow={h.ecosystem.eyebrow}
-          title={h.ecosystem.title}
-          subtitle={h.ecosystem.subtitle}
-        />
+        <Reveal>
+          <SectionHeader
+            eyebrow={h.ecosystem.eyebrow}
+            title={h.ecosystem.title}
+            subtitle={h.ecosystem.subtitle}
+          />
+        </Reveal>
         <div className="mx-auto mt-14 max-w-5xl space-y-6">
-          {h.ecosystem.products.map((p) => (
-            <Link
-              key={p.name}
-              href="/products/tecnoindicator"
-              data-testid="ecosystem-tecnoindicator"
-              className="card card-hover group grid gap-8 overflow-hidden ring-1 ring-teal-400/35 sm:p-9 lg:grid-cols-[1.35fr_1fr] lg:items-center"
-            >
+          {h.ecosystem.products.map((p, i) => (
+            <Reveal key={p.name} delay={i * 0.08}>
+              <Link
+                href="/products/tecnoindicator"
+                data-testid="ecosystem-tecnoindicator"
+                className="card card-hover group grid gap-8 overflow-hidden ring-1 ring-teal-400/35 sm:p-9 lg:grid-cols-[1.35fr_1fr] lg:items-center"
+              >
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-3.5">
                   <TecnoLogo className="h-14 w-14 shrink-0 drop-shadow-[0_0_18px_rgba(45,212,191,0.35)]" />
@@ -477,98 +499,107 @@ export function HomeContent() {
                   ))}
                 </div>
               </div>
-            </Link>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </Section>
 
       {/* AI CORE */}
       <Section id="ai-core">
-        <SectionHeader
-          eyebrow={h.ai.eyebrow}
-          title={h.ai.title}
-          subtitle={h.ai.subtitle}
-        />
+        <Reveal>
+          <SectionHeader
+            eyebrow={h.ai.eyebrow}
+            title={h.ai.title}
+            subtitle={h.ai.subtitle}
+          />
+        </Reveal>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {h.ai.features.map((f, i) => (
-            <div key={f.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl dark:bg-teal-400/10">
-                {aiIcons[i]}
+            <Reveal key={f.title} delay={i * 0.06} className="h-full">
+              <div className="card card-hover h-full">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl dark:bg-teal-400/10">
+                  {aiIcons[i]}
+                </div>
+                <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                  {f.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {f.desc}
+                </p>
               </div>
-              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                {f.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {f.desc}
-              </p>
-            </div>
+            </Reveal>
           ))}
         </div>
-        <div className="mt-12 rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#0a2a30] p-8 text-white shadow-xl sm:p-10 dark:border-white/10">
-          <h3 className="text-center text-xs font-bold tracking-widest text-brand-200 uppercase">
-            {h.ai.flowTitle}
-          </h3>
-          <ol className="mt-8 grid gap-6 md:grid-cols-4">
-            {h.ai.steps.map((s, i) => (
-              <li
-                key={s.title}
-                className="relative flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center"
-              >
-                <NumberBadge n={i + 1} />
-                <p className="mt-3 font-bold">{s.title}</p>
-                <p className="mt-1 text-sm text-slate-300">{s.desc}</p>
-                {i < h.ai.steps.length - 1 && (
-                  <ArrowRight className="absolute top-1/2 -right-5 hidden h-5 w-5 -translate-y-1/2 text-teal-300 md:block" />
-                )}
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 flex flex-col items-center gap-3 border-t border-white/10 pt-6">
-            <p className="text-[11px] font-semibold tracking-widest text-slate-400 uppercase">
-              {h.ai.poweredBy}
-            </p>
-            <ul
-              className="flex flex-wrap justify-center gap-2"
-              data-testid="powered-by"
-            >
-              {[
-                "Kilo Gateway",
-                "TinyFish",
-                "Playwright MCP",
-                "DuckDuckGo HTTP Search",
-                "Next.js route handlers",
-              ].map((tech) => (
+        <Reveal delay={0.05}>
+          <div className="mt-12 rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#0a2a30] p-8 text-white shadow-xl sm:p-10 dark:border-white/10">
+            <h3 className="text-center text-xs font-bold tracking-widest text-brand-200 uppercase">
+              {h.ai.flowTitle}
+            </h3>
+            <ol className="mt-8 grid gap-6 md:grid-cols-4">
+              {h.ai.steps.map((s, i) => (
                 <li
-                  key={tech}
-                  className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200"
+                  key={s.title}
+                  className="relative flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center"
                 >
-                  {tech}
+                  <NumberBadge n={i + 1} />
+                  <p className="mt-3 font-bold">{s.title}</p>
+                  <p className="mt-1 text-sm text-slate-300">{s.desc}</p>
+                  {i < h.ai.steps.length - 1 && (
+                    <ArrowRight className="absolute top-1/2 -right-5 hidden h-5 w-5 -translate-y-1/2 text-teal-300 md:block" />
+                  )}
                 </li>
               ))}
-            </ul>
+            </ol>
+            <div className="mt-8 flex flex-col items-center gap-3 border-t border-white/10 pt-6">
+              <p className="text-[11px] font-semibold tracking-widest text-slate-400 uppercase">
+                {h.ai.poweredBy}
+              </p>
+              <ul
+                className="flex flex-wrap justify-center gap-2"
+                data-testid="powered-by"
+              >
+                {[
+                  "Kilo Gateway",
+                  "TinyFish",
+                  "Playwright MCP",
+                  "DuckDuckGo HTTP Search",
+                  "Next.js route handlers",
+                ].map((tech) => (
+                  <li
+                    key={tech}
+                    className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200"
+                  >
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </Section>
 
       {/* CTA */}
       <Section id="contact" className="pt-0">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-teal-300/15 blur-2xl" />
-          <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            {h.cta.title}
-          </h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-brand-50">
-            {h.cta.subtitle}
-          </p>
-          <p className="relative mt-8 text-xs font-bold tracking-widest text-white/80 uppercase">
-            {h.cta.contact}
-          </p>
-          <div className="relative mt-3 flex justify-center">
-            <EmailCopyChip />
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
+            <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-teal-300/15 blur-2xl" />
+            <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              {h.cta.title}
+            </h2>
+            <p className="relative mx-auto mt-4 max-w-2xl text-lg text-brand-50">
+              {h.cta.subtitle}
+            </p>
+            <p className="relative mt-8 text-xs font-bold tracking-widest text-white/80 uppercase">
+              {h.cta.contact}
+            </p>
+            <div className="relative mt-3 flex justify-center">
+              <EmailCopyChip />
+            </div>
+            <p className="relative mt-3 text-xs text-white/75">{h.cta.hint}</p>
           </div>
-          <p className="relative mt-3 text-xs text-white/75">{h.cta.hint}</p>
-        </div>
+        </Reveal>
       </Section>
     </>
   );

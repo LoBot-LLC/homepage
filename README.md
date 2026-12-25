@@ -19,6 +19,44 @@ Visit our homepage **HERE**: https://lobotllc.vercel.app/
 
 ---
 
+## ✨ Experience, 3D & Motion
+
+The site combines an editorial layout with a lightweight real-time visual layer built on **Three.js** (WebGL2) and **GSAP**:
+
+- **Global fluid background** — `src/components/FluidBackground.tsx` is mounted once in the root layout and renders a full-viewport, pointer-reactive **stable-fluids simulation** (velocity/dye advection, divergence, Jacobi pressure solve, gradient subtraction and display shaders) behind every page. Colors adapt to the light/dark theme, the simulation reacts to pointer movement and ambient splats, and a CSS gradient fallback is shown when WebGL2 is unavailable.
+- **Per-page 3D scenes** — each flagship page mounts a dedicated procedural Three.js scene that follows the brand's teal/emerald palette in both themes:
+  - **Home** — `src/components/three/HomeHero3D.tsx`: wireframe globe with logistics arcs, data packets, orbit rings and glowing core.
+  - **About** — `src/components/three/AboutScene3D.tsx`: wireframe icosahedral company core with linked nodes and starfield.
+  - **TecnoIndicator** — `src/components/three/EnergyScene3D.tsx`: animated 3D energy bar/lane forecast with chart curves and moving packets.
+  - **Careers** — `src/components/three/CareersScene3D.tsx`: orbiting role tokens around a central company core.
+  - **Blog** — `src/components/three/BlogScene3D.tsx`: stacked editorial cards linked to a central hub.
+- **Shared scene lifecycle** — `src/components/three/useSceneHost.ts` centralizes WebGL2 capability checks, DPR capping, resize handling, IntersectionObserver/visibility pausing, theme observation, pointer parallax, reduced-motion static rendering and full geometry/material/renderer disposal. Every scene includes a CSS fallback layer (`hero-orb-fallback`) when WebGL is unavailable.
+- **GSAP scroll reveals** — `src/components/Reveal.tsx` uses `@gsap/react`'s `useGSAP` with `ScrollTrigger` (registered in `src/lib/gsap.ts`) to animate opacity/translateY once as sections enter the viewport. Reveals are staggered across cards and skipped entirely when `prefers-reduced-motion: reduce` is set.
+
+---
+
+## 📋 Policy & Applications
+
+The `/policy` page (`src/components/pages/PolicyContent.tsx`) is organized as an accessible menu with two tabs (arrow-key navigable, with `aria-selected`/`aria-controls`, synchronized to the URL hash):
+
+- **Policy** (default) — internal employee rules and the original applicant rounds (first-round application review and second-round Executive Board meeting).
+- **For new applications** (also reachable at `/policy#applications`, with both tab panels server-rendered so content is available to crawlers) — the application flow in detail:
+  - **7 role cards** (Software Engineer, DevOps Engineer, HR Specialist, External Relations Coordinator, Market Research Analyst, Content Manager, Graphic Designer), each with a unique hand-drawn SVG logo from `src/components/policy/RoleLogo.tsx`.
+  - Selecting a role displays its specific requirements, an **Application timeline** (`RequirementTimeline.tsx`) from CV preparation through final results, and a **Requirements mindmap** (`RequirementMindmap.tsx`) grouping role-specific requirements, uniform requirements and second-round steps around the selected role.
+  - **Uniform requirements for every role**: CV with email address, respectful emails, and waiting for the first-round result (plus second-round interview steps).
+  - **Role-specific requirements**:
+    | Role | Requirement |
+    |------|-------------|
+    | Software Engineer, DevOps Engineer | Repository URL with at least 1 project; >50% of desktop/web/mobile projects deployed as usable end products (`.exe` + `.flatpak`, web hosting, or `.apk`) with links, or traceable docs otherwise; API/MCP/protocol repos exempt |
+    | HR Specialist, External Relations Coordinator | Show 2 organizations worked with, with images |
+    | Market Research Analyst | Show 2 regions/platforms researched, lessons learned, and a repository (CSV/Markdown plus other formats) |
+    | Content Manager | Show 2 content projects created, with URLs |
+    | Graphic Designer | Show 1 design project in any format |
+  - A **"Return to menu"** button at the top and bottom of the applications view switches back to the Policy tab.
+  - All labels, role tiles, timeline steps, mindmap branches and requirements are localized in English, Spanish and Vietnamese under `policy.menu` and `policy.applications` in `src/i18n/{en,es,vi}.ts`.
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -148,7 +186,7 @@ Every seeded post is fully translated into the **3 supported languages** (`en`, 
 
 ## 🔍 SEO & Header Meta
 
-- **Root layout** — `src/app/layout.tsx` exports `metadata` with the site title template (`%s | LoBot LLC`) and default description, plus a pre-paint `<script>` in `<head>` that applies the saved/system theme and sets `document.documentElement.lang` from the saved `lobot-lang` localStorage value.
+- **Root layout** — `src/app/layout.tsx` exports `metadata` with the site title template (`%s | LoBot LLC`) and default description, mounts the global `FluidBackground` behind every page, and includes a pre-paint `<script>` in `<head>` that applies the saved/system theme and sets `document.documentElement.lang` from the saved `lobot-lang` localStorage value.
 - **Per-page metadata** — each page exports `metadata` (or `generateMetadata`) for the title and description: homepage, `/about`, `/careers`, `/policy`, `/products/tecnoindicator`, `/blog`, and `/blog/[slug]` (which uses the post's English title and excerpt).
 - **Crawlers** — `public/robots.txt` allows all search engines and AI crawlers (GPTBot, ClaudeBot, etc.) and points to `/sitemap.xml`.
 - **Sitemap** — `public/sitemap.xml` lists the homepage, `/products/tecnoindicator`, about, policy, careers, the blog index and `/blog/lobot-tecnoindicator-fully-restored` post (`lastmod` 2026-12-22), the v1.0 launch post (`lastmod` 2026-12-04), and the `introducing-lobot-llc` post with per-URL `lastmod`, `changefreq`, and `priority`.
@@ -165,8 +203,10 @@ The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflec
 | Framework | Next.js 16.4.5 (App Router, Turbopack) — homepage; Next.js ^16.4.6 — TecnoIndicator |
 | UI Library | React 19.2.6 (react-dom 19.2.6) — homepage and TecnoIndicator |
 | Language | TypeScript ^5.9.3, JavaScript — homepage, TecnoIndicator, and org tooling |
-| Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 — homepage |
+| Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3, `@types/three` ^0.188.0 — homepage |
 | Styling | Tailwind CSS 4.1.17, `@tailwindcss/postcss` 4.1.17, PostCSS 8.5.8 — homepage and TecnoIndicator; HTML / CSS |
+| 3D / WebGL | Three.js ^0.188.0 (WebGL2 renderer, GLSL shaders, procedural geometry) — homepage: global stable-fluids background (`FluidBackground.tsx`) and per-page 3D scenes (`HomeHero3D`, `AboutScene3D`, `EnergyScene3D`, `CareersScene3D`, `BlogScene3D`) |
+| Animation | GSAP ^3.15.1 + `@gsap/react` ^2.1.2 (ScrollTrigger + `useGSAP`) — homepage scroll reveals (`Reveal.tsx`, `lib/gsap.ts`) |
 | UI Utilities | lucide-react, clsx, tailwind-merge, flags — TecnoIndicator UI |
 | Database | PostgreSQL (`pg` 8.20.0) + Drizzle ORM 0.45.2 — homepage; Supabase/PostgreSQL data — TecnoIndicator |
 | Database Tooling | Drizzle Kit 0.31.10 (`drizzle.config.json`) — homepage |
@@ -203,7 +243,7 @@ The final "Continuous improvement" entry is highlighted with the pulsing timelin
 
 ## 📁 Project Structure
 
-Inventory generated from `git ls-files` plus `git ls-files --others --exclude-standard` — **83 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
+Inventory generated from `git ls-files` plus `git ls-files --others --exclude-standard` — **94 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs (`next-env.d.ts`, `tsconfig.tsbuildinfo`).
 
 ```
 .github/
@@ -214,14 +254,10 @@ Inventory generated from `git ls-files` plus `git ls-files --others --exclude-st
     ├── nextjs.yml                  # Next.js CI workflow (Node latest, npm ci, typecheck/lint/build)
     └── nodejs.yml                  # Node.js CI workflow (Node latest, npm ci, build)
 
-docs/
-└── superpowers/
-    └── plans/
-        ├── 2026-12-22-tecnoindicator-restored-blog.md  # Trilingual restored-article implementation plan
-        └── 2026-12-23-about-stack-milestones.md        # About stack and December milestone implementation plan
-
 src/
 ├── app/
+│   ├── about/
+│   │   └── page.tsx                # About page
 │   ├── api/
 │   │   ├── blog/
 │   │   │   ├── [slug]/
@@ -229,8 +265,6 @@ src/
 │   │   │   └── route.ts            # List all posts, newest first
 │   │   └── health/
 │   │       └── route.ts            # Health check endpoint
-│   ├── about/
-│   │   └── page.tsx                # About page
 │   ├── blog/
 │   │   ├── [slug]/
 │   │   │   └── page.tsx            # Blog post page
@@ -242,37 +276,51 @@ src/
 │   ├── products/
 │   │   ├── tecnoindicator/
 │   │   │   └── page.tsx            # TecnoIndicator product page
-│   │   └── page.tsx                # Products index
-│   ├── globals.css                 # Global styles, brand teal theme tokens, `.hero-canvas`, cards & buttons
-│   ├── layout.tsx                  # Root layout
+│   │   └── page.tsx                # Products index (redirects to /products/tecnoindicator)
+│   ├── globals.css                 # Global styles, brand teal theme tokens, fluid/3D fallback layers, cards & buttons
+│   ├── layout.tsx                  # Root layout (metadata, theme script, FluidBackground, Navbar, Footer, analytics)
 │   ├── not-found.tsx               # 404 page
 │   └── page.tsx                    # Homepage
 ├── components/
 │   ├── pages/
-│   │   ├── AboutContent.tsx         # About page; renders the 42-chip cross-repository stack and localized five-entry milestone timeline
-│   │   ├── BlogContent.tsx         # Blog list/article; renders inline images, cover images, optional IEEE citation links, `__SUBTITLE__` subheadings, and `__LAUNCH_CTA__` same-tab buttons
-│   │   ├── CareersContent.tsx      # Careers page content incl. role levels/tracks and hiring steps
-│   │   ├── HomeContent.tsx
-│   │   ├── PolicyContent.tsx       # Company policy page (employee rules + applicant rounds, trilingual via `policy` keys)
-│   │   └── ProductContent.tsx      # TecnoIndicator product page content
+│   │   ├── AboutContent.tsx         # About page; renders AboutScene3D, the 42-chip cross-repository stack and localized milestone timeline
+│   │   ├── BlogContent.tsx         # Blog list/article; renders BlogScene3D, inline/cover images, IEEE citation links, `__SUBTITLE__` subheadings and `__LAUNCH_CTA__` buttons
+│   │   ├── CareersContent.tsx      # Careers page; renders CareersScene3D, role levels/tracks and hiring steps
+│   │   ├── HomeContent.tsx         # Homepage; renders HomeHero3D and GSAP-revealed showcase/product/feature sections
+│   │   ├── PolicyContent.tsx       # Policy page; Policy / For new applications tabs, 7 role cards, timeline, mindmap, Return to menu, trilingual via `policy` keys
+│   │   └── ProductContent.tsx      # TecnoIndicator product page; renders EnergyScene3D and feature/architecture sections
+│   ├── policy/
+│   │   ├── RequirementMindmap.tsx  # Three-branch requirements mindmap around the selected role (role / uniform / second round)
+│   │   ├── RequirementTimeline.tsx # Six-step application timeline with highlighted role-specific proof step
+│   │   └── RoleLogo.tsx            # ROLE_KEYS order and 7 unique SVG role logos
+│   ├── three/
+│   │   ├── AboutScene3D.tsx        # About hero: wireframe core, linked nodes and starfield
+│   │   ├── BlogScene3D.tsx         # Blog hero: stacked editorial cards linked to a hub
+│   │   ├── CareersScene3D.tsx      # Careers hero: orbiting role tokens around a core
+│   │   ├── EnergyScene3D.tsx       # TecnoIndicator hero: animated energy bars, forecast curves and packets
+│   │   ├── HomeHero3D.tsx          # Home hero: wireframe globe, logistics arcs, rings and packets
+│   │   └── useSceneHost.ts         # Shared WebGL2 scene lifecycle hook (DPR, resize, visibility/intersection pause, theme, reduced motion, disposal)
 │   ├── ui/
 │   │   └── AudioPlayer.tsx         # Custom play/pause + seek audio player for the About anthem section
 │   ├── CopyEmail.tsx               # Email-copy UI component
+│   ├── FluidBackground.tsx         # Global stable-fluids WebGL2 background (GLSL advection/divergence/pressure/gradient/display passes)
 │   ├── Footer.tsx                  # Footer with logo, description, links, and social icons (GitHub, LinkedIn, Facebook, company website)
 │   ├── Icons.tsx                   # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, FacebookIcon, etc.)
 │   ├── Navbar.tsx                  # Sticky navbar with dropdowns, theme & language toggles (`nav-policy` testid for /policy link)
 │   ├── Providers.tsx               # React context providers (i18n, theme)
+│   ├── Reveal.tsx                  # GSAP + @gsap/react ScrollTrigger reveal wrapper
 │   └── ui.tsx                      # Shared Section, SectionHeader, NumberBadge, and PageHero components
 ├── db/
 │   ├── index.ts                    # Lazy-initialized Drizzle client (getDb())
 │   └── schema.ts                   # Blog schema/types (translations, optional cover image/references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`, `__CAREERS_CTA__`, `__LAUNCH_CTA__`)
 ├── i18n/
-│   ├── en.ts                       # English translations (incl. `home.showcase`, `policy`, and About stack/milestone keys)
-│   ├── es.ts                       # Spanish translations (incl. `home.showcase`, `policy`, and localized About milestones)
-│   └── vi.ts                       # Vietnamese translations (incl. `home.showcase`, `policy`, and localized About milestones)
+│   ├── en.ts                       # English translations (incl. `home.showcase`, `policy.menu`, `policy.applications`, role requirements, timeline/mindmap, About stack/milestones)
+│   ├── es.ts                       # Spanish translations (full parity with en, incl. localized Policy applications, timeline/mindmap and role requirements)
+│   └── vi.ts                       # Vietnamese translations (full parity with en, incl. localized Policy applications, timeline/mindmap and role requirements)
 └── lib/
     ├── blog.ts                     # Blog data layer + 7 seed posts (en/es/vi), optional IEEE references, cover/inline images, subtitles, careers buttons, and launch/restored buttons
     ├── github.ts                   # GitHub helpers (community stats + Most Active Developer + Most Active Project)
+    ├── gsap.ts                     # Client-safe GSAP + ScrollTrigger + useGSAP registration/exports
     └── site.ts                     # Site constants (email, URLs, incl. `TECNO_LAUNCH_URL`)
 
 public/
@@ -303,6 +351,9 @@ public/
 │       ├── tecnoindicator promotion.png             # Inline — Operation Epic Fury article
 │       ├── transparent pricing.png                  # Inline — privacy and security article
 │       └── vendor lock in.png                       # Inline — privacy and security article
+├── video/
+│   └── blog/
+│       └── official tecnoindicator launch.mp4      # Launch video asset
 ├── llms.txt                        # Site sections, v1.0 latest release, fully restored latest update (Last Updated 2026-12-22)
 ├── robots.txt                      # Crawler rules and sitemap location
 └── sitemap.xml                     # Includes restored post and blog index (lastmod 2026-12-22), plus v1.0 launch (2026-12-04)

@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
-import { PageHero, Section } from "../ui";
+import { Section } from "../ui";
+import { Reveal } from "../Reveal";
+import { BlogScene3D } from "../three/BlogScene3D";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
 
@@ -99,47 +101,73 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
   const { t, lang } = useApp();
   return (
     <>
-      <PageHero eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle} />
+      <div className="hero-canvas relative overflow-hidden border-b border-slate-200/80 dark:border-white/10">
+        <div className="bg-grid pointer-events-none absolute inset-0" />
+        <div className="pointer-events-none absolute -top-36 left-1/2 h-80 w-[46rem] -translate-x-1/2 rounded-full bg-brand-400/20 blur-3xl dark:bg-brand-600/20" />
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full opacity-30 md:w-[60%] md:opacity-90 lg:w-[56%]"
+          style={{
+            maskImage: "linear-gradient(to right, transparent, black 36%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent, black 36%)",
+          }}
+        >
+          <BlogScene3D className="h-full w-full" />
+        </div>
+        <div className="relative z-10 mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
+          <span className="eyebrow">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
+            {t.blog.eyebrow}
+          </span>
+          <h1 className="animate-fade-up mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1] dark:text-white">
+            {t.blog.title}
+          </h1>
+          <p className="animate-fade-up mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            {t.blog.subtitle}
+          </p>
+        </div>
+      </div>
       <Section>
         {posts.length === 0 ? (
           <p className="text-center text-slate-500">{t.blog.empty}</p>
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => {
+            {posts.map((p, i) => {
               const tr = p.translations[lang] ?? p.translations.en;
               return (
-                <Link key={p.slug} href={`/blog/${p.slug}`} data-testid="blog-card" className="card card-hover group flex flex-col overflow-hidden p-0">
-                  <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800">
-                    {p.coverImage ? (
-                      <Image
-                        src={p.coverImage}
-                        alt=""
-                        fill
-                        className="object-cover transition duration-500 group-hover:scale-[1.04]"
-                        sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
-                      />
-                    ) : (
-                      <>
-                        <LoBotMark className="h-20 w-20 text-white opacity-90" />
-                        <span className="absolute top-3 right-3 text-3xl">{p.coverEmoji}</span>
-                      </>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                      <time dateTime={p.publishedAt}>{formatDate(p.publishedAt, lang)}</time>
-                      <span>·</span>
-                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
-                        {readingTime(tr.body)} {t.blog.minRead}
+                <Reveal key={p.slug} delay={(i % 3) * 0.07} className="h-full">
+                  <Link href={`/blog/${p.slug}`} data-testid="blog-card" className="card card-hover group flex h-full flex-col overflow-hidden p-0">
+                    <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800">
+                      {p.coverImage ? (
+                        <Image
+                          src={p.coverImage}
+                          alt=""
+                          fill
+                          className="object-cover transition duration-500 group-hover:scale-[1.04]"
+                          sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                        />
+                      ) : (
+                        <>
+                          <LoBotMark className="h-20 w-20 text-white opacity-90" />
+                          <span className="absolute top-3 right-3 text-3xl">{p.coverEmoji}</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <time dateTime={p.publishedAt}>{formatDate(p.publishedAt, lang)}</time>
+                        <span>·</span>
+                        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                          {readingTime(tr.body)} {t.blog.minRead}
+                        </span>
+                      </div>
+                      <h2 className="mt-3 text-lg font-bold leading-snug text-slate-900 transition group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-300">{tr.title}</h2>
+                      <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{tr.excerpt}</p>
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-300">
+                        {t.blog.readMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                       </span>
                     </div>
-                    <h2 className="mt-3 text-lg font-bold leading-snug text-slate-900 transition group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-300">{tr.title}</h2>
-                    <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{tr.excerpt}</p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-300">
-                      {t.blog.readMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </Link>
+                  </Link>
+                </Reveal>
               );
             })}
           </div>
