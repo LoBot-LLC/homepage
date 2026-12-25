@@ -4,11 +4,13 @@ import { Fragment, useState } from "react";
 import { useApp } from "../Providers";
 import { MailIcon } from "../Icons";
 import { CopyButton } from "../CopyEmail";
-import { NumberBadge, PageHero, Section, SectionHeader } from "../ui";
+import { MagneticButton, NumberBadge, PageHero, Section, SectionHead } from "../ui";
+import { Chapter, Reveal, TiltCard } from "../fx/motion";
+import { Glyph } from "../Glyphs";
 import { COMPANY_EMAIL } from "@/lib/site";
 
-const believeIcons = ["🤝", "🎯", "🌐", "🧭", "⚖️", "🤖"];
-const operateIcons = ["🕊️", "🔍", "⚡", "☀️", "🏅"];
+const BELIEVE_GLYPHS = ["handshake", "gem", "globe", "scale", "unlock", "bot"];
+const OPERATE_GLYPHS = ["clock", "eye", "bolt", "sun", "flag"];
 
 function mailto(subject: string) {
   return `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}`;
@@ -22,17 +24,14 @@ type RoleItem = {
   levels?: string[];
 };
 
-type RoleCardProps = {
-  role: RoleItem;
-  t: {
-    type: string;
-    chooseLevel: string;
-    chooseOne: string;
-    apply: string;
-  };
+type RoleCopy = {
+  type: string;
+  chooseLevel: string;
+  chooseOne: string;
+  apply: string;
 };
 
-function RoleCard({ role, t }: RoleCardProps) {
+function RoleCard({ role, copy }: { role: RoleItem; copy: RoleCopy }) {
   const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
 
@@ -43,55 +42,63 @@ function RoleCard({ role, t }: RoleCardProps) {
     return parts.join(" · ");
   };
 
-  const selectedCls =
-    "rounded-xl border border-brand-400 text-brand-700 bg-brand-50 shadow-xs transition dark:border-brand-400 dark:text-brand-300 dark:bg-brand-900/25";
-  const unselectedCls =
-    "rounded-xl border border-slate-200 text-slate-700 bg-white/70 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-brand-400/40 dark:hover:text-brand-300";
+  const pill = (active: boolean) =>
+    `rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.1em] uppercase transition ${
+      active
+        ? "border-teal-300/60 bg-teal-400/15 text-teal-200"
+        : "border-[var(--edge)] text-[var(--ink-mute)] hover:border-teal-400/40 hover:text-[var(--ink)]"
+    }`;
 
   return (
-    <div key={role.title} className="card card-hover flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-          {t.type}
-        </span>
-        <h3 className="mt-2.5 text-lg font-bold text-slate-900 dark:text-white">{role.title}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{role.desc}</p>
+    <div className="group glass relative overflow-hidden rounded-2xl p-5 transition duration-500 hover:border-teal-400/35 sm:p-6">
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-400/50 to-transparent opacity-0 transition group-hover:opacity-100" />
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <span className="inline-flex rounded-full border border-[var(--edge)] px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
+            {copy.type}
+          </span>
+          <h3 className="mt-2.5 text-lg font-semibold text-[var(--ink)]">{role.title}</h3>
+          <p className="mt-1 max-w-xl text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{role.desc}</p>
 
-        {role.levels && role.levels.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.chooseLevel}</span>
-            {role.levels.map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setSelectedLevel(selectedLevel === level ? null : level)}
-                className={`px-3 py-1 text-xs font-semibold ${selectedLevel === level ? selectedCls : unselectedCls}`}
-              >
-                {level}
-              </button>
-            ))}
-          </div>
-        )}
+          {role.levels && role.levels.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">{copy.chooseLevel}</span>
+              {role.levels.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  aria-pressed={selectedLevel === level}
+                  onClick={() => setSelectedLevel(selectedLevel === level ? null : level)}
+                  className={pill(selectedLevel === level)}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+          )}
 
-        {role.tracks.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.chooseOne}</span>
-            {role.tracks.map((tr) => (
-              <button
-                key={tr}
-                type="button"
-                onClick={() => setSelectedTrack(selectedTrack === tr ? null : tr)}
-                className={`px-3 py-1 text-xs font-semibold ${selectedTrack === tr ? selectedCls : unselectedCls}`}
-              >
-                {tr}
-              </button>
-            ))}
-          </div>
-        )}
+          {role.tracks.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">{copy.chooseOne}</span>
+              {role.tracks.map((track) => (
+                <button
+                  key={track}
+                  type="button"
+                  aria-pressed={selectedTrack === track}
+                  onClick={() => setSelectedTrack(selectedTrack === track ? null : track)}
+                  className={pill(selectedTrack === track)}
+                >
+                  {track}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <MagneticButton href={mailto(buildSubject())} variant="ghost" className="shrink-0 !px-5 !py-2.5 !text-[12.5px]">
+          {copy.apply}
+        </MagneticButton>
       </div>
-      <a href={mailto(buildSubject())} className="btn-secondary shrink-0 px-6">
-        {t.apply}
-      </a>
     </div>
   );
 }
@@ -101,96 +108,119 @@ export function CareersContent() {
   const c = t.careers;
 
   return (
-    <>
-      <PageHero eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
-        <div className="mt-8 flex justify-center">
-          <a href="#apply" className="btn-primary px-6 py-3.5">{c.cta.title}</a>
-        </div>
+    <div className="relative">
+      <PageHero index="C1" eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
+        <MagneticButton href="#apply" className="!px-6 !py-3.5">
+          {c.cta.title}
+        </MagneticButton>
       </PageHero>
 
-      <Section id="believe">
-        <SectionHeader title={c.believe.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {c.believe.items.map((b, i) => (
-            <div key={b.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {believeIcons[i]}
-              </div>
-              <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{b.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="operate" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader title={c.operate.title} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {c.operate.items.map((o, i) => (
-            <div key={o.title} className="card card-hover text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {operateIcons[i]}
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{o.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{o.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="roles">
-        <SectionHeader title={c.roles.title} subtitle={c.roles.subtitle} />
-        <div className="mx-auto mt-12 max-w-4xl space-y-8">
-          {Object.entries(
-            c.roles.items.reduce<Record<string, RoleItem[]>>((acc, role) => {
-              (acc[role.dept] ||= []).push(role);
-              return acc;
-            }, {})
-          ).map(([dept, roles]) => (
-            <Fragment key={dept}>
-              <div>
-                <h3 className="mb-4 flex items-center gap-2 text-xl font-extrabold text-slate-900 dark:text-white">
-                  <span className="h-2 w-2 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-                  {dept}
-                </h3>
-                <div className="space-y-4">
-                  {roles.map((r) => (
-                    <RoleCard key={r.title} role={r} t={c.roles} />
-                  ))}
-                </div>
-              </div>
-            </Fragment>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="hiring" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader title={c.hiring.title} />
-        <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
-          {c.hiring.steps.map((s, i) => (
-            <div key={s.title} className="card card-hover">
-              <NumberBadge n={i + 1} />
-              <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="apply">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <h2 className="relative text-4xl font-extrabold tracking-tight text-white">{c.cta.title}</h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-brand-50">{c.cta.subtitle}</p>
-          <div className="relative mx-auto mt-8 flex max-w-xl flex-col items-stretch gap-3 rounded-2xl bg-white p-2.5 shadow-xl sm:flex-row sm:items-center dark:bg-slate-900">
-            <span data-testid="careers-email" className="flex flex-1 items-center gap-2 px-3 py-2 font-mono text-sm font-semibold text-slate-800 select-all dark:text-slate-100">
-              <MailIcon className="h-5 w-5 text-brand-500" /> {COMPANY_EMAIL}
-            </span>
-            <CopyButton />
-            <a href={mailto("Application: [Role]")} className="btn-primary">{c.cta.button}</a>
+      <Chapter index={1} id="believe" label="Beliefs">
+        <Section className="pt-4">
+          <SectionHead index="01" title={c.believe.title} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {c.believe.items.map((belief, index) => (
+              <Reveal key={belief.title} delay={index * 0.05} y={28}>
+                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                    <Glyph name={BELIEVE_GLYPHS[index]} className="h-4.5 w-4.5" />
+                  </span>
+                  <h3 className="mt-5 font-semibold text-[var(--ink)]">{belief.title}</h3>
+                  <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{belief.desc}</p>
+                </TiltCard>
+              </Reveal>
+            ))}
           </div>
-        </div>
-      </Section>
-    </>
+        </Section>
+      </Chapter>
+
+      <Chapter index={2} id="operate" label="Operating">
+        <Section>
+          <SectionHead index="02" title={c.operate.title} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {c.operate.items.map((item, index) => (
+              <Reveal key={item.title} delay={index * 0.05}>
+                <div className="glass group h-full rounded-2xl p-5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                    <Glyph name={OPERATE_GLYPHS[index]} className="h-4 w-4" />
+                  </span>
+                  <h3 className="mt-4 text-[0.95rem] font-semibold text-[var(--ink)]">{item.title}</h3>
+                  <p className="mt-1.5 text-[0.84rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+      </Chapter>
+
+      <Chapter index={3} id="roles" label="Roles">
+        <Section>
+          <SectionHead index="03" title={c.roles.title} subtitle={c.roles.subtitle} />
+          <div className="mx-auto mt-14 max-w-4xl space-y-12">
+            {Object.entries(
+              c.roles.items.reduce<Record<string, RoleItem[]>>((acc, role) => {
+                (acc[role.dept] ||= []).push(role);
+                return acc;
+              }, {}),
+            ).map(([dept, roles]) => (
+              <Fragment key={dept}>
+                <div>
+                  <div className="mb-5 flex items-center gap-3">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-300" aria-hidden="true" />
+                    <h3 className="font-mono text-[11px] tracking-[0.26em] text-teal-300/90 uppercase">{dept}</h3>
+                    <span className="h-px flex-1 bg-[var(--edge)]" aria-hidden="true" />
+                    <span className="font-mono text-[10px] text-[var(--ink-mute)]">{roles.length}</span>
+                  </div>
+                  <div className="space-y-3">
+                    {roles.map((role) => (
+                      <RoleCard key={role.title} role={role} copy={c.roles} />
+                    ))}
+                  </div>
+                </div>
+              </Fragment>
+            ))}
+          </div>
+        </Section>
+      </Chapter>
+
+      <Chapter index={4} id="hiring" label="Hiring">
+        <Section>
+          <SectionHead index="04" title={c.hiring.title} />
+          <div className="mx-auto mt-14 grid max-w-4xl gap-4 md:grid-cols-2">
+            {c.hiring.steps.map((step, index) => (
+              <Reveal key={step.title} delay={index * 0.08}>
+                <div className="glass h-full rounded-2xl p-7">
+                  <NumberBadge n={index + 1} />
+                  <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">{step.title}</h3>
+                  <p className="mt-2 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{step.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+      </Chapter>
+
+      <Chapter index={5} id="apply" label="Apply">
+        <Section className="pt-0">
+          <div className="relative overflow-hidden rounded-[2.2rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.92)_50%,rgba(7,26,31,0.96))] px-6 py-16 text-center sm:px-12">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
+            <h2 className="display-lg relative text-white">{c.cta.title}</h2>
+            <p className="relative mx-auto mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-teal-50/70">{c.cta.subtitle}</p>
+            <div className="relative mx-auto mt-9 flex max-w-xl flex-col items-stretch gap-2 rounded-2xl border border-white/12 bg-white/[0.06] p-2.5 sm:flex-row sm:items-center">
+              <span
+                data-testid="careers-email"
+                className="flex flex-1 items-center gap-2 px-3 py-2 font-mono text-[13px] font-semibold text-white select-all"
+              >
+                <MailIcon className="h-4 w-4 text-teal-300" /> {COMPANY_EMAIL}
+              </span>
+              <CopyButton />
+              <a href={mailto("Application: [Role]")} className="btn btn-primary !px-4 !py-2.5 !text-[12.5px]">
+                {c.cta.button}
+              </a>
+            </div>
+          </div>
+        </Section>
+      </Chapter>
+    </div>
   );
 }

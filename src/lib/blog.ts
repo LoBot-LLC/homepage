@@ -1036,6 +1036,26 @@ body: [
 
 let ready: Promise<void> | null = null;
 
+/**
+ * Rejects if a promise takes too long. The blog must always render, so DB
+ * hiccups fall through to the seeded posts instead of hanging the request.
+ */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`database timeout after ${ms}ms`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 /** Ensures the table exists and seed posts are present (idempotent, runs once per process). */
 function ensureReady(): Promise<void> {
   if (!ready) {
@@ -1085,8 +1105,11 @@ const select = {
 
 export async function listPosts(): Promise<PublicPost[]> {
   try {
-    await ensureReady();
-    return await getDb().select(select).from(blogPosts).orderBy(desc(blogPosts.publishedAt), desc(blogPosts.id));
+    await withTimeout(ensureReady(), 5000);
+    return await withTimeout(
+      getDb().select(select).from(blogPosts).orderBy(desc(blogPosts.publishedAt), desc(blogPosts.id)),
+      4000,
+    );
   } catch (err) {
     console.error("[blog] falling back to seed posts:", err);
     return SEED_POSTS.sort(byPublishedAtDesc);
@@ -1095,8 +1118,11 @@ export async function listPosts(): Promise<PublicPost[]> {
 
 export async function getPost(slug: string): Promise<PublicPost | null> {
   try {
-    await ensureReady();
-    const rows = await getDb().select(select).from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+    await withTimeout(ensureReady(), 5000);
+    const rows = await withTimeout(
+      getDb().select(select).from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1),
+      4000,
+    );
     return rows[0] ?? null;
   } catch (err) {
     console.error("[blog] falling back to seed posts:", err);

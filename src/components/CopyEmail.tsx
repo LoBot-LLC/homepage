@@ -72,7 +72,7 @@ export function CopyButton({ className = "" }: { className?: string }) {
   const { t } = useApp();
   const { copied, copy } = useCopy();
   return (
-    <button type="button" onClick={copy} data-testid="copy-button" className={`btn-secondary ${className}`} aria-label={t.common.copyEmail}>
+    <button type="button" onClick={copy} data-testid="copy-button" className={`btn btn-ghost !px-4 !py-2.5 !text-[12.5px] ${className}`} aria-label={t.common.copyEmail}>
       {copied ? <CheckIcon className="h-4 w-4 text-emerald-500" /> : <CopyIcon className="h-4 w-4" />}
       {copied ? t.common.copied : t.common.copy}
     </button>

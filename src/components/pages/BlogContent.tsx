@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
-import { PageHero, Section } from "../ui";
+import { MagneticButton, PageHero, Section } from "../ui";
+import { Chapter, Reveal, SplitText } from "../fx/motion";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
 
@@ -20,7 +22,7 @@ function formatDate(iso: string, lang: Lang) {
 
 function readingTime(body: string[]) {
   const words = body
-    .filter((p) => !p.startsWith("__IMAGE__:"))
+    .filter((paragraph) => !paragraph.startsWith("__IMAGE__:"))
     .join(" ")
     .split(/\s+/)
     .filter(Boolean).length;
@@ -29,48 +31,39 @@ function readingTime(body: string[]) {
 
 function renderTextWithCitations(text: string) {
   const parts = text.split(/(\[\d+\])/g);
-  return parts.map((part, i) => {
+  return parts.map((part, index) => {
     const match = /^\[(\d+)\]$/.exec(part);
     if (match) {
       const n = match[1];
       return (
         <a
-          key={`cite-${n}-${i}`}
+          key={`cite-${n}-${index}`}
           href={`#ref-${n}`}
-          className="font-medium text-brand-600 no-underline hover:underline dark:text-brand-300"
+          className="font-medium text-teal-300 no-underline hover:underline"
           aria-label={`Reference ${n}`}
         >
           [{n}]
         </a>
       );
     }
-    return part ? <span key={`txt-${i}`}>{part}</span> : null;
+    return part ? <span key={`txt-${index}`}>{part}</span> : null;
   });
 }
 
 function renderBodyBlock(block: string, index: number) {
-  if (block === "__CAREERS_CTA__") {
-    return null;
-  }
-  if (block === "__LAUNCH_CTA__") {
+  if (block === "__CAREERS_CTA__" || block === "__LAUNCH_CTA__" || block === "__CTA__") {
     return null;
   }
   if (block.startsWith("__IMAGE__:")) {
     const payload = block.slice("__IMAGE__:".length);
     const [src = "", alt = "", caption = ""] = payload.split("|");
     return (
-      <figure key={index} className="my-2 overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-white/10 dark:bg-white/[0.02]">
-        <div className="relative aspect-[16/9] w-full bg-slate-100 dark:bg-white/5">
-          <Image
-            src={src.trim()}
-            alt={alt.trim()}
-            fill
-            className="object-cover"
-            sizes="(min-width: 768px) 768px, 100vw"
-          />
+      <figure key={index} className="my-10">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)]">
+          <Image src={src.trim()} alt={alt.trim()} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
         </div>
         {caption.trim() ? (
-          <figcaption className="px-5 py-3 text-center text-sm text-slate-500 dark:text-slate-400">
+          <figcaption className="mt-3 text-center font-mono text-[10.5px] tracking-[0.12em] text-[var(--ink-mute)] uppercase">
             {caption.trim()}
           </figcaption>
         ) : null}
@@ -81,10 +74,8 @@ function renderBodyBlock(block: string, index: number) {
     const text = block.slice("__SUBTITLE__:".length).trim();
     return (
       <div key={index} className="mt-12">
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          {text}
-        </h2>
-        <div className="mt-2 h-0.5 w-14 rounded-full bg-brand-500 dark:bg-brand-400" />
+        <h2 className="font-display text-[1.6rem] leading-tight text-[var(--ink)]">{text}</h2>
+        <div className="mt-3 h-px w-16 bg-gradient-to-r from-teal-300 to-transparent" />
       </div>
     );
   }
@@ -97,143 +88,222 @@ function renderBodyBlock(block: string, index: number) {
 
 export function BlogList({ posts }: { posts: PublicPost[] }) {
   const { t, lang } = useApp();
+  const [featured, ...rest] = posts;
+  const featuredTr = featured ? (featured.translations[lang] ?? featured.translations.en) : null;
+
   return (
-    <>
-      <PageHero eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle} />
-      <Section>
-        {posts.length === 0 ? (
-          <p className="text-center text-slate-500">{t.blog.empty}</p>
-        ) : (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => {
-              const tr = p.translations[lang] ?? p.translations.en;
-              return (
-                <Link key={p.slug} href={`/blog/${p.slug}`} data-testid="blog-card" className="card card-hover group flex flex-col overflow-hidden p-0">
-                  <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800">
-                    {p.coverImage ? (
-                      <Image
-                        src={p.coverImage}
-                        alt=""
-                        fill
-                        className="object-cover transition duration-500 group-hover:scale-[1.04]"
-                        sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
-                      />
-                    ) : (
-                      <>
-                        <LoBotMark className="h-20 w-20 text-white opacity-90" />
-                        <span className="absolute top-3 right-3 text-3xl">{p.coverEmoji}</span>
-                      </>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                      <time dateTime={p.publishedAt}>{formatDate(p.publishedAt, lang)}</time>
-                      <span>·</span>
-                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
-                        {readingTime(tr.body)} {t.blog.minRead}
+    <div className="relative">
+      <PageHero index="B1" eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle} />
+
+      <Chapter index={1} id="posts" label="Posts">
+        <Section className="pt-4">
+          {posts.length === 0 ? (
+            <p className="glass rounded-2xl p-8 text-center text-[var(--ink-soft)]">{t.blog.empty}</p>
+          ) : (
+            <>
+              {featured && featuredTr && (
+                <Reveal y={36}>
+                  <Link
+                    href={`/blog/${featured.slug}`}
+                    data-testid="blog-card"
+                    className="group glass relative grid overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
+                  >
+                    <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
+                      {featured.coverImage ? (
+                        <Image
+                          src={featured.coverImage}
+                          alt=""
+                          fill
+                          className="object-cover transition duration-[900ms] group-hover:scale-[1.05]"
+                          sizes="(min-width: 1024px) 640px, 100vw"
+                          priority
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <LoBotMark className="h-24 w-24 text-white/85" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/60 via-transparent to-transparent" />
+                      <span className="absolute top-5 left-5 rounded-full border border-white/25 bg-black/40 px-3 py-1 font-mono text-[9.5px] tracking-[0.2em] text-white/90 uppercase backdrop-blur">
+                        Featured
                       </span>
                     </div>
-                    <h2 className="mt-3 text-lg font-bold leading-snug text-slate-900 transition group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-300">{tr.title}</h2>
-                    <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{tr.excerpt}</p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-300">
-                      {t.blog.readMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </Section>
-    </>
+                    <div className="flex flex-col justify-center p-7 sm:p-10">
+                      <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
+                        <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt, lang)}</time>
+                        <span className="h-1 w-1 rounded-full bg-teal-400/60" />
+                        <span>{readingTime(featuredTr.body)} {t.blog.minRead}</span>
+                      </div>
+                      <h2 className="display-md mt-4 text-[var(--ink)] transition group-hover:text-teal-300">{featuredTr.title}</h2>
+                      <p className="mt-4 text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{featuredTr.excerpt}</p>
+                      <span className="mt-6 inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase">
+                        {t.blog.readMore}
+                        <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              )}
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {rest.map((post, index) => {
+                  const tr = post.translations[lang] ?? post.translations.en;
+                  return (
+                    <Reveal key={post.slug} delay={(index % 3) * 0.06} y={30}>
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        data-testid="blog-card"
+                        className="group glass flex h-full flex-col overflow-hidden rounded-3xl"
+                      >
+                        <div className="relative h-44 overflow-hidden bg-[#04110f]">
+                          {post.coverImage ? (
+                            <Image
+                              src={post.coverImage}
+                              alt=""
+                              fill
+                              className="object-cover transition duration-[900ms] group-hover:scale-[1.06]"
+                              sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <LoBotMark className="h-16 w-16 text-white/80" />
+                              <span className="absolute top-4 right-4 text-2xl">{post.coverEmoji}</span>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/70 via-transparent to-transparent opacity-80" />
+                          <span className="absolute bottom-4 left-5 font-mono text-[9.5px] tracking-[0.16em] text-white/75 uppercase">
+                            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, lang)}</time>
+                          </span>
+                        </div>
+                        <div className="flex flex-1 flex-col p-6">
+                          <h3 className="text-[1.02rem] leading-snug font-semibold text-[var(--ink)] transition group-hover:text-teal-300">
+                            {tr.title}
+                          </h3>
+                          <p className="mt-2.5 flex-1 text-[0.87rem] leading-relaxed text-[var(--ink-soft)]">{tr.excerpt}</p>
+                          <div className="mt-5 flex items-center justify-between border-t border-[var(--edge)] pt-4">
+                            <span className="font-mono text-[9.5px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">
+                              {readingTime(tr.body)} {t.blog.minRead}
+                            </span>
+                            <ArrowRight className="h-4 w-4 text-teal-300 transition group-hover:translate-x-1" />
+                          </div>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </Section>
+      </Chapter>
+    </div>
   );
 }
 
 export function BlogArticle({ post }: { post: PublicPost }) {
   const { t, lang } = useApp();
   const tr = post.translations[lang] ?? post.translations.en;
-  const hasCustomCta = tr.body.some((b) => b === "__CTA__");
-  const hasCareersCta = tr.body.some((b) => b === "__CAREERS_CTA__");
-  const hasLaunchCta = tr.body.some((b) => b === "__LAUNCH_CTA__");
+  const hasCustomCta = tr.body.some((block) => block === "__CTA__");
+  const hasCareersCta = tr.body.some((block) => block === "__CAREERS_CTA__");
+  const hasLaunchCta = tr.body.some((block) => block === "__LAUNCH_CTA__");
   const isCathayCargoPost = post.slug === "how-cathay-cargo-terminal-powers-hkia-daily-logistics";
+
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-      <Link href="/blog" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-4 py-1.5 text-sm font-medium text-brand-600 shadow-xs transition hover:border-brand-300 dark:border-white/10 dark:bg-white/5 dark:text-brand-300">
-        <ArrowLeft className="h-4 w-4" /> {t.blog.back}
+    <article className="relative mx-auto max-w-3xl px-5 pt-32 pb-16 sm:px-8 sm:pt-40">
+      <Link
+        href="/blog"
+        className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-4 py-1.5 font-mono text-[10px] tracking-[0.16em] text-teal-300 uppercase transition hover:border-teal-400/40"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> {t.blog.back}
       </Link>
-      <div className="relative mt-8 flex h-60 items-center justify-center overflow-hidden rounded-[2rem] border border-slate-200/70 bg-gradient-to-br from-slate-900 via-[#0a2a30] to-brand-800 shadow-lg dark:border-white/10">
+
+      <div className="relative mt-8 h-64 overflow-hidden rounded-[1.8rem] border border-[var(--edge)] bg-[#04110f] sm:h-80">
         {post.coverImage ? (
-          <Image
-            src={post.coverImage}
-            alt={tr.title}
-            fill
-            className="object-cover"
-            priority
-            sizes="(min-width: 768px) 768px, 100vw"
-          />
+          <Image src={post.coverImage} alt={tr.title} fill className="object-cover" priority sizes="(min-width: 768px) 768px, 100vw" />
         ) : (
-          <LoBotMark className="h-28 w-28 text-white" />
+          <div className="flex h-full items-center justify-center">
+            <LoBotMark className="h-24 w-24 text-white" />
+          </div>
         )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/70 to-transparent" />
       </div>
-      <p className="mt-8 text-sm font-medium text-slate-500 dark:text-slate-400">
-        <time dateTime={post.publishedAt} data-testid="post-date">{formatDate(post.publishedAt, lang)}</time> · {t.blog.by} {post.author} · {readingTime(tr.body)} {t.blog.minRead}
-      </p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{tr.title}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{tr.excerpt}</p>
-      <div className="mt-10 space-y-6 border-t border-slate-200/80 pt-10 text-base leading-8 text-slate-700 dark:border-white/10 dark:text-slate-300">
-        {tr.body.map((para, i) => renderBodyBlock(para, i))}
+
+      <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
+        <time dateTime={post.publishedAt} data-testid="post-date">
+          {formatDate(post.publishedAt, lang)}
+        </time>
+        <span className="h-1 w-1 rounded-full bg-teal-400/60" />
+        <span>{t.blog.by} {post.author}</span>
+        <span className="h-1 w-1 rounded-full bg-teal-400/60" />
+        <span>{readingTime(tr.body)} {t.blog.minRead}</span>
       </div>
+
+      <SplitText as="h1" text={tr.title} className="display-lg mt-5 text-[var(--ink)]" />
+      <Reveal delay={0.1}>
+        <p className="mt-5 text-lg leading-relaxed text-[var(--ink-soft)]">{tr.excerpt}</p>
+      </Reveal>
+
+      <div className="mt-12 space-y-6 border-t border-[var(--edge)] pt-10 text-[1.02rem] leading-8 text-[var(--ink-soft)]">
+        {tr.body.map((block, index) => (
+          <Fragment key={index}>{renderBodyBlock(block, index)}</Fragment>
+        ))}
+      </div>
+
       {hasLaunchCta ? (
         <div className="mt-12 flex flex-wrap gap-3">
-          <a href={TECNO_LAUNCH_URL} className="btn-primary">{t.blog.tryTecnoIndicator}</a>
-          <Link href="/careers#apply" className="btn-secondary">{t.blog.applyNow}</Link>
+          <MagneticButton href={TECNO_LAUNCH_URL} external className="!px-5 !py-3">
+            {t.blog.tryTecnoIndicator}
+          </MagneticButton>
+          <MagneticButton href="/careers#apply" variant="ghost" className="!px-5 !py-3">
+            {t.blog.applyNow}
+          </MagneticButton>
         </div>
       ) : hasCareersCta ? (
         <div className="mt-12 flex flex-wrap gap-3">
-          <Link href="/careers" className="btn-secondary">{t.nav.careers}</Link>
-          <Link
-            href="/careers#apply"
-            className="btn-primary"
-          >
+          <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
+            {t.nav.careers}
+          </MagneticButton>
+          <MagneticButton href="/careers#apply" className="!px-5 !py-3">
             {t.blog.applyNow}
-          </Link>
+          </MagneticButton>
         </div>
-      ) : !isCathayCargoPost && (
-        <div className="mt-12 flex flex-wrap gap-3">
-          {hasCustomCta ? (
-            <>
-              <a href={TECNO_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                {t.blog.tryTecnoIndicator}
-              </a>
-              <Link href="/careers#apply" className="btn-secondary">
-                {t.blog.applyNow}
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link href="/careers" className="btn-secondary">{t.nav.careers}</Link>
-              <Link href="/careers#apply" className="btn-primary">{t.careers.cta.title}</Link>
-            </>
-          )}
-        </div>
+      ) : (
+        !isCathayCargoPost && (
+          <div className="mt-12 flex flex-wrap gap-3">
+            {hasCustomCta ? (
+              <>
+                <MagneticButton href={TECNO_URL} external className="!px-5 !py-3">
+                  {t.blog.tryTecnoIndicator}
+                </MagneticButton>
+                <MagneticButton href="/careers#apply" variant="ghost" className="!px-5 !py-3">
+                  {t.blog.applyNow}
+                </MagneticButton>
+              </>
+            ) : (
+              <>
+                <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
+                  {t.nav.careers}
+                </MagneticButton>
+                <MagneticButton href="/careers#apply" className="!px-5 !py-3">
+                  {t.careers.cta.title}
+                </MagneticButton>
+              </>
+            )}
+          </div>
+        )
       )}
+
       {tr.references && tr.references.length > 0 ? (
-        <section className="card mt-14 scroll-mt-24 p-7" aria-labelledby="references-heading">
-          <h2 id="references-heading" className="text-xl font-bold text-slate-900 dark:text-white">
+        <section className="glass mt-14 scroll-mt-24 rounded-2xl p-7" aria-labelledby="references-heading">
+          <h2 id="references-heading" className="font-mono text-[11px] tracking-[0.24em] text-teal-300 uppercase">
             {t.blog.references}
           </h2>
-          <ol className="mt-5 list-decimal space-y-3 pl-6 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            {tr.references.map((ref, i) => (
-              <li key={i} id={`ref-${i + 1}`} className="scroll-mt-24 rounded-lg px-2 py-0.5 target:bg-brand-50 dark:target:bg-brand-500/10">
-                <a
-                  href={ref.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-brand-600 underline-offset-2 hover:underline dark:text-brand-300"
-                >
+          <ol className="mt-5 list-decimal space-y-3 pl-6 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">
+            {tr.references.map((ref, index) => (
+              <li key={index} id={`ref-${index + 1}`} className="scroll-mt-24 rounded px-2 py-0.5 target:bg-teal-400/10">
+                <a href={ref.url} target="_blank" rel="noopener noreferrer" className="text-teal-300 hover:underline">
                   {ref.label}
                 </a>
-                <span className="block break-all text-xs text-slate-500 dark:text-slate-500">{ref.url}</span>
               </li>
             ))}
           </ol>
