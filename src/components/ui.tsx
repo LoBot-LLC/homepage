@@ -159,6 +159,7 @@ export function PageHero({
         <SplitText
           as="h1"
           text={title}
+          accentLast
           className="display-xl mt-6 max-w-5xl text-[var(--ink)]"
         />
         {subtitle && (

@@ -100,6 +100,49 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 | Count-up statistics | `Counter` | GitHub community numbers animate on first view |
 | Marquee technology strip | `ui.tsx` → `Marquee` | CSS-driven, pauses on hover |
 
+### The type system
+
+The site used to set everything in the operating system's Helvetica, which is exactly why page after
+page read as untouched template. All four families are now self-hosted through Fontsource
+(`src/app/fonts.css`), split by `unicode-range` so an English visitor downloads the Latin subset and a
+Vietnamese visitor the Vietnamese one — no third-party font CDN, no request to a blocking origin.
+
+| Role | Family | Axis / weights | Where it is used |
+|---|---|---|---|
+| Display | **Bricolage Grotesque Variable** | weight 200–800 + optical size | `.display-xl`, `.display-lg`, `.display-md`, `.font-display` |
+| Text / UI | **Geist Variable** | 100–900 | body copy, nav, cards |
+| Labels + figures | **Geist Mono Variable** | 100–900 | eyebrows, HUD numerals, chart axes, chips |
+| Accent | **Instrument Serif** | 400 roman + italic | one italic word in page headlines |
+
+Why these: the 2026 pairing surveys of 2,190 award-gallery sites put Inter everywhere and name
+Bricolage Grotesque the display grotesque to reach for instead; ABC Diatype is the studio grotesque in
+most Awwwards typography honours and Geist is its open neighbour; Instrument Serif is the most-paired
+display serif of the year (35 % of pairs are serif-over-sans). All four are OFL, so the licence cost of
+the typography is zero.
+
+The details that do the work:
+
+- **Optical sizing + per-size tracking**: `font-optical-sizing: auto`, with `-0.045em` at `display-xl`
+  down to `-0.026em` at `display-md` (the bigger the type, the tighter the tracking).
+- **Hanging indent**: display classes carry a small negative `text-indent` so the first glyph sits
+  flush with the column edge instead of optically indenting itself.
+- **One serif accent word**: `SplitText` / `MaskedLine` take `accentLast`, which sets the final word in
+  Instrument Serif italic (`PageHero` uses it everywhere, so "A clear policy for every employee at
+  *LoBot*" ends on the serif; the home hero accents *leaders*). The mask around the accent is padded so
+  the italic overhang is never clipped by the reveal.
+- **Numerals**: `font-variant-numeric: tabular-nums lining-nums` on `body`, so prices, dates and stats
+  line up in columns.
+- **Wrapping**: `text-wrap: balance` on display type, `text-wrap: pretty` on paragraphs, `hyphens: none`
+  and `overflow-wrap: break-word` so a long word never breaks mid-syllable.
+
+### TecnoIndicator forecast chart
+
+`src/lib/forecast.ts` owns the scenario numbers (min / avg / max over a ten-year horizon) and derives
+the SVG from them. This replaced hand-written path strings that had the min and max geometry the wrong
+way round: SVG `y` grows downwards, so the "max" line was drawn under the "min" line and the Min / Max
+buttons looked swapped. A higher forecast is now always a higher line, the markers follow whichever
+scenario is selected, and `scripts/forecast.test.mjs` fails if the geometry is ever inverted again.
+
 ### The applicants explorer
 
 The policy page used to answer "what do I need to apply?" with two cards of prose — one of them a
@@ -209,6 +252,7 @@ npm run start
 | UI | React / React DOM | 19.2.6 |
 | Language | TypeScript | ^5.9.3 |
 | Styling | Tailwind CSS 4 + `@tailwindcss/postcss` + PostCSS, custom `@theme` tokens and hand-written CSS layers | 4.1.17 / 8.5.8 |
+| Typography | **Bricolage Grotesque Variable** (display, weight + optical size), **Geist Variable** (text/UI), **Geist Mono Variable** (labels, figures), **Instrument Serif** (italic accent word) — self-hosted via Fontsource | 5.3.x |
 | 3D renderer | `three` | ^0.187.0 |
 | 3D bindings | `@react-three/fiber` | ^9.8.2 |
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
@@ -236,7 +280,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-116 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+119 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
 
 ```
 .github/
@@ -265,6 +309,7 @@ public/
 src/
 ├── app/
 │   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
+│   ├── fonts.css                  # self-hosted type system (Fontsource: Bricolage, Geist, Instrument Serif)
 │   ├── globals.css                # design tokens, atmosphere, glass, buttons, cursor, reveals
 │   ├── page.tsx                   # → HomeContent
 │   ├── not-found.tsx              # "Signal lost" 404
@@ -342,11 +387,13 @@ src/
 ├── scripts/
 │   ├── world-mode.test.mjs        # pure resolver/probe unit tests
 │   ├── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
-│   └── i18n-policy.test.mjs       # locale shape guard for the applicants explorer
+│   ├── i18n-policy.test.mjs       # locale shape guard for the applicants explorer
+│   └── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
+    ├── forecast.ts                # TecnoIndicator scenario data → SVG geometry (pure + testable)
     ├── use-world.ts               # useSyncExternalStore hook over the world snapshot
     ├── gsap.ts                    # single plugin registration point
     ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
@@ -457,7 +504,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path and locale-shape tests (20, no browser needed)
+npm test            # renderer probe, boot path, locale shape and chart geometry (26, no browser needed)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -468,7 +515,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 20/20 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, plus the applicants locale-shape guard.
+- `npm test` — 26/26 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, and the forecast-chart orientation guard.
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
@@ -476,6 +523,10 @@ Verified for this redesign:
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
+- Typography — the production CSS bundle contains the four `@font-face` families over 18 emitted
+  `woff2` subsets (Latin-only payload: 78 KB Bricolage, 29 KB Geist, 23 KB Geist Mono, 22 KB Instrument
+  Serif italic; the browser downloads only the `unicode-range` that matches the page language), and page
+  headlines render their last word inside `.serif-accent`.
 
 **Runtime notes**
 

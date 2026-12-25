@@ -31,10 +31,16 @@
   --color-mist-100: #eaf5f3;
   --color-mist-200: #d6e9e6;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Helvetica Now Display", "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  /* Self-hosted, licence-clean type system (see src/app/fonts.css):
+     display  Bricolage Grotesque Variable  — variable wght/wdth/opsz grotesque
+     text     Geist Variable                — neutral UI sans, tabular figures
+     labels   Geist Mono Variable           — HUD numerals and eyebrow labels
+     accent   Instrument Serif              — italic display accent, one word */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -93,8 +99,17 @@ body {
   background-color: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
+  /* Geist has a tall x-height; a hair of tracking keeps 16px UI text calm. */
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums lining-nums;
   overflow-x: clip;
+}
+
+/* Avoid a lone word on the last line of body copy. */
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -171,43 +186,64 @@ html:not(.dark) .vignette {
  * ------------------------------------------------------------------ */
 .font-display {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.94;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  line-height: 0.95;
+  font-optical-sizing: auto;
   text-wrap: balance;
   hyphens: none;
+  /* optical alignment: pull the first glyph flush with the column edge */
+  text-indent: -0.028em;
 }
 
 .display-xl {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.88;
-  font-size: clamp(2.75rem, 9vw, 8.5rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  font-size: clamp(2.6rem, 8.4vw, 7.75rem);
+  font-optical-sizing: auto;
   text-wrap: balance;
   hyphens: none;
   overflow-wrap: break-word;
+  text-indent: -0.03em;
 }
 
 .display-lg {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
-  font-size: clamp(2.1rem, 5.6vw, 4.65rem);
+  font-weight: 680;
+  letter-spacing: -0.038em;
+  line-height: 0.9;
+  font-size: clamp(2rem, 5.2vw, 4.35rem);
+  font-optical-sizing: auto;
   text-wrap: balance;
   hyphens: none;
   overflow-wrap: break-word;
+  text-indent: -0.026em;
 }
 
 .display-md {
   font-family: var(--font-display);
-  font-weight: 750;
-  letter-spacing: -0.028em;
+  font-weight: 600;
+  letter-spacing: -0.026em;
   line-height: 1;
-  font-size: clamp(1.6rem, 3vw, 2.65rem);
+  font-size: clamp(1.55rem, 2.9vw, 2.5rem);
+  font-optical-sizing: auto;
   text-wrap: balance;
   hyphens: none;
+  text-indent: -0.02em;
+}
+
+/* One italic serif word inside an otherwise grotesque headline: the cheapest
+   10 % of the theatre, and the reason a heading stops looking like a template. */
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.075em;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+  padding-right: 0.045em;
 }
 
 .text-gradient {
@@ -564,6 +600,14 @@ html.has-cursor .cursor-layer {
 .mask-inline > span {
   display: inline-block;
   will-change: transform;
+}
+/* The italic serif overhangs its box: give the mask room so the accent is not
+   clipped by the reveal, then pull the slack back out of the layout. */
+.mask-inline--accent {
+  padding-right: 0.07em;
+  margin-right: -0.07em;
+  padding-bottom: 0.17em;
+  margin-bottom: -0.17em;
 }
 
 /* ------------------------------------------------------------------ *

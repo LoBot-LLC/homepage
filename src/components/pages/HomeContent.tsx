@@ -119,7 +119,7 @@ export function HomeContent() {
 
                 <h1 className="mt-6 text-[clamp(2.6rem,6.1vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--ink)]">
                   <MaskedLine text={h.hero.title1} delay={1} />
-                  <MaskedLine text={h.hero.title2} className="mt-1" innerClassName="text-gradient" delay={1.22} />
+                  <MaskedLine text={h.hero.title2} className="mt-1" innerClassName="text-gradient" delay={1.22} accentLast />
                 </h1>
 
                 <Reveal delay={1.38}>

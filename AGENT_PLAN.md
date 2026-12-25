@@ -1,149 +1,109 @@
-# Agent plan — pass 3 ("Quiet Orbit")
+# Agent plan — pass 4 ("Type & Truth")
 
-This is the working plan for the current change set. It is written so that it can be handed to
-parallel workers unchanged: every task names its files, its acceptance test and its
-dependencies. Tasks inside one wave touch disjoint files.
+Working plan for the current change set. Every task names its files, its acceptance test and its
+dependencies, so the waves can be handed to parallel workers unchanged.
 
 Branch: `arena/ca74c928-lobot-homepage`
-Methodology: the `awwwards` skill (concept → art direction → motion choreography → QA bar)
-plus the repo's own `README.md` quality gates.
+Methodology: the `awwwards` skill (type system → art direction → motion → QA bar) plus the repo's
+own quality gates. Prior passes (renderer tiers with GPU off, applicants explorer, hero de-cluttering)
+stay in force; nothing here may regress them.
 
 ## 0. Brief
 
 | Question | Answer |
 |---|---|
-| Subject | LoBot LLC — AI-native logistics / forecasting company |
-| Audience | Enterprise decision makers, and applicants reading the policy page |
-| Job of the site | Convince, then convert: products → blog → careers |
-| Stack | Existing Next.js 16 App Router + React 19 + Tailwind 4 + three.js/r3f + GSAP + Lenis |
-| Hard constraint | The site must load and stay 3D **with hardware acceleration disabled** |
-| Reported defects | (a) a giant circle clutters the hero, (b) split headings render words glued together, (c) "For new applicants" is an undifferentiated wall of text |
+| Report | (a) the site still "looks AI slop" — specifically its **type**, (b) the TecnoIndicator chart shows the **min** series when **Max** is selected (and vice versa) |
+| Audiences | Enterprise buyers; applicants reading /policy |
+| Constraint carried over | Must keep running three.js, and must stay usable with hardware acceleration off |
+| Non-goal | Re-skinning colour, layout or the 3D world — the previous two passes own that |
 
-## 1. Defects (must fix, highest priority)
+## 1. Findings before coding
 
-### T1 — Remove the giant background circle — *wave 1*
+- **Type root cause.** `--font-display` was `"Helvetica Now Display", "Inter Tight", …` and
+  `--font-sans` was the system stack: *no font file was ever loaded*. Every heading was drawn in the
+  visitor's OS Helvetica/Arial, which is why the pages read as an untouched template.
+- **Chart root cause.** `ProductContent.tsx` hard-coded three SVG path strings. In SVG, `y` grows
+  downwards, so the series labelled `max` (`M0 74 … 46`) was drawn **below** `min` (`M0 62 … 30`).
+  The buttons were wired correctly; the geometry was inverted. The markers were also hard-coded to the
+  average line (`cy={68 - i * 3.4}`) regardless of selection.
 
-Files: `src/components/world/zones/Origin.tsx`, `src/app/globals.css`.
+Research sources: 2026 font-pairing survey of 2,190 award-gallery sites (Inter dominant, Bricolage
+Grotesque the display alternative, ABC Diatype the studio grotesque, Instrument Serif the most-paired
+display serif), Google Fonts / foundry availability checks, and the Fontsource catalogue for
+self-hosting. Awwwards typography category used as the live reference.
 
-- The WebGL Origin chapter draws an additive glow quad at ~7.4 world units plus a core sphere at
-  scale 1.4: at hero camera distance that is a hard-edged disc behind the headline. Delete the
-  glow quad, drop the core to ~0.85 scale, keep rings + satellites so the zone still reads 3D.
-- The CSS fallback (`DomWorld`) renders `.dom-rig__halo` (inset −42 %, blurred disc) and
-  `.dom-ring--c` (inset −28 %). Remove the halo, remove the outer ring, shrink the rig from
-  46vmin/420px to 34vmin/320px, and turn the filled core into a translucent orb.
+## 2. Tasks
 
-**Acceptance:** no element in either renderer paints an opaque disc wider than the rig; the hero
-headline keeps ≥ 4.5:1 contrast against the backdrop; `npm run build` still clean.
+### T1 — Self-hosted type system — *wave 1*
 
-### T2 — Un-glue split words — *wave 1*
+Files: `src/app/fonts.css` (new), `src/app/layout.tsx`, `src/app/globals.css`, `package.json`.
 
-File: `src/components/fx/motion.tsx` (`SplitText`).
+- Four OFL families via Fontsource, imported as CSS with `unicode-range` subsets:
+  Bricolage Grotesque Variable (display), Geist Variable (text), Geist Mono Variable (labels),
+  Instrument Serif 400 roman + italic (accent).
+- Re-point the tokens: `--font-display`, `--font-sans`, `--font-mono`, `--font-serif`.
+- **Acceptance:** the production CSS bundle contains all four `@font-face` families; `woff2` files are
+  emitted under `_next/static/media`; no request leaves the origin; body text is Geist, headings
+  Bricolage, labels Geist Mono.
 
-Root cause: each word is wrapped in `.mask-inline { display:inline-block }` and JSX emits them
-back-to-back, so there is no whitespace text node between the boxes. "A clear policy for every
-employee at LoBot" renders as `AclearpolicyforeveryemployeeatLoBot`.
+### T2 — Typographic detail ("indent them properly") — *wave 1*
 
-**Fix:** emit a real space text node between word boxes, keep `aria-label` on the heading and
-`aria-hidden` on the generated pieces (already correct). Add `hyphens: none; text-wrap: balance`
-to the display classes so long single words never break mid-word.
+Files: `src/app/globals.css`, `src/components/fx/motion.tsx`, `src/components/ui.tsx`,
+`src/components/pages/HomeContent.tsx`.
 
-**Acceptance:** rendered HTML for `/policy` contains `</span> <span` between word masks; a
-headline of N words contains exactly N−1 spaces; reduced motion path unchanged.
+- Per-size tracking (`-0.045em` at `display-xl` → `-0.026em` at `display-md`), `font-optical-sizing:
+  auto`, **hanging indent** (`text-indent: -0.03em`) so the first glyph sits flush with the column,
+  `text-wrap: balance` / `pretty`, `hyphens: none`, `overflow-wrap: break-word`.
+- `accentLast` on `SplitText` and `MaskedLine`: the final word of a headline is set in Instrument Serif
+  italic (`PageHero` everywhere, home hero's "leaders"). The mask wrapper is padded so the italic
+  overhang is not clipped by the word reveal.
+- `font-variant-numeric: tabular-nums lining-nums` on `body` so prices, dates and stats align.
+- **Acceptance:** server HTML for `/policy` ends its `h1` with `.serif-accent`; no clipped glyphs in the
+  reveal (mask padding compensates); reduced-motion path unchanged.
 
-## 2. Feature — "For new applicants" explorer — *wave 2*
+### T3 — Chart geometry from data — *wave 2*
 
-### T3 — Data model (i18n, three locales)
+Files: `src/lib/forecast.ts` (new), `src/components/pages/ProductContent.tsx`,
+`scripts/forecast.test.mjs` (new).
 
-File: `src/i18n/{en,es,vi}.ts` → `policy.applicants`.
+- Move the scenario numbers to `src/lib/forecast.ts`; derive points and paths with one shared y-domain
+  where **higher value ⇒ smaller y**. Markers follow the selected series.
+- **Acceptance:** at every horizon `y(max) < y(avg) < y(min)`; paths stay inside the viewBox; the
+  button order and colours are unchanged; `npm test` fails if the geometry is inverted again.
 
-Replace the two prose blobs (`firstRound.items[1]` is a 900-character paragraph that hides five
-different requirements) with a structure that separates every requirement:
+### T4 — Documentation — *wave 3*
 
-```
-applicants: {
-  title, subtitle, pickLabel, pickHint, mapTitle, mapHint, timelineTitle,
-  centerLabel, cvLabel, coreLabel, roleLabel, processLabel,
-  cv:    string[]   // 4 CV essentials, one requirement each
-  core:  string[]   // 3 rules for every applicant
-  steps: { label, title, desc }[]  // 4 timeline stages
-  roles: { dept, title, items: string[] }[]  // 7 roles, 3–5 discrete items each
-}
-```
+Files: `README.md`, `AGENT_PLAN.md`.
 
-The role items are transcriptions of the old paragraph, split one requirement per item
-(repository URL, end-product deployment > 50 %, per-platform formats, docs for other categories,
-API/MCP exemption, HR/ER 2 organisations + images, market research 2 regions + data repo,
-content 2 projects + URLs, design 1 project).
+- README: type-system section (families, axes, why, the details list), forecast-chart section, tech
+  stack row, file tree (`fonts.css`, `lib/forecast.ts`, `scripts/forecast.test.mjs`), test count 26.
+- **Acceptance:** file count in the README matches `find` (119); every new directory listed.
 
-**Acceptance:** `Dict` type still derives from `en.ts`; `npm run typecheck` clean; no string is
-longer than one requirement.
-
-### T4 — Explorer component
-
-Files: `src/components/policy/ApplicantsExplorer.tsx` (new), `src/components/policy/RoleMindMap.tsx`
-(new), `src/components/pages/PolicyContent.tsx`, `src/app/globals.css`.
-
-- Role cards: all seven roles, grouped by department, each a `<button aria-pressed>`; first role
-  selected by default so the panel is never empty.
-- On select: a **mind map** (radial, SVG bezier wires drawn with `strokeDasharray`, centre node =
-  the role, four branches = CV essentials / every applicant / this role / what happens next) and a
-  **timeline** of the four stages.
-- Every requirement is its own leaf node — no paragraphs inside the map.
-- Responsive: radial map on `lg+`, a stacked rail below it; wires hidden on small screens.
-- Motion: branches fade/scale in on selection (GSAP, `useGSAP` scoped to the map), timeline steps
-  stagger, both revert on unmount. Reduced motion shows the final state without tweens.
-- Keyboard: cards are real buttons, `aria-pressed` reflects selection, the panel has
-  `aria-live="polite"` and an accessible name.
-
-**Acceptance:** `/policy` renders 7 buttons with `data-testid="policy-role"`; clicking each swaps
-the map heading and the number of leaf nodes; no layout shift on selection; an axe-style check of
-names/roles passes by inspection.
-
-## 3. Craft pass — *wave 3*
-
-### T5 — Typography and motion polish
-
-Files: `src/components/fx/motion.tsx`, `src/app/globals.css`.
-
-- Entrance durations 1.05 s → 0.78 s, stagger 0.045 → 0.032 (skill guidance: entrances under
-  ~0.8 s, transform/opacity only).
-- Display classes: `text-wrap: balance`, `hyphens: none`, `overflow-wrap: break-word`.
-- Keep every animated property to `transform` / `opacity` / shader uniforms.
-
-### T6 — Documentation
-
-Files: `README.md`, `AGENT_PLAN.md`, `AGENT_PROMPT.md`.
-
-- README: renderer tiers (already documented) + the new applicants explorer, updated file tree,
-  updated test/verification log.
-- Record the plan and the a11y/perf budget here.
-
-## 4. Verification gate (must pass before commit)
+## 3. Verification gate (must pass before commit)
 
 ```bash
-npm test                     # 17 renderer tests
-npm run typecheck            # next typegen + tsc
-npm run lint                 # eslint flat config
-DATABASE_URL=… npm run build # production build
-DATABASE_URL=… npx next start -p 3100   # smoke: 10 URLs + HTML assertions
+npm test                      # 26 tests: renderer tiers, locale shape, chart geometry
+npm run typecheck             # next typegen + tsc
+npm run lint                  # eslint flat config
+DATABASE_URL=… npm run build  # production build
+DATABASE_URL=… npx next start -p 3100   # smoke: 10 URLs + HTML/CSS assertions
 ```
 
-HTML assertions on `/policy`: the seven role buttons are server-rendered; the mind map is present
-in the DOM with `aria-label`; word spacing fix visible in `SplitText` output.
+HTML/CSS assertions: four font families present in the emitted CSS, `woff2` files emitted, `.serif-accent`
+in page headlines, seven policy role buttons, chart paths that never put max under min.
 
-## 5. Wave / ownership map
+## 4. Wave / ownership map
 
 | Wave | Tasks | Files | Depends on |
 |---|---|---|---|
-| 1 | T1, T2 | `world/zones/Origin.tsx`, `globals.css` (dom-rig block), `fx/motion.tsx` | — |
-| 2 | T3, T4 | `i18n/*`, `components/policy/*`, `pages/PolicyContent.tsx`, `globals.css` (mind-map block) | T2 |
-| 3 | T5, T6 | `fx/motion.tsx`, `globals.css`, `README.md` | T1, T4 |
+| 1 | T1, T2 | `app/fonts.css`, `app/layout.tsx`, `app/globals.css`, `fx/motion.tsx`, `ui.tsx`, `pages/HomeContent.tsx` | — |
+| 2 | T3 | `lib/forecast.ts`, `pages/ProductContent.tsx`, `scripts/forecast.test.mjs` | — |
+| 3 | T4 | `README.md`, `AGENT_PLAN.md` | T1–T3 |
 | Gate | — | — | all |
 
-Subagent rules if this plan is executed with workers: at most two concurrent, four total, wave 1
-and wave 2 can run in parallel because their file sets are disjoint **except** `globals.css`, so
-the CSS additions must be serialised (wave 1 owns the world block, wave 2 owns the mind-map block).
+Waves 1 and 2 are disjoint (`globals.css` belongs to wave 1 only; the chart touches no CSS), so they
+can run concurrently. Two workers is enough; the CSS file must never be edited by both.
 
-> Environment note: this sandbox exposes no subagent or `skill` tool. The plan above is executed
-> directly, and the `awwwards` skill is applied as a written methodology (`SKILL.md` fetched from
-> the skills repo) rather than as a tool invocation.
+> Environment note: this sandbox exposes no subagent tool and no `skill` tool. The plan is executed
+> directly, and the `awwwards` skill is applied as a written methodology (`SKILL.md` fetched from the
+> skills repo) rather than as a tool invocation.

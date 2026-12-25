@@ -7,17 +7,12 @@ import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
+import { SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
 
 const FEATURE_GLYPHS = ["target", "columns", "globe", "sliders", "globe", "brain", "arrowUpRight", "unlock"];
 const AUDIENCE_GLYPHS = ["truck", "box", "briefcase", "factory", "chart", "rocket"];
 
-const SERIES = {
-  min: { color: "#5eead4", path: "M0 62 L30 58 L60 60 L90 50 L120 54 L150 44 L180 46 L210 36 L240 30" },
-  avg: { color: "#2dd4bf", path: "M0 68 L30 66 L60 62 L90 56 L120 58 L150 50 L180 48 L210 42 L240 38" },
-  max: { color: "#fb7185", path: "M0 74 L30 72 L60 70 L90 66 L120 62 L150 60 L180 54 L210 52 L240 46" },
-} as const;
-
-type Scenario = keyof typeof SERIES;
+const CHART = buildChart();
 
 function ScenarioChart({ labels }: { labels: { avg: string; min: string; max: string } }) {
   const [active, setActive] = useState<Scenario>("avg");
@@ -42,22 +37,22 @@ function ScenarioChart({ labels }: { labels: { avg: string; min: string; max: st
           {[20, 40, 60, 80].map((y) => (
             <line key={y} x1="0" y1={y} x2="240" y2={y} stroke="rgba(45,212,191,0.12)" strokeWidth="0.6" />
           ))}
-          {(Object.keys(SERIES) as Scenario[]).map((key) => (
+          {(Object.keys(SCENARIOS) as Scenario[]).map((key) => (
             <path
               key={key}
-              d={SERIES[key].path}
+              d={CHART.paths[key]}
               fill="none"
-              stroke={SERIES[key].color}
+              stroke={SCENARIO_COLORS[key]}
               strokeWidth={active === key ? 2.6 : 1.2}
               strokeLinecap="round"
-              opacity={active === key ? 1 : 0.32}
+              opacity={active === key ? 1 : 0.3}
               style={{ transition: "opacity 400ms ease, stroke-width 400ms ease" }}
             />
           ))}
-          {active === "avg" &&
-            [0, 30, 60, 90, 120, 150, 180, 210, 240].map((x, i) => (
-              <circle key={x} cx={x} cy={68 - i * 3.4} r="2" fill="#2dd4bf" />
-            ))}
+          {/* Markers follow the selected line instead of a hardcoded average. */}
+          {CHART.points[active].map((point) => (
+            <circle key={point.x} cx={point.x} cy={point.y} r="2" fill={SCENARIO_COLORS[active]} />
+          ))}
         </svg>
       </div>
 

@@ -80,6 +80,7 @@ export function SplitText({
   delay = 0,
   stagger = 0.032,
   trigger = true,
+  accentLast = false,
 }: {
   text: string;
   className?: string;
@@ -87,6 +88,8 @@ export function SplitText({
   delay?: number;
   stagger?: number;
   trigger?: boolean;
+  /** Set the final word in the italic display serif (`.serif-accent`). */
+  accentLast?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const words = text.split(/\s+/).filter(Boolean);
@@ -125,14 +128,19 @@ export function SplitText({
       {/* The word boxes are inline-blocks, so the space has to be a real text
           node between them — otherwise every heading reads as one long word. */}
       <span aria-hidden="true">
-        {words.map((word, i) => (
-          <Fragment key={`${word}-${i}`}>
-            <span className="mask-inline">
-              <span data-word="true">{word}</span>
-            </span>
-            {i < words.length - 1 ? " " : null}
-          </Fragment>
-        ))}
+        {words.map((word, i) => {
+          const accent = accentLast && i === words.length - 1;
+          return (
+            <Fragment key={`${word}-${i}`}>
+              <span className={accent ? "mask-inline mask-inline--accent" : "mask-inline"}>
+                <span data-word="true" className={accent ? "serif-accent" : undefined}>
+                  {word}
+                </span>
+              </span>
+              {i < words.length - 1 ? " " : null}
+            </Fragment>
+          );
+        })}
       </span>
     </Tag>
   );
@@ -148,12 +156,15 @@ export function MaskedLine({
   innerClassName = "",
   delay = 0,
   trigger = false,
+  accentLast = false,
 }: {
   text: string;
   className?: string;
   innerClassName?: string;
   delay?: number;
   trigger?: boolean;
+  /** Set the final word in the italic display serif (`.serif-accent`). */
+  accentLast?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -184,9 +195,22 @@ export function MaskedLine({
   return (
     <span ref={ref} className={`mask ${className}`}>
       <span data-line className={innerClassName}>
-        {text}
+        {accentLast ? <AccentLastWord text={text} /> : text}
       </span>
     </span>
+  );
+}
+
+/** Renders `text` with its final word in the italic display serif. */
+function AccentLastWord({ text }: { text: string }) {
+  const cut = text.trimEnd();
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace === -1) return <span className="serif-accent">{cut}</span>;
+  return (
+    <>
+      {cut.slice(0, lastSpace + 1)}
+      <span className="serif-accent">{cut.slice(lastSpace + 1)}</span>
+    </>
   );
 }
 

@@ -7,10 +7,14 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:world": "node --experimental-strip-types --test scripts/world-mode.test.mjs scripts/world-boot.test.mjs scripts/i18n-policy.test.mjs",
+    "test:world": "node --experimental-strip-types --test scripts/world-mode.test.mjs scripts/world-boot.test.mjs scripts/i18n-policy.test.mjs scripts/forecast.test.mjs",
     "test": "npm run test:world"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
