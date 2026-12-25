@@ -157,11 +157,27 @@ The world is never hidden to make text readable: no `display: none`, no zero-opa
 | `.reading-text` | A page-coloured text halo (`--page` at 92 % / 72 %), inherited by the words | page heroes, section heads, the home hero (badge, headline, subtitle, stats, scroll hint), the core-map caption, rail labels |
 | `.reading-sheet` | A feathered page-colour backdrop with a 16 px backdrop blur, masked with a radial gradient | the blog article body — a 700-word column centred over a shader needs a sheet, not a halo |
 | `.glass` | Raised to `0.80` alpha dark / `0.86` light (was `0.62` / `0.72`) | every card, panel and chip |
-| `.text-gradient` | Re-stopped for the light theme, `drop-shadow` instead of `text-shadow` | the hero accent line |
+| `.text-gradient` | Re-stopped for the light theme; **longhands only**, clip re-declared in the override, no `filter`, solid-colour baseline inside `@supports` | the hero accent line |
 
-The gradient rule matters: `background-clip: text` paints with a transparent fill, so an inherited
-`text-shadow` would render as a blurred blob instead of a halo. `.reading-text` explicitly cancels the
-shadow on gradient type and the gradient gets a `drop-shadow` of its own.
+Gradient type has its own contract, because two ordinary-looking declarations can silently destroy it:
+
+- `background-clip: text` paints with a transparent fill, so an inherited `text-shadow` renders as a
+  blurred blob instead of a halo — `.reading-text` cancels the shadow on gradient type instead.
+- **Never** use the `background` shorthand on the element. It resets every background longhand it does
+  not list, `background-clip` included, back to `border-box`; a *separate* rule (a theme override, say)
+  outranks the base rule's clip, the gradient then paints its whole box, and `color: transparent` hides
+  the glyphs — the headline becomes a blurred rectangle. Longhands (`background-image`) only, and the
+  clip is re-declared in every override.
+- **Never** put a `filter` on it either: Chromium rasterises a filtered element into its own layer and
+  clips the glyphs at that layer's edge. The previous pass's `drop-shadow` was removed for that reason;
+  separation comes from the reading column behind the hero.
+- The fill only goes `transparent` inside `@supports (background-clip: text)`, so an engine that refuses
+  the clip shows readable solid text rather than a gradient block ([MDN's advice](https://developer.mozilla.org/en-US/docs/Web/CSS/background-clip)).
+
+Because the failure needed *two* rules to combine, the guard is a miniature cascade rather than a grep:
+`scopedCascade()` in the test file applies every rule that can match `.text-gradient` in specificity
+then source order — **modelling the shorthand reset** — and asserts the winning `background-clip` is
+`text` in both themes.
 
 #### Contrast, measured
 
@@ -183,11 +199,13 @@ asserts the channels stay in sync with `--page` and that no scrim reintroduces `
 
 #### The guards
 
-`scripts/readability.test.mjs` (20 tests) checks the WCAG maths on the real tokens, that the reading
+`scripts/readability.test.mjs` (24 tests) checks the WCAG maths on the real tokens, that the reading
 layer exists and is inert and below `main`, that grain sits below the content, that the reading column
 is page-solid on the copy side and clear on the stage side, that the desktop shift is desktop-only and
 masked with a matching CSS-3D offset, that reduced motion keeps the scrims, that the halo never reaches
-gradient type, and that the halo is actually applied to the copy that sits on the world.
+gradient type, that the halo is actually applied to the copy that sits on the world, and that the
+gradient headline survives the cascade — computed `background-clip: text` in light *and* dark, no
+shorthand, no filter, and a solid baseline outside `@supports`.
 
 ### The type system
 
@@ -501,7 +519,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-125 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+126 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
 
 ```
 .github/
@@ -510,8 +528,9 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 │   └── feature_request.md
 ├── skills/
 │   └── readability-over-3d/
-│       ├── SKILL.md               # repeatable procedure: layers, contrast, composition
-│       └── PLAN.md                # the four workstreams this pass was built from
+│       ├── SKILL.md               # repeatable procedure: layers, contrast, gradient text
+│       ├── PLAN.md                # the four workstreams of the first pass
+│       └── PLAN-GRADIENT-CLIP.md  # the gradient-headline regression: cause, fix, guards
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
@@ -738,7 +757,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions, readability (78)
+npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions, readability (82)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -749,7 +768,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 78/78 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, and the light-theme gradient stops clearing 4.5:1.
+- `npm test` — 82/82 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.

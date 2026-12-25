@@ -297,10 +297,10 @@ html:not(.dark) .vignette {
    the rendered pixels instead — same separation, no artefact. */
 .reading-text .text-gradient,
 .reading-text.text-gradient {
+  /* no halo here: the fill is transparent, so a text-shadow would paint a
+     blurred blob instead of hugging the glyphs. Separation comes from the
+     reading column behind the hero. */
   text-shadow: none;
-}
-.text-gradient {
-  filter: drop-shadow(0 1px 1px rgb(var(--page-rgb) / 0.7));
 }
 
 /* Long-form columns (the blog article body) get a real, feathered sheet rather
@@ -426,11 +426,29 @@ html:not(.dark) .vignette {
   padding-right: 0.045em;
 }
 
+/* Gradient display type — two rules of survival, both learned the hard way.
+ *
+ *  1. NEVER use the `background` shorthand here. It resets every background
+ *     longhand it does not list, `background-clip` included, back to
+ *     `border-box`. Put it in a *separate* rule (a theme override, say) and the
+ *     reset outranks the base rule's clip, so the gradient paints its whole box
+ *     while `color: transparent` hides the glyphs: the headline becomes a
+ *     blurred rectangle. Longhands only, and the clip is re-declared in every
+ *     override so it never depends on cascade order again.
+ *  2. NEVER put a `filter` on the element. Chromium rasterises a filtered
+ *     element into its own layer and then clips the glyphs at that layer's
+ *     edge, which eats letters at large sizes.
+ *
+ * The glyph fill only goes transparent inside the `@supports` guard, so a
+ * browser that refuses `background-clip: text` still shows readable, solid text
+ * instead of a gradient block (MDN's own advice for this feature).
+ */
 .text-gradient {
-  background: linear-gradient(100deg, #5eead4 0%, #2dd4bf 32%, #22d3ee 66%, #34d399 100%);
+  background-image: linear-gradient(100deg, #5eead4 0%, #2dd4bf 32%, #22d3ee 66%, #34d399 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  /* baseline for engines without `background-clip: text` */
+  color: #99f6e4;
 }
 
 /* The same gradient in the light theme, re-stopped. The dark-theme stops are
@@ -438,7 +456,24 @@ html:not(.dark) .vignette {
    headline that is technically there and practically unreadable. Every stop
    below clears 5:1 on the light page, so the accent survives the theme flip. */
 html:not(.dark) .text-gradient {
-  background: linear-gradient(100deg, #0f766e 0%, #0e7490 42%, #047857 76%, #115e59 100%);
+  background-image: linear-gradient(100deg, #0f766e 0%, #0e7490 42%, #047857 76%, #115e59 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #0f766e;
+}
+
+/* Only where the clip exists does the fill go transparent — and the light-theme
+   variant is repeated at the same specificity, or the higher-specificity theme
+   rule above would keep the glyphs opaque and quietly cancel the gradient. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .text-gradient {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  html:not(.dark) .text-gradient {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
 }
 
 .text-muted {
