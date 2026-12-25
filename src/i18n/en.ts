@@ -415,6 +415,122 @@ const en = {
         ],
       },
     },
+    tabs: {
+      label: "Policy sections",
+      policy: "Policy",
+      applicants: "For new applications",
+    },
+    applications: {
+      intro:
+        "Explore every role we hire for, then open its requirements as both a timeline and a mind map.",
+      rolesTitle: "Open roles",
+      rolesSubtitle:
+        "Pick a role to see exactly what the Executive Board expects — role-specific requirements, uniform rules and the full process.",
+      viewRequirements: "View requirements",
+      backToRoles: "Back to roles",
+      returnToMenu: "Return to menu",
+      roleSpecific: "Role-specific requirements",
+      roleSpecificHint: "What you must show for this role",
+      timelineTitle: "Application timeline",
+      timelineSubtitle:
+        "From preparing your CV to the final result — role-specific and uniform steps at every stage.",
+      timelineRoleTag: "Role-specific",
+      timelineUniformTag: "All roles",
+      mindmapTitle: "Requirements mind map",
+      mindmapSubtitle: "How role-specific requirements, uniform rules and process tips fit together.",
+      mindmapCenter: "Requirements",
+      mindmapRoleBranch: "Role-specific",
+      mindmapUniformBranch: "Uniform — all roles",
+      mindmapProcessBranch: "Process & tips",
+      uniform: {
+        title: "Uniform requirements",
+        subtitle: "These apply to every role and every applicant.",
+        items: {
+          respectful: "Be respectful in every email you send us and throughout the interview.",
+          cv: "Your CV is required and must include your email address.",
+          proof: "Your CV must include demonstrable proof of work and why you want to join LoBot.",
+          waitFirst: "Wait for our email with the results of the first round.",
+          chooseMode: "Choose an online or offline interview for the second round with the Executive Board.",
+          offline: "For offline interviews, the location is a cafe or restaurant chosen by the company.",
+          online: "For online interviews, join via the meeting link we send, with your camera and microphone on.",
+          waitFinal: "Wait for our email with the final results.",
+        },
+      },
+      process: {
+        title: "Process & tips",
+        items: [
+          "Two rounds: an application review, then a meeting with the Executive Board.",
+          "State the role you are applying for in the email subject and attach your CV.",
+          "Send links the Executive Board can easily find, open, install and use.",
+          "Double-check spelling, permissions and links before you hit send.",
+        ],
+      },
+      stages: [
+        { title: "Prepare your CV", desc: "Collect your proof of work and make sure your email address is on your CV." },
+        { title: "Submit application", desc: "Email your CV and role-specific proof to LoBot, politely and with clear links." },
+        { title: "First-round review", desc: "The Executive Board reviews your application, then emails you the result." },
+        { title: "Executive Board interview", desc: "Second round: meet the EBs online or offline, whichever you choose." },
+        { title: "Final result", desc: "Wait for our email with the final decision." },
+      ],
+      roles: {
+        "software-engineer": {
+          items: [
+            "Include a repository URL in your CV. The repository must contain at least 1 project.",
+            "More than 50% of your desktop, web or mobile projects must be deployed as usable end products, with links the EBs can easily find, install and use.",
+            "Required end-product formats: desktop = .exe (Windows) + .flatpak (Linux); web = deployed to any web hosting platform; mobile = .apk (Android).",
+            "Projects outside those 3 categories need excellent, readable and traceable documentation on how to install, deploy and use the product.",
+            "Repositories related to API, MCP or other protocols are exempt from the end-product requirement.",
+            "Pick a track — Full-stack, Backend or Front-end — and a level — Junior or Senior.",
+          ],
+        },
+        "devops-engineer": {
+          items: [
+            "Include a repository URL in your CV. The repository must contain at least 1 project.",
+            "More than 50% of your desktop, web or mobile projects must be deployed as usable end products, with links the EBs can easily find, install and use.",
+            "Required end-product formats: desktop = .exe (Windows) + .flatpak (Linux); web = deployed to any web hosting platform; mobile = .apk (Android).",
+            "Projects outside those 3 categories need excellent, readable and traceable documentation on how to install, deploy and use the product.",
+            "Repositories related to API, MCP or other protocols are exempt from the end-product requirement.",
+            "Show infrastructure experience — for example managing services on Vercel and Supabase.",
+            "Pick a level — Junior or Senior.",
+          ],
+        },
+        "hr-specialist": {
+          items: [
+            "Show 2 organizations you have worked with, with images.",
+            "Demonstrate experience in hiring, onboarding or people operations.",
+            "Pick a level — Junior or Senior.",
+          ],
+        },
+        "external-relations-coordinator": {
+          items: [
+            "Show 2 organizations you have worked with, with images.",
+            "Demonstrate experience organizing joint events and negotiating terms with external parties.",
+            "Pick a level — Junior or Senior.",
+          ],
+        },
+        "market-research-analyst": {
+          items: [
+            "Show 2 regions or platforms you have researched.",
+            "Explain what you learned from each region or platform.",
+            "Include a repository with your research in CSV or Markdown plus other formats.",
+            "Pick a level — Junior or Senior.",
+          ],
+        },
+        "content-manager": {
+          items: [
+            "Show 2 content projects you have created.",
+            "Include the URL for each content project.",
+            "Pick a level — Junior or Senior.",
+          ],
+        },
+        "graphic-designer": {
+          items: [
+            "Show 1 design project in any format.",
+            "Pick a level — Junior or Senior.",
+          ],
+        },
+      },
+    },
   },
   footer: {
     description:

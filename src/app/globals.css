@@ -47,24 +47,129 @@ body {
   color: transparent;
 }
 
+/* ---------- Hero / page-hero backdrops (translucent so the global canvas shows through) ---------- */
 .hero-canvas {
   background:
-    radial-gradient(60rem 36rem at 15% 15%, rgb(204 251 241 / 0.55), transparent 65%),
-    radial-gradient(50rem 32rem at 88% 20%, rgb(153 246 228 / 0.35), transparent 65%),
-    linear-gradient(180deg, #f7fefe 0%, #ffffff 100%);
+    radial-gradient(60rem 36rem at 15% 15%, rgb(204 251 241 / 0.4), transparent 65%),
+    radial-gradient(50rem 32rem at 88% 20%, rgb(153 246 228 / 0.25), transparent 65%),
+    linear-gradient(180deg, rgb(247 254 254 / 0.72) 0%, rgb(255 255 255 / 0.55) 100%);
 }
 .dark .hero-canvas {
   background:
     radial-gradient(56rem 34rem at 18% 15%, rgb(13 148 136 / 0.16), transparent 65%),
-    radial-gradient(48rem 30rem at 85% 22%, rgb(45 212 191 / 0.12), transparent 65%),
-    linear-gradient(180deg, #071016 0%, #05070d 100%);
+    radial-gradient(48rem 30rem at 85% 22%, rgb(45 212 191 / 0.1), transparent 65%),
+    linear-gradient(180deg, rgb(7 16 22 / 0.78) 0%, rgb(5 7 13 / 0.6) 100%);
 }
 
+/* ---------- Global fixed WorldBackground layer ---------- */
+.world-backdrop {
+  background:
+    radial-gradient(70rem 44rem at 12% 8%, rgb(204 251 241 / 0.45), transparent 60%),
+    radial-gradient(60rem 40rem at 90% 30%, rgb(186 230 253 / 0.28), transparent 65%),
+    linear-gradient(180deg, #ffffff 0%, #f8fdfd 100%);
+}
+.dark .world-backdrop {
+  background:
+    radial-gradient(70rem 44rem at 12% 8%, rgb(13 148 136 / 0.16), transparent 60%),
+    radial-gradient(60rem 40rem at 90% 30%, rgb(14 116 144 / 0.12), transparent 65%),
+    linear-gradient(180deg, #061017 0%, #05070d 100%);
+}
+
+/* ---------- ThreeStage fallback / canvas wrapper ---------- */
+.three-stage-fallback {
+  display: none;
+}
+.three-stage[data-state="failed"] canvas {
+  display: none;
+}
+.three-stage[data-state="failed"] .three-stage-fallback {
+  display: block;
+  background:
+    radial-gradient(32rem 22rem at 30% 25%, rgb(20 184 166 / 0.18), transparent 65%),
+    radial-gradient(28rem 20rem at 75% 70%, rgb(56 189 248 / 0.14), transparent 65%);
+}
+
+/* ---------- PageHero CSS 3D accents ---------- */
+.hero-orbit {
+  perspective: 900px;
+  overflow: hidden;
+}
+.hero-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 9999px;
+  border: 1px solid rgb(20 184 166 / 0.2);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.hero-ring-a {
+  width: 36rem;
+  height: 36rem;
+  margin: -18rem 0 0 -18rem;
+  animation: hero-ring-drift-a 18s ease-in-out infinite alternate;
+}
+.hero-ring-b {
+  width: 22rem;
+  height: 22rem;
+  margin: -11rem 0 0 -11rem;
+  border-color: rgb(45 212 191 / 0.24);
+  animation: hero-ring-drift-b 14s ease-in-out infinite alternate;
+}
+.dark .hero-ring {
+  border-color: rgb(45 212 191 / 0.2);
+}
+.hero-orb {
+  position: absolute;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #99f6e4, #14b8a6 65%, rgb(15 118 110 / 0.4));
+  box-shadow: 0 0 18px rgb(45 212 191 / 0.6);
+  animation: hero-orb-float 9s ease-in-out infinite alternate;
+}
+.hero-orb-a {
+  top: 22%;
+  left: 12%;
+}
+.hero-orb-b {
+  right: 14%;
+  bottom: 20%;
+  animation-delay: -4s;
+}
+@keyframes hero-ring-drift-a {
+  from {
+    transform: translateZ(-70px) rotateX(74deg) rotateZ(10deg);
+  }
+  to {
+    transform: translateZ(-40px) rotateX(68deg) rotateZ(22deg);
+  }
+}
+@keyframes hero-ring-drift-b {
+  from {
+    transform: translateZ(-30px) rotateX(66deg) rotateZ(-14deg);
+  }
+  to {
+    transform: translateZ(-10px) rotateX(72deg) rotateZ(-26deg);
+  }
+}
+@keyframes hero-orb-float {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.65;
+  }
+  to {
+    transform: translate3d(0.5rem, -0.75rem, 0);
+    opacity: 1;
+  }
+}
+
+/* ---------- Cards / buttons / badges ---------- */
 .card {
-  @apply rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-[0_6px_28px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-300 dark:border-white/10 dark:bg-white/[0.035] dark:shadow-none;
+  @apply rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-[0_6px_28px_rgba(15,23,42,0.04)] backdrop-blur-sm transition-all duration-300 dark:border-white/10 dark:bg-slate-900/45 dark:shadow-none;
 }
 .card-hover {
-  @apply hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_40px_rgba(20,184,166,0.12)] dark:hover:border-brand-400/45 dark:hover:bg-white/[0.055];
+  @apply hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_40px_rgba(20,184,166,0.12)] dark:hover:border-brand-400/45 dark:hover:bg-white/[0.06];
 }
 .eyebrow {
   @apply inline-flex items-center gap-2 rounded-full border border-brand-200/90 bg-brand-50/90 px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-700 uppercase shadow-xs dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300;
@@ -76,6 +181,73 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 text-sm font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50/40 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:border-brand-400/40 dark:hover:bg-white/10;
 }
 
+/* ---------- TiltCard ---------- */
+.tilt-card {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+.tilt-glare {
+  background: radial-gradient(circle at center, rgb(255 255 255 / 0.4), transparent 58%);
+  mix-blend-mode: soft-light;
+  will-change: transform, opacity;
+}
+.dark .tilt-glare {
+  background: radial-gradient(circle at center, rgb(94 234 212 / 0.28), transparent 60%);
+}
+
+/* ---------- 3D glow helpers ---------- */
+.glow-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgb(45 212 191 / 0.18);
+  transform-style: preserve-3d;
+}
+.text-glow {
+  text-shadow: 0 0 28px rgb(45 212 191 / 0.35);
+}
+
+/* ---------- AI flow pipeline ---------- */
+.flow-panel {
+  perspective: 1200px;
+}
+.flow-grid {
+  background-image:
+    linear-gradient(to right, rgb(94 234 212 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(94 234 212 / 0.09) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
+  transform: perspective(700px) rotateX(58deg) scale(1.7) translateY(16%);
+  transform-origin: center 80%;
+}
+.flow-progress {
+  background: linear-gradient(90deg, #14b8a6, #5eead4 60%, #38bdf8);
+  box-shadow: 0 0 14px rgb(45 212 191 / 0.65);
+  transform-origin: left center;
+  will-change: transform;
+}
+.flow-step {
+  transform-style: preserve-3d;
+  transition:
+    transform 250ms ease-out,
+    border-color 250ms ease-out,
+    background-color 250ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-step:hover {
+    transform: translateY(-4px) rotateX(3deg);
+    border-color: rgb(94 234 212 / 0.4);
+    background-color: rgb(255 255 255 / 0.07);
+  }
+}
+
+/* ---------- Scroll reveals ----------
+   Content is visible by default: reveals use gsap.from() at runtime, never CSS pre-hiding,
+   so content can never get stuck hidden when JS is disabled or fails. */
+[data-reveal] {
+  opacity: 1;
+}
+
+/* ---------- Existing keyframes ---------- */
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -91,4 +263,41 @@ body {
 .pulse-line {
   stroke-dasharray: 60;
   animation: pulse-line 2.4s linear infinite;
+}
+
+/* ---------- Touch devices: no hover transforms ---------- */
+@media (hover: none), (pointer: coarse) {
+  .card-hover:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Reduced motion: calm static experience ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-fade-up,
+  .pulse-line,
+  .hero-ring-a,
+  .hero-ring-b,
+  .hero-orb {
+    animation: none !important;
+  }
+  .card-hover:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .flow-step:hover {
+    transform: none !important;
+  }
 }

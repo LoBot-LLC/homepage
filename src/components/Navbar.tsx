@@ -81,15 +81,28 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
 
   // Close the menu after any navigation, including browser back/forward.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   const themes: { value: ThemePref; label: string; icon: ReactNode }[] = [
@@ -101,9 +114,9 @@ export function Navbar() {
   const currentLang = LANGS.find((l) => l.code === lang) ?? LANGS[0];
 
   const linkCls = (href: string) =>
-    `rounded-full px-3.5 py-2 text-sm font-medium transition ${
+    `rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ease-out ${
       pathname.startsWith(href)
-        ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+        ? "bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(45,212,191,0.35)] dark:bg-brand-500/15 dark:text-brand-300"
         : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
     }`;
 
@@ -137,12 +150,18 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b transition-all duration-200 ${
+      className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 ease-out ${
         scrolled
-          ? "border-slate-200/80 bg-white/85 shadow-[0_4px_20px_rgba(15,23,42,0.04)] backdrop-blur-xl dark:border-white/10 dark:bg-[#05070d]/85"
-          : "border-transparent bg-transparent"
+          ? "border-slate-200/80 bg-white/85 shadow-[0_8px_30px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-[#05070d]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
+          : "border-slate-200/50 bg-white/60 shadow-[0_2px_14px_rgba(15,23,42,0.03)] dark:border-white/[0.06] dark:bg-[#05070d]/45 dark:shadow-none"
       }`}
     >
+      <span
+        ref={progressRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left scale-x-0 bg-gradient-to-r from-brand-500 via-teal-400 to-sky-400 transition-opacity duration-300"
+        style={{ opacity: scrolled ? 1 : 0 }}
+      />
       <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -157,10 +176,10 @@ export function Navbar() {
           <Dropdown label={t.nav.products} testId="nav-products" button={<>{t.nav.products}<ChevronDown className="h-4 w-4" /></>}>
             {productsMenu}
           </Dropdown>
-          <Link href="/about" className={linkCls("/about")}>{t.nav.about}</Link>
-          <Link href="/policy" data-testid="nav-policy" className={linkCls("/policy")}>{t.nav.policy}</Link>
-          <Link href="/blog" className={linkCls("/blog")}>{t.nav.blog}</Link>
-          <Link href="/careers" className={linkCls("/careers")}>{t.nav.careers}</Link>
+          <Link href="/about" aria-current={pathname.startsWith("/about") ? "page" : undefined} className={linkCls("/about")}>{t.nav.about}</Link>
+          <Link href="/policy" aria-current={pathname.startsWith("/policy") ? "page" : undefined} data-testid="nav-policy" className={linkCls("/policy")}>{t.nav.policy}</Link>
+          <Link href="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined} className={linkCls("/blog")}>{t.nav.blog}</Link>
+          <Link href="/careers" aria-current={pathname.startsWith("/careers") ? "page" : undefined} className={linkCls("/careers")}>{t.nav.careers}</Link>
         </div>
 
         <div className="flex items-center gap-2">
@@ -229,14 +248,14 @@ export function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200/80 bg-white/95 px-4 pb-5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#05070d]/95">
+        <div className="animate-fade-up border-t border-slate-200/80 bg-white/95 px-4 pb-5 shadow-[0_18px_40px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#05070d]/95 dark:shadow-[0_18px_40px_rgba(0,0,0,0.4)]">
           <p className="pt-3 pb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">{t.nav.products}</p>
           {productsMenu(() => setMobileOpen(false))}
           <div className="mt-2 flex flex-col gap-1">
-            <Link href="/about" className={linkCls("/about")}>{t.nav.about}</Link>
-            <Link href="/policy" data-testid="nav-policy" className={linkCls("/policy")}>{t.nav.policy}</Link>
-            <Link href="/blog" className={linkCls("/blog")}>{t.nav.blog}</Link>
-            <Link href="/careers" className={linkCls("/careers")}>{t.nav.careers}</Link>
+            <Link href="/about" aria-current={pathname.startsWith("/about") ? "page" : undefined} className={linkCls("/about")}>{t.nav.about}</Link>
+            <Link href="/policy" aria-current={pathname.startsWith("/policy") ? "page" : undefined} data-testid="nav-policy" className={linkCls("/policy")}>{t.nav.policy}</Link>
+            <Link href="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined} className={linkCls("/blog")}>{t.nav.blog}</Link>
+            <Link href="/careers" aria-current={pathname.startsWith("/careers") ? "page" : undefined} className={linkCls("/careers")}>{t.nav.careers}</Link>
           </div>
         </div>
       )}

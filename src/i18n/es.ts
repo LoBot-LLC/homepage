@@ -367,6 +367,122 @@ const es: Dict = {
         ],
       },
     },
+    tabs: {
+      label: "Secciones de la política",
+      policy: "Política",
+      applicants: "Para nuevas solicitudes",
+    },
+    applications: {
+      intro:
+        "Descubre todos los puestos para los que contratamos y abre los requisitos de cada uno en forma de cronograma y mapa mental.",
+      rolesTitle: "Puestos disponibles",
+      rolesSubtitle:
+        "Elige un puesto para ver exactamente qué espera la Junta Ejecutiva: requisitos específicos, normas comunes y todo el proceso.",
+      viewRequirements: "Ver requisitos",
+      backToRoles: "Volver a los puestos",
+      returnToMenu: "Volver al menú",
+      roleSpecific: "Requisitos específicos del puesto",
+      roleSpecificHint: "Lo que debes demostrar para este puesto",
+      timelineTitle: "Cronograma de la solicitud",
+      timelineSubtitle:
+        "Desde la preparación del CV hasta el resultado final: pasos específicos y comunes en cada etapa.",
+      timelineRoleTag: "Específico del puesto",
+      timelineUniformTag: "Todos los puestos",
+      mindmapTitle: "Mapa mental de requisitos",
+      mindmapSubtitle: "Cómo se relacionan los requisitos del puesto, las normas comunes y los consejos del proceso.",
+      mindmapCenter: "Requisitos",
+      mindmapRoleBranch: "Del puesto",
+      mindmapUniformBranch: "Comunes — todos los puestos",
+      mindmapProcessBranch: "Proceso y consejos",
+      uniform: {
+        title: "Requisitos comunes",
+        subtitle: "Se aplican a todos los puestos y a todos los candidatos.",
+        items: {
+          respectful: "Sé respetuoso/a en cada correo que nos envíes y durante toda la entrevista.",
+          cv: "Tu CV es obligatorio y debe incluir tu correo electrónico.",
+          proof: "Tu CV debe incluir pruebas demostrables de trabajo y explicar por qué quieres unirte a LoBot.",
+          waitFirst: "Espera nuestro correo con los resultados de la primera ronda.",
+          chooseMode: "Elige una entrevista en línea o presencial para la segunda ronda con la Junta Ejecutiva.",
+          offline: "En entrevistas presenciales, el lugar es un café o restaurante elegido por la empresa.",
+          online: "En entrevistas en línea, únete con el enlace que te enviamos, con cámara y micrófono encendidos.",
+          waitFinal: "Espera nuestro correo con los resultados finales.",
+        },
+      },
+      process: {
+        title: "Proceso y consejos",
+        items: [
+          "Dos rondas: revisión de la solicitud y luego una reunión con la Junta Ejecutiva.",
+          "Indica el puesto al que te postulas en el asunto del correo y adjunta tu CV.",
+          "Envía enlaces que la Junta Ejecutiva pueda encontrar, abrir, instalar y usar fácilmente.",
+          "Revisa la ortografía, los permisos y los enlaces antes de enviar.",
+        ],
+      },
+      stages: [
+        { title: "Prepara tu CV", desc: "Reúne tus pruebas de trabajo y asegúrate de que tu correo electrónico figure en el CV." },
+        { title: "Envía tu solicitud", desc: "Envía tu CV y tus pruebas específicas del puesto a LoBot, con cortesía y enlaces claros." },
+        { title: "Revisión de la primera ronda", desc: "La Junta Ejecutiva revisa tu solicitud y luego te envía el resultado por correo." },
+        { title: "Entrevista con la Junta Ejecutiva", desc: "Segunda ronda: reúnete con los EBs en línea o en persona, como elijas." },
+        { title: "Resultado final", desc: "Espera nuestro correo con la decisión final." },
+      ],
+      roles: {
+        "software-engineer": {
+          items: [
+            "Incluye la URL de un repositorio en tu CV. El repositorio debe contener al menos 1 proyecto.",
+            "Más del 50% de tus proyectos de escritorio, web o móviles deben estar desplegados como productos finales utilizables, con enlaces que los EBs puedan encontrar, instalar y usar fácilmente.",
+            "Formatos requeridos del producto final: escritorio = .exe (Windows) + .flatpak (Linux); web = desplegado en cualquier plataforma de alojamiento web; móvil = .apk (Android).",
+            "Los proyectos fuera de esas 3 categorías necesitan documentación excelente, legible y trazable sobre cómo instalar, desplegar y usar el producto.",
+            "Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
+            "Elige una especialidad — Full-stack, Backend o Front-end — y un nivel — Junior o Senior.",
+          ],
+        },
+        "devops-engineer": {
+          items: [
+            "Incluye la URL de un repositorio en tu CV. El repositorio debe contener al menos 1 proyecto.",
+            "Más del 50% de tus proyectos de escritorio, web o móviles deben estar desplegados como productos finales utilizables, con enlaces que los EBs puedan encontrar, instalar y usar fácilmente.",
+            "Formatos requeridos del producto final: escritorio = .exe (Windows) + .flatpak (Linux); web = desplegado en cualquier plataforma de alojamiento web; móvil = .apk (Android).",
+            "Los proyectos fuera de esas 3 categorías necesitan documentación excelente, legible y trazable sobre cómo instalar, desplegar y usar el producto.",
+            "Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
+            "Demuestra experiencia en infraestructura, por ejemplo gestionando servicios en Vercel y Supabase.",
+            "Elige un nivel — Junior o Senior.",
+          ],
+        },
+        "hr-specialist": {
+          items: [
+            "Muestra 2 organizaciones con las que hayas trabajado, con imágenes.",
+            "Demuestra experiencia en contratación, onboarding o gestión de personas.",
+            "Elige un nivel — Junior o Senior.",
+          ],
+        },
+        "external-relations-coordinator": {
+          items: [
+            "Muestra 2 organizaciones con las que hayas trabajado, con imágenes.",
+            "Demuestra experiencia organizando eventos conjuntos y negociando términos con partes externas.",
+            "Elige un nivel — Junior o Senior.",
+          ],
+        },
+        "market-research-analyst": {
+          items: [
+            "Muestra 2 regiones o plataformas que hayas investigado.",
+            "Explica qué aprendiste de cada región o plataforma.",
+            "Incluye un repositorio con tu investigación en CSV o Markdown y otros formatos.",
+            "Elige un nivel — Junior o Senior.",
+          ],
+        },
+        "content-manager": {
+          items: [
+            "Muestra 2 proyectos de contenido que hayas creado.",
+            "Incluye la URL de cada proyecto de contenido.",
+            "Elige un nivel — Junior o Senior.",
+          ],
+        },
+        "graphic-designer": {
+          items: [
+            "Muestra 1 proyecto de diseño en cualquier formato.",
+            "Elige un nivel — Junior o Senior.",
+          ],
+        },
+      },
+    },
   },
   footer: {
     description:

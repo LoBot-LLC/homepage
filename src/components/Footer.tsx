@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { LOCALES, useApp } from "./Providers";
 import { FacebookIcon, GithubIcon, LinkedinIcon, LoBotLogo } from "./Icons";
+import { Reveal } from "./motion/Reveal";
 import { GITHUB_ORG, LINKEDIN_URL } from "@/lib/site";
 import lobotLogo from "../../images/lobotlogoonly.svg";
 
@@ -25,10 +26,21 @@ export function Footer() {
     "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-700 shadow-xs transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-brand-400/40 dark:hover:text-white";
 
   return (
-    <footer className="border-t border-slate-200/80 bg-slate-50/70 dark:border-white/10 dark:bg-[#04060a]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="relative overflow-hidden border-t border-slate-200/80 bg-slate-50/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#04060a]/85">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-28 -right-16 h-72 w-72 rounded-full border border-brand-300/25 dark:border-brand-400/15" />
+        <div className="absolute -top-10 right-10 h-44 w-44 rounded-full border border-teal-300/20 dark:border-teal-400/10" />
+        <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-gradient-to-br from-brand-300/10 to-transparent blur-2xl dark:from-brand-500/10" />
+        <div className="bg-grid absolute inset-0 opacity-40" />
+      </div>
+      <Reveal
+        className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
+        selector="[data-footer-block]"
+        stagger={0.08}
+        y={18}
+      >
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
-          <div className="max-w-md">
+          <div data-footer-block className="max-w-md">
             <Link href="/" aria-label="LoBot LLC home" className="inline-flex items-center">
               <LoBotLogo />
             </Link>
@@ -72,13 +84,13 @@ export function Footer() {
               </a>
             </div>
           </div>
-          <div>
+          <div data-footer-block>
             <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">{t.footer.resources}</h3>
             <ul className="mt-4 space-y-3">
               <li><Link href="/blog" className={linkCls}>{t.footer.blogs}</Link></li>
             </ul>
           </div>
-          <div>
+          <div data-footer-block>
             <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">{t.footer.company}</h3>
             <ul className="mt-4 space-y-3">
               <li><Link href="/about" className={linkCls}>{t.footer.about}</Link></li>
@@ -87,13 +99,13 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 flex flex-col gap-2 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-500">
+        <div data-footer-block className="mt-12 flex flex-col gap-2 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-500">
           <p data-testid="copyright">© {year} {t.footer.rights}</p>
           <p data-testid="last-updated" suppressHydrationWarning>
             {t.footer.updated} {updated}
           </p>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }

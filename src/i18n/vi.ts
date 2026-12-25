@@ -367,6 +367,122 @@ const vi: Dict = {
         ],
       },
     },
+    tabs: {
+      label: "Các mục chính sách",
+      policy: "Chính sách",
+      applicants: "Dành cho ứng tuyển mới",
+    },
+    applications: {
+      intro:
+        "Khám phá mọi vị trí chúng tôi tuyển dụng, sau đó xem yêu cầu của từng vị trí dưới dạng dòng thời gian và sơ đồ tư duy.",
+      rolesTitle: "Vị trí đang tuyển",
+      rolesSubtitle:
+        "Chọn một vị trí để xem chính xác Ban điều hành mong đợi điều gì — yêu cầu riêng của vị trí, quy định chung và toàn bộ quy trình.",
+      viewRequirements: "Xem yêu cầu",
+      backToRoles: "Quay lại danh sách vị trí",
+      returnToMenu: "Quay lại menu",
+      roleSpecific: "Yêu cầu riêng của vị trí",
+      roleSpecificHint: "Những gì bạn cần thể hiện cho vị trí này",
+      timelineTitle: "Dòng thời gian ứng tuyển",
+      timelineSubtitle:
+        "Từ chuẩn bị CV đến kết quả cuối cùng — các bước riêng của vị trí và bước chung ở từng giai đoạn.",
+      timelineRoleTag: "Riêng vị trí",
+      timelineUniformTag: "Mọi vị trí",
+      mindmapTitle: "Sơ đồ tư duy yêu cầu",
+      mindmapSubtitle: "Mối liên hệ giữa yêu cầu riêng của vị trí, quy định chung và mẹo quy trình.",
+      mindmapCenter: "Yêu cầu",
+      mindmapRoleBranch: "Riêng vị trí",
+      mindmapUniformBranch: "Chung — mọi vị trí",
+      mindmapProcessBranch: "Quy trình & mẹo",
+      uniform: {
+        title: "Yêu cầu chung",
+        subtitle: "Áp dụng cho mọi vị trí và mọi ứng viên.",
+        items: {
+          respectful: "Hãy lịch sự, tôn trọng trong mọi email gửi cho chúng tôi và trong suốt buổi phỏng vấn.",
+          cv: "Phải có CV và CV phải ghi rõ địa chỉ email của bạn.",
+          proof: "CV cần thể hiện bằng chứng công việc cụ thể và lý do bạn muốn gia nhập LoBot.",
+          waitFirst: "Chờ email thông báo kết quả vòng một của chúng tôi.",
+          chooseMode: "Chọn phỏng vấn trực tuyến hoặc trực tiếp cho vòng hai với Ban điều hành.",
+          offline: "Với phỏng vấn trực tiếp, địa điểm là quán cà phê hoặc nhà hàng do công ty chọn.",
+          online: "Với phỏng vấn trực tuyến, tham gia qua link chúng tôi gửi, bật camera và micro.",
+          waitFinal: "Chờ email thông báo kết quả cuối cùng của chúng tôi.",
+        },
+      },
+      process: {
+        title: "Quy trình & mẹo",
+        items: [
+          "Hai vòng: xét duyệt hồ sơ, sau đó gặp Ban điều hành.",
+          "Ghi rõ vị trí ứng tuyển trong tiêu đề email và đính kèm CV.",
+          "Gửi các link để Ban điều hành dễ dàng tìm thấy, mở, cài đặt và sử dụng.",
+          "Kiểm tra chính tả, quyền truy cập và link trước khi gửi.",
+        ],
+      },
+      stages: [
+        { title: "Chuẩn bị CV", desc: "Tập hợp bằng chứng công việc và đảm bảo CV có địa chỉ email của bạn." },
+        { title: "Gửi hồ sơ ứng tuyển", desc: "Gửi CV và bằng chứng riêng cho vị trí đến LoBot một cách lịch sự, kèm link rõ ràng." },
+        { title: "Xét duyệt vòng một", desc: "Ban điều hành xem xét hồ sơ rồi gửi email thông báo kết quả." },
+        { title: "Phỏng vấn Ban điều hành", desc: "Vòng hai: gặp EBs trực tuyến hoặc trực tiếp tùy bạn chọn." },
+        { title: "Kết quả cuối cùng", desc: "Chờ email thông báo quyết định cuối cùng." },
+      ],
+      roles: {
+        "software-engineer": {
+          items: [
+            "Đính kèm URL repository trong CV. Repository phải có ít nhất 1 project.",
+            "Hơn 50% project desktop, web hoặc di động phải được deploy thành sản phẩm hoàn chỉnh có thể sử dụng, kèm link để EBs dễ dàng tìm thấy, cài đặt và sử dụng.",
+            "Định dạng sản phẩm hoàn chỉnh bắt buộc: desktop = .exe (Windows) + .flatpak (Linux); web = deploy trên bất kỳ nền tảng hosting web nào; di động = .apk (Android).",
+            "Các project không thuộc 3 nhóm trên cần tài liệu xuất sắc, dễ đọc và truy xuất được về cách cài đặt, deploy và sử dụng sản phẩm.",
+            "Repository liên quan đến API, MCP hoặc protocol khác được miễn yêu cầu sản phẩm hoàn chỉnh.",
+            "Chọn hướng — Full-stack, Backend hoặc Front-end — và cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+        "devops-engineer": {
+          items: [
+            "Đính kèm URL repository trong CV. Repository phải có ít nhất 1 project.",
+            "Hơn 50% project desktop, web hoặc di động phải được deploy thành sản phẩm hoàn chỉnh có thể sử dụng, kèm link để EBs dễ dàng tìm thấy, cài đặt và sử dụng.",
+            "Định dạng sản phẩm hoàn chỉnh bắt buộc: desktop = .exe (Windows) + .flatpak (Linux); web = deploy trên bất kỳ nền tảng hosting web nào; di động = .apk (Android).",
+            "Các project không thuộc 3 nhóm trên cần tài liệu xuất sắc, dễ đọc và truy xuất được về cách cài đặt, deploy và sử dụng sản phẩm.",
+            "Repository liên quan đến API, MCP hoặc protocol khác được miễn yêu cầu sản phẩm hoàn chỉnh.",
+            "Thể hiện kinh nghiệm về hạ tầng, ví dụ quản lý dịch vụ trên Vercel và Supabase.",
+            "Chọn cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+        "hr-specialist": {
+          items: [
+            "Nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
+            "Thể hiện kinh nghiệm tuyển dụng, onboarding hoặc vận hành nhân sự.",
+            "Chọn cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+        "external-relations-coordinator": {
+          items: [
+            "Nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
+            "Thể hiện kinh nghiệm tổ chức sự kiện chung và đàm phán điều khoản với bên ngoài.",
+            "Chọn cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+        "market-research-analyst": {
+          items: [
+            "Nêu 2 khu vực hoặc nền tảng bạn đã nghiên cứu.",
+            "Trình bày những gì bạn học được từ mỗi khu vực hoặc nền tảng.",
+            "Kèm repository chứa nghiên cứu ở định dạng CSV hoặc Markdown cùng các định dạng khác.",
+            "Chọn cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+        "content-manager": {
+          items: [
+            "Nêu 2 dự án nội dung bạn đã tạo.",
+            "Kèm URL của từng dự án nội dung.",
+            "Chọn cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+        "graphic-designer": {
+          items: [
+            "Nêu 1 dự án thiết kế ở bất kỳ định dạng nào.",
+            "Chọn cấp bậc — Junior hoặc Senior.",
+          ],
+        },
+      },
+    },
   },
   footer: {
     description:

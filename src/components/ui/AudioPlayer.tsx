@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { gsap, prefersReducedMotion } from "@/lib/motion";
 
 export interface AudioPlayerProps {
   /** Path to the audio file, relative to the public directory (e.g. "/audio/anthem.mp3"). */
@@ -26,6 +27,7 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [error, setError] = useState(false);
+  const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -52,6 +54,36 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
       audio.removeEventListener("error", onError);
     };
   }, []);
+
+  // Decorative equalizer bars: transform-only, paused when silent, static for reduced motion.
+  useEffect(() => {
+    const bars = barsRef.current.filter((bar): bar is HTMLSpanElement => bar !== null);
+    if (bars.length === 0) return;
+
+    if (prefersReducedMotion()) {
+      gsap.set(bars, { scaleY: isPlaying ? 0.7 : 0.3 });
+      return;
+    }
+
+    if (!isPlaying) {
+      gsap.to(bars, { scaleY: 0.3, duration: 0.25, ease: "power2.out", overwrite: true });
+      return;
+    }
+
+    const tweens = bars.map((bar, i) =>
+      gsap.to(bar, {
+        scaleY: 0.35 + ((i % 3) + 1) * 0.2,
+        duration: 0.48 + i * 0.07,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: i * 0.05,
+      }),
+    );
+    return () => {
+      tweens.forEach((tween) => tween.kill());
+    };
+  }, [isPlaying]);
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -80,16 +112,20 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <div className={`card mx-auto flex max-w-2xl flex-col gap-4 rounded-2xl p-5 shadow-md ${className}`.trim()}>
+    <div className={`card relative mx-auto flex max-w-2xl flex-col gap-4 overflow-hidden rounded-2xl p-5 shadow-md ${className}`.trim()}>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-br from-brand-400/10 via-transparent to-teal-300/10 transition-opacity duration-500 ease-out ${isPlaying ? "opacity-100" : "opacity-0"}`}
+      />
       <audio ref={audioRef} src={src} preload="metadata" className="hidden" aria-label={label} />
 
-      <div className="flex items-center gap-4">
+      <div className="relative flex items-center gap-4">
         <button
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? "Pause" : "Play"}
           aria-pressed={isPlaying}
-          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-emerald-400 text-white shadow-[0_8px_20px_rgba(20,184,166,0.35)] transition hover:scale-105 hover:from-brand-600 hover:to-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#05070d]"
+          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-emerald-400 text-white shadow-[0_8px_20px_rgba(20,184,166,0.35)] transition duration-200 ease-out hover:scale-105 hover:from-brand-600 hover:to-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 active:scale-95 dark:focus-visible:ring-offset-[#05070d]"
         >
           {isPlaying ? (
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
@@ -120,10 +156,23 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
             style={{ background: `linear-gradient(to right, #14b8a6 ${progress}%, rgba(148,163,184,0.35) ${progress}%)` }}
           />
         </div>
+
+        <div aria-hidden="true" className="flex h-8 shrink-0 items-end gap-1">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span
+              key={i}
+              ref={(el) => {
+                barsRef.current[i] = el;
+              }}
+              className={`h-full w-1 rounded-full bg-gradient-to-t from-brand-500 to-teal-300 transition-colors duration-300 ${isPlaying ? "opacity-100" : "opacity-50"}`}
+              style={{ transformOrigin: "bottom", transform: "scaleY(0.3)" }}
+            />
+          ))}
+        </div>
       </div>
 
       {error && fallback && (
-        <p className="text-center text-sm text-rose-500" role="alert">
+        <p className="relative text-center text-sm text-rose-500" role="alert">
           {fallback}
         </p>
       )}
