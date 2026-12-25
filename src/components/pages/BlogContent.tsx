@@ -104,7 +104,7 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
         {posts.length === 0 ? (
           <p className="text-center text-slate-500">{t.blog.empty}</p>
         ) : (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => {
               const tr = p.translations[lang] ?? p.translations.en;
               return (

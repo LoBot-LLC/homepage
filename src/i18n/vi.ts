@@ -299,13 +299,13 @@ const vi: Dict = {
       chooseOne: "Chọn một hướng:",
       chooseLevel: "Chọn cấp bậc:",
       items: [
-        { dept: "Tecnology", title: "Kỹ sư phần mềm", desc: "Xây dựng và mở rộng sản phẩm Next.js / TypeScript / Bun cùng với các công cụ AI.", tracks: ["Full-stack", "Backend", "Front-end"], levels: ["Junior", "Senior"] },
-        { dept: "Tecnology", title: "Kỹ sư DevOps", desc: "Quản lý cơ sở hạ tầng quan trọng để duy trì hoạt động - với các công cụ như Vercel và Supabase.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Operations", title: "Điều phối viên Nhân sự (HR)", desc: "Định hình tuyển dụng, onboarding và văn hóa lấy con người làm trung tâm.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Operations", title: "Điều phối viên Quan hệ đối ngoại (ER)", desc: "Tổ chức và điều phối các sự kiện chung cho công ty hoặc với bên ngoài, và đàm phán các điều khoản với họ.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Market Research", title: "Chuyên viên Nghiên cứu thị trường", desc: "Nghiên cứu thị trường năng lượng, logistics và doanh nghiệp để định hướng sản phẩm.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "MarCom", title: "Content Manager", desc: "Quảng bá hình ảnh của LoBot qua blog, mạng xã hội, tài liệu và các hình thức khác.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "MarCom", title: "Thiết kế đồ họa", desc: "Tạo nên bản sắc muôn màu của LoBot trên sản phẩm, website, mạng xã hội và các kênh truyền thông khác của LoBot.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "software-engineer", dept: "Tecnology", title: "Kỹ sư phần mềm", desc: "Xây dựng và mở rộng sản phẩm Next.js / TypeScript / Bun cùng với các công cụ AI.", tracks: ["Full-stack", "Backend", "Front-end"], levels: ["Junior", "Senior"] },
+        { id: "devops-engineer", dept: "Tecnology", title: "Kỹ sư DevOps", desc: "Quản lý cơ sở hạ tầng quan trọng để duy trì hoạt động - với các công cụ như Vercel và Supabase.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "hr-specialist", dept: "Operations", title: "Điều phối viên Nhân sự (HR)", desc: "Định hình tuyển dụng, onboarding và văn hóa lấy con người làm trung tâm.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "external-relations-coordinator", dept: "Operations", title: "Điều phối viên Quan hệ đối ngoại (ER)", desc: "Tổ chức và điều phối các sự kiện chung cho công ty hoặc với bên ngoài, và đàm phán các điều khoản với họ.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "market-research-analyst", dept: "Market Research", title: "Chuyên viên Nghiên cứu thị trường", desc: "Nghiên cứu thị trường năng lượng, logistics và doanh nghiệp để định hướng sản phẩm.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "content-manager", dept: "MarCom", title: "Content Manager", desc: "Quảng bá hình ảnh của LoBot qua blog, mạng xã hội, tài liệu và các hình thức khác.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "graphic-designer", dept: "MarCom", title: "Thiết kế đồ họa", desc: "Tạo nên bản sắc muôn màu của LoBot trên sản phẩm, website, mạng xã hội và các kênh truyền thông khác của LoBot.", tracks: [], levels: ["Junior", "Senior"] },
       ],
       type: "Từ xa / Kết hợp",
     },
@@ -327,6 +327,13 @@ const vi: Dict = {
     title: "Chính sách rõ ràng cho tất cả nhân viên ở LoBot",
     subtitle:
       "Các quy định này giữ cho nơi làm việc tôn trọng, an toàn và vui vẻ — đồng thời giúp quy trình tuyển dụng minh bạch với mọi ứng viên.",
+    menu: {
+      label: "Menu chính sách",
+      hint: "Chuyển tới một mục chính sách",
+      employees: "Nhân viên nội bộ",
+      applicants: "Ứng viên mới",
+      roles: "Vị trí & yêu cầu",
+    },
     employees: {
       title: "Dành cho tất cả các nhân viên nội bộ",
       subtitle: "Sau đây là một số quy định mọi thành viên đều phải tuân thủ:",
@@ -343,6 +350,16 @@ const vi: Dict = {
     applicants: {
       title: "Dành cho ứng viên mới",
       subtitle: "Hai vòng: xét duyệt hồ sơ, sau đó gặp Ban điều hành.",
+      uniform: {
+        title: "Chung cho mọi vị trí",
+        subtitle:
+          "Những yêu cầu này luôn nằm trên bản đồ của mọi vị trí — đây là phần của quy trình không bao giờ thay đổi.",
+        items: [
+          "Phải có CV có đính kèm địa chỉ email của bạn.",
+          "Hãy lịch sự, tôn trọng trong mọi email gửi cho chúng tôi.",
+          "Chờ email thông báo kết quả vòng một của chúng tôi.",
+        ],
+      },
       firstRound: {
         title: "Vòng một — hồ sơ ứng tuyển",
         items: [
@@ -365,6 +382,77 @@ const vi: Dict = {
           "Hãy tôn trọng, lịch sự trong suốt buổi phỏng vấn.",
           "Chờ email thông báo kết quả cuối cùng của chúng tôi.",
         ],
+      },
+    },
+    roles: {
+      eyebrow: "Yêu cầu theo vị trí",
+      title: "Mọi vị trí, mọi yêu cầu",
+      subtitle:
+        "Chọn một thẻ vị trí để mở dòng thời gian và bản đồ yêu cầu của vị trí đó. Các yêu cầu chung luôn nằm trên mọi bản đồ — chỉ phần bằng chứng công việc là thay đổi.",
+      selectHint: "Chọn một thẻ vị trí để mở dòng thời gian và bản đồ yêu cầu.",
+      openRole: "Xem yêu cầu",
+      uniformBadge: "Chung",
+      roleBadge: "Riêng cho vị trí",
+      timelineTitle: "Dòng thời gian ứng tuyển",
+      mindmapTitle: "Bản đồ yêu cầu",
+      sharedBranch: "Yêu cầu chung",
+      roleBranch: "Bằng chứng công việc riêng",
+      secondBranch: "Gặp Ban điều hành",
+      returnToMenu: "Quay lại menu",
+      returnHint: "Trở về menu chính sách và danh sách vị trí.",
+      applyNow: "Ứng tuyển vị trí này",
+      stages: {
+        apply: "Gửi CV của bạn",
+        applyDesc: "Gửi CV kèm địa chỉ email và ghi rõ vị trí ứng tuyển trong tiêu đề email.",
+        review: "Xét duyệt hồ sơ",
+        reviewDesc: "Trước tiên các yêu cầu chung sẽ được kiểm tra.",
+        evidence: "Bằng chứng cho vị trí",
+        evidenceDesc: "Bằng chứng công việc riêng của vị trí sẽ được xem xét.",
+        interview: "Gặp Ban điều hành",
+        interviewDesc: "Trực tuyến hoặc trực tiếp, bạn chọn.",
+        result: "Kết quả cuối cùng",
+        resultDesc: "Chúng tôi gửi kết quả của quá trình qua email.",
+      },
+    },
+    roleGuides: {
+      "software-engineer": {
+        focus: "Phần mềm dùng được, từ đầu đến cuối.",
+        evidence: [
+          "Đính kèm URL repository. Repository phải có ít nhất 1 project.",
+          "Đối với các project desktop, web hoặc di động, hãy deploy hơn 50% số đó thành sản phẩm hoàn chỉnh có thể sử dụng (.exe + .flatpak, ứng dụng web đã deploy, hoặc file .apk) và đính kèm link ở nơi EBs dễ dàng tìm thấy, cài đặt và sử dụng.",
+          "Đối với bất kỳ loại project nào khác, hãy cung cấp tài liệu xuất sắc, dễ đọc và truy xuất được hướng dẫn cách cài đặt, deploy và sử dụng. Các repository liên quan đến API, MCP hoặc protocol khác được miễn yêu cầu về sản phẩm hoàn chỉnh.",
+        ],
+      },
+      "devops-engineer": {
+        focus: "Hạ tầng luôn thức trắng.",
+        evidence: [
+          "Đính kèm URL repository. Repository phải có ít nhất 1 project.",
+          "Đối với các project desktop, web hoặc di động, hãy deploy hơn 50% số đó thành sản phẩm hoàn chỉnh có thể sử dụng (.exe + .flatpak, ứng dụng web đã deploy, hoặc file .apk) và đính kèm link ở nơi EBs dễ dàng tìm thấy, cài đặt và sử dụng.",
+          "Đối với bất kỳ loại project nào khác, hãy cung cấp tài liệu xuất sắc, dễ đọc và truy xuất được hướng dẫn cách cài đặt, deploy và sử dụng. Các repository liên quan đến API, MCP hoặc protocol khác được miễn yêu cầu về sản phẩm hoàn chỉnh.",
+        ],
+      },
+      "hr-specialist": {
+        focus: "Vận hành con người với sự tử tế.",
+        evidence: ["Nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh."],
+      },
+      "external-relations-coordinator": {
+        focus: "Sự kiện và đối tác đưa LoBot tiến xa.",
+        evidence: ["Nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh."],
+      },
+      "market-research-analyst": {
+        focus: "Trí tuệ thị trường dẫn lối cho lộ trình sản phẩm.",
+        evidence: [
+          "Nêu 2 khu vực hoặc nền tảng bạn đã nghiên cứu cùng bài học bạn rút ra.",
+          "Đính kèm một repository (CSV hoặc Markdown, kèm các định dạng khác) chứa dữ liệu nghiên cứu của bạn.",
+        ],
+      },
+      "content-manager": {
+        focus: "Những câu chuyện lan tỏa thông điệp của LoBot.",
+        evidence: ["Nêu 2 dự án nội dung bạn đã tạo, kèm URL."],
+      },
+      "graphic-designer": {
+        focus: "Một bản sắc LoBot đầy màu sắc và nhất quán.",
+        evidence: ["Nêu 1 dự án thiết kế, ở bất kỳ định dạng nào."],
       },
     },
   },

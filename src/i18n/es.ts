@@ -299,13 +299,13 @@ const es: Dict = {
       chooseOne: "Elige una especialidad:",
       chooseLevel: "Elige un nivel:",
       items: [
-        { dept: "Tecnología", title: "Ingeniero/a de Software", desc: "Crea y escala productos con Next.js / TypeScript / Bun junto a agentes de IA.", tracks: ["Full-stack", "Backend", "Front-end"], levels: ["Junior", "Senior"] },
-        { dept: "Tecnología", title: "Ingeniero/a DevOps", desc: "Administre nuestra infraestructura crítica para mantenerla activa - con herramientas como Vercel y Supabase.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Operaciones", title: "Especialista de RR. HH.", desc: "Da forma a la contratación, el onboarding y una cultura humana y nativa en IA.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Operaciones", title: "Coordinador/a de Relaciones Externas", desc: "Organice y coordine eventos conjuntos para el LoBot o con partes externas, y negocie términos con ellos.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Investigación de Mercado", title: "Analista de Investigación de Mercado", desc: "Estudia los mercados de energía, logística y empresas para guiar la hoja de roadmap.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "MarCom", title: "Content Manager", desc: "Promociona la imagen de LoBot en blogs, redes sociales, documentación y otros canales.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "MarCom", title: "Diseñador/a Gráfico/a", desc: "Crea la identidad colorida de LoBot en nuestros productos, sitio web, redes sociales y otros canales de comunicación.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "software-engineer", dept: "Tecnología", title: "Ingeniero/a de Software", desc: "Crea y escala productos con Next.js / TypeScript / Bun junto a agentes de IA.", tracks: ["Full-stack", "Backend", "Front-end"], levels: ["Junior", "Senior"] },
+        { id: "devops-engineer", dept: "Tecnología", title: "Ingeniero/a DevOps", desc: "Administre nuestra infraestructura crítica para mantenerla activa - con herramientas como Vercel y Supabase.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "hr-specialist", dept: "Operaciones", title: "Especialista de RR. HH.", desc: "Da forma a la contratación, el onboarding y una cultura humana y nativa en IA.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "external-relations-coordinator", dept: "Operaciones", title: "Coordinador/a de Relaciones Externas", desc: "Organice y coordine eventos conjuntos para el LoBot o con partes externas, y negocie términos con ellos.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "market-research-analyst", dept: "Investigación de Mercado", title: "Analista de Investigación de Mercado", desc: "Estudia los mercados de energía, logística y empresas para guiar la hoja de roadmap.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "content-manager", dept: "MarCom", title: "Content Manager", desc: "Promociona la imagen de LoBot en blogs, redes sociales, documentación y otros canales.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "graphic-designer", dept: "MarCom", title: "Diseñador/a Gráfico/a", desc: "Crea la identidad colorida de LoBot en nuestros productos, sitio web, redes sociales y otros canales de comunicación.", tracks: [], levels: ["Junior", "Senior"] },
       ],
       type: "Remoto / Híbrido",
     },
@@ -327,6 +327,13 @@ const es: Dict = {
     title: "Una política clara para todos empleados en LoBot",
     subtitle:
       "Estas normas mantienen un lugar de trabajo respetuoso, seguro y divertido, y hacen que la contratación sea transparente para cada candidato.",
+    menu: {
+      label: "Menú de políticas",
+      hint: "Salta a una sección de la política",
+      employees: "Empleados internos",
+      applicants: "Nuevos candidatos",
+      roles: "Puestos y requisitos",
+    },
     employees: {
       title: "Para todos los empleados internos",
       subtitle: "Aquí tienes las siguientes regulaciones que debes seguir:",
@@ -343,6 +350,16 @@ const es: Dict = {
     applicants: {
       title: "Para nuevos candidatos",
       subtitle: "Dos rondas: revisión de la solicitud y luego una reunión con la Junta Ejecutiva.",
+      uniform: {
+        title: "Compartido por todos los puestos",
+        subtitle:
+          "Estos requisitos permanecen en el mapa de todos los puestos: son la parte del proceso que nunca cambia.",
+        items: [
+          "Tu CV es obligatorio y debe incluir tu correo electrónico.",
+          "Sé respetuoso/a en cada correo que nos envíes.",
+          "Espera nuestro correo con los resultados de la primera ronda.",
+        ],
+      },
       firstRound: {
         title: "Primera ronda — solicitud",
         items: [
@@ -365,6 +382,77 @@ const es: Dict = {
           "Sé respetuoso/a durante toda la entrevista.",
           "Espera nuestro correo con los resultados finales.",
         ],
+      },
+    },
+    roles: {
+      eyebrow: "Requisitos por puesto",
+      title: "Cada puesto, cada requisito",
+      subtitle:
+        "Elige una tarjeta de puesto para abrir su línea de tiempo y su mapa de requisitos. Los requisitos compartidos permanecen en todos los mapas; solo cambia la prueba de trabajo.",
+      selectHint: "Selecciona una tarjeta de puesto para abrir su línea de tiempo y su mapa de requisitos.",
+      openRole: "Ver requisitos",
+      uniformBadge: "Compartido",
+      roleBadge: "Específico del puesto",
+      timelineTitle: "Línea de tiempo de la solicitud",
+      mindmapTitle: "Mapa de requisitos",
+      sharedBranch: "Requisitos compartidos",
+      roleBranch: "Prueba de trabajo específica",
+      secondBranch: "Reunión con la Junta Ejecutiva",
+      returnToMenu: "Volver al menú",
+      returnHint: "De vuelta al menú de políticas y a la lista de puestos.",
+      applyNow: "Postular a este puesto",
+      stages: {
+        apply: "Envía tu CV",
+        applyDesc: "Envía tu CV con tu correo electrónico y el puesto en el asunto.",
+        review: "Revisión de la solicitud",
+        reviewDesc: "Primero se comprueban los requisitos compartidos.",
+        evidence: "Prueba del puesto",
+        evidenceDesc: "Se revisa la prueba de trabajo específica del puesto.",
+        interview: "Reunión con la Junta Ejecutiva",
+        interviewDesc: "En línea o presencial, tú eliges.",
+        result: "Resultado final",
+        resultDesc: "Te enviamos el resultado del proceso por correo.",
+      },
+    },
+    roleGuides: {
+      "software-engineer": {
+        focus: "Software listo para usar, de principio a fin.",
+        evidence: [
+          "Incluye la URL de un repositorio. El repositorio debe contener al menos 1 proyecto.",
+          "Para proyectos de escritorio, web o móviles, despliega más del 50% como productos finales utilizables (.exe + .flatpak, una aplicación web desplegada o un .apk) y adjunta enlaces donde los EBs puedan encontrarlos, instalarlos y usarlos fácilmente.",
+          "Para cualquier otro tipo de proyecto, proporciona documentación excelente, legible y trazable que explique cómo instalarlo, desplegarlo y usarlo. Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
+        ],
+      },
+      "devops-engineer": {
+        focus: "Infraestructura que nunca se duerme.",
+        evidence: [
+          "Incluye la URL de un repositorio. El repositorio debe contener al menos 1 proyecto.",
+          "Para proyectos de escritorio, web o móviles, despliega más del 50% como productos finales utilizables (.exe + .flatpak, una aplicación web desplegada o un .apk) y adjunta enlaces donde los EBs puedan encontrarlos, instalarlos y usarlos fácilmente.",
+          "Para cualquier otro tipo de proyecto, proporciona documentación excelente, legible y trazable que explique cómo instalarlo, desplegarlo y usarlo. Los repositorios relacionados con API, MCP u otros protocolos están exentos del requisito de producto final.",
+        ],
+      },
+      "hr-specialist": {
+        focus: "Operaciones de personas con trato humano.",
+        evidence: ["Muestra 2 organizaciones con las que hayas trabajado, con imágenes."],
+      },
+      "external-relations-coordinator": {
+        focus: "Eventos y socios que hacen avanzar a LoBot.",
+        evidence: ["Muestra 2 organizaciones con las que hayas trabajado, con imágenes."],
+      },
+      "market-research-analyst": {
+        focus: "Inteligencia de mercado que guía la hoja de ruta.",
+        evidence: [
+          "Muestra 2 regiones o plataformas que hayas investigado y lo que aprendiste de ellas.",
+          "Adjunta un repositorio (CSV o Markdown, más cualquier otro formato) con tus datos de investigación.",
+        ],
+      },
+      "content-manager": {
+        focus: "Historias que difunden el mensaje de LoBot.",
+        evidence: ["Muestra 2 proyectos de contenido que hayas creado, con sus URL."],
+      },
+      "graphic-designer": {
+        focus: "Una identidad de LoBot colorful y coherente.",
+        evidence: ["Muestra 1 proyecto de diseño, en cualquier formato."],
       },
     },
   },

@@ -4,6 +4,8 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { FluidBackdrop } from "@/components/three/FluidBackdrop";
+import { SiteMotion } from "@/components/SiteMotion";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -26,11 +28,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <Providers>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </Providers>
+        {/* Site-wide 3D fluid backdrop (Three.js, client only). */}
+        <FluidBackdrop />
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <Providers>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </Providers>
+        </div>
+        {/* GSAP scroll-reveal layer for the whole site. */}
+        <SiteMotion />
         <Analytics />
         <SpeedInsights />
       </body>

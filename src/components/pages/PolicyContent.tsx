@@ -2,6 +2,8 @@
 
 import { useApp } from "../Providers";
 import { NumberBadge, PageHero, Section, SectionHeader } from "../ui";
+import { PolicyMenu } from "../policy/PolicyMenu";
+import { RoleExplorer } from "../policy/RoleExplorer";
 
 const employeeIcons = ["🤝", "✅", "🚭", "🛡️", "🔒", "🤫", "🎉"];
 
@@ -13,9 +15,11 @@ export function PolicyContent() {
     <>
       <PageHero eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
 
-      <Section id="employees">
+      <PolicyMenu />
+
+      <Section id="employees" scrollMargin="scroll-mt-36">
         <SectionHeader title={p.employees.title} subtitle={p.employees.subtitle} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {p.employees.items.map((rule, i) => (
             <div key={rule.title} className="card card-hover">
               <div className="flex items-center justify-between">
@@ -35,9 +39,9 @@ export function PolicyContent() {
         </div>
       </Section>
 
-      <Section id="applicants" className="bg-slate-50/75 dark:bg-white/[0.015]">
+      <Section id="applicants" scrollMargin="scroll-mt-36" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={p.applicants.title} subtitle={p.applicants.subtitle} />
-        <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
+        <div data-reveal-group className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
           <div className="card p-7">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">{p.applicants.firstRound.title}</h3>
             <ol className="mt-6 space-y-4">
@@ -59,6 +63,14 @@ export function PolicyContent() {
                 </li>
               ))}
             </ol>
+          </div>
+        </div>
+
+        {/* ROLE EXPLORER — every role LoBot offers, with its requirements */}
+        <div id="roles" className="mt-20 scroll-mt-36">
+          <SectionHeader eyebrow={p.roles.eyebrow} title={p.roles.title} subtitle={p.roles.subtitle} />
+          <div className="mt-12">
+            <RoleExplorer menuId="policy-menu" />
           </div>
         </div>
       </Section>

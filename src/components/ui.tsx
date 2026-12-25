@@ -1,8 +1,18 @@
 import type { ReactNode } from "react";
 
-export function Section({ id, children, className = "" }: { id?: string; children: ReactNode; className?: string }) {
+export function Section({
+  id,
+  children,
+  className = "",
+  scrollMargin = "scroll-mt-20",
+}: {
+  id?: string;
+  children: ReactNode;
+  className?: string;
+  scrollMargin?: string;
+}) {
   return (
-    <section id={id} className={`scroll-mt-20 py-20 sm:py-24 ${className}`}>
+    <section id={id} data-reveal className={`${scrollMargin} py-20 sm:py-24 ${className}`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
@@ -36,7 +46,7 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow: stri
     <div className="hero-canvas relative overflow-hidden border-b border-slate-200/80 dark:border-white/10">
       <div className="bg-grid pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute -top-36 left-1/2 h-80 w-[46rem] -translate-x-1/2 rounded-full bg-brand-400/20 blur-3xl dark:bg-brand-600/20" />
-      <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
+      <div data-reveal className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
         <span className="eyebrow">
           <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
           {eyebrow}

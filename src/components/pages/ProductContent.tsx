@@ -82,7 +82,7 @@ export function ProductContent() {
       {/* FEATURES */}
       <Section id="features" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader eyebrow="02" title={p.features.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {p.features.items.map((f) => (
             <div key={f.title} className="card card-hover">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-400/10">
@@ -129,7 +129,7 @@ export function ProductContent() {
       {/* AUDIENCE */}
       <Section id="audience" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader eyebrow="04" title={p.audience.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {p.audience.items.map((a, i) => (
             <div key={a.title} className="card card-hover flex gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">

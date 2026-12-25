@@ -341,13 +341,13 @@ const en = {
       chooseOne: "Choose one track:",
       chooseLevel: "Choose level:",
       items: [
-        { dept: "Technology", title: "Software Engineer", desc: "Build and scale our Next.js / TypeScript / Bun products with AI agents as teammates.", tracks: ["Full-stack", "Backend", "Front-end"], levels: ["Junior", "Senior"] },
-        { dept: "Technology", title: "DevOps Engineer", desc: "Manage our critical infrastructure to keep it alive - with tools like Vercel and Supabase.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Operations", title: "HR Specialist", desc: "Shape hiring, onboarding and a culture that's human-centric and AI-native.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Operations", title: "External Relations Coordinator", desc: "Organize and coordinate joint events for LoBot or with external parties, and negotiate terms with them.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "Market Research", title: "Market Research Analyst", desc: "Study energy, logistics and enterprise markets to guide our product roadmap.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "MarCom", title: "Content Manager", desc: "Promote LoBot's image through blogs, social media, documentation and other channels.", tracks: [], levels: ["Junior", "Senior"] },
-        { dept: "MarCom", title: "Graphic Designer", desc: "Create LoBot's colorful identity across our products, website, social media and other LoBot communication channels.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "software-engineer", dept: "Technology", title: "Software Engineer", desc: "Build and scale our Next.js / TypeScript / Bun products with AI agents as teammates.", tracks: ["Full-stack", "Backend", "Front-end"], levels: ["Junior", "Senior"] },
+        { id: "devops-engineer", dept: "Technology", title: "DevOps Engineer", desc: "Manage our critical infrastructure to keep it alive - with tools like Vercel and Supabase.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "hr-specialist", dept: "Operations", title: "HR Specialist", desc: "Shape hiring, onboarding and a culture that's human-centric and AI-native.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "external-relations-coordinator", dept: "Operations", title: "External Relations Coordinator", desc: "Organize and coordinate joint events for LoBot or with external parties, and negotiate terms with them.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "market-research-analyst", dept: "Market Research", title: "Market Research Analyst", desc: "Study energy, logistics and enterprise markets to guide our product roadmap.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "content-manager", dept: "MarCom", title: "Content Manager", desc: "Promote LoBot's image through blogs, social media, documentation and other channels.", tracks: [], levels: ["Junior", "Senior"] },
+        { id: "graphic-designer", dept: "MarCom", title: "Graphic Designer", desc: "Create LoBot's colorful identity across our products, website, social media and other LoBot communication channels.", tracks: [], levels: ["Junior", "Senior"] },
       ],
       type: "Remote / Hybrid",
     },
@@ -375,6 +375,13 @@ const en = {
     title: "A clear policy for every employee at LoBot",
     subtitle:
       "These rules keep our workplace respectful, safe and fun — and make our hiring process transparent for every applicant.",
+    menu: {
+      label: "Policy menu",
+      hint: "Jump to a policy section",
+      employees: "Internal employees",
+      applicants: "New applicants",
+      roles: "Roles & requirements",
+    },
     employees: {
       title: "For all internal employees",
       subtitle: "Here are the rules all employees must adhere to:",
@@ -391,6 +398,16 @@ const en = {
     applicants: {
       title: "For new applicants",
       subtitle: "Two rounds: an application review, then a meeting with the Executive Board.",
+      uniform: {
+        title: "Shared by every role",
+        subtitle:
+          "These requirements stay on the map of every single role — they are the part of the process that never changes.",
+        items: [
+          "Your CV is required and must include your email address.",
+          "Be respectful in every email you send us.",
+          "Wait for our email with the results of the first round.",
+        ],
+      },
       firstRound: {
         title: "First round — application",
         items: [
@@ -415,6 +432,77 @@ const en = {
         ],
       },
     },
+    roles: {
+      eyebrow: "Role requirements",
+      title: "Every role, every requirement",
+      subtitle:
+        "Pick a role card to open its application timeline and its requirement map. The shared requirements stay on every map — only the proof of work changes.",
+      selectHint: "Select a role card to open its timeline and requirement map.",
+      openRole: "View requirements",
+      uniformBadge: "Shared",
+      roleBadge: "Role-specific",
+      timelineTitle: "Application timeline",
+      mindmapTitle: "Requirement map",
+      sharedBranch: "Shared requirements",
+      roleBranch: "Role-specific proof of work",
+      secondBranch: "Executive Board meeting",
+      returnToMenu: "Return to menu",
+      returnHint: "Back to the policy menu and the list of roles.",
+      applyNow: "Apply for this role",
+      stages: {
+        apply: "Send your CV",
+        applyDesc: "Email your CV with your email address and the role in the subject line.",
+        review: "Application review",
+        reviewDesc: "The shared requirements are checked first.",
+        evidence: "Role evidence",
+        evidenceDesc: "The role-specific proof of work is reviewed.",
+        interview: "Executive Board meeting",
+        interviewDesc: "Online or offline, your choice.",
+        result: "Final result",
+        resultDesc: "We email you the outcome of the process.",
+      },
+    },
+    roleGuides: {
+      "software-engineer": {
+        focus: "Shippable software, end to end.",
+        evidence: [
+          "Include a repository URL. The repository must contain at least 1 project.",
+          "For desktop, web or mobile projects, deploy more than 50% of them as usable end products (.exe + .flatpak, a deployed web application, or an .apk) and attach links where the EBs can easily find, install and use them.",
+          "For any other kind of project, provide excellent, readable and traceable documentation explaining how to install, deploy and use it. API, MCP or other protocol repositories are exempt from the end-product requirement.",
+        ],
+      },
+      "devops-engineer": {
+        focus: "Infrastructure that never sleeps.",
+        evidence: [
+          "Include a repository URL. The repository must contain at least 1 project.",
+          "For desktop, web or mobile projects, deploy more than 50% of them as usable end products (.exe + .flatpak, a deployed web application, or an .apk) and attach links where the EBs can easily find, install and use them.",
+          "For any other kind of project, provide excellent, readable and traceable documentation explaining how to install, deploy and use it. API, MCP or other protocol repositories are exempt from the end-product requirement.",
+        ],
+      },
+      "hr-specialist": {
+        focus: "People operations with a human touch.",
+        evidence: ["Show 2 organizations you have worked with, with images."],
+      },
+      "external-relations-coordinator": {
+        focus: "Events and partners that move LoBot forward.",
+        evidence: ["Show 2 organizations you have worked with, with images."],
+      },
+      "market-research-analyst": {
+        focus: "Market intelligence that guides the roadmap.",
+        evidence: [
+          "Show 2 regions or platforms you have researched and what you learned from them.",
+          "Attach a repository (CSV or Markdown, plus any other format) holding your research data.",
+        ],
+      },
+      "content-manager": {
+        focus: "Stories that spread LoBot's message.",
+        evidence: ["Show 2 content projects you have created, with URLs."],
+      },
+      "graphic-designer": {
+        focus: "A colourful and consistent LoBot identity.",
+        evidence: ["Show 1 design project, in any format."],
+      },
+    },
   },
   footer: {
     description:
@@ -432,3 +520,5 @@ const en = {
 
 export default en;
 export type Dict = typeof en;
+/** Shape of a single role guide used by the policy role explorer. */
+export type RoleGuide = Dict["policy"]["roleGuides"][keyof Dict["policy"]["roleGuides"]];

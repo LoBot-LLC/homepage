@@ -94,7 +94,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="mission" className="pt-4">
         <SectionHeader title={a.mission.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {a.mission.items.map((m, i) => (
             <div key={m.title} className="card card-hover">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
@@ -136,7 +136,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="milestones">
         <SectionHeader title={a.milestones.title} />
-        <ol className="relative mx-auto mt-12 max-w-3xl border-l-2 border-brand-200 pl-8 dark:border-brand-500/30">
+        <ol data-reveal-group className="relative mx-auto mt-12 max-w-3xl border-l-2 border-brand-200 pl-8 dark:border-brand-500/30">
           {a.milestones.items.map((m, i) => (
             <li key={m.title} className="relative mb-8 last:mb-0">
               <span className={`absolute top-6 -left-[41px] h-5 w-5 rounded-full border-4 border-white dark:border-[#05070d] ${i === a.milestones.items.length - 1 ? "animate-pulse bg-teal-400" : "bg-brand-500"}`} />
@@ -152,7 +152,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="community" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={c.title} subtitle={c.subtitle} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal-group className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {statCards.map((s) => (
             <div key={s.label} className="card card-hover text-center">
               <p className="text-gradient text-4xl font-extrabold">{s.value}</p>
@@ -214,7 +214,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
       <Section id="culture">
         <SectionHeader title={a.culture.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {a.culture.items.map((cu, i) => (
             <div key={cu.title} className={`card card-hover ${i === 6 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">

@@ -110,7 +110,7 @@ export function CareersContent() {
 
       <Section id="believe">
         <SectionHeader title={c.believe.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {c.believe.items.map((b, i) => (
             <div key={b.title} className="card card-hover">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
@@ -125,7 +125,7 @@ export function CareersContent() {
 
       <Section id="operate" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={c.operate.title} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div data-reveal-group className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {c.operate.items.map((o, i) => (
             <div key={o.title} className="card card-hover text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
@@ -140,7 +140,7 @@ export function CareersContent() {
 
       <Section id="roles">
         <SectionHeader title={c.roles.title} subtitle={c.roles.subtitle} />
-        <div className="mx-auto mt-12 max-w-4xl space-y-8">
+        <div data-reveal-group className="mx-auto mt-12 max-w-4xl space-y-8">
           {Object.entries(
             c.roles.items.reduce<Record<string, RoleItem[]>>((acc, role) => {
               (acc[role.dept] ||= []).push(role);
@@ -166,7 +166,7 @@ export function CareersContent() {
 
       <Section id="hiring" className="bg-slate-50/75 dark:bg-white/[0.015]">
         <SectionHeader title={c.hiring.title} />
-        <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
+        <div data-reveal-group className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
           {c.hiring.steps.map((s, i) => (
             <div key={s.title} className="card card-hover">
               <NumberBadge n={i + 1} />
