@@ -71,7 +71,7 @@ keeps its 3D world *and* stays readable.
 
 ## Guards that must stay green
 
-`scripts/readability.test.mjs` asserts:
+`scripts/readability.test.mjs` asserts (24 tests):
 
 - token contrast maths for both themes (real WCAG formula, not a comment);
 - `.reading-layer` exists, is `pointer-events: none`, sits under `main`, and is
@@ -81,7 +81,34 @@ keeps its 3D world *and* stays readable.
   canvas edge appears behind the text;
 - `.glass` alpha floors and `.reading-text` halo use `--page`;
 - `.reading-text` can never reach `.text-gradient`;
-- reduced-motion blocks leave the scrims intact.
+- reduced-motion blocks leave the scrims intact;
+- the gradient headline's computed `background-clip` is `text` in both themes, it
+  uses no `background` shorthand and no `filter`, and it has a `@supports` baseline.
+
+## Gradient display type (`background-clip: text`)
+
+A headline that renders as a solid gradient rectangle is *not* a blur problem: the
+clip was reset and the glyphs are transparent. Treat these as hard rules:
+
+1. **Longhands only.** `background` is a shorthand and resets every background
+   longhand it does not mention, `background-clip` included, to `border-box`. Use
+   `background-image`. A theme override in a separate, more specific rule will
+   otherwise beat the base rule's clip.
+2. **Re-declare the clip in every override** (`-webkit-background-clip: text;
+   background-clip: text`), so the effect never depends on cascade order.
+3. **No `filter` on the element.** Chromium rasterises a filtered element and then
+   clips its glyphs at the layer edge; `drop-shadow` therefore eats letters. If you
+   need separation, put a scrim *behind* the text (the reading column) — not a
+   shadow on it.
+4. **No `text-shadow` either:** with a transparent fill it paints a blurred blob
+   rather than a halo.
+5. **Progressive enhancement:** keep a solid, high-contrast `color` outside
+   `@supports (background-clip: text)` and set `color: transparent` +
+   `-webkit-text-fill-color: transparent` only inside it.
+6. **Guard with a cascade, not a grep.** The bug above needed two rules to
+   combine, so `scripts/readability.test.mjs` runs a miniature cascade
+   (`styleRules` + `specificity` + `cascadeFor`) that models the shorthand reset and
+   asserts the computed clip is `text` in both themes.
 
 ## Anti-patterns that already caused bugs here
 
@@ -91,3 +118,5 @@ keeps its 3D world *and* stays readable.
 - `filter: blur()` on the text itself, or animated `letter-spacing`, to "make it
   readable" — it never works and it costs frames.
 - Raising scrim opacity until the world is invisible: that is a bug, not a fix.
+- The `background` shorthand on gradient type, and `filter` on clipped type — see
+  *Gradient display type* above and `PLAN-GRADIENT-CLIP.md`.

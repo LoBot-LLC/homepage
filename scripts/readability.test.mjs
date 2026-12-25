@@ -88,6 +88,21 @@ function topLevelRule(selector) {
   return match[1];
 }
 
+function atBlock(prefix) {
+  const at = css.indexOf(prefix);
+  assert.ok(at >= 0, `missing ${prefix}`);
+  const start = css.indexOf("{", at);
+  let depth = 0;
+  for (let i = start; i < css.length; i += 1) {
+    if (css[i] === "{") depth += 1;
+    if (css[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return css.slice(start + 1, i);
+    }
+  }
+  throw new Error(`unterminated ${prefix}`);
+}
+
 function mediaBlock(query) {
   const at = css.indexOf(`@media ${query}`);
   assert.ok(at >= 0, `missing @media ${query}`);
@@ -102,6 +117,112 @@ function mediaBlock(query) {
     }
   }
   throw new Error(`unterminated @media ${query}`);
+}
+
+
+/* ---------------------------------------------------------------- *
+ *  A miniature cascade — enough to catch a shorthand reset
+ *
+ *  The regression this replaced could not be seen in either rule alone: the base
+ *  rule declared `background-clip: text`, and a *later, more specific* light-theme
+ *  rule set the `background` shorthand, which resets `background-clip` to
+ *  `border-box`. The gradient then painted its whole box while `color: transparent`
+ *  hid the glyphs — the headline read as a blurred rectangle. Any guard that only
+ *  greps one rule is blind to that, so the rules are applied in cascade order here,
+ *  with the shorthand reset modelled explicitly.
+ * ---------------------------------------------------------------- */
+
+const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Every style rule in the file, including rules nested inside `@media`/`@supports`. */
+function styleRules(source) {
+  const text = stripComments(source);
+  const rules = [];
+
+  // Walk brace-balanced blocks: an at-rule's body is searched for style rules too,
+  // otherwise a rule inside `@supports` would be invisible to the cascade model.
+  const walk = (from, to) => {
+    let i = from;
+    let buffer = "";
+    while (i < to) {
+      const char = text[i];
+      if (char === "{") {
+        const selector = buffer.trim();
+        let depth = 0;
+        let j = i;
+        for (; j < to; j += 1) {
+          if (text[j] === "{") depth += 1;
+          else if (text[j] === "}") {
+            depth -= 1;
+            if (depth === 0) break;
+          }
+        }
+        if (selector.startsWith("@")) walk(i + 1, j);
+        else rules.push({ selector, body: text.slice(i + 1, j), at: i });
+        buffer = "";
+        i = j + 1;
+        continue;
+      }
+      buffer += char;
+      i += 1;
+    }
+  };
+
+  walk(0, text.length);
+  return rules;
+}
+
+/** (ids, classes+attrs+pseudo-classes, elements) — enough for these selectors. */
+function specificity(selector) {
+  const ids = (selector.match(/#[\w-]+/g) ?? []).length;
+  const classes = (selector.match(/\.[\w-]+|\[[^\]]+\]|:[\w-]+(\([^)]*\))?/g) ?? []).length;
+  const elements = (selector.match(/(^|[\s>+~])([a-z][\w-]*)/gi) ?? []).length;
+  return [ids, classes, elements];
+}
+
+const compareSpecificity = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+/**
+ * Computed declarations for a target class in one theme.
+ * `theme` is "light" or "dark"; a rule whose selector demands the other theme is
+ * skipped, which is how `html:not(.dark)` is handled here.
+ */
+function cascadeFor(className, theme) {
+  const declarations = [];
+  styleRules(css).forEach((rule, index) => {
+    if (!rule.selector.includes(className) || !rule.body.includes(":")) return;
+    const demandsDark = /(^|[\s,>+~])\.dark\b/.test(rule.selector) || /html\.dark/.test(rule.selector);
+    const demandsLight = /:not\(\.dark\)/.test(rule.selector);
+    if (theme === "light" && demandsDark && !demandsLight) return;
+    if (theme === "dark" && demandsLight) return;
+
+    const props = {};
+    for (const line of rule.body.split(";")) {
+      const at = line.indexOf(":");
+      if (at < 0) continue;
+      const name = line.slice(0, at).trim().toLowerCase();
+      const value = line.slice(at + 1).trim();
+      if (name) props[name] = value;
+    }
+    declarations.push({ rule, index, props, specificity: specificity(rule.selector) });
+  });
+
+  declarations.sort((a, b) => compareSpecificity(a.specificity, b.specificity) || a.index - b.index);
+
+  const computed = {};
+  for (const { props } of declarations) {
+    for (const [name, value] of Object.entries(props)) {
+      // The shorthand resets every background longhand it does not list.
+      if (name === "background") {
+        computed["background-image"] = value;
+        computed["background-clip"] = "border-box";
+        continue;
+      }
+      computed[name] = value;
+      if (name === "background-image") computed["background-clip"] = "border-box";
+    }
+  }
+  return computed;
 }
 
 /* ---------------------------------------------------------------- *
@@ -246,7 +367,9 @@ test("the text halo is page-coloured and never applied to gradient type", () => 
   // background-clip:text has a transparent fill — an inherited text-shadow would
   // paint a blurred blob instead of a halo, so it is explicitly cancelled
   assert.match(css, /\.reading-text \.text-gradient,\s*\n\.reading-text\.text-gradient\s*\{[^}]*text-shadow:\s*none/);
-  assert.match(topLevelRule(".text-gradient"), /filter:\s*drop-shadow/);
+  // no filter either: Chromium clips filtered, background-clipped glyphs
+  assert.doesNotMatch(topLevelRule(".text-gradient"), /\bfilter\s*:/);
+  assert.doesNotMatch(topLevelRule(".text-gradient"), /text-shadow\s*:/);
 });
 
 test("the surface is applied to the copy that actually sits on the world", () => {
@@ -278,7 +401,7 @@ test("the surface is applied to the copy that actually sits on the world", () =>
 test("the gradient headline is re-stopped for the light theme", () => {
   // #5eead4 → #34d399 measure 1.40:1 – 1.82:1 on the light page: a headline that
   // disappears when the visitor picks the light theme.
-  const matches = [...css.matchAll(/html:not\(\.dark\) \.text-gradient \{\s*background:\s*linear-gradient\(100deg,([^;]+)\)/g)];
+  const matches = [...css.matchAll(/html:not\(\.dark\) \.text-gradient \{\s*background-image:\s*linear-gradient\(100deg,([^;]+)\)/g)];
   assert.equal(matches.length, 1, "the light theme needs its own .text-gradient stops");
   const stops = [...matches[0][1].matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]);
   assert.equal(stops.length, 4, "four stops expected");
@@ -287,12 +410,47 @@ test("the gradient headline is re-stopped for the light theme", () => {
     assert.ok(ratio >= 4.5, `${stop} is ${ratio.toFixed(2)}:1 on the light page — display accent needs ≥ 4.5:1`);
   }
   // and the dark theme keeps the pastel ramp, which reads at 10:1+ on the dark page
-  const dark = /^\.text-gradient \{\s*background:\s*linear-gradient\(100deg,([^;]+)\)/m.exec(css);
+  const dark = /^\.text-gradient \{\s*background-image:\s*linear-gradient\(100deg,([^;]+)\)/m.exec(css);
   assert.ok(dark, "dark .text-gradient missing");
   for (const stop of [...dark[1].matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0])) {
     const ratio = contrast(stop, token(".dark", "--page"));
     assert.ok(ratio >= 4.5, `${stop} is ${ratio.toFixed(2)}:1 on the dark page`);
   }
+});
+
+for (const theme of ["light", "dark"]) {
+  test(`${theme} theme: the hero gradient stays clipped to the glyphs`, () => {
+    // A blurred rectangle instead of words: `background-clip` reset by a shorthand.
+    const computed = cascadeFor("text-gradient", theme);
+    const clip = computed["background-clip"];
+    const webkitClip = computed["-webkit-background-clip"];
+    assert.equal(clip, "text", `[${theme}] computed background-clip is ${clip} — the gradient will paint its box`);
+    if (webkitClip !== undefined) {
+      assert.equal(webkitClip, "text", `[${theme}] computed -webkit-background-clip is ${webkitClip}`);
+    }
+    assert.match(computed["background-image"] ?? "", /linear-gradient/, `[${theme}] no gradient image`);
+    // the fill is transparent *because* the clip is text; both together, or neither
+    assert.match(computed.color ?? "", /transparent|#0000/, `[${theme}] the glyph fill must be transparent`);
+  });
+}
+
+test("gradient type never uses the background shorthand or a filter", () => {
+  const gradientRules = styleRules(css).filter((rule) => rule.selector.split(",").some((part) => part.trim().endsWith(".text-gradient")));
+  assert.ok(gradientRules.length >= 2, "expected a base rule and a light-theme override");
+  for (const rule of gradientRules) {
+    assert.doesNotMatch(rule.body, /(^|;)\s*background\s*:/, `${rule.selector} uses the background shorthand, which resets background-clip`);
+  }
+  // Chromium rasterises a filtered element before clipping it, which eats glyphs
+  assert.doesNotMatch(rule(".text-gradient"), /filter\s*:/);
+  assert.doesNotMatch(rule("html:not(.dark) .text-gradient"), /filter\s*:/);
+});
+
+test("clipped type has a readable baseline where background-clip is unsupported", () => {
+  const supports = atBlock("@supports (background-clip: text)");
+  assert.match(supports, /\.text-gradient\s*\{[^}]*color:\s*transparent/);
+  // outside the feature query the glyphs keep a solid, high-contrast colour
+  const base = topLevelRule(".text-gradient");
+  assert.match(base, /color:\s*#[0-9a-f]{6}/i);
 });
 
 test("scrims use exact page channels, never a color-mix that can fall back to opaque", () => {
