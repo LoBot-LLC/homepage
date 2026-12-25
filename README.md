@@ -534,7 +534,6 @@ src/
     ├── github.ts                  # live community stats + fallback snapshot
     └── site.ts                    # company email, social + product URLs
 
-AGENT_PLAN.md                      # the plan this pass was executed from
 next.config.ts                     # image remotePatterns (GitHub avatars)
 eslint.config.mjs                  # flat config + react-three-fiber immutability override
 tsconfig.json                      # strict, @/* path alias
