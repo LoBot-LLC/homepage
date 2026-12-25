@@ -41,19 +41,21 @@ export function SectionHead({
   return (
     <div className={`relative ${align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-4xl"} ${className}`}>
       {(eyebrow || index) && (
-        <Reveal className={`flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`} y={14}>
+        <Reveal className={`reading-text flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`} y={14}>
           {index && <span className="font-mono text-[11px] tracking-[0.3em] text-[var(--ink-mute)]">{index}</span>}
           {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         </Reveal>
       )}
+      {/* `reading-text` gives the heading a page-coloured halo, so it keeps its
+          edge wherever the world drifts underneath it. */}
       <SplitText
         as="h2"
         text={title}
-        className="display-lg mt-5 text-[var(--ink)]"
+        className="reading-text display-lg mt-5 text-[var(--ink)]"
       />
       {subtitle && (
         <Reveal delay={0.08}>
-          <p className={`mt-5 max-w-2xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] ${align === "center" ? "mx-auto" : ""}`}>
+          <p className={`reading-text mt-5 max-w-2xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] ${align === "center" ? "mx-auto" : ""}`}>
             {subtitle}
           </p>
         </Reveal>
@@ -152,7 +154,7 @@ export function PageHero({
   return (
     <header className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20">
       <Shell>
-        <Reveal y={12} className="flex items-center gap-3">
+        <Reveal y={12} className="reading-text flex items-center gap-3">
           <span className="font-mono text-[11px] tracking-[0.3em] text-[var(--ink-mute)]">{index}</span>
           <span className="eyebrow">{eyebrow}</span>
         </Reveal>
@@ -160,11 +162,13 @@ export function PageHero({
           as="h1"
           text={title}
           accentLast
-          className="display-xl mt-6 max-w-5xl text-[var(--ink)]"
+          className="reading-text display-xl mt-6 max-w-5xl text-[var(--ink)]"
         />
         {subtitle && (
           <Reveal delay={0.1}>
-            <p className="mt-7 max-w-2xl text-[1.05rem] leading-relaxed text-[var(--ink-soft)] sm:text-lg">{subtitle}</p>
+            <p className="reading-text mt-7 max-w-2xl text-[1.05rem] leading-relaxed text-[var(--ink-soft)] sm:text-lg">
+              {subtitle}
+            </p>
           </Reveal>
         )}
         {children && <Reveal delay={0.16} className="mt-9">{children}</Reveal>}

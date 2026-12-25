@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { DomWorld } from "./DomWorld";
+import { ReadingLayer } from "./ReadingLayer";
 import { WorldErrorBoundary } from "./WorldErrorBoundary";
 import { bootWorld, overrideMode, qualityForMode } from "@/lib/world-mode";
 import { useWorld } from "@/lib/use-world";
@@ -122,11 +123,17 @@ export function WorldCanvas() {
 
       {mode !== "dom" && (
         <WorldErrorBoundary onError={() => overrideMode("dom")}>
-          <div className="absolute inset-0">
+          {/* On `lg+` this stage is translated right of the reading column and its
+              left edge feathered, so the world keeps its own half of the screen
+              instead of sitting under the headline. */}
+          <div className="world-stage__webgl absolute inset-0">
             <Scene key={mode} mode={mode === "lite" ? "lite" : "webgl"} />
           </div>
         </WorldErrorBoundary>
       )}
+
+      {/* The scrim the copy actually sits on. Above the canvas, below `main`. */}
+      <ReadingLayer />
     </div>
   );
 }

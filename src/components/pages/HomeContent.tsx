@@ -114,16 +114,19 @@ export function HomeContent() {
             <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
               <div>
                 <Reveal y={10} delay={1}>
-                  <span className="eyebrow">{h.hero.badge}</span>
+                  <span className="eyebrow reading-text">{h.hero.badge}</span>
                 </Reveal>
 
-                <h1 className="mt-6 text-[clamp(2.6rem,6.1vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--ink)]">
+                {/* The hero is the one place where display type sits directly on
+                    the world's core: `reading-text` holds its edge, and the
+                    gradient line gets a drop-shadow instead of a halo. */}
+                <h1 className="reading-text mt-6 text-[clamp(2.6rem,6.1vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--ink)]">
                   <MaskedLine text={h.hero.title1} delay={1} />
                   <MaskedLine text={h.hero.title2} className="mt-1" innerClassName="text-gradient" delay={1.22} accentLast />
                 </h1>
 
                 <Reveal delay={1.38}>
-                  <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] sm:text-[1.1rem]">
+                  <p className="reading-text mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] sm:text-[1.1rem]">
                     {h.hero.subtitle}
                   </p>
                 </Reveal>
@@ -138,7 +141,7 @@ export function HomeContent() {
                   </MagneticButton>
                 </Reveal>
 
-                <Reveal delay={1.58} className="mt-10 hidden items-start gap-8 border-t border-[var(--edge)] pt-6 sm:flex">
+                <Reveal delay={1.58} className="reading-text mt-10 hidden items-start gap-8 border-t border-[var(--edge)] pt-6 sm:flex">
                   {[
                     ["10Y", h.hero.stat1],
                     ["8×", h.hero.stat2],
@@ -157,7 +160,7 @@ export function HomeContent() {
             </ScrubFade>
           </Shell>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12">
+          <div className="reading-text pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12">
             <span className="hidden sm:block">Scroll to travel</span>
             <span className="flex items-center gap-2">
               <span className="relative block h-10 w-px overflow-hidden bg-[var(--edge)]">

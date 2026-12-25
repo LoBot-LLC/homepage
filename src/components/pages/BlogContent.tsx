@@ -238,12 +238,15 @@ export function BlogArticle({ post }: { post: PublicPost }) {
         <span>{readingTime(tr.body)} {t.blog.minRead}</span>
       </div>
 
-      <SplitText as="h1" text={tr.title} className="display-lg mt-5 text-[var(--ink)]" />
+      <SplitText as="h1" text={tr.title} className="reading-text display-lg mt-5 text-[var(--ink)]" />
       <Reveal delay={0.1}>
-        <p className="mt-5 text-lg leading-relaxed text-[var(--ink-soft)]">{tr.excerpt}</p>
+        <p className="reading-text mt-5 text-lg leading-relaxed text-[var(--ink-soft)]">{tr.excerpt}</p>
       </Reveal>
 
-      <div className="mt-12 space-y-6 border-t border-[var(--edge)] pt-10 text-[1.02rem] leading-8 text-[var(--ink-soft)]">
+      {/* A 700-word article centred over a live shader needs a sheet, not a halo:
+          `reading-sheet` paints a feathered page-coloured backdrop behind the
+          whole column, so the world frames the article instead of crossing it. */}
+      <div className="reading-sheet reading-text mt-12 space-y-6 border-t border-[var(--edge)] pt-10 text-[1.02rem] leading-8 text-[var(--ink-soft)]">
         {tr.body.map((block, index) => (
           <Fragment key={index}>{renderBodyBlock(block, index)}</Fragment>
         ))}

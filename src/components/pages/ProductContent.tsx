@@ -144,7 +144,7 @@ export function ProductContent() {
           <div>
             <div className="flex items-center gap-3">
               <TecnoLogo className="h-16 w-16" />
-              <p className="max-w-xl text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{p.intro}</p>
+              <p className="reading-text max-w-xl text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{p.intro}</p>
             </div>
             <div className="mt-7">
               <ActionButtons />

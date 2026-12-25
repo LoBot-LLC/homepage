@@ -297,8 +297,10 @@ test("the map's controls sit under the stage, never on top of the caption", () =
   assert.match(css, /\.coremap__drag \{[^}]*visibility: hidden/);
 
   // and in the markup the whole bar comes before the caption
-  const barAt = coreMap.indexOf('className="coremap__bar"');
-  const hintAt = coreMap.indexOf('className="coremap__hint"');
+  const barAt = coreMap.indexOf("coremap__bar");
+  const hintAt = coreMap.indexOf("coremap__hint");
+  // class lists may grow (the caption gained `reading-text` in the readability
+  // pass) — compare the elements, not their exact attribute strings
   assert.ok(barAt > 0 && hintAt > barAt, "the caption must follow the bar");
   assert.match(coreMap, /coremap__bar[\s\S]{0,600}data-coremap-controls/);
   assert.match(coreMap, /coremap__bar[\s\S]{0,300}data-visible=\{!dragged\}/);
