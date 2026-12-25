@@ -12,7 +12,3 @@ Implement an _accurate_ plan for your subagents because this plan will become th
 You are **obligated** to use at least one of the relevant **skills** in your environment to help you and your subagents complete the task _effectively_ and _effortlessly_.
 
 Delegating every single task to subagents is **REQUIRED** until 4 agents (total) are launched. (**DO NOT** launch more than 2 subagents at the same time or 4 agents total, if more than 2 agents are launched at the same time or 4 agents are launched total, force shut excessive active subagents down until that requirement is satisfied.)
-
----
-
-_For the current pass, the concrete plan derived from this brief lives in [`AGENT_PLAN.md`](./AGENT_PLAN.md): task IDs, owned files, acceptance tests and the wave/ownership map._
