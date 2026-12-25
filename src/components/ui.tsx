@@ -1,56 +1,214 @@
-import type { ReactNode } from "react";
+"use client";
 
-export function Section({ id, children, className = "" }: { id?: string; children: ReactNode; className?: string }) {
-  return (
-    <section id={id} className={`scroll-mt-20 py-20 sm:py-24 ${className}`}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
-    </section>
-  );
+import type { ReactNode } from "react";
+import { Magnetic, Reveal, SplitText, TiltCard } from "./fx/motion";
+
+export function Shell({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 ${className}`}>{children}</div>;
 }
 
-export function SectionHeader({ eyebrow, title, subtitle, center = true }: { eyebrow?: string; title: string; subtitle?: string; center?: boolean }) {
+export function Section({
+  id,
+  children,
+  className = "",
+}: {
+  id?: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={`max-w-3xl ${center ? "mx-auto text-center" : ""}`}>
-      {eyebrow && (
-        <span className="eyebrow">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-          {eyebrow}
-        </span>
-      )}
-      <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{title}</h2>
-      {subtitle && <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{subtitle}</p>}
+    <div id={id} className={`scroll-mt-24 py-24 sm:py-28 lg:py-36 ${className}`}>
+      <Shell>{children}</Shell>
     </div>
   );
 }
 
+export function SectionHead({
+  index,
+  eyebrow,
+  title,
+  subtitle,
+  align = "left",
+  className = "",
+}: {
+  index?: string;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  align?: "left" | "center";
+  className?: string;
+}) {
+  return (
+    <div className={`relative ${align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-4xl"} ${className}`}>
+      {(eyebrow || index) && (
+        <Reveal className={`flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`} y={14}>
+          {index && <span className="font-mono text-[11px] tracking-[0.3em] text-[var(--ink-mute)]">{index}</span>}
+          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        </Reveal>
+      )}
+      <SplitText
+        as="h2"
+        text={title}
+        className="display-lg mt-5 text-[var(--ink)]"
+      />
+      {subtitle && (
+        <Reveal delay={0.08}>
+          <p className={`mt-5 max-w-2xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] ${align === "center" ? "mx-auto" : ""}`}>
+            {subtitle}
+          </p>
+        </Reveal>
+      )}
+    </div>
+  );
+}
+
+export function Panel({
+  children,
+  className = "",
+  tilt = false,
+  max = 6,
+}: {
+  children: ReactNode;
+  className?: string;
+  tilt?: boolean;
+  max?: number;
+}) {
+  if (tilt) {
+    return (
+      <TiltCard max={max} className={`glass rounded-3xl ${className}`}>
+        {children}
+      </TiltCard>
+    );
+  }
+  return <div className={`glass rounded-3xl ${className}`}>{children}</div>;
+}
+
+export function Chip({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <span className={`chip ${className}`}>{children}</span>;
+}
+
 export function NumberBadge({ n }: { n: number }) {
   return (
-    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-emerald-400 text-sm font-bold text-white shadow-md">
+    <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-teal-400/30 bg-teal-400/10 font-mono text-sm font-semibold text-teal-300">
       {String(n).padStart(2, "0")}
     </span>
   );
 }
 
-export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow: string; title: string; subtitle?: string; children?: ReactNode }) {
+export function Stat({
+  value,
+  suffix,
+  label,
+  className = "",
+}: {
+  value: string;
+  suffix?: string;
+  label: string;
+  className?: string;
+}) {
   return (
-    <div className="hero-canvas relative overflow-hidden border-b border-slate-200/80 dark:border-white/10">
-      <div className="bg-grid pointer-events-none absolute inset-0" />
-      <div className="pointer-events-none absolute -top-36 left-1/2 h-80 w-[46rem] -translate-x-1/2 rounded-full bg-brand-400/20 blur-3xl dark:bg-brand-600/20" />
-      <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
-        <span className="eyebrow">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-          {eyebrow}
-        </span>
-        <h1 className="animate-fade-up mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1] dark:text-white">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="animate-fade-up mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-            {subtitle}
-          </p>
-        )}
-        {children}
+    <div className={`group relative ${className}`}>
+      <p className="font-display text-3xl text-[var(--ink)] sm:text-4xl">
+        {value}
+        {suffix && <span className="text-teal-400">{suffix}</span>}
+      </p>
+      <p className="mt-1.5 max-w-[14rem] text-xs leading-snug text-[var(--ink-mute)]">{label}</p>
+    </div>
+  );
+}
+
+export function Marquee({ items, className = "" }: { items: string[]; className?: string }) {
+  const row = [...items, ...items];
+  return (
+    <div className={`ticker overflow-hidden border-y border-[var(--edge)] py-4 ${className}`}>
+      <div className="marquee-track gap-10">
+        {row.map((item, i) => (
+          <span
+            key={`${item}-${i}`}
+            className="flex shrink-0 items-center gap-10 font-mono text-[11px] tracking-[0.28em] text-[var(--ink-mute)] uppercase"
+          >
+            {item}
+            <span className="h-1 w-1 rounded-full bg-teal-400/70" aria-hidden="true" />
+          </span>
+        ))}
       </div>
     </div>
+  );
+}
+
+export function PageHero({
+  index = "00",
+  eyebrow,
+  title,
+  subtitle,
+  children,
+}: {
+  index?: string;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20">
+      <Shell>
+        <Reveal y={12} className="flex items-center gap-3">
+          <span className="font-mono text-[11px] tracking-[0.3em] text-[var(--ink-mute)]">{index}</span>
+          <span className="eyebrow">{eyebrow}</span>
+        </Reveal>
+        <SplitText
+          as="h1"
+          text={title}
+          className="display-xl mt-6 max-w-5xl text-[var(--ink)]"
+        />
+        {subtitle && (
+          <Reveal delay={0.1}>
+            <p className="mt-7 max-w-2xl text-[1.05rem] leading-relaxed text-[var(--ink-soft)] sm:text-lg">{subtitle}</p>
+          </Reveal>
+        )}
+        {children && <Reveal delay={0.16} className="mt-9">{children}</Reveal>}
+      </Shell>
+    </header>
+  );
+}
+
+export function MagneticButton({
+  children,
+  href,
+  onClick,
+  variant = "primary",
+  className = "",
+  ariaLabel,
+  testId,
+  external,
+}: {
+  children: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  variant?: "primary" | "ghost";
+  className?: string;
+  ariaLabel?: string;
+  testId?: string;
+  external?: boolean;
+}) {
+  const cls = `btn ${variant === "primary" ? "btn-primary" : "btn-ghost"} ${className}`;
+  return (
+    <Magnetic className="shrink-0">
+      {href ? (
+        <a
+          href={href}
+          aria-label={ariaLabel}
+          data-testid={testId}
+          className={cls}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          {children}
+        </a>
+      ) : (
+        <button type="button" onClick={onClick} aria-label={ariaLabel} data-testid={testId} className={cls}>
+          {children}
+        </button>
+      )}
+    </Magnetic>
   );
 }

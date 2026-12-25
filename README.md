@@ -4,6 +4,8 @@ The official landing website for **LoBot LLC** — an AI-native startup building
 
 <img width="2048" height="1152" alt="lobotintro" src="https://github.com/user-attachments/assets/562df521-125c-4a42-96c2-513a49e4c1be" />
 
+> **2026 redesign — "Signal Horizon".** The site is no longer a flat card grid. It is a single, persistent WebGL world that the visitor travels through as they scroll: a camera flies a Catmull-Rom spline across six 3D chapters (Origin → Fracture → Lattice → Monolith → Neural → Portal), with GSAP ScrollTrigger choreographing masked typography, pinned-stage fades, parallax instruments, magnetic buttons and tilt cards on top. See [The Immersive Experience](#-the-immersive-experience).
+
 ## 🏢 About LoBot LLC
 
 LoBot LLC is a fast-moving, AI-native company founded in October 2026. Our mission is simple:
@@ -16,6 +18,67 @@ LoBot LLC is a fast-moving, AI-native company founded in October 2026. Our missi
 Our flagship product is **LoBot TecnoIndicator** — an open-source web application that delivers real-time, AI-powered 10-year forecasts for global oil, electricity, and water prices with scenario analysis, dynamic factor insights, and actionable recommendations.
 
 Visit our homepage **HERE**: https://lobotllc.vercel.app/
+
+---
+
+## ✨ The Immersive Experience
+
+### The world
+
+One fixed, full-viewport `<Canvas>` lives behind the entire site (`src/components/world/WorldCanvas.tsx`). It is **never remounted** between routes; sub-pages simply park the camera in the zone that matches their content, so navigation feels like moving through a place instead of loading a document.
+
+| Chapter | Zone | What you see | File |
+|---------|------|--------------|------|
+| 00 · Origin | `z = 0` | A living, noise-displaced icosahedral core with fresnel rim, orbital rings, satellites and an additive glow — the LoBot data-heart | `src/components/world/zones/Origin.tsx` |
+| 01 · Fracture | `z = -26` | 150 instanced shards drifting apart over a wireframe horizon, lit with ember light — volatility | `zones/Fracture.tsx` |
+| 02 · Lattice | `z = -52` | The shards reassembled: a geodesic wireframe cage, pulsing surface nodes and calm teal rings — explainable order | `zones/Lattice.tsx` |
+| 03 · Monolith | `z = -78` | A holographic forecast slab (grid + scenario curves + scanline shader), animated bar array and orbiting commodity orbs | `zones/Monolith.tsx` |
+| 04 · Neural | `z = -104` | A reasoning graph of 90 nodes, ~150 edges and signal packets firing along the wires | `zones/Neural.tsx` |
+| 05 · Portal | `z = -130` | A four-ring portal with an inward particle spiral and a bloom-lit event horizon | `zones/Portal.tsx` |
+
+Global layers: 2,600-point depth dust (`Dust.tsx`), theme-aware fog and lighting, ACES filmic tone mapping, and a `Bloom` + `Vignette` post chain on high-tier devices.
+
+### The scroll contract
+
+```
+DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progress)
+                                              │
+                                              ▼
+                                     src/lib/world.ts   (plain mutable object)
+                                              │
+                                              ▼
+                         CameraRig.useFrame() ──► camera spline, zones, uniforms
+```
+
+- **Scroll is input, never a render trigger.** Scroll events write numbers into `world`; the render loop reads them once per frame. One draw per frame, no React re-renders during scroll.
+- **State is a pure function of progress.** Camera position, rotation and FOV are recomputed from `world.ts` each frame, so a scrollbar jump, a reload mid-page or a reduced-motion visitor all resolve to the identical frame.
+- **Chapters are DOM sections.** `<Chapter index={n}>` creates one ScrollTrigger (`src/components/fx/motion.tsx`) and adds its progress to `world.chapterProgress`; the sum is the journey position `t` (0 → 5).
+- **Sub-pages** set a fixed `routeZone` (`/products/tecnoindicator` → 3, `/about` → 4, `/careers` → 4.6 …) plus a small scroll drift.
+
+### The 2.5D craft layer
+
+| Effect | Where | Notes |
+|--------|-------|-------|
+| Curtain preloader with % counter | `fx/Preloader.tsx` | Hides the first shader compile, runs once per session, respects reduced motion |
+| Masked line/word reveals | `fx/motion.tsx` → `MaskedLine`, `SplitText` | Initial state is set in JS, so no-JS and reduced-motion visitors see plain readable text |
+| Scroll-scrubbed hero dive | `fx/motion.tsx` → `ScrubFade` | Copy fades and lifts while the camera flies into the core |
+| Magnetic buttons | `Magnetic` | Cursor-proportional displacement with an elastic release |
+| CSS-3D tilt cards with cursor sheen | `TiltCard` | `--rx/--ry/--mx/--my` custom properties, GPU-only transforms |
+| Depth parallax | `Parallax` | Different drift speeds per instrument panel |
+| Custom cursor | `fx/Cursor.tsx` | Lagging ring + precision dot, `mix-blend-mode: difference` |
+| Chapter rail + scroll progress | `fx/ScrollRail.tsx`, `Navbar` | IntersectionObserver-driven active state |
+| Count-up statistics | `Counter` | GitHub community numbers animate on first view |
+| Marquee technology strip | `ui.tsx` → `Marquee` | CSS-driven, pauses on hover |
+
+### Performance & accessibility budget
+
+- **Quality tiers** (`detectQuality()`): coarse pointer, < 900 px viewport or ≤ 4 cores ⇒ fewer particles/shards, `dpr` capped at 1.15 and the post-processing chain disabled.
+- **`dpr`** is capped at 1.75 on high tier; `antialias` is off because bloom + high-density geometry carry the edges.
+- **Shader warm-up** via drei `<Preload all />` so the first reveal of a zone doesn't stall.
+- **Only `transform`, `opacity` and shader uniforms animate.** No layout-affecting properties are tweened.
+- **Reduced motion** (`prefers-reduced-motion: reduce`) disables Lenis smoothing, GSAP reveals, parallax, tilt, the preloader and post-processing, freezes the camera drift, and leaves a static, fully readable composition.
+- **No WebGL?** `webglcontextlost` falls back to a CSS gradient stage; all content is server-rendered HTML either way.
+- The canvas is `pointer-events-none` and `aria-hidden`; every interaction target is real DOM.
 
 ---
 
@@ -61,7 +124,7 @@ A local PostgreSQL instance is recommended for development; alternatively, use a
 npm run dev
 ```
 
-Visit `http://localhost:3000` to see the site.
+Visit `http://localhost:3000` to see the site. The WebGL world is loaded with `next/dynamic({ ssr: false })`, so it hydrates right after the first paint — no Three.js code in the server bundle.
 
 ### Production Build
 
@@ -74,6 +137,163 @@ npm run build
 # Start production server
 npm run start
 ```
+
+---
+
+## 🛠 Tech Stack
+
+### Homepage
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Framework | Next.js (App Router, Turbopack, Route Handlers, typed routes) | 16.4.5 |
+| UI | React / React DOM | 19.2.6 |
+| Language | TypeScript | ^5.9.3 |
+| Styling | Tailwind CSS 4 + `@tailwindcss/postcss` + PostCSS, custom `@theme` tokens and hand-written CSS layers | 4.1.17 / 8.5.8 |
+| 3D renderer | `three` | ^0.187.0 |
+| 3D bindings | `@react-three/fiber` | ^9.8.2 |
+| 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
+| Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
+| Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
+| Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
+| Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
+| Database | PostgreSQL (`pg`) + Drizzle ORM | 8.20.0 / 0.45.2 |
+| DB tooling | Drizzle Kit (`drizzle.config.json`) | 0.31.10 |
+| Env | dotenv | 17.3.1 |
+| Analytics | `@vercel/analytics`, `@vercel/speed-insights` | ^2.0.1 / ^2.1.0 |
+| Lint | ESLint + `eslint-config-next` (flat config) | ^9.39.5 / 16.2.6 |
+| Runtime | Node.js 22+ | — |
+| Package manager | npm (`package-lock.json`) | — |
+
+> **Version note:** `three` is pinned to `0.187.x` because `postprocessing@6.39.x` declares `three >= 0.168 < 0.188`; `@react-three/fiber@9` declares peer `react >= 19 < 19.4`, which matches React 19.2.6.
+
+### Cross-repository stack (shown on the About page)
+
+The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@supabase/supabase-js`, Upstash Redis, Chart.js, Kilo Gateway, TinyFish, GDELT, Google News RSS, ExchangeRate-API, Frankfurter, OpenNext Cloudflare, Cloudflare Workers, Wrangler, GitHub Actions, GitHub API, Playwright, tsx, pnpm and more. The chips are generated from the `STACK` array in `src/components/pages/AboutContent.tsx` and now include the new 3D/motion layer (Three.js, React Three Fiber, drei, GSAP + ScrollTrigger, Lenis).
+
+---
+
+## 📁 Project Structure
+
+105 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+
+```
+.github/
+├── ISSUE_TEMPLATE/
+│   ├── bug_report.md
+│   └── feature_request.md
+└── workflows/
+    ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
+    └── nodejs.yml                 # production build
+
+audio/                             # source copy of the company anthem
+images/
+├── lobotfullbanner.png
+├── loboticon.png
+├── lobotlogoonly.svg              # imported by the footer via next/image
+└── lobotmainbanner.png
+
+public/
+├── audio/official company anthem.mp3
+├── images/badge/lobotmostactiveproject.png
+├── images/blog/*.png|jpg          # 21 seeded article covers
+├── llms.txt                       # LLM crawler manifest
+├── robots.txt
+└── sitemap.xml
+
+src/
+├── app/
+│   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
+│   ├── globals.css                # design tokens, atmosphere, glass, buttons, cursor, reveals
+│   ├── page.tsx                   # → HomeContent
+│   ├── not-found.tsx              # "Signal lost" 404
+│   ├── about/page.tsx
+│   ├── blog/page.tsx
+│   ├── blog/[slug]/page.tsx
+│   ├── careers/page.tsx
+│   ├── policy/page.tsx
+│   ├── products/page.tsx          # redirects → /products/tecnoindicator
+│   ├── products/tecnoindicator/page.tsx
+│   └── api/
+│       ├── blog/route.ts
+│       ├── blog/[slug]/route.ts
+│       └── health/route.ts
+│
+├── components/
+│   ├── world/                     # THE WEBGL LAYER (imperative, client-only)
+│   │   ├── WorldCanvas.tsx        # fixed stage, pointer/scroll/route wiring, quality tier
+│   │   ├── Scene.tsx              # Canvas, fog, lights, zones, post-processing, WebGL fallback
+│   │   ├── CameraRig.tsx          # Catmull-Rom camera spline, parallax, FOV speed-kick
+│   │   ├── Dust.tsx               # 2,600-point shader dust field
+│   │   ├── layout.ts              # zone anchors, camera/target paths, per-theme palettes
+│   │   ├── shaders.ts             # GLSL: noise, core, slab, glow, dust
+│   │   ├── theme.ts               # ThemeName
+│   │   └── zones/                 # one file per chapter (see the table above)
+│   │       ├── Origin.tsx
+│   │       ├── Fracture.tsx
+│   │       ├── Lattice.tsx
+│   │       ├── Monolith.tsx
+│   │       ├── Neural.tsx
+│   │       └── Portal.tsx
+│   │
+│   ├── fx/                        # THE MOTION LAYER
+│   │   ├── motion.tsx             # Reveal, SplitText, MaskedLine, Chapter, Parallax,
+│   │   │                          # Magnetic, TiltCard, Counter, ScrubFade
+│   │   ├── SmoothScroll.tsx       # Lenis ↔ GSAP ticker ↔ ScrollTrigger, anchor handling
+│   │   ├── Cursor.tsx             # custom cursor
+│   │   ├── Preloader.tsx          # curtain + percentage counter
+│   │   └── ScrollRail.tsx         # fixed chapter index + page progress line
+│   │
+│   ├── pages/                     # one client view per route
+│   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
+│   │   ├── ProductContent.tsx     # TecnoIndicator: interactive scenario chart, comparison
+│   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats
+│   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring
+│   │   ├── PolicyContent.tsx      # employee rules + two application rounds
+│   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, CTAs)
+│   │
+│   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay
+│   ├── Footer.tsx                 # editorial footer, fading wordmark, live date
+│   ├── Providers.tsx              # language + theme context (localStorage, system pref)
+│   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
+│   │                              # PageHero, NumberBadge, MagneticButton
+│   ├── Glyphs.tsx                 # 30 hand-drawn stroke icons (replaces emoji)
+│   ├── Icons.tsx                  # brand marks + platform icons + small line icons
+│   ├── CopyEmail.tsx              # clipboard chip / copy button with tooltips
+│   └── ui/AudioPlayer.tsx         # anthem player (seek, time, errors)
+│
+├── db/
+│   ├── index.ts                   # lazy pg pool + drizzle client
+│   └── schema.ts                  # blogPosts table + translation/reference types
+│
+├── i18n/
+│   ├── en.ts                      # source of truth for the Dict type
+│   ├── es.ts
+│   └── vi.ts
+│
+└── lib/
+    ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
+    ├── gsap.ts                    # single plugin registration point
+    ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
+    ├── blog.ts                    # seed posts, DB sync, graceful fallback
+    ├── github.ts                  # live community stats + fallback snapshot
+    └── site.ts                    # company email, social + product URLs
+
+next.config.ts                     # image remotePatterns (GitHub avatars)
+eslint.config.mjs                  # flat config + react-three-fiber immutability override
+tsconfig.json                      # strict, @/* path alias
+postcss.config.mjs                 # @tailwindcss/postcss
+drizzle.config.json                # Drizzle Kit config
+AGENT_PROMPT.md                    # agent task brief
+LICENSE                            # BSD 3-Clause
+```
+
+### How the pieces fit
+
+1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world), `.vignette` + `.grain` (grade), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
+2. Each page view is a client component that composes `<Chapter>` sections. Chapters feed `world.chapterProgress`; the `CameraRig` converts the sum into a camera pose.
+3. `ScrollRail` and `Navbar` read `data-chapter` / `data-chapter-label` attributes, so any new `<Chapter label="…">` automatically appears in the rail.
+4. Nothing in the 3D layer imports page content: text always lives in i18n + DOM, geometry never encodes copy. That keeps the scene reusable across routes and languages.
 
 ---
 
@@ -101,8 +321,8 @@ All API routes are server-rendered (`force-dynamic`). Blog routes fall back to `
       "publishedAt": "2026-12-22",
       "translations": {
         "en": { "title": "...", "excerpt": "...", "body": ["..."] },
-        "es": { ... },
-        "vi": { ... }
+        "es": { "...": "..." },
+        "vi": { "...": "..." }
       }
     }
   ]
@@ -124,237 +344,85 @@ The blog is powered by a seeded editorial data pipeline (`src/lib/blog.ts`). Pos
 
 | Published | Slug | Topic |
 |-----------|-----------------------|-------|
-| 2026-12-22 | `lobot-tecnoindicator-fully-restored` | LoBot TecnoIndicator fully restored after a Vercel infrastructure accident — trilingual announcement with a restored cover, tribute to the Technology Department, and same-tab "Try TecnoIndicator" / "Apply now!" launch CTAs |
-| 2026-12-04 | `lobot-tecnoindicator-v1-0-official-launch` | Official launch of LoBot TecnoIndicator version 1.0 — trilingual announcement with a cover image, one ten-year energy forecast inline image per locale, and same-tab "Try TecnoIndicator" / "Apply now!" launch CTAs |
-| 2026-11-30 | `lobot-first-milestone` | LoBot's first milestone — every repository has passed 500 commits and 100 pull requests, with credit to the Technology, R&D, Operations and MarCom teams (incl. a Careers call-to-action) |
-| 2026-11-18 | `lobots-stance-on-user-privacy-and-security` | LoBot's stance on user privacy and security — Big Tech data practices, vendor lock-in, hidden fees and censorship-by-protection (incl. documented data misuse cases cited via [13]–[16]), and LoBot's alternative: minimal sign-in, open and portable software, public data, honest pricing and a 100% refund guarantee |
-| 2026-11-13 | `how-cathay-cargo-terminal-powers-hkia-daily-logistics` | How Cathay Cargo Terminal powers the daily logistics of HKIA, the world’s busiest cargo airport — import/export flows, exception handling, live-animal care, and the HKIA Cargo Data Platform |
-| 2026-11-07 | `how-operation-epic-fury-inspired-lobot-tecnoindicator` | How the 2026 Middle East conflict inspired LoBot TecnoIndicator |
+| 2026-12-22 | `lobot-tecnoindicator-fully-restored` | TecnoIndicator fully restored after a Vercel infrastructure accident — trilingual announcement with launch CTAs |
+| 2026-12-04 | `lobot-tecnoindicator-v1-0-official-launch` | Official v1.0 launch with inline forecast imagery per locale |
+| 2026-11-30 | `lobot-first-milestone` | First milestone — every repository past 500 commits and 100 pull requests |
+| 2026-11-18 | `lobots-stance-on-user-privacy-and-security` | Privacy, vendor lock-in and censorship-by-protection, with 16 IEEE-style references |
+| 2026-11-13 | `how-cathay-cargo-terminal-powers-hkia-daily-logistics` | How Cathay Cargo Terminal powers HKIA logistics |
+| 2026-11-07 | `how-operation-epic-fury-inspired-lobot-tecnoindicator` | How the 2026 Middle East conflict inspired TecnoIndicator |
 | 2026-10-28 | `introducing-lobot-llc` | Company introduction |
 
 **Article features** (all rendered by `src/components/pages/BlogContent.tsx`):
 
-- **Cover image** — high-resolution image displayed at the top of the article (e.g. `cathay cargo terminal.jpg` for the HKIA logistics article), with a `coverEmoji` fallback.
-- **Inline images** — body paragraphs can embed an image via the `__IMAGE__:/images/blog/<name>|<alt>|<caption>` marker.
-- **Section subtitles** — a body entry of the exact form `__SUBTITLE__:text` is rendered as an editorial `<h2>` subheading with an accent rule (see `src/components/pages/BlogContent.tsx`). The privacy post uses 5 such subtitles (the data bargain, the cost of leaving, your data their weapon, a different model, a personal stake) in all three languages.
-- **Launch call-to-action** — a body entry of exactly `__LAUNCH_CTA__` (used by the v1.0 launch and fully restored articles) is suppressed in the body and instead renders two same-tab buttons: "Try TecnoIndicator" as a native `<a href="https://tecnoindicator-lobot.vercel.app">` and "Apply now!" as `<Link href="/careers#apply">`. It replaces the generic CTA block for those posts; no `target="_blank"` is added.
-- **IEEE-style references** — where present, numbered citations such as `[1]`, `[2]` inside paragraphs are clickable and jump to the matching entry in the **References** section at the end of the article, where every reference links out to its source URL. Reference lists are optional per locale; the privacy and security post has 16 references in every language, each one cited in the body, while the fully restored post has none.
-- **Localized references** — where present, the reference labels follow IEEE conventions in each language (`[Online]. Available:` for English, `[En línea]. Disponible:` for Spanish, `[Trực tuyến]. Có tại:` for Vietnamese).
-- **Metadata** — every article shows the author (`By LoBot LLC Team`), the publication date, and an automatic estimated reading time in all supported languages.
+- **Cover image** — high-resolution header image with a `coverEmoji` fallback.
+- **Inline images** — `__IMAGE__:/images/blog/<name>|<alt>|<caption>` body markers.
+- **Section subtitles** — `__SUBTITLE__:text` body markers become editorial `<h2>` subheadings with an accent rule.
+- **Launch call-to-action** — `__LAUNCH_CTA__` renders same-tab “Try TecnoIndicator” / “Apply now!” buttons instead of the generic CTA block.
+- **Careers call-to-action** — `__CAREERS_CTA__` renders Careers + Apply now! instead.
+- **IEEE-style references** — `[n]` citations jump to the matching entry in the References panel, localized per language.
+- **Metadata** — author, publication date and an automatic reading-time estimate in every locale.
+- **Featured layout** — the newest post is promoted to a full-width split card; the rest flow into a cover grid.
 
-Every seeded post is fully translated into the **3 supported languages** (`en`, `es`, `vi`) — titles, excerpts, and bodies, plus image alt/captions and references where present.
+Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ---
 
 ## 🔍 SEO & Header Meta
 
-- **Root layout** — `src/app/layout.tsx` exports `metadata` with the site title template (`%s | LoBot LLC`) and default description, plus a pre-paint `<script>` in `<head>` that applies the saved/system theme and sets `document.documentElement.lang` from the saved `lobot-lang` localStorage value.
-- **Per-page metadata** — each page exports `metadata` (or `generateMetadata`) for the title and description: homepage, `/about`, `/careers`, `/policy`, `/products/tecnoindicator`, `/blog`, and `/blog/[slug]` (which uses the post's English title and excerpt).
-- **Crawlers** — `public/robots.txt` allows all search engines and AI crawlers (GPTBot, ClaudeBot, etc.) and points to `/sitemap.xml`.
-- **Sitemap** — `public/sitemap.xml` lists the homepage, `/products/tecnoindicator`, about, policy, careers, the blog index and `/blog/lobot-tecnoindicator-fully-restored` post (`lastmod` 2026-12-22), the v1.0 launch post (`lastmod` 2026-12-04), and the `introducing-lobot-llc` post with per-URL `lastmod`, `changefreq`, and `priority`.
-- **llms.txt** — `public/llms.txt` exposes site sections (including `/policy`), a "Latest release" entry for the v1.0 launch post, and a "Latest update" entry for the fully restored post to LLM crawlers (`Last Updated: 2026-12-22`).
-
----
-
-## 🛠 Tech Stack
-
-The About page stack (`STACK` in `src/components/pages/AboutContent.tsx`) reflects the full cross-repository LoBot ecosystem across `LoBot-LLC/homepage`, `LoBot-LLC/TecnoIndicator`, and the organization profile. The table below separates homepage-specific dependencies from technologies used in TecnoIndicator or shared organization integrations.
-
-| Category | Technology |
-|----------|------------|
-| Framework | Next.js 16.4.5 (App Router, Turbopack) — homepage; Next.js ^16.4.6 — TecnoIndicator |
-| UI Library | React 19.2.6 (react-dom 19.2.6) — homepage and TecnoIndicator |
-| Language | TypeScript ^5.9.3, JavaScript — homepage, TecnoIndicator, and org tooling |
-| Type Declarations | `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 — homepage |
-| Styling | Tailwind CSS 4.1.17, `@tailwindcss/postcss` 4.1.17, PostCSS 8.5.8 — homepage and TecnoIndicator; HTML / CSS |
-| UI Utilities | lucide-react, clsx, tailwind-merge, flags — TecnoIndicator UI |
-| Database | PostgreSQL (`pg` 8.20.0) + Drizzle ORM 0.45.2 — homepage; Supabase/PostgreSQL data — TecnoIndicator |
-| Database Tooling | Drizzle Kit 0.31.10 (`drizzle.config.json`) — homepage |
-| Data & Cache | Supabase, `@supabase/ssr`, `@supabase/supabase-js`, Upstash Redis — TecnoIndicator |
-| Charts | Chart.js — TecnoIndicator |
-| Data Formats | JSON / YAML, Markdown — configuration, content, and documentation |
-| Forecast & Data Integrations | TinyFish, GDELT, Google News RSS, ExchangeRate-API, Frankfurter — TecnoIndicator market signals, news, and FX data |
-| AI Gateway | Kilo Gateway — TecnoIndicator AI inference |
-| Environment | dotenv 17.3.1 — homepage; dotenv ^18.0.7 — TecnoIndicator |
-| Runtime | Node.js 22+ (homepage) and Node.js 26.x (TecnoIndicator) |
-| Package Manager | npm (with `package-lock.json` for reproducibility) — homepage; pnpm — TecnoIndicator |
-| Deployment | Vercel — homepage and TecnoIndicator; OpenNext Cloudflare, Cloudflare Workers, Wrangler — TecnoIndicator edge fallback |
-| Analytics | Vercel Analytics (`@vercel/analytics` ^2.0.1) + Vercel Speed Insights (`@vercel/speed-insights` ^2.1.0) — homepage |
-| CI/CD | GitHub Actions (`.github/workflows/nextjs.yml`, `nodejs.yml`) — Node.js `latest`, `npm ci`, typecheck/lint/build with a placeholder `DATABASE_URL` |
-| GitHub Integration | GitHub API for live community statistics (repos, contributors, commits, MAD, Most Active Project) and org automation |
-| Testing & Scripts | Playwright, tsx — TecnoIndicator test and tooling scripts |
-| Linting | ESLint ^9.39.5 + eslint-config-next 16.2.6 — homepage |
-
-### About Page Stack & Milestones
-
-The About page renders all **42** unique technology chips from the cross-repository stack above, alongside a localized journey timeline (`about.milestones.items` in `src/i18n/{en,es,vi}.ts`):
-
-| Period | Milestone | Spanish (`es`) | Vietnamese (`vi`) |
-|--------|-----------|----------------|-------------------|
-| Sep 2026 | TecnoIndicator is born | Sep 2026 · Nace TecnoIndicator | Th9 2026 · TecnoIndicator ra đời |
-| Oct 2026 | LoBot LLC is founded | Oct 2026 · Se funda LoBot LLC | Th10 2026 · Thành lập LoBot LLC |
-| Nov 2026 | LoBot reached >500 commits and >100 pull requests (PRs) | Nov 2026 · LoBot acumuló más de 500 commits y más de 100 pull requests (PR) | Th11 2026 · LoBot đạt hơn 500 commit và hơn 100 pull request (PR) |
-| Dec 2026 | LoBot TecnoIndicator v1.0 is released and fully restored | Dic 2026 · LoBot TecnoIndicator v1.0 se lanza y queda completamente restablecido | Th12 2026 · LoBot TecnoIndicator v1.0 ra mắt và được khôi phục hoàn toàn |
-| Dec 2026 – Present | Continuous improvement | Dic 2026 – Presente · Mejora continua | Th12 2026 – Nay · Cải tiến liên tục |
-
-The final "Continuous improvement" entry is highlighted with the pulsing timeline marker, and the timeline remains chronological across all three languages.
-
----
-
-## 📁 Project Structure
-
-Inventory generated from `git ls-files` plus `git ls-files --others --exclude-standard` — **83 project files total**. The tree excludes `.git/`, `node_modules/`, `.next/`, and generated caches/outputs.
-
-```
-.github/
-├── ISSUE_TEMPLATE/
-│   ├── bug_report.md               # Bug report issue template
-│   └── feature_request.md          # Feature request issue template
-└── workflows/
-    ├── nextjs.yml                  # Next.js CI workflow (Node latest, npm ci, typecheck/lint/build)
-    └── nodejs.yml                  # Node.js CI workflow (Node latest, npm ci, build)
-
-docs/
-└── superpowers/
-    └── plans/
-        ├── 2026-12-22-tecnoindicator-restored-blog.md  # Trilingual restored-article implementation plan
-        └── 2026-12-23-about-stack-milestones.md        # About stack and December milestone implementation plan
-
-src/
-├── app/
-│   ├── api/
-│   │   ├── blog/
-│   │   │   ├── [slug]/
-│   │   │   │   └── route.ts        # Get a single post; unknown slugs return 404
-│   │   │   └── route.ts            # List all posts, newest first
-│   │   └── health/
-│   │       └── route.ts            # Health check endpoint
-│   ├── about/
-│   │   └── page.tsx                # About page
-│   ├── blog/
-│   │   ├── [slug]/
-│   │   │   └── page.tsx            # Blog post page
-│   │   └── page.tsx                # Blog index page
-│   ├── careers/
-│   │   └── page.tsx                # Careers page
-│   ├── policy/
-│   │   └── page.tsx                # Company policy page (renders PolicyContent)
-│   ├── products/
-│   │   ├── tecnoindicator/
-│   │   │   └── page.tsx            # TecnoIndicator product page
-│   │   └── page.tsx                # Products index
-│   ├── globals.css                 # Global styles, brand teal theme tokens, `.hero-canvas`, cards & buttons
-│   ├── layout.tsx                  # Root layout
-│   ├── not-found.tsx               # 404 page
-│   └── page.tsx                    # Homepage
-├── components/
-│   ├── pages/
-│   │   ├── AboutContent.tsx         # About page; renders the 42-chip cross-repository stack and localized five-entry milestone timeline
-│   │   ├── BlogContent.tsx         # Blog list/article; renders inline images, cover images, optional IEEE citation links, `__SUBTITLE__` subheadings, and `__LAUNCH_CTA__` same-tab buttons
-│   │   ├── CareersContent.tsx      # Careers page content incl. role levels/tracks and hiring steps
-│   │   ├── HomeContent.tsx
-│   │   ├── PolicyContent.tsx       # Company policy page (employee rules + applicant rounds, trilingual via `policy` keys)
-│   │   └── ProductContent.tsx      # TecnoIndicator product page content
-│   ├── ui/
-│   │   └── AudioPlayer.tsx         # Custom play/pause + seek audio player for the About anthem section
-│   ├── CopyEmail.tsx               # Email-copy UI component
-│   ├── Footer.tsx                  # Footer with logo, description, links, and social icons (GitHub, LinkedIn, Facebook, company website)
-│   ├── Icons.tsx                   # SVG icons + brand marks (LoBotLogo, TecnoLogo, GithubIcon, LinkedinIcon, FacebookIcon, etc.)
-│   ├── Navbar.tsx                  # Sticky navbar with dropdowns, theme & language toggles (`nav-policy` testid for /policy link)
-│   ├── Providers.tsx               # React context providers (i18n, theme)
-│   └── ui.tsx                      # Shared Section, SectionHeader, NumberBadge, and PageHero components
-├── db/
-│   ├── index.ts                    # Lazy-initialized Drizzle client (getDb())
-│   └── schema.ts                   # Blog schema/types (translations, optional cover image/references) + body sentinel patterns (`__IMAGE__:`, `__SUBTITLE__:`, `__CTA__`, `__CAREERS_CTA__`, `__LAUNCH_CTA__`)
-├── i18n/
-│   ├── en.ts                       # English translations (incl. `home.showcase`, `policy`, and About stack/milestone keys)
-│   ├── es.ts                       # Spanish translations (incl. `home.showcase`, `policy`, and localized About milestones)
-│   └── vi.ts                       # Vietnamese translations (incl. `home.showcase`, `policy`, and localized About milestones)
-└── lib/
-    ├── blog.ts                     # Blog data layer + 7 seed posts (en/es/vi), optional IEEE references, cover/inline images, subtitles, careers buttons, and launch/restored buttons
-    ├── github.ts                   # GitHub helpers (community stats + Most Active Developer + Most Active Project)
-    └── site.ts                     # Site constants (email, URLs, incl. `TECNO_LAUNCH_URL`)
-
-public/
-├── audio/
-│   └── official company anthem.mp3 # LoBot official company anthem (served from public/)
-├── images/
-│   ├── badge/
-│   │   └── lobotmostactiveproject.png       # GitHub "Most Active Project" badge
-│   └── blog/
-│       ├── HKIA air cargo data platform.jpg         # Inline — HKIA Cargo Data Platform
-│       ├── adobe scandal.png                        # Inline — privacy and security article
-│       ├── cargo warning.jpg                        # Inline — special/exception cargo handling
-│       ├── cathay cargo terminal.jpg                # Cover — Cathay Cargo Terminal × HKIA logistics article
-│       ├── digital censorship.png                   # Inline — privacy and security article
-│       ├── hong kong air cargo handling.png         # Inline — air cargo handling/ramp operations
-│       ├── hong kong international airport.jpg      # Inline — HKIA overview
-│       ├── lobot first milestone.png                # Cover — first milestone article
-│       ├── lobot privacy & security.png             # Cover — user privacy and security article
-│       ├── lobot tecnoindicator energy forecast.png # Inline — v1.0 launch article (ten-year energy forecast)
-│       ├── lobot tecnoindicator release v1.0.png    # Cover — LoBot TecnoIndicator v1.0 launch article
-│       ├── lobot tecnoindicator restored.png        # Cover — LoBot TecnoIndicator fully restored article
-│       ├── logistics.png                            # Inline — Operation Epic Fury article
-│       ├── oil price rise.png                       # Inline — Operation Epic Fury article
-│       ├── oil rigs.png                             # Inline — Operation Epic Fury article
-│       ├── operation epic fury.png                  # Cover — Operation Epic Fury article
-│       ├── predatory pricing.png                    # Inline — privacy and security article
-│       ├── privacy respecting system.png            # Inline — privacy and security article
-│       ├── tecnoindicator promotion.png             # Inline — Operation Epic Fury article
-│       ├── transparent pricing.png                  # Inline — privacy and security article
-│       └── vendor lock in.png                       # Inline — privacy and security article
-├── llms.txt                        # Site sections, v1.0 latest release, fully restored latest update (Last Updated 2026-12-22)
-├── robots.txt                      # Crawler rules and sitemap location
-└── sitemap.xml                     # Includes restored post and blog index (lastmod 2026-12-22), plus v1.0 launch (2026-12-04)
-
-audio/
-└── official company anthem.mp3     # Repo-level source audio asset
-images/
-├── lobotfullbanner.png             # Repo-level full banner asset
-├── loboticon.png                   # Repo-level icon asset
-├── lobotlogoonly.svg               # Repo-level logo asset
-└── lobotmainbanner.png             # Repo-level main banner asset
-.gitignore                          # Ignored paths (dependencies, build output, generated files, .env*)
-AGENT_PROMPT.md                     # Extra guidance for AI agents working on this repo
-drizzle.config.json                 # Drizzle Kit config
-eslint.config.mjs                   # ESLint configuration
-LICENSE                             # BSD 3-Clause License
-next.config.ts                      # Next.js configuration
-package.json                        # npm manifest
-package-lock.json                   # npm lockfile
-postcss.config.mjs                  # PostCSS (Tailwind) configuration
-README.md                           # This documentation
-tsconfig.json                       # TypeScript configuration
-```
-
-`NumberBadge` is shared by the homepage, careers hiring steps, and policy applicant rounds. It displays numbers with a leading zero and keeps its 40px square size in flex layouts instead of shrinking beside text.
+- **Root layout** — `src/app/layout.tsx` exports `metadata` (title template `%s | LoBot LLC`, default description) plus a pre-paint script that applies the saved/system theme and `document.documentElement.lang` from `lobot-lang` before first paint (no theme flash).
+- **Per-page metadata** — every page exports `metadata` (or `generateMetadata` for `/blog/[slug]`, using the post's English title and excerpt).
+- **Crawlers** — `public/robots.txt` allows all search engines and AI crawlers (GPTBot, ClaudeBot, etc.).
+- **Sitemap** — `public/sitemap.xml` with per-URL `lastmod`, `changefreq` and `priority`.
+- **llms.txt** — `public/llms.txt` exposes site sections, the latest release and latest update to LLM crawlers.
 
 ---
 
 ## 🧪 Quality Checks
 
 ```bash
-# Run all checks (CI pipeline)
-npm run typecheck   # Generates route types + tsc --noEmit
-npm run lint        # ESLint
-npm run build       # Production build
+# Run every check (same order as CI)
+npm run typecheck   # next typegen + tsc --noEmit
+npm run lint        # ESLint (flat config, react-compiler rules included)
+npm run build       # production build (Turbopack)
 
 # Build without a live database (same placeholder CI uses)
 DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 ```
 
-CI runs on every push/PR to `main` with Node.js `latest`, using `npm ci` for reproducible installs. `nextjs.yml` runs typecheck, lint and build; `nodejs.yml` runs the build. Both supply the placeholder `DATABASE_URL` above because Next.js imports the database module during compilation but does not connect to it.
+Verified for this redesign:
+
+- `npm run typecheck` — clean (route types regenerated).
+- `npm run lint` — clean.
+- `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
+- Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200`; `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
+
+**Runtime notes**
+
+- The 3D scene needs a WebGL2 browser; without it the site falls back to a CSS gradient stage and all content remains readable.
+- Scroll-driven effects are verified through the scroll-state contract (`world.ts`) rather than pixel snapshots — the camera pose is a pure function of scroll progress, so it can be reasoned about and replayed deterministically.
+- If you change zone spacing or camera keys, re-check the framing with a quick geometry pass (each zone should land near the centre of the frustum at its anchor).
 
 ---
 
 ## 🌍 Internationalization
 
 The site supports **3 languages** out of the box:
+
 - **English** (`en`) — default
 - **Spanish** (`es`)
 - **Vietnamese** (`vi`)
 
-The server renders English by default; the selected language is restored from `localStorage` (`lobot-lang`) after hydration and persisted there when changed in the navbar. All UI strings are in `src/i18n/*.ts`.
+The server renders English; the selected language is restored from `localStorage` (`lobot-lang`) after hydration and persisted when changed in the navbar. All UI strings live in `src/i18n/*.ts` — `en.ts` defines the `Dict` type, so a missing translation fails typecheck. The redesign reuses the existing dictionary verbatim; no new keys were required.
+
+---
+
+## 🎨 Design System
+
+- **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live.
+- **Type** — system display stack with tight negative tracking for headlines (`display-xl/lg/md`), monospace micro-labels for HUD copy, and generous measure for body text.
+- **Surfaces** — `.glass` (blur + hairline + inset highlight), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.mask` for line reveals.
+- **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world.
+- **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 30-glyph stroke set drawn on a 24px grid.
 
 ---
 
@@ -371,11 +439,11 @@ We welcome contributions from everyone, including AI-generated and AI-assisted c
 ### Contribution Guidelines
 
 - All contributions are welcome (features, bug fixes, documentation, design improvements, etc.).
-- AI-generated / AI-assisted contributions are explicitly allowed, but you must rigorously test the codebase before pushing to the main repository.
-- Always run the site in multiple browsers and test responsiveness, chart rendering, data exports, and edge cases (horizon = 1 and horizon = 10).
+- AI-generated / AI-assisted contributions are explicitly allowed, but you must rigorously test the codebase before pushing.
+- Always run the site in multiple browsers and test responsiveness, the 3D scene on a low-end device, keyboard navigation and reduced-motion mode.
 - Open a Pull Request with a clear description of changes.
-- You are required to justify why your UI looks better and more consistent compared to the original one (e.g., better functionality, etc.) if your Pull Requests has a different UI from the original or if you want to remove a feature.
-- Ensure that your code has to work via the autotester before submitting a Pull Request.
+- You are required to justify why your UI looks better and more consistent compared to the original one if your Pull Request changes the UI.
+- Ensure your code passes `npm run typecheck`, `npm run lint` and `npm run build` before submitting.
 - Reference any related issues.
 
 Violations of this Code of Conduct may result in temporary or permanent bans from the project.
@@ -394,12 +462,10 @@ Copyright (c) 2026, LoBot LLC
 
 ## 🙏 Credits
 
-**Author & Maintainer**  
+**Author & Maintainer**
 🤖 [LoBot LLC](https://github.com/LoBot-LLC)
 
-**Company Contact**  
-📧 lobotllc@atomicmail.io
-
----
-
-*Built with AI agents and human developers working together, all as a team.*
+**References that shaped the motion direction**
+- Awwwards-winning scroll-cinema builds (Immersive Garden-style camera splines, Lenis + GSAP, progressive preloaders)
+- Three.js / React Three Fiber scroll-performance guidance (input → state → single render pass)
+- GSAP ScrollTrigger documentation on pinning, scrubbing, batching and context cleanup

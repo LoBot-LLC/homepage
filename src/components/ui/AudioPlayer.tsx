@@ -80,7 +80,7 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <div className={`card mx-auto flex max-w-2xl flex-col gap-4 rounded-2xl p-5 shadow-md ${className}`.trim()}>
+    <div className={`glass mx-auto flex max-w-2xl flex-col gap-4 rounded-2xl p-5 ${className}`.trim()}>
       <audio ref={audioRef} src={src} preload="metadata" className="hidden" aria-label={label} />
 
       <div className="flex items-center gap-4">
@@ -89,7 +89,7 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
           onClick={togglePlay}
           aria-label={isPlaying ? "Pause" : "Play"}
           aria-pressed={isPlaying}
-          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-emerald-400 text-white shadow-[0_8px_20px_rgba(20,184,166,0.35)] transition hover:scale-105 hover:from-brand-600 hover:to-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#05070d]"
+          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-300 to-emerald-400 text-[#02100f] shadow-[0_10px_26px_-10px_rgba(45,212,191,0.8)] transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
         >
           {isPlaying ? (
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
@@ -104,7 +104,7 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
         </button>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">
             <span>{formatTime(currentTime)}</span>
             <span>{formatTime(duration)}</span>
           </div>
@@ -116,8 +116,8 @@ export default function AudioPlayer({ src, label, fallback, className = "" }: Au
             value={currentTime}
             onChange={seek}
             aria-label={label}
-            className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-brand-500 dark:bg-white/15"
-            style={{ background: `linear-gradient(to right, #14b8a6 ${progress}%, rgba(148,163,184,0.35) ${progress}%)` }}
+            className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full accent-teal-400"
+            style={{ background: `linear-gradient(to right, #2dd4bf ${progress}%, color-mix(in oklab, var(--ink-mute) 30%, transparent) ${progress}%)` }}
           />
         </div>
       </div>

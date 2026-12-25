@@ -4,572 +4,457 @@ import Link from "next/link";
 import { useApp } from "../Providers";
 import { ArrowRight, LoBotMark, TecnoLogo } from "../Icons";
 import { EmailCopyChip } from "../CopyEmail";
-import { NumberBadge, Section, SectionHeader } from "../ui";
+import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
+import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
+import { Glyph } from "../Glyphs";
 
-const problemIcons = ["📉", "🔒", "🗂️", "🐢"];
-const solutionIcons = ["🔭", "🧠", "🎯", "🌍"];
-const aiIcons = ["🔎", "🧩", "💡", "📈"];
+const PROBLEM_GLYPHS = ["volatility", "lock", "layers", "columns"];
+const SOLUTION_GLYPHS = ["horizon", "brain", "target", "globe"];
+const AI_GLYPHS = ["search", "sliders", "spark", "trend"];
 
-const WAVE_BARS = [16, 28, 20, 38, 24, 44, 30, 50, 22, 40, 34, 48, 26, 36, 18, 42, 32, 46, 24, 34, 20, 28];
+const TECH = ["Kilo Gateway", "TinyFish", "Playwright MCP", "DuckDuckGo HTTP", "Next.js", "PostgreSQL", "Three.js"];
 
-const TECH_MARKS = [
-  {
-    name: "Kilo Gateway",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8 12h8M12 8v8" />
-      </svg>
-    ),
-  },
-  {
-    name: "TinyFish",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-        <path d="M3 12c3.5-5 8.5-5 13 0-4.5 5-9.5 5-13 0Zm13 0 5-3.5v7L16 12Z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Playwright MCP",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="14" rx="3" />
-        <path d="m9 10 2 2-2 2m4 0h3" />
-      </svg>
-    ),
-  },
-  {
-    name: "DuckDuckGo",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-    ),
-  },
-  {
-    name: "Next.js",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9 16V8l7 9" />
-      </svg>
-    ),
-  },
-];
+const WAVE = [18, 30, 22, 44, 26, 52, 34, 58, 24, 46, 38, 62, 28, 40, 20, 48, 36, 54, 26, 42, 22, 32];
+
+/** Tiny sparkline used inside the problem panels. */
+function Sparkline({ seed = 0, className = "" }: { seed?: number; className?: string }) {
+  const points = Array.from({ length: 12 }, (_, i) => {
+    const y = 14 + Math.sin(i * 1.3 + seed) * 6 + Math.cos(i * 0.7 + seed * 2) * 4;
+    return `${i * 9},${y.toFixed(1)}`;
+  }).join(" ");
+  return (
+    <svg viewBox="0 0 100 28" className={`h-7 w-full ${className}`} aria-hidden="true" preserveAspectRatio="none">
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ForecastTerminal() {
+  const { t } = useApp();
+  const sc = t.home.showcase;
+  return (
+    <div className="relative overflow-hidden rounded-[1.6rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] dark:bg-[#04110f]/80">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
+      <div className="scanline pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-teal-300/10 to-transparent" aria-hidden="true" />
+
+      <div className="relative flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="pulse-ring absolute inset-0 rounded-full bg-teal-400" />
+            <span className="relative h-2 w-2 rounded-full bg-teal-400" />
+          </span>
+          <p className="font-mono text-[10.5px] tracking-[0.16em] text-teal-100/90 uppercase">{sc.cardTitle}</p>
+        </div>
+        <span className="rounded-full border border-teal-400/30 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-teal-300 uppercase">
+          {sc.horizon}
+        </span>
+      </div>
+
+      <div className="relative mt-4 flex h-24 items-end justify-between gap-[3px]">
+        {WAVE.map((height, index) => (
+          <span
+            key={index}
+            className="bar-breathe w-full rounded-full bg-gradient-to-t from-teal-500/30 to-teal-300/80"
+            style={{ height: `${height}%`, animationDelay: `${index * 0.09}s`, opacity: index === 11 ? 1 : 0.65 }}
+          />
+        ))}
+        <svg viewBox="0 0 240 70" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+          <path d="M0 56 L34 46 L68 52 L104 32 L140 38 L178 20 L212 26 L240 12" fill="none" stroke="#5eead4" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M0 64 L34 60 L68 62 L104 48 L140 54 L178 40 L212 44 L240 32" fill="none" stroke="#22d3ee" strokeWidth="1.4" strokeDasharray="4 4" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div className="relative mt-3 flex justify-between border-t border-white/10 pt-2 font-mono text-[9px] tracking-[0.1em] text-white/40">
+        <span>1Y</span>
+        <span>3Y</span>
+        <span className="text-teal-300">5Y</span>
+        <span>8Y</span>
+        <span>10Y</span>
+      </div>
+
+      <div className="relative mt-4 rounded-2xl border border-teal-400/20 bg-teal-400/[0.07] p-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-teal-400/15">
+            <LoBotMark className="h-4 w-4 text-teal-300" />
+          </span>
+          <span className="rounded-md bg-teal-300 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.1em] text-[#02100f] uppercase">
+            {sc.insightTag}
+          </span>
+          <span className="ml-auto font-mono text-[9px] tracking-[0.12em] text-teal-300/80 uppercase">{sc.analysing}</span>
+        </div>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-teal-50/90">{sc.insightText}</p>
+      </div>
+
+      <div className="relative mt-3 grid grid-cols-3 gap-2 font-mono text-[9.5px] tracking-[0.08em] uppercase">
+        {[sc.nodeOil, sc.nodePower, sc.nodeWater].map((label, i) => (
+          <div key={label} className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2">
+            <span className="block text-white/35">0{i + 1}</span>
+            <span className="mt-1 block truncate text-white/80">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function HomeContent() {
   const { t } = useApp();
   const h = t.home;
   const sc = h.showcase;
+  const product = h.ecosystem.products[0];
 
   return (
-    <>
-      {/* HERO */}
-      <div className="hero-canvas relative overflow-hidden border-b border-slate-200/80 dark:border-white/10">
-        <div className="bg-grid pointer-events-none absolute inset-0" />
-        <div className="pointer-events-none absolute -top-32 left-1/2 h-[30rem] w-[62rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-400/20 via-sky-300/15 to-teal-300/20 blur-3xl dark:from-brand-600/20 dark:via-indigo-500/10 dark:to-teal-500/15" />
+    <div className="relative">
+      {/* ---------------------------------------------------------------- *
+       *  CHAPTER 00 — ORIGIN
+       * ---------------------------------------------------------------- */}
+      <Chapter index={0} id="origin" label="Origin" className="h-[175vh]" start="top top" end="bottom bottom">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+          <Shell className="w-full">
+            <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <Reveal y={10} delay={1}>
+                  <span className="eyebrow">{h.hero.badge}</span>
+                </Reveal>
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1.15fr] lg:gap-10 lg:px-8 lg:pt-16 lg:pb-20">
-          {/* LEFT COLUMN */}
-          <div className="animate-fade-up">
-            <span className="eyebrow">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-              {h.hero.badge}
+                <h1 className="mt-6 text-[clamp(2.6rem,6.1vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--ink)]">
+                  <MaskedLine text={h.hero.title1} delay={1} />
+                  <MaskedLine text={h.hero.title2} className="mt-1" innerClassName="text-gradient" delay={1.22} />
+                </h1>
+
+                <Reveal delay={1.38}>
+                  <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] sm:text-[1.1rem]">
+                    {h.hero.subtitle}
+                  </p>
+                </Reveal>
+
+                <Reveal delay={1.48} className="mt-8 flex flex-wrap items-center gap-3">
+                  <MagneticButton href="/products/tecnoindicator" className="!px-6 !py-3.5">
+                    {h.hero.primary}
+                    <ArrowRight className="h-4 w-4" />
+                  </MagneticButton>
+                  <MagneticButton href="#contact" variant="ghost" className="!px-6 !py-3.5">
+                    {h.hero.secondary}
+                  </MagneticButton>
+                </Reveal>
+
+                <Reveal delay={1.58} className="mt-10 hidden items-start gap-8 border-t border-[var(--edge)] pt-6 sm:flex">
+                  {[
+                    ["10Y", h.hero.stat1],
+                    ["8×", h.hero.stat2],
+                    ["MIT", h.hero.stat3],
+                  ].map(([value, label]) => (
+                    <Stat key={value} value={value} label={label} />
+                  ))}
+                </Reveal>
+              </div>
+
+              <Reveal delay={1.25} y={40} className="relative hidden lg:block">
+                <Parallax distance={50}>
+                  <ForecastTerminal />
+                </Parallax>
+              </Reveal>
+            </ScrubFade>
+          </Shell>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12">
+            <span className="hidden sm:block">Scroll to travel</span>
+            <span className="flex items-center gap-2">
+              <span className="relative block h-10 w-px overflow-hidden bg-[var(--edge)]">
+                <span className="absolute inset-x-0 top-0 h-4 animate-[scan_2.6s_linear_infinite] bg-teal-300" />
+              </span>
             </span>
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08] dark:text-white">
-              {h.hero.title1}{" "}
-              <span className="text-gradient">{h.hero.title2}</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400">
-              {h.hero.subtitle}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link href="/products/tecnoindicator" className="btn-primary px-6 py-3.5">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-                {h.hero.primary}
-              </Link>
-              <a href="#contact" className="btn-secondary px-6 py-3.5">
-                {h.hero.secondary}
-              </a>
-            </div>
-            <dl className="mt-8 grid max-w-xl grid-cols-1 gap-3 border-t border-slate-200/70 pt-6 sm:grid-cols-3 sm:gap-5 dark:border-white/10">
-              {[
-                ["10Y", h.hero.stat1],
-                ["8×", h.hero.stat2],
-                ["MIT", h.hero.stat3],
-              ].map(([k, v]) => (
-                <div key={k} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-                  <div>
-                    <dt className="text-base font-extrabold text-slate-900 dark:text-white">{k}</dt>
-                    <dd className="text-xs leading-snug text-slate-500 dark:text-slate-400">{v}</dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
           </div>
+        </div>
+      </Chapter>
 
-          {/* RIGHT COLUMN — CENTERPIECE INTERFACE SHOWCASE */}
-          <div className="relative mx-auto w-full max-w-[540px] py-4 sm:py-6">
-            {/* Subtle curved connector + glowing node */}
-            <svg
-              viewBox="0 0 540 420"
-              fill="none"
-              className="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
-              aria-hidden="true"
-            >
-              <path
-                d="M95 140 C 115 215, 165 255, 225 255"
-                stroke="#14b8a6"
-                strokeOpacity="0.35"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-              <path
-                d="M445 140 C 425 215, 375 255, 315 255"
-                stroke="#2dd4bf"
-                strokeOpacity="0.3"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-            </svg>
+      {/* Flagship announcement + technology marquee */}
+      <div className="relative z-10 border-y border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_72%,transparent)] backdrop-blur-xl">
+        <Shell className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold text-[var(--ink)]">{sc.bannerLead}</span>
+            <span className="text-[var(--ink-soft)]">{sc.bannerText}</span>
+          </p>
+          <Link
+            href="/products/tecnoindicator"
+            className="group inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase"
+          >
+            {h.hero.primary}
+            <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+          </Link>
+        </Shell>
+        <Marquee items={TECH} />
+      </div>
 
-            {/* Top-left floating node: Brent Oil */}
-            <div className="absolute top-12 left-0 z-10 hidden w-32 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-lg backdrop-blur-md sm:block dark:border-white/15 dark:bg-slate-900/90">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-sm dark:bg-brand-500/15">🛢️</span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{sc.nodeOil}</p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.nodeOilSub}</p>
-                </div>
-              </div>
-              <svg viewBox="0 0 90 22" className="mt-2 w-full" aria-hidden="true">
-                <path d="M2 18 L20 14 L38 16 L58 8 L74 11 L88 4" fill="none" stroke="#14b8a6" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-
-            {/* Bottom-left floating node: Electricity */}
-            <div className="absolute bottom-14 left-2 z-10 hidden w-32 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-lg backdrop-blur-md sm:block dark:border-white/15 dark:bg-slate-900/90">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-sm dark:bg-emerald-500/15">⚡</span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{sc.nodePower}</p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.nodePowerSub}</p>
-                </div>
-              </div>
-              <svg viewBox="0 0 90 22" className="mt-2 w-full" aria-hidden="true">
-                <path d="M2 16 L24 12 L44 15 L64 7 L88 5" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-
-            {/* Top-right floating node: Water */}
-            <div className="absolute top-24 right-0 z-10 hidden w-32 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-lg backdrop-blur-md sm:block dark:border-white/15 dark:bg-slate-900/90">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sm dark:bg-sky-500/15">💧</span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{sc.nodeWater}</p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.nodeWaterSub}</p>
-                </div>
-              </div>
-              <svg viewBox="0 0 90 22" className="mt-2 w-full" aria-hidden="true">
-                <path d="M2 14 L26 13 L48 10 L68 9 L88 6" fill="none" stroke="#5e97ec" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-
-            {/* Bottom-right floating node: AI Core */}
-            <div className="absolute right-2 bottom-14 z-10 hidden w-32 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-lg backdrop-blur-md sm:block dark:border-white/15 dark:bg-slate-900/90">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-sm dark:bg-brand-500/15">🧠</span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{sc.nodeAi}</p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.nodeAiSub}</p>
-                </div>
-              </div>
-              <div className="mt-2 flex items-center gap-1">
-                <span className="h-1.5 flex-1 rounded-full bg-brand-500" />
-                <span className="h-1.5 w-5 rounded-full bg-emerald-400" />
-                <span className="h-1.5 w-3 rounded-full bg-brand-200 dark:bg-white/20" />
+      {/* ---------------------------------------------------------------- *
+       *  CHAPTER 01 — FRACTURE
+       * ---------------------------------------------------------------- */}
+      <Chapter index={1} id="problem" label="Fracture">
+        <Section>
+          <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+            <div className="self-start lg:sticky lg:top-28">
+              <Reveal y={12}>
+                <span className="eyebrow">{h.problem.eyebrow}</span>
+              </Reveal>
+              <SplitText as="h2" text={h.problem.title} className="display-lg mt-5 text-[var(--ink)]" />
+              <Reveal delay={0.1}>
+                <p className="mt-6 max-w-md text-[1rem] leading-relaxed text-[var(--ink-soft)]">{h.problem.subtitle}</p>
+              </Reveal>
+              <div className="mt-8 flex items-center gap-3 font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
+                <span className="h-px w-10 bg-rose-400/60" />
+                01 / fracture
               </div>
             </div>
 
-            {/* Sparkle connector dot */}
-            <div className="pointer-events-none absolute top-[210px] left-[92px] z-20 hidden h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-emerald-400 text-xs text-white shadow-md sm:flex" aria-hidden="true">
-              ✦
-            </div>
-
-            {/* Central Showcase Device Card */}
-            <div className="relative mx-auto w-full max-w-[295px]">
-              {/* Top-Right Overlapping MIT Open Source Pill */}
-              <div className="absolute -top-4 right-2 z-30 flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-3 py-2 shadow-lg sm:-right-10 dark:border-white/15 dark:bg-slate-900">
-                <TecnoLogo className="h-7 w-7 shrink-0" />
-                <div>
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-brand-600 dark:text-brand-300">
-                    <span>★★★★★</span>
-                    <span className="text-slate-900 dark:text-white">{sc.badgeTitle}</span>
-                  </div>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.badgeSub}</p>
-                </div>
-              </div>
-
-              <div className="rounded-[1.85rem] border border-slate-200/90 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.12)] dark:border-white/15 dark:bg-slate-900/95">
-                {/* Dark Header Waveform Panel */}
-                <div className="rounded-t-[1.85rem] bg-gradient-to-br from-slate-900 via-[#0a2a30] to-[#0f2a33] px-5 pt-5 pb-4 text-white">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-teal-400" />
-                      <p className="text-xs font-semibold tracking-tight text-white">{sc.cardTitle}</p>
+            <div className="space-y-4">
+              {h.problem.items.map((item, index) => (
+                <Reveal key={item.title} delay={index * 0.06} y={30}>
+                  <TiltCard className="glass rounded-3xl p-6 sm:p-7">
+                    <div className="flex items-start gap-5">
+                      <span className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
+                        <Glyph name={PROBLEM_GLYPHS[index]} className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-4">
+                          <h3 className="text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{item.title}</h3>
+                          <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)]">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                        <div className="mt-4 text-rose-400/45">
+                          <Sparkline seed={index * 1.7} />
+                        </div>
+                      </div>
                     </div>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 text-[10px] text-slate-300">
-                      •••
+                  </TiltCard>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </Section>
+      </Chapter>
+
+      {/* ---------------------------------------------------------------- *
+       *  CHAPTER 02 — LATTICE
+       * ---------------------------------------------------------------- */}
+      <Chapter index={2} id="solution" label="Lattice">
+        <Section>
+          <SectionHead index="02" eyebrow={h.solution.eyebrow} title={h.solution.title} subtitle={h.solution.subtitle} />
+
+          <div className="mt-16 grid gap-4 md:grid-cols-2">
+            {h.solution.items.map((item, index) => (
+              <Reveal key={item.title} delay={index * 0.07} y={34}>
+                <TiltCard max={5} className="glass group relative h-full overflow-hidden rounded-3xl p-7 sm:p-9">
+                  <span className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
+                  <h3 className="display-md mt-7 text-[var(--ink)]">{item.title}</h3>
+                  <p className="mt-3 max-w-sm text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                  <div className="mt-6 h-px w-full bg-gradient-to-r from-teal-400/60 via-teal-400/10 to-transparent" />
+                </TiltCard>
+              </Reveal>
+            ))}
+          </div>
 
-                  {/* Waveform bars + Dual scenario SVG overlay */}
-                  <div className="relative mt-4 flex h-16 items-end justify-between gap-1 px-1">
-                    {WAVE_BARS.map((height, idx) => (
-                      <span
-                        key={idx}
-                        className="w-1 rounded-full bg-white/25"
-                        style={{ height: `${height}%`, opacity: idx === 11 ? 1 : 0.45 }}
-                      />
+          {/* Signal deck — three instruments drifting at different depths */}
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {[
+              { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
+              { label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
+              { label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
+            ].map((node, index) => (
+              <Parallax key={node.label} distance={index === 1 ? 64 : 34}>
+                <Reveal delay={index * 0.08}>
+                  <div className="glass rounded-2xl p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">
+                        <Glyph name={node.glyph} className="h-3.5 w-3.5" />
+                        {node.label}
+                      </span>
+                      <span className="font-mono text-[9px] text-[var(--ink-mute)]">0{index + 1}</span>
+                    </div>
+                    <p className="mt-3 text-sm text-[var(--ink-soft)]">{node.sub}</p>
+                    <div className="mt-3 text-teal-300/60">
+                      <Sparkline seed={index * 2.3} />
+                    </div>
+                  </div>
+                </Reveal>
+              </Parallax>
+            ))}
+          </div>
+        </Section>
+      </Chapter>
+
+      {/* ---------------------------------------------------------------- *
+       *  CHAPTER 03 — MONOLITH
+       * ---------------------------------------------------------------- */}
+      <Chapter index={3} id="ecosystem" label="Ecosystem">
+        <Section>
+          <SectionHead index="03" eyebrow={h.ecosystem.eyebrow} title={h.ecosystem.title} subtitle={h.ecosystem.subtitle} />
+
+          <Reveal y={40} className="mt-14">
+            <div
+              data-testid="ecosystem-tecnoindicator"
+              className="glass relative overflow-hidden rounded-[2.2rem] p-6 sm:p-10 lg:p-12"
+            >
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_10%,rgba(45,212,191,0.16),transparent_70%)]" />
+              <div className="relative grid gap-10 lg:grid-cols-[1fr_0.95fr] lg:items-center">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <TecnoLogo className="h-14 w-14" />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="display-md text-[var(--ink)]">{product.name}</h3>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.16em] text-emerald-300 uppercase">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                          {t.common.live}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">{product.tag}</p>
+                    </div>
+                  </div>
+
+                  <p className="mt-6 max-w-lg text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{product.desc}</p>
+
+                  <div className="mt-7 flex flex-wrap gap-2">
+                    {[sc.row1Title, sc.row2Title, sc.insightTag].map((label) => (
+                      <Chip key={label}>{label}</Chip>
                     ))}
-                    <svg viewBox="0 0 240 60" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-                      <path
-                        d="M0 46 L35 38 L70 43 L110 26 L145 30 L185 16 L240 10"
-                        fill="none"
-                        stroke="#2dd4bf"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M0 52 L35 48 L70 51 L110 40 L145 45 L185 34 L240 28"
-                        fill="none"
-                        stroke="#5e97ec"
-                        strokeWidth="1.8"
-                        strokeDasharray="4 4"
-                      />
-                    </svg>
                   </div>
 
-                  <div className="mt-2 flex justify-between border-t border-white/10 pt-2 text-[9px] font-medium text-slate-400">
-                    <span>1Y</span>
-                    <span>3Y</span>
-                    <span className="font-bold text-teal-300">5Y</span>
-                    <span>8Y</span>
-                    <span>10Y</span>
-                  </div>
-                </div>
-
-                {/* Status Bar */}
-                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-[11px] dark:border-white/10">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    {sc.horizon}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-brand-600 dark:text-brand-300">
-                    ✦ {sc.analysing}
-                  </span>
-                </div>
-
-                {/* Overlapping Elevated AI Insight Card */}
-                <div className="relative z-20 -mx-3 my-2 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_14px_34px_rgba(15,23,42,0.1)] sm:-mx-5 dark:border-white/15 dark:bg-slate-800">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 p-1 dark:bg-slate-950">
-                      <LoBotMark className="h-full w-full text-white" />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white dark:text-slate-900">
-                        LoBot AI
-                      </span>
-                      <span className="rounded-md bg-gradient-to-r from-brand-500 to-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">
-                        {sc.insightTag}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="mt-2.5 text-xs leading-relaxed font-medium text-slate-700 dark:text-slate-200">
-                    {sc.insightText}
-                  </p>
-                </div>
-
-                {/* Feed Rows + Circular Action Trigger */}
-                <div className="space-y-2.5 px-4 pt-1 pb-5">
-                  <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/[0.04]">
-                    <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200">{sc.row1Title}</p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.row1Desc}</p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/[0.04]">
-                    <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200">{sc.row2Title}</p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">{sc.row2Desc}</p>
-                  </div>
-                  <div className="flex justify-center pt-1">
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <MagneticButton href="/products/tecnoindicator" className="!px-5 !py-3">
+                      {t.common.learnMore}
+                      <ArrowRight className="h-4 w-4" />
+                    </MagneticButton>
                     <Link
                       href="/products/tecnoindicator"
-                      aria-label={h.hero.primary}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg transition hover:scale-105 hover:bg-brand-600 dark:bg-brand-500 dark:hover:bg-brand-400"
+                      className="link-underline inline-flex items-center gap-1.5 text-sm font-medium text-teal-300"
                     >
-                      <ArrowRight className="h-4 w-4" />
+                      {t.common.tryNow}
                     </Link>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* BOTTOM ANNOUNCEMENT BAR + 5-LOGO TECH STRIP */}
-        <div className="relative border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#05070d]/90">
-          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center justify-center gap-2 text-center text-xs sm:text-sm">
-              <span className="font-bold text-slate-900 dark:text-white">{sc.bannerLead}</span>
-              <span className="text-slate-600 dark:text-slate-400">{sc.bannerText}</span>
-              <Link
-                href="/products/tecnoindicator"
-                className="inline-flex items-center gap-1.5 font-semibold text-brand-600 transition hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200"
-              >
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-brand-300 bg-brand-50 dark:border-brand-500/40 dark:bg-brand-500/15">
-                  <ArrowRight className="h-3 w-3" />
-                </span>
-                {h.hero.primary}
-              </Link>
-            </div>
-            <div className="mt-6 grid grid-cols-2 items-center justify-items-center gap-6 border-t border-slate-100 pt-6 sm:grid-cols-3 lg:grid-cols-5 dark:border-white/5">
-              {TECH_MARKS.map((mark) => (
-                <div
-                  key={mark.name}
-                  className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-slate-700 opacity-85 transition hover:opacity-100 dark:text-slate-300"
-                >
-                  {mark.icon}
-                  <span>{mark.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* PROBLEM */}
-      <Section id="problem" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader
-          eyebrow={h.problem.eyebrow}
-          title={h.problem.title}
-          subtitle={h.problem.subtitle}
-        />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {h.problem.items.map((it, i) => (
-            <div key={it.title} className="card card-hover relative flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-2xl dark:bg-rose-500/10">
-                    {problemIcons[i]}
-                  </div>
-                  <span className="font-mono text-xs font-bold text-slate-300 dark:text-white/20">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                  {it.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {it.desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* SOLUTION */}
-      <Section id="solution">
-        <SectionHeader
-          eyebrow={h.solution.eyebrow}
-          title={h.solution.title}
-          subtitle={h.solution.subtitle}
-        />
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
-          {h.solution.items.map((it, i) => (
-            <div key={it.title} className="card card-hover flex gap-5 p-7">
-              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {solutionIcons[i]}
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {it.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {it.desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ECOSYSTEM */}
-      <Section id="ecosystem" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader
-          eyebrow={h.ecosystem.eyebrow}
-          title={h.ecosystem.title}
-          subtitle={h.ecosystem.subtitle}
-        />
-        <div className="mx-auto mt-14 max-w-5xl space-y-6">
-          {h.ecosystem.products.map((p) => (
-            <Link
-              key={p.name}
-              href="/products/tecnoindicator"
-              data-testid="ecosystem-tecnoindicator"
-              className="card card-hover group grid gap-8 overflow-hidden ring-1 ring-teal-400/35 sm:p-9 lg:grid-cols-[1.35fr_1fr] lg:items-center"
-            >
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center gap-3.5">
-                  <TecnoLogo className="h-14 w-14 shrink-0 drop-shadow-[0_0_18px_rgba(45,212,191,0.35)]" />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                        {p.name}
-                      </h3>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-                        {t.common.live}
-                      </span>
+                <div className="relative">
+                  <ForecastTerminal />
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+                      <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row1Title}</p>
+                      <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row1Desc}</p>
                     </div>
-                    <p className="mt-0.5 text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-300">
-                      {p.tag}
-                    </p>
+                    <div className="rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+                      <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row2Title}</p>
+                      <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row2Desc}</p>
+                    </div>
                   </div>
                 </div>
-                <p className="text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
-                  {p.desc}
-                </p>
-                <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 transition group-hover:translate-x-0.5 dark:text-brand-300">
-                  {t.common.learnMore} <ArrowRight className="h-4 w-4" />
-                </span>
               </div>
-
-              <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#0a2a30] p-5 text-white shadow-inner dark:border-white/10">
-                <div className="flex items-center justify-between text-xs text-slate-300">
-                  <span className="font-semibold text-teal-300">{sc.horizon}</span>
-                  <span>1–10Y</span>
-                </div>
-                <svg viewBox="0 0 260 72" className="mt-3 w-full" aria-hidden="true">
-                  <path
-                    d="M0 54 L36 46 L72 51 L112 32 L148 38 L188 20 L224 24 L260 10"
-                    fill="none"
-                    stroke="#2dd4bf"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M0 62 L36 58 L72 61 L112 48 L148 53 L188 40 L224 44 L260 32"
-                    fill="none"
-                    stroke="#5e97ec"
-                    strokeWidth="2"
-                    strokeDasharray="5 5"
-                  />
-                </svg>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {[sc.nodeOil, sc.nodePower, sc.nodeWater].map((item) => (
-                    <span key={item} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </Section>
-
-      {/* AI CORE */}
-      <Section id="ai-core">
-        <SectionHeader
-          eyebrow={h.ai.eyebrow}
-          title={h.ai.title}
-          subtitle={h.ai.subtitle}
-        />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {h.ai.features.map((f, i) => (
-            <div key={f.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl dark:bg-teal-400/10">
-                {aiIcons[i]}
-              </div>
-              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                {f.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {f.desc}
-              </p>
             </div>
-          ))}
-        </div>
-        <div className="mt-12 rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#0a2a30] p-8 text-white shadow-xl sm:p-10 dark:border-white/10">
-          <h3 className="text-center text-xs font-bold tracking-widest text-brand-200 uppercase">
-            {h.ai.flowTitle}
-          </h3>
-          <ol className="mt-8 grid gap-6 md:grid-cols-4">
-            {h.ai.steps.map((s, i) => (
-              <li
-                key={s.title}
-                className="relative flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center"
-              >
-                <NumberBadge n={i + 1} />
-                <p className="mt-3 font-bold">{s.title}</p>
-                <p className="mt-1 text-sm text-slate-300">{s.desc}</p>
-                {i < h.ai.steps.length - 1 && (
-                  <ArrowRight className="absolute top-1/2 -right-5 hidden h-5 w-5 -translate-y-1/2 text-teal-300 md:block" />
-                )}
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 flex flex-col items-center gap-3 border-t border-white/10 pt-6">
-            <p className="text-[11px] font-semibold tracking-widest text-slate-400 uppercase">
-              {h.ai.poweredBy}
-            </p>
-            <ul
-              className="flex flex-wrap justify-center gap-2"
-              data-testid="powered-by"
-            >
-              {[
-                "Kilo Gateway",
-                "TinyFish",
-                "Playwright MCP",
-                "DuckDuckGo HTTP Search",
-                "Next.js route handlers",
-              ].map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </Section>
+          </Reveal>
+        </Section>
+      </Chapter>
 
-      {/* CTA */}
-      <Section id="contact" className="pt-0">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-cyan-700 px-6 py-16 text-center shadow-2xl sm:px-12">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-teal-300/15 blur-2xl" />
-          <h2 className="relative text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            {h.cta.title}
-          </h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-brand-50">
-            {h.cta.subtitle}
-          </p>
-          <p className="relative mt-8 text-xs font-bold tracking-widest text-white/80 uppercase">
-            {h.cta.contact}
-          </p>
-          <div className="relative mt-3 flex justify-center">
-            <EmailCopyChip />
+      {/* ---------------------------------------------------------------- *
+       *  CHAPTER 04 — NEURAL
+       * ---------------------------------------------------------------- */}
+      <Chapter index={4} id="ai-core" label="Neural">
+        <Section>
+          <SectionHead index="04" eyebrow={h.ai.eyebrow} title={h.ai.title} subtitle={h.ai.subtitle} />
+
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {h.ai.features.map((feature, index) => (
+              <Reveal key={feature.title} delay={index * 0.06} y={28}>
+                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
+                  <div className="tilt-inner">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-6 text-[1.05rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
+                    <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
+                  </div>
+                </TiltCard>
+              </Reveal>
+            ))}
           </div>
-          <p className="relative mt-3 text-xs text-white/75">{h.cta.hint}</p>
-        </div>
-      </Section>
-    </>
+
+          <Reveal y={36} className="mt-8">
+            <div className="relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(45,212,191,0.16),transparent_70%)]" />
+              <p className="relative text-center font-mono text-[10px] tracking-[0.32em] text-teal-300/80 uppercase">
+                {h.ai.flowTitle}
+              </p>
+              <ol className="relative mt-9 grid gap-6 md:grid-cols-4">
+                {h.ai.steps.map((step, index) => (
+                  <li key={step.title} className="relative">
+                    <div className="flex items-center gap-3">
+                      <NumberBadge n={index + 1} />
+                      {index < h.ai.steps.length - 1 && (
+                        <span className="hidden h-px flex-1 bg-gradient-to-r from-teal-400/50 to-transparent md:block" aria-hidden="true" />
+                      )}
+                    </div>
+                    <p className="mt-4 font-semibold text-white">{step.title}</p>
+                    <p className="mt-1.5 text-[0.86rem] leading-relaxed text-teal-50/60">{step.desc}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="relative mt-9 flex flex-col items-center gap-3 border-t border-white/10 pt-6">
+                <p className="font-mono text-[9.5px] tracking-[0.3em] text-white/40 uppercase">{h.ai.poweredBy}</p>
+                <ul className="flex flex-wrap justify-center gap-2" data-testid="powered-by">
+                  {[
+                    "Kilo Gateway",
+                    "TinyFish",
+                    "Playwright MCP",
+                    "DuckDuckGo HTTP Search",
+                    "Next.js route handlers",
+                  ].map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 font-mono text-[10.5px] tracking-[0.06em] text-teal-50/80"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Reveal>
+        </Section>
+      </Chapter>
+
+      {/* ---------------------------------------------------------------- *
+       *  CHAPTER 05 — PORTAL
+       * ---------------------------------------------------------------- */}
+      <Chapter index={5} id="contact" label="Contact">
+        <Section className="pt-8 sm:pt-10">
+          <div className="relative overflow-hidden rounded-[2.4rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.28),rgba(4,17,15,0.9)_45%,rgba(7,26,31,0.95))] px-6 py-16 text-center sm:px-14 sm:py-24">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.3),transparent_70%)]" />
+            <div className="pointer-events-none absolute -bottom-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
+
+            <Reveal y={14}>
+              <span className="font-mono text-[10px] tracking-[0.34em] text-teal-300/80 uppercase">05 / portal</span>
+            </Reveal>
+            <SplitText as="h2" text={h.cta.title} className="display-lg relative mx-auto mt-6 max-w-4xl text-white" />
+            <Reveal delay={0.12}>
+              <p className="relative mx-auto mt-6 max-w-2xl text-[1rem] leading-relaxed text-teal-50/75">{h.cta.subtitle}</p>
+            </Reveal>
+            <Reveal delay={0.2} className="relative mt-10 flex flex-col items-center gap-4">
+              <p className="font-mono text-[10px] tracking-[0.3em] text-white/50 uppercase">{h.cta.contact}</p>
+              <div className="origin-center scale-[0.95] sm:scale-100">
+                <EmailCopyChip />
+              </div>
+              <p className="text-xs text-white/45">{h.cta.hint}</p>
+            </Reveal>
+          </div>
+        </Section>
+      </Chapter>
+    </div>
   );
 }
