@@ -4,14 +4,28 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RoleLogo, type RoleAccent, type RoleId } from "../RoleLogos";
+import styles from "./Policy.module.css";
+import { pad2, prefersReducedMotion } from "./motionUtils";
 
 type Branch = {
-  key: string;
+  key: "role" | "uniform" | "process";
   title: string;
   items: string[];
   color: string;
 };
 
+const BRANCH_POSE = [
+  styles.mindBranchLeft,
+  styles.mindBranchCenter,
+  styles.mindBranchRight,
+];
+
+/**
+ * 3D perspective requirements mind map: a raised central hub projects glowing
+ * beam paths down to three accent-lit branch slabs that fan in perspective,
+ * with GSAP beam-draw and stagger reveals. Content stays visible without JS
+ * and under reduced motion.
+ */
 export function RequirementMindmap({
   roleId,
   roleTitle,
@@ -35,53 +49,71 @@ export function RequirementMindmap({
   accent: RoleAccent;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const accentStyle = { "--role": accent.hex } as CSSProperties;
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      const trigger = { trigger: root, start: "top 72%", once: true } as const;
+      const trigger = {
+        trigger: root,
+        start: "top 72%",
+        once: true,
+        invalidateOnRefresh: true,
+      } as const;
 
-      gsap.from(".mind-central", {
+      gsap.from("[data-mind-hub]", {
         opacity: 0,
-        y: 16,
-        scale: 0.94,
-        duration: 0.6,
+        y: 20,
+        scale: 0.93,
+        rotateX: 10,
+        transformOrigin: "center bottom",
+        duration: 0.68,
         ease: "power3.out",
+        clearProps: "transform,opacity",
         scrollTrigger: trigger,
       });
 
       gsap.fromTo(
-        ".mind-connector",
+        "[data-mind-beam]",
         { strokeDashoffset: 1 },
         {
           strokeDashoffset: 0,
-          duration: 0.9,
-          stagger: 0.14,
+          duration: 0.95,
+          stagger: 0.13,
           ease: "power2.out",
           scrollTrigger: trigger,
         },
       );
 
-      gsap.from(".mind-branch", {
+      gsap.from("[data-mind-branch]", {
         opacity: 0,
-        y: 28,
-        duration: 0.7,
+        y: 40,
+        rotateX: 9,
+        transformOrigin: "center top",
+        duration: 0.78,
         stagger: 0.12,
         ease: "power3.out",
+        clearProps: "transform,opacity",
         scrollTrigger: trigger,
       });
 
-      gsap.from(".mind-item", {
+      gsap.from("[data-mind-item]", {
         opacity: 0,
         y: 10,
         duration: 0.45,
-        stagger: 0.035,
+        stagger: 0.032,
         ease: "power2.out",
-        scrollTrigger: { trigger: root, start: "top 60%", once: true },
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: root,
+          start: "top 62%",
+          once: true,
+          invalidateOnRefresh: true,
+        },
       });
     }, root);
 
@@ -95,119 +127,118 @@ export function RequirementMindmap({
   ];
 
   return (
-    <div
-      ref={rootRef}
-      className="relative mt-10 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-white via-slate-50/70 to-brand-50/40 p-4 shadow-[0_10px_40px_rgba(15,23,42,0.04)] sm:p-8 dark:border-white/10 dark:from-white/[0.04] dark:via-white/[0.02] dark:to-brand-500/[0.06] dark:shadow-none"
-      style={{ "--role-accent": accent.hex } as CSSProperties}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full opacity-25 blur-3xl"
-        style={{ background: `radial-gradient(circle, ${accent.hex}, transparent 70%)` }}
-      />
+    <div ref={rootRef} className={styles.mind} style={accentStyle}>
+      <div className={styles.mindFloor} aria-hidden="true" />
+      <div className={styles.mindGlow} aria-hidden="true" />
 
-      <div className="relative flex flex-col items-center">
-        <div className="mind-central relative z-10 flex items-center gap-4 rounded-3xl border border-slate-200/90 bg-white/95 px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-white/15 dark:bg-[#0a111c]/90 dark:shadow-none">
-          <RoleLogo roleId={roleId} className="h-14 w-14 shrink-0" />
-          <div>
-            <p
-              className="font-mono text-[11px] font-bold tracking-[0.18em] uppercase"
-              style={{ color: accent.hex }}
-            >
-              {labels.center}
-            </p>
-            <p className="mt-0.5 text-base font-bold text-slate-900 sm:text-lg dark:text-white">
-              {roleTitle}
-            </p>
+      <div className={styles.mindInner}>
+        <div className={styles.mindHubWrap}>
+          <div className={styles.mindHub} data-mind-hub>
+            <RoleLogo roleId={roleId} className={styles.mindHubLogo} />
+            <div className={styles.mindHubText}>
+              <p className={styles.mindHubLabel}>{labels.center}</p>
+              <p className={styles.mindHubTitle}>{roleTitle}</p>
+            </div>
           </div>
         </div>
-
-        <div
-          aria-hidden="true"
-          className="h-8 w-px bg-gradient-to-b from-slate-300 to-brand-400 lg:hidden dark:from-white/20"
-        />
 
         <svg
           viewBox="0 0 1000 100"
           preserveAspectRatio="none"
-          className="hidden h-20 w-full lg:block"
+          className={styles.mindBeams}
           aria-hidden="true"
         >
           <path
-            className="mind-connector"
+            className={styles.mindBeamGlow}
+            data-mind-beam
             d="M500 0 C500 58 166 40 166 100"
             pathLength={1}
             strokeDasharray={1}
-            fill="none"
             stroke={accent.hex}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
           />
           <path
-            className="mind-connector"
+            className={styles.mindBeamPath}
+            data-mind-beam
+            d="M500 0 C500 58 166 40 166 100"
+            pathLength={1}
+            strokeDasharray={1}
+            stroke={accent.hex}
+          />
+          <path
+            className={styles.mindBeamGlow}
+            data-mind-beam
             d="M500 0 L500 100"
             pathLength={1}
             strokeDasharray={1}
-            fill="none"
             stroke="#14b8a6"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
           />
           <path
-            className="mind-connector"
+            className={styles.mindBeamPath}
+            data-mind-beam
+            d="M500 0 L500 100"
+            pathLength={1}
+            strokeDasharray={1}
+            stroke="#14b8a6"
+          />
+          <path
+            className={styles.mindBeamGlow}
+            data-mind-beam
             d="M500 0 C500 58 834 40 834 100"
             pathLength={1}
             strokeDasharray={1}
-            fill="none"
             stroke="#0ea5e9"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            className={styles.mindBeamPath}
+            data-mind-beam
+            d="M500 0 C500 58 834 40 834 100"
+            pathLength={1}
+            strokeDasharray={1}
+            stroke="#0ea5e9"
           />
         </svg>
 
-        <div className="grid w-full gap-5 lg:grid-cols-3">
-          {branches.map((branch) => (
-            <section
+        <span className={styles.mindMobileLine} aria-hidden="true" />
+
+        <div className={styles.mindBranches}>
+          {branches.map((branch, index) => (
+            <div
               key={branch.key}
-              tabIndex={0}
-              aria-label={branch.title}
-              className="mind-branch group relative flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] transition-transform duration-300 ease-out outline-none hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-brand-400 motion-reduce:transition-none motion-reduce:transform-none dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none"
-              style={{ borderTop: `3px solid ${branch.color}` }}
+              className={styles.mindBranchSlot}
+              data-mind-branch
             >
-              <div className="flex items-center justify-between gap-3">
-                <h4 className="flex items-center gap-2.5 text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-7 w-7 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: `${branch.color}22`, color: branch.color }}
-                  >
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: branch.color }} />
+              <section
+                tabIndex={0}
+                aria-label={branch.title}
+                className={`${styles.mindBranch} ${BRANCH_POSE[index]}`}
+                style={{ "--branch": branch.color } as CSSProperties}
+              >
+                <div className={styles.mindBranchHead}>
+                  <h4 className={styles.mindBranchTitle}>
+                    <span className={styles.mindBranchIcon} aria-hidden="true" />
+                    {branch.title}
+                  </h4>
+                  <span className={styles.mindBranchCount}>
+                    {pad2(branch.items.length)}
                   </span>
-                  {branch.title}
-                </h4>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-500 dark:bg-white/10 dark:text-slate-300">
-                  {String(branch.items.length).padStart(2, "0")}
-                </span>
-              </div>
-              <ul className="mt-4 space-y-2.5">
-                {branch.items.map((item, i) => (
-                  <li
-                    key={i}
-                    className="mind-item flex gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: branch.color }}
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                </div>
+
+                <ul className={styles.mindList}>
+                  {branch.items.map((item, itemIndex) => (
+                    <li
+                      key={itemIndex}
+                      className={styles.mindItem}
+                      data-mind-item
+                    >
+                      <span className={styles.mindItemDot} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <span className={styles.mindBranchBar} aria-hidden="true" />
+              </section>
+            </div>
           ))}
         </div>
       </div>

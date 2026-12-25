@@ -90,10 +90,10 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
 
   /* ---------- 8x8 bar field ---------- */
   const barsGroup = new THREE.Group();
-  barsGroup.position.set(0, -1.4, -1.5);
+  barsGroup.position.set(0, -1.9, -1.5);
   const GRID = 8;
-  const SPACING = 0.72;
-  const barGeo = track(new THREE.BoxGeometry(0.34, 1, 0.34));
+  const SPACING = 0.8;
+  const barGeo = track(new THREE.BoxGeometry(0.4, 1, 0.4));
   barGeo.translate(0, 0.5, 0);
   const bars: THREE.Mesh[] = [];
   const barBase: number[] = [];
@@ -102,9 +102,9 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
     for (let iz = 0; iz < GRID; iz++) {
       const x = (ix - (GRID - 1) / 2) * SPACING;
       const z = (iz - (GRID - 1) / 2) * SPACING;
-      const centerBias = 1 - Math.min(1, Math.hypot(x, z) / 3.6);
+      const centerBias = 1 - Math.min(1, Math.hypot(x, z) / 4.2);
       const wave = 0.5 + 0.5 * Math.sin(ix * 0.9 + iz * 0.55);
-      const height = 0.28 + centerBias * 1.35 + wave * 0.55 + rng() * 0.15;
+      const height = 0.34 + centerBias * 1.85 + wave * 0.75 + rng() * 0.2;
       const mesh = new THREE.Mesh(barGeo, barMats[(ix + iz) % barMats.length]);
       mesh.position.set(x, 0, z);
       mesh.scale.y = height;
@@ -115,6 +115,26 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
     }
   }
   world.add(barsGroup);
+
+  // Glowing central beacon beam above the bar field
+  const beaconMat = track(
+    new THREE.MeshBasicMaterial({
+      color: 0x5eead4,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+    }),
+  );
+  const beacon = new THREE.Mesh(track(new THREE.CylinderGeometry(0.05, 0.12, 5.5, 10, 1, true)), beaconMat);
+  beacon.position.set(0, 3.2, -1.5);
+  world.add(beacon);
+  const beaconHalo = new THREE.Mesh(
+    track(new THREE.TorusGeometry(1.15, 0.02, 6, 96)),
+    beaconMat,
+  );
+  beaconHalo.position.set(0, 2.2, -1.5);
+  beaconHalo.rotation.x = Math.PI / 2;
+  world.add(beaconHalo);
 
   /* ---------- Orbit rings ---------- */
   const orbitGroups: Array<{ spin: THREE.Group; speed: number }> = [];
@@ -152,7 +172,7 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
 
   /* ---------- Ground grid ---------- */
   const gridPositions: number[] = [];
-  const HALF = 7.5;
+  const HALF = 9;
   for (let v = -HALF; v <= HALF + 0.001; v += 1) {
     gridPositions.push(-HALF, 0, v, HALF, 0, v);
     gridPositions.push(v, 0, -HALF, v, 0, HALF);
@@ -160,7 +180,7 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
   const gridGeo = track(new THREE.BufferGeometry());
   gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(gridPositions, 3));
   const grid = new THREE.LineSegments(gridGeo, gridMat);
-  grid.position.y = -1.38;
+  grid.position.y = -1.88;
   grid.position.z = -1.5;
   world.add(grid);
 
@@ -185,6 +205,8 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
     particleMat.opacity = dark ? 0.5 : 0.34;
     gridMat.color.setHex(dark ? 0x2dd4bf : 0x0f766e);
     gridMat.opacity = dark ? 0.16 : 0.1;
+    beaconMat.color.setHex(dark ? 0x5eead4 : 0x0f766e);
+    beaconMat.opacity = dark ? 0.35 : 0.22;
   };
   applyTheme();
 
@@ -199,15 +221,18 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
   let scrollTrigger: ReturnType<typeof ScrollTrigger.create> | null = null;
   if (!reducedMotion) {
     registerGsap();
-    scrollTrigger = ScrollTrigger.create({
-      trigger: "#ai-core",
-      start: "top bottom",
-      end: "bottom top",
-      scrub: 1,
-      onUpdate: (self) => {
-        scrollProgress = self.progress;
-      },
-    });
+    const triggerEl = document.querySelector("#ai-core");
+    if (triggerEl) {
+      scrollTrigger = ScrollTrigger.create({
+        trigger: triggerEl,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 1,
+        onUpdate: (self) => {
+          scrollProgress = self.progress;
+        },
+      });
+    }
   }
 
   const pointer = { x: 0, y: 0 };
@@ -253,6 +278,9 @@ const setupHorizon: ThreeStageSetup = ({ scene, camera, renderer, isDark, reduce
     orbitGroups.forEach((orbit) => {
       orbit.spin.rotation.y += orbit.speed * delta;
     });
+
+    beacon.rotation.y = time * 0.4;
+    beaconHalo.rotation.z = time * 0.5;
 
     particles.rotation.y = time * 0.02;
     world.rotation.y = smooth.x * 0.06;

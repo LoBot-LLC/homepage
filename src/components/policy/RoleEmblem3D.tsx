@@ -314,6 +314,7 @@ export function RoleEmblem3D({
           (points.material as THREE.PointsMaterial).opacity = dark ? 0.8 : 0.55;
         }
       });
+      if (reducedMotion) renderer.render(scene, camera);
     };
 
     const isDark = () => document.documentElement.classList.contains("dark");

@@ -36,6 +36,17 @@ export const ROLE_ACCENTS: Record<RoleId, RoleAccent> = {
   "graphic-designer": { hex: "#d946ef", from: "#c026d3", to: "#f472b6" },
 };
 
+/** Additive helper: short two-digit index for each role, in canonical order. */
+export const ROLE_INDEX: Record<RoleId, number> = {
+  "software-engineer": 0,
+  "devops-engineer": 1,
+  "hr-specialist": 2,
+  "external-relations-coordinator": 3,
+  "market-research-analyst": 4,
+  "content-manager": 5,
+  "graphic-designer": 6,
+};
+
 function RoleMark({ roleId }: { roleId: RoleId }): ReactNode {
   switch (roleId) {
     case "software-engineer":
@@ -52,9 +63,9 @@ function RoleMark({ roleId }: { roleId: RoleId }): ReactNode {
           <rect x="17" y="17" width="30" height="9" rx="3" fill="#ffffff" fillOpacity="0.95" />
           <rect x="17" y="28" width="30" height="9" rx="3" fill="#ffffff" fillOpacity="0.8" />
           <rect x="17" y="39" width="30" height="9" rx="3" fill="#ffffff" fillOpacity="0.65" />
-          <circle cx="41" cy="21.5" r="1.8" fill="#2563eb" />
-          <circle cx="41" cy="32.5" r="1.8" fill="#2563eb" />
-          <circle cx="41" cy="43.5" r="1.8" fill="#2563eb" />
+          <circle cx="41" cy="21.5" r="1.8" fill="#0b1220" fillOpacity="0.65" />
+          <circle cx="41" cy="32.5" r="1.8" fill="#0b1220" fillOpacity="0.65" />
+          <circle cx="41" cy="43.5" r="1.8" fill="#0b1220" fillOpacity="0.65" />
         </g>
       );
     case "hr-specialist":
@@ -103,8 +114,12 @@ function RoleMark({ roleId }: { roleId: RoleId }): ReactNode {
 }
 
 /**
- * Representative SVG logo for a LoBot role. Unique gradient + mark per role.
- * Decorative by default (`aria-hidden`); pass `title` for a labelled standalone image.
+ * Representative SVG logo for a LoBot role, rendered as a layered 3D
+ * extruded badge: floor glow, stacked side walls, gradient face, rim light,
+ * glossy sweep and a unique glyph per role.
+ *
+ * Decorative by default (`aria-hidden`); pass `title` for a labelled
+ * standalone image. API is stable: `{ roleId, className?, title? }`.
  */
 export function RoleLogo({
   roleId,
@@ -116,11 +131,14 @@ export function RoleLogo({
   title?: string;
 }) {
   const accent = ROLE_ACCENTS[roleId];
-  const gradientId = `role-logo-gradient-${roleId}`;
+  const idBase = `role-logo-${roleId}`;
+  const gradientId = `${idBase}-face`;
+  const shineId = `${idBase}-shine`;
+  const rimId = `${idBase}-rim`;
 
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 72 72"
       className={className}
       role={title ? "img" : undefined}
       aria-label={title}
@@ -128,24 +146,60 @@ export function RoleLogo({
       focusable="false"
     >
       <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={accent.from} />
-          <stop offset="100%" stopColor={accent.to} />
+        <linearGradient id={gradientId} x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor={accent.to} />
+          <stop offset="46%" stopColor={accent.hex} />
+          <stop offset="100%" stopColor={accent.from} />
+        </linearGradient>
+        <linearGradient id={shineId} x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.62" />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={rimId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.35" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="60" height="60" rx="18" fill={`url(#${gradientId})`} />
-      <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="18"
+
+      {/* Floor glow + contact shadow */}
+      <ellipse cx="38" cy="65.4" rx="23" ry="4.6" fill={accent.hex} opacity="0.26" />
+      <ellipse cx="38" cy="64.6" rx="14" ry="2.6" fill="#020617" opacity="0.3" />
+
+      {/* Extruded side walls (stacked back-to-front) */}
+      <rect x="10.5" y="8.5" width="56" height="56" rx="17" fill="#042f2e" />
+      <rect x="9.5" y="7.5" width="56" height="56" rx="17" fill={accent.from} />
+      <rect x="8.2" y="6.2" width="56" height="56" rx="17" fill={accent.from} />
+      <rect x="7" y="5" width="56" height="56" rx="17" fill={accent.hex} />
+
+      {/* Top face */}
+      <rect x="5" y="3" width="56" height="56" rx="17" fill={`url(#${gradientId})`} />
+      <rect x="5" y="3" width="56" height="56" rx="17" fill={`url(#${shineId})`} />
+
+      {/* Inner bevel + rim */}
+      <rect x="6.2" y="4.2" width="53.6" height="53.6" rx="16" fill="none" stroke={`url(#${rimId})`} strokeWidth="1.6" />
+      <path
+        d="M13 15.5C15.5 10.8 21 8 28 8h21"
         fill="none"
         stroke="#ffffff"
-        strokeOpacity="0.28"
-        strokeWidth="1.5"
+        strokeOpacity="0.55"
+        strokeWidth="1.6"
+        strokeLinecap="round"
       />
-      <RoleMark roleId={roleId} />
+      <path
+        d="M53 47.5c-2.4 4.2-7 6.5-13.5 6.5H23"
+        fill="none"
+        stroke="#000000"
+        strokeOpacity="0.22"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+
+      {/* Role glyph */}
+      <g transform="translate(1.5 2.5)" filter="drop-shadow(0 1.2px 0 rgba(2,6,23,0.45))">
+        <RoleMark roleId={roleId} />
+      </g>
     </svg>
   );
 }

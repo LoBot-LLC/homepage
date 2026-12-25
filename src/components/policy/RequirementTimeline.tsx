@@ -4,6 +4,8 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RoleAccent } from "../RoleLogos";
+import styles from "./Policy.module.css";
+import { pad2, prefersReducedMotion } from "./motionUtils";
 
 export type RequirementTimelineStage = {
   title: string;
@@ -12,6 +14,12 @@ export type RequirementTimelineStage = {
   uniformItems: string[];
 };
 
+/**
+ * 3D stepped / isometric application timeline. Each stage slab is a numbered
+ * monolith marching diagonally down the rail; vertical scroll scrubs the
+ * progress beam and connector segments, and stages reveal with a 3D tilt.
+ * Reduced motion shows the full static rail and all content.
+ */
 export function RequirementTimeline({
   stages,
   labels,
@@ -22,39 +30,67 @@ export function RequirementTimeline({
   accent: RoleAccent;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const accentStyle = {
+    "--role": accent.hex,
+    "--role-from": accent.from,
+    "--role-to": accent.to,
+  } as CSSProperties;
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        ".timeline-progress",
+        "[data-tl-fill]",
         { scaleY: 0 },
         {
           scaleY: 1,
           ease: "none",
           scrollTrigger: {
             trigger: root,
-            start: "top 70%",
-            end: "bottom 75%",
+            start: "top 72%",
+            end: "bottom 82%",
             scrub: 1,
+            invalidateOnRefresh: true,
           },
         },
       );
 
-      gsap.from(".timeline-stage", {
+      gsap.utils.toArray<HTMLElement>("[data-tl-beam]").forEach((beam) => {
+        gsap.fromTo(
+          beam,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: beam,
+              start: "top 88%",
+              end: "top 62%",
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+
+      gsap.from("[data-tl-slot]", {
         opacity: 0,
-        y: 34,
-        duration: 0.7,
-        stagger: 0.12,
+        y: 46,
+        rotateX: 8,
+        transformOrigin: "center top",
+        duration: 0.76,
+        stagger: 0.11,
         ease: "power3.out",
+        clearProps: "transform,opacity",
         scrollTrigger: {
           trigger: root,
-          start: "top 78%",
+          start: "top 80%",
           once: true,
+          invalidateOnRefresh: true,
         },
       });
     }, root);
@@ -63,101 +99,71 @@ export function RequirementTimeline({
   }, [stages]);
 
   return (
-    <div
-      ref={rootRef}
-      className="relative mt-10"
-      style={{ "--role-accent": accent.hex } as CSSProperties}
-    >
-      <div
-        aria-hidden="true"
-        className="absolute top-3 bottom-3 left-5 w-px -translate-x-1/2 bg-slate-200 md:left-1/2 dark:bg-white/10"
-      />
-      <div
-        aria-hidden="true"
-        className="timeline-progress absolute top-3 bottom-3 left-5 w-[3px] origin-top -translate-x-1/2 rounded-full md:left-1/2"
-        style={{ background: `linear-gradient(180deg, ${accent.from}, ${accent.to})` }}
-      />
+    <div ref={rootRef} className={styles.timeline} style={accentStyle}>
+      <div className={styles.timelineFloor} aria-hidden="true" />
+      <div className={styles.timelineGlow} aria-hidden="true" />
 
-      <ol className="relative space-y-8 md:space-y-10">
-        {stages.map((stage, index) => {
-          const onLeft = index % 2 === 0;
-          return (
-            <li
-              key={`${index}-${stage.title}`}
-              className={`timeline-stage relative pl-14 md:w-1/2 md:pl-0 ${
-                onLeft ? "md:pr-14" : "md:ml-auto md:pl-14"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`timeline-marker absolute top-6 left-5 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full text-xs font-bold text-white shadow-lg ring-4 ring-white dark:ring-[#0b1220] ${
-                  onLeft
-                    ? "md:right-0 md:left-auto md:translate-x-1/2"
-                    : "md:left-0 md:-translate-x-1/2"
-                }`}
-                style={{ background: `linear-gradient(135deg, ${accent.from}, ${accent.to})` }}
-              >
-                {String(index + 1).padStart(2, "0")}
+      <div className={styles.timelineTrack} aria-hidden="true">
+        <span className={styles.timelineFill} data-tl-fill />
+      </div>
+
+      <ol className={styles.timelineList}>
+        {stages.map((stage, index) => (
+          <li
+            key={`${index}-${stage.title}`}
+            className={styles.timelineItem}
+            data-tl-slot
+            style={{ "--step": index } as CSSProperties}
+          >
+            <span className={styles.timelineMarker} aria-hidden="true">
+              {pad2(index + 1)}
+            </span>
+            <span className={styles.timelineBeam} data-tl-beam aria-hidden="true" />
+
+            <div className={styles.stageSlab}>
+              <span className={styles.stageIndex} aria-hidden="true">
+                {pad2(index + 1)}
               </span>
+              <h4 className={styles.stageTitle}>{stage.title}</h4>
+              <p className={styles.stageDesc}>{stage.desc}</p>
 
-              <div
-                className={`card p-5 transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:[transform:none] md:p-6 md:[transform:perspective(1100px)_rotateY(${
-                  onLeft ? "4deg" : "-4deg"
-                })] md:hover:[transform:perspective(1100px)_rotateY(0deg)_translateZ(8px)]`}
-              >
-                <p className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase" style={{ color: accent.hex }}>
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h4 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">{stage.title}</h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{stage.desc}</p>
+              {stage.roleItems.length > 0 && (
+                <div className={styles.stageBlock}>
+                  <span className={`${styles.stageTag} ${styles.stageTagRole}`}>
+                    {labels.roleTag}
+                  </span>
+                  <ul className={styles.stageList}>
+                    {stage.roleItems.map((item, itemIndex) => (
+                      <li key={itemIndex} className={styles.stageLi}>
+                        <span className={`${styles.stageDot}`} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-                {stage.roleItems.length > 0 && (
-                  <div className="mt-4">
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: `${accent.hex}1f`,
-                        color: accent.hex,
-                      }}
-                    >
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent.hex }} />
-                      {labels.roleTag}
-                    </span>
-                    <ul className="mt-2.5 space-y-2">
-                      {stage.roleItems.map((item, i) => (
-                        <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                          <span
-                            aria-hidden="true"
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: accent.hex }}
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {stage.uniformItems.length > 0 && (
-                  <div className="mt-4">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" />
-                      {labels.uniformTag}
-                    </span>
-                    <ul className="mt-2.5 space-y-2">
-                      {stage.uniformItems.map((item, i) => (
-                        <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500 dark:bg-brand-300" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </li>
-          );
-        })}
+              {stage.uniformItems.length > 0 && (
+                <div className={styles.stageBlock}>
+                  <span className={`${styles.stageTag} ${styles.stageTagUniform}`}>
+                    {labels.uniformTag}
+                  </span>
+                  <ul className={styles.stageList}>
+                    {stage.uniformItems.map((item, itemIndex) => (
+                      <li key={itemIndex} className={styles.stageLi}>
+                        <span
+                          className={`${styles.stageDot} ${styles.stageDotUniform}`}
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
       </ol>
     </div>
   );

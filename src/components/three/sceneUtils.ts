@@ -30,6 +30,15 @@ export type ScenePalette = {
   lineOpacity: number;
   wire: number;
   wireOpacity: number;
+  fog: number;
+  grid: number;
+  gridOpacity: number;
+  monolith: number;
+  monolithEmissive: number;
+  monolithEmissiveIntensity: number;
+  monolithOpacity: number;
+  edge: number;
+  edgeOpacity: number;
 };
 
 /** Shared teal / slate palette for the global background scene. */
@@ -38,24 +47,42 @@ export function worldPalette(dark: boolean): ScenePalette {
     ? {
         dark: true,
         star: 0x99f6e4,
-        starOpacity: 0.55,
+        starOpacity: 0.65,
         node: 0x5eead4,
-        nodeOpacity: 0.9,
+        nodeOpacity: 0.95,
         line: 0x2dd4bf,
-        lineOpacity: 0.26,
+        lineOpacity: 0.32,
         wire: 0x2dd4bf,
-        wireOpacity: 0.24,
+        wireOpacity: 0.4,
+        fog: 0x05070d,
+        grid: 0x2dd4bf,
+        gridOpacity: 0.28,
+        monolith: 0x0f2a33,
+        monolithEmissive: 0x0d9488,
+        monolithEmissiveIntensity: 0.55,
+        monolithOpacity: 0.9,
+        edge: 0x5eead4,
+        edgeOpacity: 0.55,
       }
     : {
         dark: false,
         star: 0x0d9488,
-        starOpacity: 0.3,
+        starOpacity: 0.42,
         node: 0x14b8a6,
-        nodeOpacity: 0.65,
+        nodeOpacity: 0.8,
         line: 0x14b8a6,
-        lineOpacity: 0.18,
+        lineOpacity: 0.26,
         wire: 0x0f766e,
-        wireOpacity: 0.16,
+        wireOpacity: 0.34,
+        fog: 0xeefbf9,
+        grid: 0x0f766e,
+        gridOpacity: 0.22,
+        monolith: 0x115e59,
+        monolithEmissive: 0x0d9488,
+        monolithEmissiveIntensity: 0.28,
+        monolithOpacity: 0.82,
+        edge: 0x0d9488,
+        edgeOpacity: 0.45,
       };
 }
 

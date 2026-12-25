@@ -1,12 +1,16 @@
 /**
- * `<ProductScene>` — TecnoIndicator energy forecast: instanced 3D bars over a wireframe
- * terrain, orbiting rings, glow core and particles. Rendered through `<ThreeStage>` so it
- * inherits DPR capping, offscreen/tab pausing, reduced-motion static rendering and disposal.
+ * `<ProductScene>` — TecnoIndicator energy forecast world.
+ *
+ * Bold instanced 3D energy bars rising from a travelling wireframe terrain, a glowing
+ * pulse emblem (octahedron core + orbital rings) hovering above the data field, and a
+ * particle shell. Rendered through `<ThreeStage>` so it inherits DPR capping,
+ * offscreen/tab pausing, reduced-motion static rendering, theme awareness and disposal.
  */
 "use client";
 
 import * as THREE from "three";
 import { ThreeStage, type ThreeStageContext } from "./ThreeStage";
+import { seededRandom } from "./sceneUtils";
 
 type ProductRing = {
   mesh: THREE.Mesh;
@@ -19,32 +23,37 @@ type ProductRing = {
 
 function setupProductScene(ctx: ThreeStageContext) {
   const { scene, camera } = ctx;
-  camera.position.set(0, 3.7, 9.2);
-  camera.lookAt(0, 0.55, 0);
+  const rand = seededRandom(20261001);
+  camera.position.set(0, 3.9, 9.4);
+  camera.lookAt(0, 0.65, 0);
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.9);
-  const key = new THREE.DirectionalLight(0xffffff, 1.35);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.95);
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
   key.position.set(5, 8, 7);
-  const rim = new THREE.PointLight(0x2dd4bf, 2.2, 30);
+  const rim = new THREE.PointLight(0x2dd4bf, 2.8, 32);
   rim.position.set(-6, 3, -4);
-  scene.add(ambient, key, rim);
+  const fill = new THREE.DirectionalLight(0x38bdf8, 0.55);
+  fill.position.set(4, -3, 6);
+  scene.add(ambient, key, rim, fill);
 
   const group = new THREE.Group();
   scene.add(group);
 
   // ---- Instanced forecast bars ----
-  const cols = 9;
-  const rows = 4;
+  const cols = 10;
+  const rows = 5;
   const count = cols * rows;
-  const barGeo = new THREE.BoxGeometry(0.36, 1, 0.36);
+  const spacingX = 0.64;
+  const spacingZ = 0.7;
+  const barGeo = new THREE.BoxGeometry(0.4, 1, 0.4);
   const barMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     emissive: 0x0d9488,
-    emissiveIntensity: 0.3,
-    metalness: 0.35,
-    roughness: 0.3,
+    emissiveIntensity: 0.5,
+    metalness: 0.4,
+    roughness: 0.26,
     transparent: true,
-    opacity: 0.95,
+    opacity: 0.96,
   });
   const bars = new THREE.InstancedMesh(barGeo, barMat, count);
   bars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -63,7 +72,7 @@ function setupProductScene(ctx: ThreeStageContext) {
   }
 
   // ---- Wireframe terrain ----
-  const terrainGeo = new THREE.PlaneGeometry(9.5, 6, 36, 22);
+  const terrainGeo = new THREE.PlaneGeometry(11, 7.6, 40, 24);
   const terrainBase = Float32Array.from(
     terrainGeo.attributes.position.array as unknown as ArrayLike<number>,
   );
@@ -72,56 +81,64 @@ function setupProductScene(ctx: ThreeStageContext) {
     color: 0x2dd4bf,
     wireframe: true,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.42,
   });
   const terrain = new THREE.Mesh(terrainGeo, terrainMat);
   terrain.rotation.x = -Math.PI / 2;
-  terrain.position.y = -0.42;
+  terrain.position.y = -0.5;
   group.add(terrain);
 
-  // ---- Orbit rings ----
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x5eead4,
-    transparent: true,
-    opacity: 0.3,
-  });
-  const ringConfigs = [
-    { r: 2.7, x: 1.15, z: 0.2, y: -0.1, sx: 0.03, sy: 0.12 },
-    { r: 3.15, x: 1.35, z: -0.35, y: 0.1, sx: -0.025, sy: -0.09 },
-    { r: 1.9, x: 1.02, z: 0.6, y: 0.25, sx: 0.04, sy: 0.16 },
-  ];
-  const rings: ProductRing[] = ringConfigs.map((cfg) => {
-    const mesh = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, 0.014, 8, 110), ringMat);
-    mesh.rotation.set(cfg.x, cfg.y, cfg.z);
-    group.add(mesh);
-    return { mesh, baseX: cfg.x, baseZ: cfg.z, baseY: cfg.y, speedX: cfg.sx, speedY: cfg.sy };
-  });
-
-  // ---- Glow core / forecast marker ----
+  // ---- Pulse emblem: octahedron core + cage + rings ----
   const orbMat = new THREE.MeshStandardMaterial({
     color: 0x5eead4,
     emissive: 0x2dd4bf,
-    emissiveIntensity: 0.85,
-    metalness: 0.4,
-    roughness: 0.2,
+    emissiveIntensity: 1.0,
+    metalness: 0.45,
+    roughness: 0.18,
   });
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), orbMat);
-  orb.position.set(0, 1.9, -1.8);
+  const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), orbMat);
+  orb.position.set(0, 2.35, -0.6);
   group.add(orb);
   const orbCage = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.68, 1),
-    new THREE.MeshBasicMaterial({ color: 0x5eead4, wireframe: true, transparent: true, opacity: 0.3 }),
+    new THREE.IcosahedronGeometry(0.86, 1),
+    new THREE.MeshBasicMaterial({
+      color: 0x5eead4,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.5,
+    }),
   );
   orbCage.position.copy(orb.position);
   group.add(orbCage);
 
+  // ---- Orbit rings around the emblem ----
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x5eead4,
+    transparent: true,
+    opacity: 0.48,
+  });
+  const ringConfigs = [
+    { r: 1.15, x: 1.15, z: 0.2, y: -0.1, sx: 0.05, sy: 0.16 },
+    { r: 1.55, x: 1.35, z: -0.35, y: 0.1, sx: -0.04, sy: -0.12 },
+    { r: 1.95, x: 1.02, z: 0.6, y: 0.25, sx: 0.06, sy: 0.2 },
+  ];
+  const ringGroup = new THREE.Group();
+  ringGroup.position.copy(orb.position);
+  group.add(ringGroup);
+  const rings: ProductRing[] = ringConfigs.map((cfg) => {
+    const mesh = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, 0.016, 8, 110), ringMat);
+    mesh.rotation.set(cfg.x, cfg.y, cfg.z);
+    ringGroup.add(mesh);
+    return { mesh, baseX: cfg.x, baseZ: cfg.z, baseY: cfg.y, speedX: cfg.sx, speedY: cfg.sy };
+  });
+
   // ---- Particles ----
-  const particleCount = 110;
+  const particleCount = 140;
   const positions = new Float32Array(particleCount * 3);
   for (let i = 0; i < particleCount; i += 1) {
-    const r = 3.8 + Math.random() * 4;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
+    const r = 4 + rand() * 4.2;
+    const theta = rand() * Math.PI * 2;
+    const phi = Math.acos(2 * rand() - 1);
     positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
     positions[i * 3 + 1] = Math.abs(r * Math.cos(phi)) * 0.55;
     positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) * 0.8;
@@ -130,28 +147,29 @@ function setupProductScene(ctx: ThreeStageContext) {
   particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   const particleMat = new THREE.PointsMaterial({
     color: 0x5eead4,
-    size: 0.05,
+    size: 0.06,
     sizeAttenuation: true,
     transparent: true,
-    opacity: 0.6,
+    opacity: 0.7,
     depthWrite: false,
   });
   const particles = new THREE.Points(particleGeo, particleMat);
   scene.add(particles);
 
   const applyTheme = (dark: boolean) => {
-    ambient.intensity = dark ? 0.8 : 1.05;
-    key.intensity = dark ? 1.4 : 1.15;
-    rim.intensity = dark ? 2.4 : 1.5;
-    barMat.emissiveIntensity = dark ? 0.4 : 0.18;
-    barMat.opacity = dark ? 0.95 : 0.92;
-    terrainMat.opacity = dark ? 0.26 : 0.2;
+    ambient.intensity = dark ? 0.85 : 1.1;
+    key.intensity = dark ? 1.55 : 1.3;
+    rim.intensity = dark ? 2.9 : 1.8;
+    fill.intensity = dark ? 0.55 : 0.75;
+    barMat.emissiveIntensity = dark ? 0.62 : 0.34;
+    barMat.opacity = dark ? 0.97 : 0.95;
+    terrainMat.opacity = dark ? 0.46 : 0.4;
     terrainMat.color.set(dark ? "#2dd4bf" : "#0d9488");
-    ringMat.opacity = dark ? 0.34 : 0.24;
+    ringMat.opacity = dark ? 0.55 : 0.42;
     ringMat.color.set(dark ? "#5eead4" : "#14b8a6");
-    particleMat.opacity = dark ? 0.62 : 0.4;
-    orbMat.emissiveIntensity = dark ? 0.95 : 0.55;
-    orbCage.material.opacity = dark ? 0.34 : 0.22;
+    particleMat.opacity = dark ? 0.72 : 0.48;
+    orbMat.emissiveIntensity = dark ? 1.15 : 0.72;
+    orbCage.material.opacity = dark ? 0.54 : 0.4;
   };
 
   let dark = ctx.isDark();
@@ -165,7 +183,10 @@ function setupProductScene(ctx: ThreeStageContext) {
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
+  let shiftX = 0;
+
   const update = (time: number) => {
+    group.position.x = shiftX;
     const low = dark ? palette.darkLow : palette.lightLow;
     const high = dark ? palette.darkHigh : palette.lightHigh;
 
@@ -173,31 +194,31 @@ function setupProductScene(ctx: ThreeStageContext) {
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < cols; c += 1) {
         const idx = r * cols + c;
-        const bx = (c - (cols - 1) / 2) * 0.62;
-        const bz = (r - (rows - 1) / 2) * 0.72;
+        const bx = (c - (cols - 1) / 2) * spacingX;
+        const bz = (r - (rows - 1) / 2) * spacingZ;
         const wave = 0.5 + 0.5 * Math.sin(time * 0.85 + c * 0.62 - r * 0.45);
         const ripple = 0.5 + 0.5 * Math.sin(time * 0.5 + bx * 0.7 + bz * 0.9);
-        const centerBoost = Math.max(0, 1 - Math.abs(c - (cols - 1) / 2) * 0.28) * 0.4;
-        const h = 0.2 + wave * 1.0 + ripple * 0.5 + centerBoost;
-        dummy.position.set(bx, -0.35 + h / 2, bz);
+        const centerBoost = Math.max(0, 1 - Math.abs(c - (cols - 1) / 2) * 0.28) * 0.55;
+        const h = 0.28 + wave * 1.3 + ripple * 0.65 + centerBoost;
+        dummy.position.set(bx, -0.42 + h / 2, bz);
         dummy.scale.set(1, h, 1);
         dummy.rotation.set(0, 0, 0);
         dummy.updateMatrix();
         bars.setMatrixAt(idx, dummy.matrix);
-        const t = Math.min(1, h / 2.05);
+        const t = Math.min(1, h / 2.8);
         bars.setColorAt(idx, color.copy(low).lerp(high, t));
       }
     }
     bars.instanceMatrix.needsUpdate = true;
     if (bars.instanceColor) bars.instanceColor.needsUpdate = true;
 
-    // Terrain: gentle travelling waves (local z is world y after rotation).
+    // Terrain: travelling waves (local z is world y after rotation).
     for (let i = 0; i < terrainBase.length / 3; i += 1) {
       const x = terrainBase[i * 3];
       const y = terrainBase[i * 3 + 1];
       terrainPositions.setZ(
         i,
-        Math.sin(x * 0.8 + time * 0.7) * 0.17 + Math.cos(y * 0.9 - time * 0.45) * 0.15,
+        Math.sin(x * 0.8 + time * 0.7) * 0.24 + Math.cos(y * 0.9 - time * 0.45) * 0.2,
       );
     }
     terrainPositions.needsUpdate = true;
@@ -207,23 +228,30 @@ function setupProductScene(ctx: ThreeStageContext) {
       ring.mesh.rotation.y = ring.baseY + time * ring.speedY;
     });
 
-    orb.position.y = 1.9 + Math.sin(time * 0.9) * 0.14;
-    orb.scale.setScalar(1 + Math.sin(time * 1.4) * 0.06);
+    const orbY = 2.35 + Math.sin(time * 0.9) * 0.16;
+    orb.position.y = orbY;
+    orb.rotation.y = time * 0.5;
+    orb.scale.setScalar(1 + Math.sin(time * 1.4) * 0.07);
+    ringGroup.position.y = orbY;
     orbCage.position.copy(orb.position);
     orbCage.rotation.y = time * 0.4;
     orbCage.rotation.x = time * 0.2;
 
     particles.rotation.y = time * 0.02;
 
-    group.rotation.y = Math.sin(time * 0.12) * 0.14;
+    group.rotation.y = Math.sin(time * 0.12) * 0.16;
 
     camera.position.x = Math.sin(time * 0.18) * 0.55;
-    camera.position.y = 3.7 + Math.sin(time * 0.17) * 0.22;
-    camera.lookAt(0, 0.55, 0);
+    camera.position.y = 3.9 + Math.sin(time * 0.17) * 0.22;
+    camera.lookAt(shiftX * 0.55, 0.65, 0);
   };
 
   return {
     update,
+    resize: (width: number) => {
+      shiftX = width >= 1024 ? 2.1 : width >= 768 ? 1.1 : 0;
+      update(0);
+    },
     dispose: () => themeObserver.disconnect(),
   };
 }

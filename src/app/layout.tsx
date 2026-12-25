@@ -26,18 +26,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body className="min-h-screen">
         <Providers>
           <WorldBackground />
-          <div className="relative z-10 flex min-h-screen flex-col">
+          <div className="spatial-shell relative z-10 flex min-h-screen flex-col">
             <a
               href="#main"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg focus:outline-2 focus:outline-brand-500 dark:focus:bg-slate-900 dark:focus:text-white"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg focus:outline-2 focus:outline-brand-500 dark:focus:bg-slate-900 dark:focus:text-white"
             >
               Skip to content
             </a>
             <Navbar />
-            <main id="main" className="flex-1">{children}</main>
+            <main id="main" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </main>
             <Footer />
           </div>
         </Providers>
