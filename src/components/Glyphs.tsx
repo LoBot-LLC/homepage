@@ -45,6 +45,11 @@ const PATHS: Record<string, string> = {
   arrowUpRight: "M7 17 17 7m0 0h-7m7 0v7",
   users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-7 9c0-3.5 3-6 7-6s7 2.5 7 6M17 11a3 3 0 1 0 0-6m1 15c0-2.5-.8-4.3-2-5.4",
   code: "m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14",
+  // role glyphs — one per open role at LoBot, sharing the 24px grid, 1.6px
+  // stroke and currentColor so they sit in any theme and never need a fork.
+  pipeline: "M3 9h5v6H3zM16 9h5v6h-5zM8 12h8m-2-2 2 2-2 2",
+  pen: "M5 19l2.5-.6 9-9-1.9-1.9-9 9L5 19Zm9.6-11.5 2.4-2.4 1.9 1.9-2.4 2.4",
+  link: "M9.5 14.5 14.5 9.5M7.5 12.5l-2 2a3.5 3.5 0 0 0 5 5l2-2M16.5 11.5l2-2a3.5 3.5 0 0 0-5-5l-2 2",
 };
 
 export type GlyphName = keyof typeof PATHS;

@@ -174,12 +174,42 @@ The policy page used to answer "what do I need to apply?" with two cards of pros
    ready-made `mailto:` for the selected role.
 
 The data lives in `policy.applicants` in all three locale files as structured arrays
-(`cv[]`, `core[]`, `steps[]`, `roles[]`), and `scripts/i18n-policy.test.mjs` fails the build if a
+(`cv[]`, `core[]`, `steps[]`, `roles[]` — each role carries `dept`, `title`, `icon` and `items[]`), and `scripts/i18n-policy.test.mjs` fails the build if a
 locale loses a branch or lets a requirement grow back into a paragraph.
 
 Layout: radial on `lg+` with bezier wires, a stacked rail below that breakpoint (wires hidden).
 Motion: GSAP draws the wires and staggers the branches on every selection, and is skipped entirely
 under `prefers-reduced-motion`.
+
+#### Role emblems — the icon inside "You are applying for …"
+
+The centre node opens with an emblem tile so the card reads as *this* role and not as a generic
+placeholder. Every open role names its own glyph in the locale files (`roles[].icon`), and the same
+emblem appears on that role's button in the picker, so button and card always agree:
+
+| Role | Emblem | Why |
+|---|---|---|
+| Software Engineer | `code` | angle brackets either side of a slash |
+| DevOps Engineer | `pipeline` | two nodes joined by a deploy arrow |
+| HR Specialist | `users` | two overlapping heads and shoulders |
+| External Relations Coordinator | `link` | a two-part chain — the partnership itself |
+| Market Research Analyst | `search` | the magnifier is what research looks like |
+| Content Manager | `pen` | a pencil, nib down |
+| Graphic Designer | `layers` | stacked artboards |
+
+The glyph names live in `DEPT_GLYPH` / `roleGlyph()` (`RoleMindMap.tsx`) as a fallback, so a missing
+`icon` in a translation still resolves — first by department, then to `users`. The emblems follow the
+icon rules the rest of the site uses: **24 px grid with a 20 px live area, one 1.6 px stroke,
+`currentColor`, round caps and joins**, drawn at the size they ship at, and each sits in a
+**40 px rounded tile** rather than on the text baseline — a same-size container is what makes a row of
+asymmetric glyphs line up.
+
+Alignment is optical, not arithmetic: the tile is `place-items: center` with **1 px of bottom padding**,
+because a glyph inside a square reads low even when the numbers say it is centred; and the two monospace
+lines above and below the role name carry `margin-inline-end: -0.2em / -0.16em` to cancel their trailing
+letter-spacing, which otherwise drags centred text half a letter-space to the left. Emblem, label, role
+and department therefore share one optical axis, and `scripts/ui-regressions.test.mjs` asserts both
+corrections.
 
 ### The anthem player
 
@@ -382,7 +412,7 @@ src/
 │   │
 │   ├── policy/                    # POLICY PAGE FEATURE
 │   │   ├── ApplicantsExplorer.tsx  # role cards → mind map + timeline + mailto CTA
-│   │   └── RoleMindMap.tsx         # radial map: HTML nodes, SVG wires, GSAP draw-in
+│   │   └── RoleMindMap.tsx         # radial map: HTML nodes, SVG wires, GSAP draw-in, emblem tile
 │   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
@@ -397,7 +427,7 @@ src/
 │   ├── Providers.tsx              # language + theme context (localStorage, system pref)
 │   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
 │   │                              # PageHero, NumberBadge, MagneticButton
-│   ├── Glyphs.tsx                 # 30 hand-drawn stroke icons (replaces emoji)
+│   ├── Glyphs.tsx                 # 43 hand-drawn stroke icons on a 24px grid, incl. the role emblems
 │   ├── Icons.tsx                  # brand marks + platform icons + small line icons
 │   ├── CopyEmail.tsx              # clipboard chip / copy button with tooltips
 │   └── ui/AudioPlayer.tsx         # full-width anthem player (.seek track, time, remaining, errors)
@@ -532,7 +562,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart geometry + UI regressions (35, no browser needed)
+npm test            # renderer probe, boot path, locale shape, chart geometry + UI regressions (40, no browser needed)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -543,7 +573,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 35/35 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and nine source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend).
+- `npm test` — 40/40 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and thirteen source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules and the three new role glyphs), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set).
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
@@ -582,7 +612,7 @@ The server renders English; the selected language is restored from `localStorage
 - **Type** — Bricolage Grotesque display with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`.
 - **Surfaces** — `.glass` (blur + hairline + inset highlight), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
 - **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world.
-- **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 30-glyph stroke set drawn on a 24px grid.
+- **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 43-glyph stroke set drawn on a 24px grid with a 20px live area, one 1.6px stroke, round caps and `currentColor`; standalone emblems sit in a 40px tile (see *Role emblems*).
 
 ---
 

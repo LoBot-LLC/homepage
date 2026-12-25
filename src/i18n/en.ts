@@ -442,6 +442,7 @@ const en = {
         {
           dept: "Technology",
           title: "Software Engineer",
+          icon: "code",
           items: [
             "A repository URL with at least one real project.",
             "Deploy more than half of your desktop, web or mobile projects as usable end products.",
@@ -453,6 +454,7 @@ const en = {
         {
           dept: "Technology",
           title: "DevOps Engineer",
+          icon: "pipeline",
           items: [
             "The same repository rule as engineering: at least one project, deployable.",
             "Show one pipeline, deployment or incident you personally kept alive.",
@@ -463,6 +465,7 @@ const en = {
         {
           dept: "Operations",
           title: "HR Specialist",
+          icon: "users",
           items: [
             "Two organizations you have worked with, with images.",
             "Your part in each: hiring, onboarding or culture.",
@@ -472,6 +475,7 @@ const en = {
         {
           dept: "Operations",
           title: "External Relations Coordinator",
+          icon: "link",
           items: [
             "Two organizations you have worked with, with images.",
             "One event or partnership you organized end to end.",
@@ -481,6 +485,7 @@ const en = {
         {
           dept: "Market Research",
           title: "Market Research Analyst",
+          icon: "search",
           items: [
             "Two regions or platforms you have researched.",
             "What you learned in each, one paragraph per study.",
@@ -490,6 +495,7 @@ const en = {
         {
           dept: "MarCom",
           title: "Content Manager",
+          icon: "pen",
           items: [
             "Two content projects you created, with URLs.",
             "Which channel they ran on, and what they moved.",
@@ -499,6 +505,7 @@ const en = {
         {
           dept: "MarCom",
           title: "Graphic Designer",
+          icon: "layers",
           items: [
             "One design project, in any format.",
             "The brief you answered and the constraint that shaped it.",

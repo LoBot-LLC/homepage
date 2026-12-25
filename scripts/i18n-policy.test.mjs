@@ -80,3 +80,23 @@ test("every text slot the explorer renders is filled", () => {
     }
   }
 });
+
+test("every role names a glyph that exists in the icon set", async () => {
+  const { readFileSync } = await import("node:fs");
+  const glyphSource = readFileSync(new URL("../src/components/Glyphs.tsx", import.meta.url), "utf8");
+  const known = new Set([...glyphSource.matchAll(/^\s{2}(\w+):\s*"/gm)].map((m) => m[1]));
+  assert.ok(known.size > 30, "the glyph set should still be a set, not a stub");
+
+  const base = en.policy.applicants.roles.map((role) => role.icon);
+  assert.equal(base.length, 7);
+  assert.equal(new Set(base).size, 7, "each role needs its own emblem, not a shared default");
+  for (const icon of base) {
+    assert.equal(typeof icon, "string", "role.icon must be a string");
+    assert.ok(known.has(icon), `role icon "${icon}" is not drawn in Glyphs.tsx`);
+  }
+
+  // a locale may translate the text but never the emblem
+  for (const [code, dict] of Object.entries(locales)) {
+    assert.deepEqual(dict.policy.applicants.roles.map((role) => role.icon), base, `${code} changed the emblems`);
+  }
+});

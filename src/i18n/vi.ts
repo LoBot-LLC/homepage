@@ -394,6 +394,7 @@ const vi: Dict = {
         {
           dept: "Technology",
           title: "Software Engineer",
+          icon: "code",
           items: [
             "Đường dẫn kho mã có ít nhất một dự án thật.",
             "Triển khai hơn một nửa số dự án desktop, web hoặc di động thành sản phẩm dùng được.",
@@ -405,6 +406,7 @@ const vi: Dict = {
         {
           dept: "Technology",
           title: "DevOps Engineer",
+          icon: "pipeline",
           items: [
             "Cùng quy định kho mã như kỹ thuật: ít nhất một dự án có thể triển khai.",
             "Cho thấy một pipeline, lần triển khai hoặc sự cố mà chính bạn giữ cho chạy.",
@@ -415,6 +417,7 @@ const vi: Dict = {
         {
           dept: "Operations",
           title: "HR Specialist",
+          icon: "users",
           items: [
             "Hai tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
             "Vai trò của bạn ở mỗi nơi: tuyển dụng, hội nhập hoặc văn hoá.",
@@ -424,6 +427,7 @@ const vi: Dict = {
         {
           dept: "Operations",
           title: "External Relations Coordinator",
+          icon: "link",
           items: [
             "Hai tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
             "Một sự kiện hoặc quan hệ đối tác bạn tổ chức từ đầu đến cuối.",
@@ -433,6 +437,7 @@ const vi: Dict = {
         {
           dept: "Market Research",
           title: "Market Research Analyst",
+          icon: "search",
           items: [
             "Hai khu vực hoặc nền tảng bạn đã nghiên cứu.",
             "Điều bạn học được ở mỗi nơi, một đoạn cho mỗi nghiên cứu.",
@@ -442,6 +447,7 @@ const vi: Dict = {
         {
           dept: "MarCom",
           title: "Content Manager",
+          icon: "pen",
           items: [
             "Hai dự án nội dung bạn đã tạo, kèm URL.",
             "Chúng chạy trên kênh nào và tạo ra kết quả gì.",
@@ -451,6 +457,7 @@ const vi: Dict = {
         {
           dept: "MarCom",
           title: "Graphic Designer",
+          icon: "layers",
           items: [
             "Một dự án thiết kế, ở bất kỳ định dạng nào.",
             "Brief bạn đã trả lời và ràng buộc định hình nó.",

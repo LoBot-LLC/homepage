@@ -19,6 +19,9 @@ const product = read("src/components/pages/ProductContent.tsx");
 const about = read("src/components/pages/AboutContent.tsx");
 const motion = read("src/components/fx/motion.tsx");
 const player = read("src/components/ui/AudioPlayer.tsx");
+const mindMap = read("src/components/policy/RoleMindMap.tsx");
+const explorer = read("src/components/policy/ApplicantsExplorer.tsx");
+const glyphs = read("src/components/Glyphs.tsx");
 const en = read("src/i18n/en.ts");
 const es = read("src/i18n/es.ts");
 const vi = read("src/i18n/vi.ts");
@@ -126,4 +129,53 @@ test("chart legend strings are translated in every locale", () => {
     }
   }
   assert.match(product, /<ScenarioChart labels=\{p\.chart\} hint=\{p\.chart\.hint\} \/>/);
+});
+
+/* ---------------------------------------------------------------- *
+ *  4. The role emblem inside "You are applying for …"
+ * ---------------------------------------------------------------- */
+
+test("the centre card carries a glyph tile for the selected role", () => {
+  assert.match(mindMap, /import \{ Glyph \} from "@\/components\/Glyphs"/);
+  assert.match(mindMap, /className="mind-map__center-icon"/);
+  assert.match(mindMap, /data-testid="policy-role-icon"/);
+  assert.match(mindMap, /data-glyph=\{emblem\}/);
+  assert.match(mindMap, /<Glyph name=\{emblem\}/);
+  // the emblem is decoration; the role name next to it is the accessible label
+  assert.match(mindMap, /data-mm-icon[\s\S]{0,160}aria-hidden="true"/);
+});
+
+test("every role resolves to an emblem, never to an empty box", () => {
+  assert.match(mindMap, /export function roleGlyph/);
+  assert.match(mindMap, /role\.icon \?\? DEPT_GLYPH\[role\.dept\] \?\? "users"/);
+  for (const dept of ["Technology", "Operations", "Market Research", "MarCom"]) {
+    assert.match(mindMap, new RegExp(`${dept === "Market Research" ? '"Market Research"' : dept}: "`), `${dept} fallback missing`);
+  }
+  // the picker shows the same emblem, so the card and the button agree
+  assert.match(explorer, /name=\{roleGlyph\(item\)\}/);
+  assert.match(explorer, /icon=\{role\.icon\}/);
+});
+
+test("the emblem tile is optically centred, not just geometrically", () => {
+  const tile = css.match(/\.mind-map__center-icon \{[^}]*\}/);
+  assert.ok(tile, ".mind-map__center-icon missing");
+  assert.match(tile[0], /width: 2\.5rem/);
+  assert.match(tile[0], /height: 2\.5rem/);
+  assert.match(tile[0], /place-items: center/);
+  // a glyph in a square reads low: 1px of bottom padding is the optical lift
+  assert.match(tile[0], /padding-bottom: 1px/);
+  assert.match(tile[0], /margin: 0 auto/);
+  // trailing letter-spacing shifts centred labels; both counters pull it back
+  assert.match(css, /\.mind-map__center-label \{[^}]*margin-inline-end: -0\.2em/);
+  assert.match(css, /\.mind-map__center-dept \{[^}]*margin-inline-end: -0\.16em/);
+  // one size for every glyph in the tile
+  assert.match(css, /\.mind-map__center-icon svg \{[^}]*height: 1\.25rem[^}]*width: 1\.25rem/);
+});
+
+test("the new emblems are drawn on the shared 24px grid", () => {
+  for (const name of ["pipeline", "pen", "link"]) {
+    assert.match(glyphs, new RegExp(`\\b${name}: "`), `${name} glyph missing`);
+  }
+  assert.match(glyphs, /viewBox="0 0 24 24"/);
+  assert.match(glyphs, /stroke="currentColor"/);
 });

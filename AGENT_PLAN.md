@@ -1,112 +1,126 @@
-# Agent plan — pass 5 ("Alignment, Air & Truth")
+# Agent plan — pass 6 ("Role emblems")
 
 Working plan for the current change set. Every task names its files, its acceptance test and its
 dependencies, so the waves can be handed to parallel workers unchanged.
 
 Branch: `arena/ca74c928-lobot-homepage`
-Base: `4eba95e` (pass 4 — type system + forecast geometry)
+Base: `33449da` (pass 5 — optical alignment, long anthem bar, honest min/max buttons)
 Methodology: the `awwwards` skill (type → art direction → motion → QA bar) applied as a written
-checklist, plus the repo's own gates. Passes 2–4 (renderer tiers with GPU off, applicants explorer,
-hero de-cluttering, type system, chart geometry) stay in force; nothing here may regress them.
+checklist. Passes 2–5 (renderer tiers with GPU off, applicants explorer, hero de-cluttering, type
+system, chart semantics, heading alignment) stay in force; nothing here may regress them.
 
 ## 0. Brief
 
 | Question | Answer |
 |---|---|
-| Report | (a) *"LoBot's open-source community"* is **not properly indented**, (b) the anthem **music bar is too short**, (c) clicking **Min** still shows the **Max** chart |
-| Audiences | Enterprise buyers; applicants reading /policy; partners on /about |
-| Constraint carried over | three.js keeps running with hardware acceleration off; teal/emerald hues; no huge background circle; no glued words |
-| Non-goal | New sections, new colour, new world geometry — this pass only repairs what was reported |
+| Report | inside the **"You are applying for …"** card on `/policy`, add **a relatable, well-indented icon representing all the roles at LoBot** (screenshot: the centre node of the requirements map carries only text) |
+| Audiences | applicants reading `/policy`; recruiters who forward the page |
+| Constraint carried over | three.js keeps running with hardware acceleration off; teal/emerald hues; no huge background circle; no glued words; one serif accent word per headline |
+| Non-goal | re-laying-out the mind map, adding sections, new colour |
 
 ## 1. Findings before coding
 
-Research first (per standing process): the 2026 award-site typography surveys (2,190 sites) and the CSS
-text-decoration references were re-read before touching type; the vertical-alignment/optical-margin
-material is what produced the `hanging-punctuation` decision below.
+Research first (standing process), then code:
 
-- **Heading root cause (a).** Two separate mechanisms, both now removed:
-  1. `.display-*` carried `text-indent: -0.03em` as a "hanging indent". `text-indent` applies to the
-     **first line only**, so line one was pushed ~1.5 px left of the column while line two was not —
-     a heading with two lines looked individually indented.
-  2. `SplitText` wrapped each word in an `overflow: hidden` mask with padding/margin compensation. The
-     boxes distorted line rhythm and let the hyphenated compound break as *"Open-/source"*.
-  Fix: `hanging-punctuation: first last` (the actual optical-margin feature) + plain
-  `[data-word]` inline-block spans separated by real spaces, animated on `transform`/`opacity` only, and
-  a U+2011 non-breaking hyphen in `about.community.title` for all three locales.
-- **Player root cause (b).** `AudioPlayer` had `mx-auto max-w-2xl` and sat in the right-hand column of a
-  `lg:grid-cols-[0.9fr_1.1fr]` grid, so the seek track was ~40 % of the card. The caller's `!max-w-none`
-  override could not help: the grid column was the real cap. Fix: no width cap in the component, its own
-  full-width row in `AboutContent`, and a shared `.seek` class (8 px track, 18 px thumb).
-- **Chart root cause (c).** The pass-4 geometry is correct — SSR shows `y(max) 9.0 < y(avg) 31.6 <
-  y(min) 49.9`, i.e. max drawn highest. What remained was **semantic**: the buttons were ordered
-  `Avg / Min / Max` while the lines stack `Max / Avg / Min`, no line was labelled with its value, and
-  the inactive lines were still 30 % opaque. A reader maps the middle button to the middle line, so
-  "Min" visibly appeared to select "Max". Fix: buttons stacked like the chart (`SCENARIO_ORDER`), every
-  line named with its ten-year value at its right end, inactive lines down to 18 %, legend strings
-  moved into `product.chart` (en/es/vi) with the reading rule printed under the buttons.
+- **Icon triangle** — style, size and optical alignment must be calibrated together; a mismatched pair
+  reads as unfinished even when nobody can name it (`marcusandrey.com`, *Icons: style, size and optical
+  alignment*).
+- **24 px grid, 20 px live area, 2 px padding, one stroke weight** — icons are drawn on a square box so
+  a row of them shares a baseline; recolouring per file is how one row ends up with five greys, so the
+  root element keeps `stroke="currentColor"` (`dev.to`, *The 24px icon grid, in numbers*).
+- **Same-size container, not a baseline** — "in a slide or a card, give every icon a same-size
+  container and centre it there; do not align icons to the baseline of a text bullet"
+  (`dev.to`, *SVG line icons in React*).
+- **Optical ≠ geometric** — a glyph inside a square reads low, so raise it ~1 px; centred text with
+  trailing `letter-spacing` reads shifted left, so cancel it (`marcusandrey.com` §5).
+- **Current repo state** — `src/components/Glyphs.tsx` already holds a 43-glyph 24 px stroke set
+  (`strokeWidth 1.6`, `currentColor`), and `RoleMindMap.tsx` renders the centre node as three plain
+  `<span>`s: label, role, department. Nothing in the card identified *which* kind of role it was.
+
+Decision: the emblem is **per role**, not one shared pictogram, because "represents all the roles"
+means the card must be right for every role a visitor can pick. Seven roles → seven distinct glyphs,
+all from the existing set except three new draws, with a department fallback so the card can never be
+empty. The same emblem is repeated on that role's button in the picker, so button and card agree.
 
 ## 2. Tasks
 
-### T1 — Headings: optical alignment without indents — *wave 1*
+### T1 — Draw the missing emblems — *wave 1*
 
-Files: `src/app/globals.css`, `src/components/fx/motion.tsx`, `src/i18n/{en,es,vi}.ts`.
+Files: `src/components/Glyphs.tsx`.
 
-- Drop every `text-indent` from the display classes in favour of `hanging-punctuation: first last`,
-  `text-align: left`, `padding-inline-start: 0`.
-- Replace `.mask-inline*` with `.split-word` (inline-block, no clip, baseline-aligned).
-- Rewrite `SplitText`: `[data-word]` spans + literal space nodes, `gsap.fromTo(autoAlpha/y)`,
-  `stagger 0.028`, `scrollTrigger once`, `accentLast` → `.serif-accent`.
-- `open‑source` with U+2011 in all locales.
-- **Acceptance:** zero `text-indent` declarations in the repo; SSR `/about` shows
-  `</span> <span` between words and no `mask-inline`; `scripts/ui-regressions.test.mjs` green.
+- Add `pipeline` (two nodes joined by a deploy arrow), `pen` (pencil, nib down) and `link` (two-part
+  chain) to the existing `PATHS` map. Same 24 × 24 viewBox, ~20 px live area, one 1.6 px stroke,
+  round caps/joins, `fill="none"`.
+- Rasterise every candidate at shipping size before committing to it: the first proof sheet rejected
+  `palette` (its dots vanish at 20 px) and `handshake` (reads as a squiggle), which is why the final
+  set is `code / pipeline / users / link / search / pen / layers`.
+- **Acceptance:** all seven emblems legible at 20 px in a proof sheet; no glyph exceeds the live area;
+  `Glyph` still falls back to `spark` for an unknown name.
 
-### T2 — Anthem player: a long bar — *wave 2*
+### T2 — Name the emblem per role — *wave 1*
 
-Files: `src/components/ui/AudioPlayer.tsx`, `src/components/pages/AboutContent.tsx`,
+Files: `src/i18n/en.ts`, `src/i18n/es.ts`, `src/i18n/vi.ts`, `scripts/i18n-policy.test.mjs`.
+
+- `roles[]` gains `icon: "<glyph>"` after `title`; the mapping is identical in every locale (a locale
+  may translate the text, never the emblem). `Dict = typeof en` makes TypeScript enforce it.
+- Test: seven roles, seven **distinct** glyphs, every glyph present in `Glyphs.tsx`, identical across
+  locales.
+- **Acceptance:** `npm test` fails if a role loses its icon, reuses another's, or names a glyph that
+  is not drawn.
+
+### T3 — Render the emblem tile in the centre card — *wave 2*
+
+Files: `src/components/policy/RoleMindMap.tsx`, `src/components/policy/ApplicantsExplorer.tsx`,
 `src/app/globals.css`.
 
-- Remove `max-w-2xl` from the component; `AboutContent` renders the player on its own row
-  (`className="relative mt-8"`) instead of inside the two-column grid.
-- Range input → `className="seek mt-2.5"`; `.seek` styles the track (8 px), the WebKit/Moz thumb
-  (18 px, teal ring, grab cursor) and the focus ring.
-- Keep elapsed / duration / remaining time and the failure alert; add the track title on the bar.
-- **Acceptance:** SSR root classes contain `w-full` and no `max-w`; the seek input is `class="seek
-  mt-2.5"`; no horizontal overflow at 320 px.
+- `RoleMindMap` takes `icon?: string`, resolves it through `roleGlyph({ dept, icon })`
+  (`role.icon → DEPT_GLYPH[dept] → "users"`) and renders a 40 px tile above the label:
+  `data-testid="policy-role-icon"`, `data-glyph`, `aria-hidden="true"`, `<Glyph className="h-5 w-5" />`.
+- The picker buttons show the same emblem at 14 px next to the department, so the selection and the
+  card read as one object.
+- GSAP: the tile gets its own short `autoAlpha`/`scale` pop (`back.out(2)`, 0.34 s) inside the existing
+  per-role timeline, so switching roles re-plays card and emblem together and reduced motion still
+  skips all of it.
+- **Acceptance:** SSR `/policy` contains `data-glyph="code"` in the centre card and seven distinct
+  `data-glyph` values across the picker; no layout shift when the role changes (tile is fixed-size).
 
-### T3 — Min / Avg / Max: the button names the series it shows — *wave 3*
+### T4 — Optical alignment of the tile — *wave 2*
 
-Files: `src/components/pages/ProductContent.tsx`, `src/i18n/{en,es,vi}.ts`,
-`scripts/ui-regressions.test.mjs`.
+Files: `src/app/globals.css`.
 
-- Button list keyed by slug and ordered `max, avg, min` (matching `SCENARIO_ORDER`, never indexed).
-- Name every line at its right end with its ten-year value (`Max 86.1`, `Avg 75.9`, `Min 68.6`);
-  inactive lines at 18 % opacity; markers follow `active`.
-- `product.chart = { avg, min, max, hint }` in three locales; hint printed under the buttons.
-- **Acceptance:** SSR order `Max/Avg/Min`, `<text>` tags carry the values, `npm test` guards the
-  ordering, slug keys and translated legend.
+- `.mind-map__center-icon`: `2.5rem` square, `place-items: center`, `padding-bottom: 1px` (optical
+  lift), `margin: 0 auto 0.5rem` (same optical axis as the centred text), teal hairline, radial tint,
+  soft shadow, `html.dark` variant.
+- `.mind-map__center-label` / `-dept`: `margin-inline-end: -0.2em / -0.16em` to cancel trailing
+  letter-spacing, which otherwise drags centred monospace text left.
+- `.mind-map__center-icon svg`: fixed `1.25rem`, `flex: none` — one size for every emblem.
+- **Acceptance:** `scripts/ui-regressions.test.mjs` asserts the tile box, the optical lift, the
+  letter-spacing compensation and the fixed glyph size.
 
-### T4 — Documentation + gate — *wave 4*
+### T5 — Documentation + gate — *wave 3*
 
 Files: `README.md`, `AGENT_PLAN.md`.
 
-- README: type-system bullets corrected (no `text-indent`), forecast-chart section extended with the
-  semantic fix, new *anthem player* subsection, file tree (`scripts/ui-regressions.test.mjs`, updated
-  player comment), test count 35, design-system rows (`.split-word`, `.seek`).
-- **Acceptance:** README matches `find` output; every claim in the Quality Checks block re-verified.
+- README: new *Role emblems* subsection with the role → emblem table and the icon rules; file tree
+  (`Glyphs.tsx` 43 glyphs, `RoleMindMap.tsx` emblem tile); locale contract (`roles[].icon`); test
+  count 40; design-system iconography row.
+- **Acceptance:** README matches the tree and the test run; every claim re-verified against a fresh
+  `npm test`, `typecheck`, `lint`, `build` and a production smoke.
 
 ## 3. Verification gate (must pass before commit)
 
 ```bash
-npm test                       # 35 tests: renderer tiers, locale shape, chart geometry, UI regressions
+npm test                       # 40 tests: renderer tiers, locale shape, role emblems, chart, UI regressions
 npm run typecheck              # next typegen + tsc --noEmit
 npm run lint                   # eslint flat config
 DATABASE_URL=… npm run build   # production build
 DATABASE_URL=… npx next start -p 3100 -H 0.0.0.0   # smoke: 10 URLs + HTML assertions
 ```
 
-HTML assertions: `/about` returns `200` with `class="seek mt-2.5"` and `data-word` spans;
-`/products/tecnoindicator` returns `200` with `<text>…Max 86.1`, `Avg 75.9`, `Min 68.6` and buttons in
-`Max, Avg, Min` order; every locale still renders the community heading.
+HTML assertions: `/policy` returns `200`, one `data-testid="policy-role-icon"` inside
+`.mind-map__center`, seven distinct `data-glyph` values, one `mailto:` CTA, seven `policy-role`
+buttons; every other route unchanged (`/products` 307, unknown 404, `/api/health` 500 only without
+Postgres).
 
 Nothing is committed until all of the above is green; the branch is pushed to the remote afterwards.
 
@@ -114,15 +128,16 @@ Nothing is committed until all of the above is green; the branch is pushed to th
 
 | Wave | Tasks | Files | Depends on |
 |---|---|---|---|
-| 1 | T1 | `app/globals.css`, `fx/motion.tsx`, `i18n/*` | — |
-| 2 | T2 | `ui/AudioPlayer.tsx`, `pages/AboutContent.tsx` | T1 (`.seek` lives in `globals.css`) |
-| 3 | T3 | `pages/ProductContent.tsx`, `i18n/*`, `scripts/ui-regressions.test.mjs` | — |
-| 4 | T4 | `README.md`, `AGENT_PLAN.md` | T1–T3 |
+| 1 | T1, T2 | `Glyphs.tsx`, `i18n/*`, `scripts/i18n-policy.test.mjs` | — |
+| 2 | T3, T4 | `policy/RoleMindMap.tsx`, `policy/ApplicantsExplorer.tsx`, `app/globals.css` | T1, T2 |
+| 3 | T5 | `README.md`, `AGENT_PLAN.md` | T1–T4 |
 | Gate | — | — | all |
 
-Waves 1 and 3 touch different files and can run concurrently; `globals.css` and the locale files are
-single-owner, so at most **2 workers** run in parallel and at most **4** in total for the pass.
+Wave 1 splits cleanly: the glyph sheet and the locale keys are different files, so two workers can run
+them concurrently; wave 2 is single-owner (`globals.css` must never be edited by two workers). At most
+**2 workers** in parallel and **4** in total for the pass.
 
 > Environment note: this sandbox exposes no subagent tool and no `skill` tool. The plan is executed
 > directly, and the `awwwards` skill is applied as a written methodology (`SKILL.md` fetched from the
-> skills repository) rather than as a tool invocation.
+> skills repository) rather than as a tool invocation. Icon proofs were rasterised locally
+> (`svglib` + `reportlab`) because the sandbox has no browser.

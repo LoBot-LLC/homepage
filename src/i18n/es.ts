@@ -394,6 +394,7 @@ const es: Dict = {
         {
           dept: "Technology",
           title: "Software Engineer",
+          icon: "code",
           items: [
             "Una URL de repositorio con al menos un proyecto real.",
             "Publica más de la mitad de tus proyectos de escritorio, web o móvil como productos finales usables.",
@@ -405,6 +406,7 @@ const es: Dict = {
         {
           dept: "Technology",
           title: "DevOps Engineer",
+          icon: "pipeline",
           items: [
             "La misma regla de repositorio que ingeniería: al menos un proyecto desplegable.",
             "Muestra un pipeline, despliegue o incidente que tú mantuviste en pie.",
@@ -415,6 +417,7 @@ const es: Dict = {
         {
           dept: "Operations",
           title: "HR Specialist",
+          icon: "users",
           items: [
             "Dos organizaciones con las que hayas trabajado, con imágenes.",
             "Tu papel en cada una: contratación, incorporación o cultura.",
@@ -424,6 +427,7 @@ const es: Dict = {
         {
           dept: "Operations",
           title: "External Relations Coordinator",
+          icon: "link",
           items: [
             "Dos organizaciones con las que hayas trabajado, con imágenes.",
             "Un evento o alianza que organizaste de principio a fin.",
@@ -433,6 +437,7 @@ const es: Dict = {
         {
           dept: "Market Research",
           title: "Market Research Analyst",
+          icon: "search",
           items: [
             "Dos regiones o plataformas que hayas investigado.",
             "Lo que aprendiste en cada una, un párrafo por estudio.",
@@ -442,6 +447,7 @@ const es: Dict = {
         {
           dept: "MarCom",
           title: "Content Manager",
+          icon: "pen",
           items: [
             "Dos proyectos de contenido que hayas creado, con URLs.",
             "En qué canal se publicaron y qué lograron.",
@@ -451,6 +457,7 @@ const es: Dict = {
         {
           dept: "MarCom",
           title: "Graphic Designer",
+          icon: "layers",
           items: [
             "Un proyecto de diseño, en cualquier formato.",
             "El brief que respondiste y la restricción que lo moldeó.",

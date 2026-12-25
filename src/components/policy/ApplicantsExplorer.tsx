@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { Reveal } from "@/components/fx/motion";
-import { RoleMindMap, type MindBranch } from "./RoleMindMap";
+import { RoleMindMap, roleGlyph, type MindBranch } from "./RoleMindMap";
+import { Glyph } from "@/components/Glyphs";
 import { COMPANY_EMAIL } from "@/lib/site";
 
 /**
@@ -54,7 +55,12 @@ export function ApplicantsExplorer() {
                     : "border-[var(--edge)] bg-[var(--surface-2)] hover:-translate-y-0.5 hover:border-teal-400/35"
                 }`}
               >
-                <span className="font-mono text-[9.5px] tracking-[0.22em] text-[var(--ink-mute)] uppercase">
+                <span className="flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.22em] text-[var(--ink-mute)] uppercase">
+                  <Glyph
+                    name={roleGlyph(item)}
+                    data-glyph={roleGlyph(item)}
+                    className={`h-3.5 w-3.5 flex-none ${active ? "text-teal-300" : "text-[var(--ink-mute)]"}`}
+                  />
                   {item.dept}
                 </span>
                 <span className={`text-[0.95rem] leading-snug font-semibold ${active ? "text-teal-200" : "text-[var(--ink)]"}`}>
@@ -90,6 +96,7 @@ export function ApplicantsExplorer() {
               <RoleMindMap
                 title={role.title}
                 dept={role.dept}
+                icon={role.icon}
                 centerLabel={a.centerLabel}
                 branches={branches}
                 label={a.mapTitle}
