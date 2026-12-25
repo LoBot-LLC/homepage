@@ -12,7 +12,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CARD_ANCHORS, CORE_RING, HUB_TARGETS, WIRES, ringPoint, wirePath } from "../src/lib/coremap.ts";
+import {
+  CARD_ANCHORS,
+  CORE_RING,
+  HUB_TARGETS,
+  WIRES,
+  focusYaw,
+  ringPoint,
+  rotateY,
+  wirePath,
+} from "../src/lib/coremap.ts";
 
 const close = (a, b, epsilon = 1e-3) => Math.abs(a - b) <= epsilon;
 
@@ -79,4 +88,28 @@ test("wirePath is a plain smooth curve, not a stack of segments", () => {
   assert.equal(path.match(/[MCL]/g)?.length, 2);
   assert.ok(!path.includes("L"), "the wire is one cubic curve, not a polyline");
   assert.ok(!path.includes("NaN"));
+});
+
+test("focus swings a satellite edge-on to its own card's side", () => {
+  for (let index = 0; index < 4; index += 1) {
+    const side = index % 2 === 0 ? "left" : "right";
+    const turned = rotateY(ringPoint(index), focusYaw(index, side));
+    // edge-on: full ring radius to that side, no depth offset (the hub badge is
+    // 8 rem wide in the middle of the stage, so a node in front of it vanishes)
+    // the ring is tilted, so an edge-on satellite reads at 1.55 for the pair whose
+    // own radius is untilted and at radius·cos(tilt) for the other pair
+    assert.ok(Math.abs(turned[0]) > 1.39, `node ${index} x=${turned[0]} is too close to the hub`);
+    assert.ok(Math.abs(turned[0]) <= CORE_RING.radius + 1e-3, `node ${index} x=${turned[0]} overshoots the ring`);
+    assert.ok(Math.abs(turned[2]) < 0.02, `node ${index} is ${turned[2]} deep, not edge-on`);
+    assert.equal(Math.sign(turned[0]), side === "left" ? -1 : 1, `node ${index} ended on the wrong side`);
+  }
+});
+
+test("rotateY is a real rotation: it preserves length and undoes itself", () => {
+  const point = ringPoint(1);
+  const yaw = 0.9;
+  const there = rotateY(point, yaw);
+  const back = rotateY(there, -yaw);
+  assert.ok(close(Math.hypot(...point), Math.hypot(...there), 2e-3));
+  assert.ok(close(back[0], point[0], 2e-3) && close(back[2], point[2], 2e-3));
 });

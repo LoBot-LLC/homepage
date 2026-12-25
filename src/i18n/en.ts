@@ -184,7 +184,9 @@ const en = {
       ],
       tags: ["Volatility", "Price of insight", "Fragmentation", "Reactive teams"],
       mapLabel: "Core problem",
-      mapHint: "Four faults, one hub — hover a node to trace it back to the centre.",
+      mapHint: "Hover a node to light its branch, click to lock the map onto it, drag to orbit the whole constellation.",
+      mapReset: "Reset view",
+      mapDrag: "Drag to orbit",
     },
     features: {
       title: "Key features",

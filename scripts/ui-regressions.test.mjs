@@ -190,33 +190,68 @@ test("the new emblems are drawn on the shared 24px grid", () => {
 
 test("the core problem is a mind map, not a list of cards", () => {
   assert.match(productPage, /import \{ CoreProblemMap \} from "\.\.\/product\/CoreProblemMap"/);
-  assert.match(productPage, /<CoreProblemMap[\s\S]{0,320}items=\{p\.problem\.items\}/);
+  assert.match(productPage, /<CoreProblemMap[\s\S]{0,420}items=\{p\.problem\.items\}/);
   // the old glowing-card list is gone
   assert.doesNotMatch(productPage, /<ol className="space-y-3">/);
   assert.doesNotMatch(productPage, /p\.problem\.items\.map/);
 });
 
-test("the map renders a hub, four tethers and four nodes from the i18n data", () => {
-  assert.match(coreMap, /data-coremap /);
+test("the map renders a hub, four nodes and four tethers from the i18n data", () => {
+  assert.match(coreMap, /className="coremap"/);
   assert.match(coreMap, /data-coremap-hub/);
   assert.match(coreMap, /WIRES\.map/);
   assert.match(coreMap, /data-coremap-card=\{index\}/);
   assert.match(coreMap, /items\.map\(\(item, index\)/);
-  // the four statements stay real DOM text: a canvas could not carry them
-  assert.match(coreMap, /<p className="coremap__text">\{item\}<\/p>/);
+  // the four statements stay real DOM text inside a real button
+  assert.match(coreMap, /<span className="coremap__text">\{item\}<\/span>/);
+  assert.match(coreMap, /type="button"/);
+});
+
+test("the map is actually interactive: orbit, hover, focus, reset", () => {
+  // drag to orbit writes into a ref, so React never re-renders per pointer move
+  assert.match(coreMap, /orbit\.current\.offset = startOffset \+ dx \* 0\.007/);
+  assert.match(coreMap, /orbit\.current\.pitch = Math\.max\(/);
+  assert.match(coreMap, /addEventListener\("pointermove", onMove\)/);
+  // focus is a real toggle with aria-pressed, and Escape clears it
+  assert.match(coreMap, /aria-pressed=\{focused === index\}/);
+  assert.match(coreMap, /event\.key === "Escape"/);
+  // the reset control is a real button, shown only once something changed
+  assert.match(coreMap, /data-coremap-reset/);
+  assert.match(coreMap, /data-visible=\{dragged \|\| focused !== null\}/);
+  // the hub reads out whichever problem is focused
+  assert.match(coreMap, /const focusLabel = focused !== null \? tags\[focused\] : hubLabel/);
+  assert.match(coreMap, /data-coremap-focus=/);
 });
 
 test("the 3D scene is client-only, lazy, and pauses off screen", () => {
   assert.match(coreMap, /dynamic\(\(\) => import\("\.\/CoreProblemScene"\), \{ ssr: false \}\)/);
   assert.match(coreMap, /IntersectionObserver/);
   assert.match(coreMap, /setRunning\(entry\.isIntersecting\)/);
-  assert.match(coreMap, /const webgl = mode === "webgl" \|\| mode === "lite"/);
-  assert.match(coreMap, /\{webgl && mounted \? <Scene/);
+  assert.match(coreMap, /const webgl = \(mode === "webgl" \|\| mode === "lite"\) && !broken/);
+  assert.match(coreMap, /\{live \? \(/);
   assert.match(coreScene, /frameloop=\{running \? "always" : "never"\}/);
   // the software-raster tier gets a cheaper scene, never a different look
   assert.match(coreScene, /dpr=\{lite \? 0\.7 : \[1, 1\.6\]\}/);
   assert.match(coreScene, /powerPreference: lite \? "low-power" : "high-performance"/);
-  assert.match(coreScene, /count=\{lite \? 70 : 220\}/);
+  assert.match(coreScene, /count=\{lite \? 120 : 340\}/);
+});
+
+test("a dead WebGL context degrades to the CSS map instead of the page", () => {
+  assert.match(coreMap, /class SceneBoundary extends Component/);
+  assert.match(coreMap, /static getDerivedStateFromError/);
+  assert.match(coreMap, /const webgl = \(mode === "webgl" \|\| mode === "lite"\) && !broken/);
+  assert.match(coreMap, /<SceneBoundary onFail=\{\(\) => setBroken\(true\)\}>/);
+});
+
+test("the scene glows without a post-processing pass", () => {
+  // additive sprites instead of bloom: ~90% of the look, a fraction of the fill
+  assert.match(coreScene, /THREE\.AdditiveBlending/);
+  assert.doesNotMatch(coreScene, /EffectComposer|@react-three\/postprocessing/);
+  // ACES desaturates additive colour, so this canvas stays linear
+  assert.match(coreScene, /gl\.toneMapping = THREE\.NoToneMapping/);
+  // and no Math.random in render (seeded fields only)
+  assert.doesNotMatch(coreScene, /Math\.random/);
+  assert.match(coreScene, /const rand = \(n: number\)/);
 });
 
 test("the CSS-3D stage stands on its own when WebGL is off", () => {
@@ -226,16 +261,17 @@ test("the CSS-3D stage stands on its own when WebGL is off", () => {
   const rig = css.match(/\.coremap__rig \{[^}]*\}/);
   assert.match(rig[0], /transform-style: preserve-3d/);
   assert.match(css, /\.coremap__card \{[^}]*translateZ\(var\(--depth, 0px\)\)/);
-  assert.match(css, /\.coremap__card\.is-active \{[^}]*translateZ\(calc\(var\(--depth, 0px\) \+ 26px\)\)/);
-  // mobile: no perspective, no wires, no canvas — a clean stacked rail
+  assert.match(css, /\.coremap__card\.is-focused \{[^}]*translateZ\(calc\(var\(--depth, 0px\) \+ 44px\)\)/);
+  // mobile: no perspective, no wires, no canvas, no orbit controls
   const mobile = css.slice(css.indexOf("@media (max-width: 1023px)"));
-  assert.match(mobile, /\.coremap__wires,\s*\n\s*\.coremap__scene \{\s*\n\s*display: none;/);
+  assert.match(mobile, /\.coremap__wires,[\s\S]{0,80}\.coremap__scene,[\s\S]{0,80}\.coremap__controls,[\s\S]{0,80}\.coremap__drag \{[\s\S]{0,40}display: none;/);
 });
 
 test("the map honours reduced motion and keeps the ring geometry pure", () => {
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,220}\.coremap__rig \{\s*\n\s*transform: none !important;/);
-  assert.match(coreMap, /world\.reduced \|\| !window\.matchMedia/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,260}animation: none;/);
+  assert.match(coreScene, /if \(!world\.reduced\) object\.rotation\.y \+= delta \* speed/);
   assert.match(coreLib, /export function ringPoint/);
   assert.match(coreLib, /export const WIRES/);
-  assert.match(coreScene, /ringPoint\(index\)/);
+  assert.match(coreLib, /export function focusYaw/);
+  assert.match(coreScene, /ringPoint\(index/);
 });

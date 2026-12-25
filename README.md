@@ -159,30 +159,60 @@ The second half of that bug was semantic, not geometric, and is what made it com
 
 ### The core-problem mind map
 
-The "Core problem" chapter of `/products/tecnoindicator` used to be four glowing cards in a column. It
-is now a mind map: one hub, four satellites, four tethers — three-dimensional, and built out of two
-independent depth layers so it survives a machine with no WebGL at all.
+The "Core problem" chapter of `/products/tecnoindicator` is a **constellation you can steer**: a glowing
+core in the middle, four branches reaching into the corners, and four cards that light up their branch
+when you touch them. Two depth layers build it, so a machine with no WebGL loses the depth but never the
+map.
 
-**Layer 1 — three.js (`src/components/product/CoreProblemScene.tsx`).** A wireframe icosahedral core,
-two slow orbit rings, four satellites on a tilted ring (`ringPoint()` in `src/lib/coremap.ts`), additive
-filaments and a seeded dust field. The canvas is `ssr: false` + `dynamic()`, mounts only when the GPU
-probe reports `webgl` or `lite`, and only once the section is within 240 px of the viewport; it stops its
-loop (`frameloop="never"`) as soon as it leaves. The `lite` tier gets `dpr 0.7`, `low-power` and 70 dust
-points instead of 220 — the same picture, a third of the work.
+**Layer 1 — three.js (`src/components/product/CoreProblemScene.tsx`).** A wireframe icosahedron with an
+inner sphere, an additive halo sprite and two counter-turning torus rings sits at the hub. Each of the
+four branches is a `QuadraticBezierCurve3` from the hub to a satellite on the tilted ring
+(`ringPoint(index, 4, 1.9)` in `src/lib/coremap.ts`), drawn with drei `<Line>` in additive blending,
+carrying two travelling beads; a faint tail runs on outward until it slides under its own card, so the
+branch visibly *becomes* the card. Behind it: two seeded starfield layers (340 / 120 points) and two
+nebula sprites. There is **no post-processing pass** — the glow is additive sprites at 1× resolution,
+which is ~90 % of a bloom pass's look for a fraction of the fill cost, and `NoToneMapping` keeps the
+additive colour from being desaturated by ACES.
+
+The canvas is `ssr: false` + `dynamic()`, mounts only when the GPU probe reports `webgl` or `lite`, and
+only once the section is within 240 px of the viewport; it parks its loop (`frameloop="never"`) as soon
+as it leaves. The `lite` tier gets `dpr 0.7`, `low-power` and a third of the stars — same picture, a
+third of the work. An error boundary sits around it: if the context dies after the probe said yes, the
+canvas unmounts and the CSS map below simply is the map.
+
+**Interaction, all of it real.**
+
+| Gesture | What happens |
+|---|---|
+| Drag the stage | The constellation orbits. Horizontal drag spins the rig, vertical drag tilts it, clamped to ±`ORBIT_LIMITS.pitch`. The pointer writes into a ref the scene reads, so a drag never re-renders React. |
+| Hover a card | Its branch brightens, its node scales ~30 %, its beads speed up, the other three recede to 45 %. |
+| Click / `Enter` on a card | *Focus*: the rig turns along the shortest path until that branch is **edge-on to the side its own card sits on** — beside the hub, never underneath the badge — the camera dollies 7.2 → 6.4, the hub badge switches to that problem's tag and number, and `aria-pressed` carries the state. |
+| `Escape` / reset control | Back to the whole map: focus cleared, orbit offset and pitch returned to zero. |
+| Nothing at all | Slow auto-spin, breathing hub, drifting beads — then everything idles when the section scrolls away. |
+
+Reduced motion removes the spin, the beads, the breathing and the hub's orbit ring; the map still
+responds, it just stops moving on its own.
 
 **Layer 2 — CSS 3D (`src/components/product/CoreProblemMap.tsx` + `.coremap*` in `globals.css`).**
-`perspective: 1400px` with a `preserve-3d` rig, the four cards at different `translateZ` depths
-(`--depth`), an SVG tether layer stretched over the grid, a dashed orbit ring around the hub badge, and a
-pointer-driven tilt (`gsap.quickTo`) that leans the whole stage a few degrees. Hovering a card lifts it
-26 px, brightens its tether and lights the matching satellite. This layer is the *entire* map when
-WebGL is unavailable, so hardware acceleration being off changes the depth, not the reading.
+`perspective: 1400px` with a `preserve-3d` rig, the four cards at two different `translateZ` depths
+(`--depth`: 34 px for the leading pair, 10 px for the trailing pair), an SVG tether layer stretched over
+the stage, a hub badge that reads out the focused problem inside a dashed orbit ring, a drag hint that
+retires after the first drag and a reset control that only appears once there is something to reset.
+Without WebGL this layer is the *entire* map: hardware acceleration being off changes the depth, not
+the reading.
 
-**Why the text stays in the DOM.** The four faults are real `<p>` elements inside `<li>` nodes, not
-canvas textures: they stay selectable, searchable, translatable and readable by a screen reader, and the
-wording still lives in `product.problem.items` with a one-word `tags[]` parallel array (the node label).
-The geometry is a pure module, so `scripts/coremap.test.mjs` can assert that the satellites share one
-tilted ring, that they are evenly spaced, that every card gets exactly one wire and that every wire ends
-at the hub — the failures a screenshot would show but never name.
+**Why the text stays in the DOM.** The four faults are real `<span>`s inside real `<button>`s inside a
+real `<ol>`: they stay selectable, searchable, translatable, tab-reachable and readable by a screen
+reader, and the wording still lives in `product.problem.items` with a one-word `tags[]` parallel array
+(the node label) plus `mapLabel` / `mapHint` / `mapReset` / `mapDrag` for the chrome. A canvas could not
+carry them without losing all of that.
+
+**The geometry is a pure module**, so `scripts/coremap.test.mjs` asserts the parts a screenshot would
+show but never name: the four satellites share one tilted ring, they are evenly spaced, every card gets
+exactly one wire, every wire lands on the hub, the tether box keeps wires out of each other's cards,
+`rotateY` preserves length and inverts itself, and — the one that matters most — after rotating to
+`focusYaw(i, side)` the satellite lands edge-on at its card's side, at ring radius: far enough from the
+hub badge to stay visible, and never foreshortened out of its own branch.
 
 ### The applicants explorer
 
@@ -342,7 +372,7 @@ npm run start
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
 | Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
 | Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
-| Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`) that reuses the same tier decision as the world; CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
+| Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
@@ -443,8 +473,8 @@ src/
 │   │   └── RoleMindMap.tsx         # radial map: HTML nodes, SVG wires, GSAP draw-in, emblem tile
 │   │
 │   ├── product/                   # TECNOINDICATOR FEATURE
-│   │   ├── CoreProblemMap.tsx     # 3D mind map stage: hub, cards, tethers, tilt, lazy scene
-│   │   └── CoreProblemScene.tsx   # three.js half: core, orbit rings, satellites, filaments, dust
+│   │   ├── CoreProblemMap.tsx     # mind map stage: orbit drag, hover/focus, reset, lazy scene
+│   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
 │   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
@@ -478,14 +508,14 @@ src/
 │   ├── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
 │   ├── i18n-policy.test.mjs       # locale guards: applicants explorer + core-problem map copy
 │   ├── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
-│   ├── coremap.test.mjs           # mind-map ring + tether geometry (even spacing, wires land on hub)
+│   ├── coremap.test.mjs           # ring + tether geometry, focus yaw, rotation invariants
 │   └── ui-regressions.test.mjs    # heading split, player width, scenario buttons, mind-map guards
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
     ├── forecast.ts                # TecnoIndicator scenario data → SVG geometry (pure + testable)
-    ├── coremap.ts                 # mind-map geometry: tilted ring points + SVG tether paths (pure)
+    ├── coremap.ts                 # mind-map geometry: ring points, rotateY, focusYaw, tether paths (pure)
     ├── use-world.ts               # useSyncExternalStore hook over the world snapshot
     ├── gsap.ts                    # single plugin registration point
     ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
@@ -596,7 +626,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions (52)
+npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions (57)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -607,7 +637,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 52/52 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and eighteen source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the three new role glyphs, the core-problem map rendering a hub/four tethers/four DOM nodes, the lazy client-only scene with its off-screen pause, the CSS-3D stage standing alone without WebGL, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem in every locale) and six mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, a single cubic curve per tether).
+- `npm test` — 57/57 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself).
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
@@ -615,10 +645,11 @@ Verified for this redesign:
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
-- `/products/tecnoindicator` smoke assertions — the SSR HTML ships one `data-coremap` stage with four
-  `data-coremap-card` nodes, four `data-coremap-wire` paths and one `data-coremap-hub`, and **no**
-  `data-coremap-scene`: the three.js layer is client-only by design, so the first paint is the CSS-3D
-  map and the canvas upgrades it.
+- `/products/tecnoindicator` smoke assertions — the SSR HTML ships one `data-coremap` stage
+  (`data-coremap-live="false"`) with four `data-coremap-card` nodes wrapping four real buttons, four
+  `data-coremap-wire` tether paths, one `data-coremap-hub` reading `04` / `Core problem`, one
+  `data-coremap-reset` control and the orbit hint, and **no** `data-coremap-scene`: the three.js layer is
+  client-only by design, so the first paint is the CSS-3D map and the canvas upgrades it in place.
 - Typography — the production CSS bundle contains the four `@font-face` families over 18 emitted
   `woff2` subsets (Latin-only payload: 78 KB Bricolage, 29 KB Geist, 23 KB Geist Mono, 22 KB Instrument
   Serif italic; the browser downloads only the `unicode-range` that matches the page language), and page

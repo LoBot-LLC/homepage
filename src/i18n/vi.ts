@@ -145,7 +145,9 @@ const vi: Dict = {
       ],
       tags: ["Biến động", "Chi phí dữ liệu", "Phân mảnh", "Đội ngũ bị động"],
       mapLabel: "Vấn đề cốt lõi",
-      mapHint: "Bốn lỗi, một tâm — rê chuột lên một nút để lần theo nó về tâm.",
+      mapHint: "Rê chuột lên một nút để thắp sáng nhánh của nó, nhấp để khóa bản đồ vào nút đó, kéo để xoay cả chòm sao.",
+      mapReset: "Đặt lại góc nhìn",
+      mapDrag: "Kéo để xoay",
     },
     features: {
       title: "Tính năng chính",

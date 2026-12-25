@@ -111,5 +111,7 @@ test("the core-problem map has one tag per problem in every locale", () => {
     }
     assert.ok(problem.mapLabel.trim().length > 1, `${code}: hub label missing`);
     assert.ok(problem.mapHint.trim().length > 10, `${code}: map hint missing`);
+    assert.ok(problem.mapReset.trim().length > 3, `${code}: reset control label missing`);
+    assert.ok(problem.mapDrag.trim().length > 3, `${code}: orbit hint label missing`);
   }
 });

@@ -165,6 +165,8 @@ export function ProductContent() {
               tags={p.problem.tags}
               hubLabel={p.problem.mapLabel}
               hint={p.problem.mapHint}
+              resetLabel={p.problem.mapReset}
+              dragLabel={p.problem.mapDrag}
               label={p.problem.title}
             />
           </div>

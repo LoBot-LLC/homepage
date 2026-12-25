@@ -145,7 +145,9 @@ const es: Dict = {
       ],
       tags: ["Volatilidad", "Precio del dato", "Fragmentación", "Equipos reactivos"],
       mapLabel: "Problema de fondo",
-      mapHint: "Cuatro fallos, un centro: pasa el cursor por un nodo para seguirlo hasta el centro.",
+      mapHint: "Pasa el cursor por un nodo para encender su rama, haz clic para fijar el mapa en él y arrastra para orbitar la constelación.",
+      mapReset: "Restablecer vista",
+      mapDrag: "Arrastra para orbitar",
     },
     features: {
       title: "Funciones clave",

@@ -1,138 +1,140 @@
-# Agent plan — pass 7 ("Core problem, mapped in 3D")
+# Agent plan — pass 8 ("Make the mind map move")
 
 Working plan for the current change set. Every task names its files, its acceptance test and its
 dependencies, so the waves can be handed to parallel workers unchanged.
 
 Branch: `arena/ca74c928-lobot-homepage`
-Base: `50f5700` (pass 6 — role emblems in the applicants card)
+Base: `d3519b0` (pass 7 — the core-problem layout)
 Methodology: the `awwwards` skill (type → art direction → motion → QA bar) applied as a written
-checklist. Passes 2–6 (renderer tiers with GPU off, applicants explorer, hero de-cluttering, type
-system, chart semantics, heading alignment, role emblems) stay in force; nothing here may regress them.
+checklist. Passes 2–7 stay in force; nothing here may regress them.
 
 ## 0. Brief
 
 | Question | Answer |
 |---|---|
-| Report | the **"Core problem"** chapter of `/products/tecnoindicator` lists four facts as glowing cards; it should be a **3D mind map** of the core problems instead |
-| Audiences | enterprise buyers evaluating TecnoIndicator; procurement/finance/ops readers who skim |
-| Constraint carried over | three.js keeps running with hardware acceleration off; teal/emerald hues; no huge background circle; no glued words; the four statements must stay translatable |
-| Non-goal | re-writing the copy, adding sections, changing the page's chapter order |
+| Report | the "Core problem" mind map "looks not so interactive at all and quite dull" — the cards were dim teal slabs, the hub a tiny faded "04" badge, the nodes and wires barely visible |
+| Diagnosis | pass 7 shipped *depth* but not *interaction*: the only live behaviour was a pointer tilt (`gsap.quickTo`) and a hover lift; the scene had no orbit, no focus mode, no camera response, and its glow was one faint sprite |
+| Audiences | enterprise buyers evaluating TecnoIndicator; procurement/finance/ops readers who skim; keyboard and screen-reader users |
+| Constraint carried over | three.js keeps running with hardware acceleration off; the four statements stay translatable DOM text; no first-paint blocking; teal/emerald light theme + dark variant |
+| Non-goal | re-writing the copy, adding chapters, changing the chapter order, adding a post-processing pass |
 
 ## 1. Findings before coding
 
 Research first (standing process), then code:
 
-- **Radial map anatomy** — a hub in the centre, branches on a shell, bezier *filament* links, breathing
-  drift, and labels that fade with distance are the recurring parts of a 3D mind map
-  (`github.com/nweissberg/mind-map-3d`, `github.com/ikhanai777/Mindmap`).
-- **Accessibility is the hard part** — the best of the references ships an ARIA outline tree, a 2D
-  fallback view, honoured reduced motion and a high-contrast mode, and it states plainly that a canvas
-  cannot carry the labels (`github.com/nathan9ja-sys/Atlas-3D-Mini-Mind-Map-`). That is the reason this
-  implementation keeps every statement as real DOM text and treats the canvas as the depth layer.
-- **Icon/label craft** — the pass-6 rules still apply to node labels: one stroke weight, one grid,
-  `currentColor`, optical (not mathematical) centring.
-- **Repo state** — the world already proves the tier contract (`webgl` / `lite` / `dom` via
-  `src/lib/world-mode.ts` + `useWorld()`), `globals.css` already owns the "glass + hairline" surface
-  language, and the products chapter (`ProductContent.tsx`, `Chapter index={1}`) renders the four
-  statements from `product.problem.items`.
+- **What actually makes a node graph feel alive** — `github.com/khawjaahmad/graph-node`: multi-layer
+  holographic nodes (outer glow + inner glow + glass core), particle halos, counter-rotating energy
+  rings, edge particles along Catmull-Rom curves, a three-layer starfield, drift lighting. Hover scales
+  the node ~30 % and intensifies emissive; click enters a focus mode.
+- **The bloom trade-off** — `github.com/tordash/ui-studio-oracle-studio/issues/2`: bloom only for HDR
+  cores and downsampled; on phones, no bloom at all — fake the halo additively, which is ~90 % of the
+  look. Also `NoToneMapping`, because ACES desaturates additive colour. Hover → label chip; click →
+  camera eases 0.9 s to front-centre while non-neighbours dim.
+- **Focus semantics** — `github.com/thubbard2/constellation-starter` (hover lights a node's links and
+  neighbours, click flies the camera) and `github.com/xrazai/myelin/pull/127` (glow at 1/8 resolution,
+  pulse beams, effects that *end* so an idle graph is cheap).
+- **r3f/fiber 9.8 specifics** — `nabendu.org/blog/react-three-fiber-3`, `theresanaiforthat.com/skill/
+  cloudai-x/threejs-skills/threejs-react-three-fiber/`: never `setState` inside `useFrame` (mutate refs);
+  demand frameloop needs `invalidate()`; drei `<Html>` comes up empty on the first commit under React 19
+  unless it is portalled — so no DOM labels in the canvas, the labels stay in the cards.
+- **Repo state** — `useWorld()` already resolves `webgl` / `lite` / `dom`, `world.reduced` already exists,
+  `globals.css` owns the glass + hairline language, and `ProductContent.tsx` (`Chapter index={1}`) is the
+  only consumer of `CoreProblemMap`.
 
-Decision: **two depth layers, one map.** A small, cheap three.js scene at the hub (icosahedral core,
-tilted ring of four satellites, additive filaments, seeded dust) that mounts only when WebGL exists,
-plus a CSS-3D stage (perspective, per-card `translateZ`, SVG tethers, pointer tilt) that is the entire
-map when WebGL does not. Text never enters the canvas.
+Decision: **make the map a steering surface, not a picture.**
 
-## 2. Tasks
+## 2. Waves
 
-### T1 — Pure geometry module — *wave 1*
+### Wave A — geometry (pure, testable first)
 
-Files: `src/lib/coremap.ts` (new), `scripts/coremap.test.mjs` (new).
+`src/lib/coremap.ts`
 
-- `CORE_RING` (radius 1.05, tilt 0.52, count 4), `ringPoint(index)` with the tilt applied so the ring
-  reads as an ellipse, `CARD_ANCHORS` / `HUB_TARGETS` in a 0–100 tether box, `wirePath()` (one cubic),
-  and the derived `WIRES`.
-- Six tests: one ring (equal 3D radius), even spacing (equal edges + diagonals = square), determinism
-  across counts, one wire per card, every wire ending on the hub, a single cubic per wire.
-- **Acceptance:** `node --experimental-strip-types --test scripts/coremap.test.mjs` green; no component
-  holds a hard-coded coordinate that also exists in this module.
+- `CORE_RING` → `{ radius: 1.55, tilt: 0.42, count: 4 }`, hub at the origin, `DEFAULT_YAW = π/4`.
+- `ringPoint(index, count?, radius?)` — rounded to 3 dp, tilted about X.
+- `rotateY(point, yaw)` — the same rotation the rig applies, so tests can predict the screen.
+- `nodeAngle(index, count)` and `focusYaw(index, side)`: rotating the rig by φ adds φ to a satellite's own
+  angle, so θ_i puts node *i* edge-on to the right and θ_i − π puts it edge-on to the left — i.e. beside the
+  hub on the side its own card sits on. Sweeping it to the front would park it underneath the hub badge and
+  foreshorten its branch to nothing.
+- `ORBIT_LIMITS = { pitch: 0.55, yaw: π }`; `CARD_ANCHORS` / `HUB_TARGETS` / `wirePath()` / `WIRES` kept
+  unchanged as the no-WebGL tether map.
+- Drop the unused `CARD_TETHERS` export (dead since pass 7).
 
-### T2 — The three.js hub — *wave 2*
+Acceptance: `scripts/coremap.test.mjs` — 8 tests, including *every* satellite lands edge-on at its own
+card's side (`|x| > 1.39`, `|z| ≈ 0`, right sign) after `focusYaw`, and `rotateY` preserves length and
+inverts itself.
 
-Files: `src/components/product/CoreProblemScene.tsx` (new).
+### Wave B — the scene (`CoreProblemScene.tsx`)
 
-- Wireframe icosahedral core + inner glow + two slow orbit rings; four satellites on the ring with an
-  additive halo and a 1.5× highlight when their card is hovered; filaments as drei `<Line>` (declarative
-  — the react-compiler `immutability` rule rejects mutating a `useMemo` material, which is why the first
-  draft was rewritten); a seeded `rand()` dust field, matching the pattern the world zones already use
-  (`react-hooks/purity` forbids `Math.random` during render).
-- Tier contract: `dpr 0.7` + `low-power` + 70 dust points on `lite`; `[1, 1.6]` + 220 points otherwise.
-  `frameloop="never"` when the section is off screen. `alpha: true` so it composites over the card.
-- **Acceptance:** `npx eslint` clean (the react-compiler rules pass), build clean, no post-processing
-  (the section must stay cheaper than the world).
+Depends on A.
 
-### T3 — The CSS-3D stage — *wave 2*
+- Palette per theme (`#5eead4` teal core, rose/amber branches), read from `documentElement.classList`
+  with a `MutationObserver` — never `useApp()` (it throws outside `<Providers>`).
+- `Glow` — a cached radial-gradient `CanvasTexture` on an additive, depth-write-off sprite: the halo that
+  replaces bloom. One shared generator, so no texture per frame.
+- `Starfield` ×2 (340 / 120 seeded points — no `Math.random` in render), `Nebula` ×2 (colour washes that
+  fill the empty stage).
+- `Hub` — wireframe icosahedron, inner sphere, additive halo and two counter-turning torus rings; spins
+  unless `world.reduced`.
+- `Branch` ×4 — `QuadraticBezierCurve3` hub → `ringPoint(i, 4, 1.9)`, drei `<Line>` in additive
+  blending, a faint tail to `ringPoint(i, 4, 4.4)` that runs under its own card, a satellite with an
+  energy ring, and two beads travelling the curve. Hover/focus raises line width, opacity and node scale.
+- `Rig` — shortest-path yaw damping to `orbit.offset` or `focusYaw(focus, side)`, pitch damping, camera
+  dolly 7.2 → 6.4, `frameloop={running ? "always" : "never"}`, `gl.toneMapping = NoToneMapping`.
 
-Files: `src/components/product/CoreProblemMap.tsx` (new), `src/app/globals.css`.
+Acceptance: source guards for `NoToneMapping`, `AdditiveBlending`, no `EffectComposer`, no
+`Math.random`, `dpr`/`powerPreference`/star counts under `lite`.
 
-- Hub badge at the centre (count + label + `volatility` glyph) with a dashed orbit ring that rotates;
-  four `<li>` cards in a 2 × 2 grid at `--depth` 34/10/10/34 px; SVG tether layer under the cards;
-  `perspective: 1400px` + `preserve-3d` rig; `gsap.quickTo` pointer tilt (±7° / ±9°); hover lifts the
-  card 26 px, brightens its tether and lights its satellite.
-- `IntersectionObserver` mounts the dynamic scene at 240 px and pauses it when it leaves.
-- Reduced motion: no tilt, no orbit animation, no transitions. Mobile (< 1024 px): no perspective, no
-  wires, no canvas — hub on top, cards in a single rail.
-- **Acceptance:** `column-gap: clamp(7rem, 16vw, 12rem)` always exceeds the hub width (checked at 1024,
-  1280 and 1536 px: 14 / 28 / 28 px of slack per side); SSR ships the whole map except the canvas.
+### Wave C — the stage (`CoreProblemMap.tsx` + `.coremap*`)
 
-### T4 — Copy contract — *wave 1*
+Depends on A and B.
 
-Files: `src/i18n/en.ts`, `src/i18n/es.ts`, `src/i18n/vi.ts`, `scripts/i18n-policy.test.mjs`.
+- Pointer drag → `orbit` ref (`offset`, `pitch`, `dragging`), pointer capture, clamp to `ORBIT_LIMITS`;
+  no React state on move, so a drag costs zero renders.
+- Hover / focus / blur → `active`; click and `Enter` toggle `focused` (`aria-pressed`); `Escape` and the
+  reset control clear both.
+- Hub badge becomes a readout: the focused problem's tag and `0N`, otherwise `04` / `Core problem`, inside
+  a dashed orbit ring that spins faster when focused.
+- A drag hint that retires after the first drag; a reset chip that appears only when there is something to
+  reset; `role="group"` + `aria-label` on the stage; `data-coremap-live` / `data-coremap-focus`.
+- `SceneBoundary` — a class error boundary that unmounts the canvas and falls back to the CSS map if the
+  context dies after the probe said yes.
+- CSS: `perspective: 1400px` stage, cards at `--depth` 34/34 vs 10/10 px, `.is-active` lifts +28 px,
+  `.is-focused` +44 px with a 3.5 % scale, `.is-dim` 0.45, per-card dot colours, controls/hint, mobile
+  stack (no perspective, no canvas, no wires, no controls), reduced-motion overrides.
 
-- `product.problem` gains `tags[4]` (one-word node labels), `mapLabel` (hub) and `mapHint` (caption) in
-  all three locales; `Dict = typeof en` forces the other two to follow.
-- Test: tag count equals item count, tags ≤ 26 characters, label and hint non-empty, in every locale.
-- **Acceptance:** `npm test` fails if a locale loses a node label or a tag grows into a sentence.
+Acceptance: SSR ships one stage, four buttons, four wires, one hub reading `04`, one reset, and **no**
+scene; `aria-pressed` ×4; keyboard toggles work through real buttons.
 
-### T5 — Documentation + gate — *wave 3*
+### Wave D — copy + docs
 
-Files: `README.md`, `AGENT_PLAN.md`.
+- `product.problem.mapReset` / `mapDrag` in `en` / `es` / `vi`, and a `mapHint` that now describes the
+  interaction instead of the decoration.
+- `README.md` — the map section rewritten around the interaction table, stack row, file tree comments,
+  smoke assertions and the new test count.
+- `AGENT_PLAN.md` — this file.
 
-- README: *The core-problem mind map* section (both layers, why the text stays in the DOM), file tree
-  (`components/product/*`, `lib/coremap.ts`, `scripts/coremap.test.mjs`), tech-stack row for the
-  section-level canvas, test count 52, smoke assertions for `/products/tecnoindicator`.
-- **Acceptance:** README matches `find` and a fresh gate run; every number in it re-verified.
+Acceptance: `scripts/i18n-policy.test.mjs` asserts the two new labels exist in every locale.
 
-## 3. Verification gate (must pass before commit)
+### Wave E — the gate
 
-```bash
-npm test                       # 52 tests: renderer tiers, locale shape, chart + mind-map geometry, UI regressions
-npm run typecheck              # next typegen + tsc --noEmit
-npm run lint                   # eslint flat config (react-compiler rules included)
-DATABASE_URL=… npm run build   # production build
-DATABASE_URL=… npx next start -p 3100 -H 0.0.0.0   # smoke: 8 URLs + HTML assertions
-```
+`npm test` (57) → `npx tsc --noEmit` → `npm run lint` → `DATABASE_URL=… npm run build` → `next start
+-p 3100 -H 0.0.0.0` + curl matrix (`/ /about /careers /policy /blog /products /products/tecnoindicator
+/nope /api/blog /api/health`). One commit, then push.
 
-HTML assertions: `/products/tecnoindicator` returns `200` with one `data-coremap` stage, four
-`data-coremap-card`, four `data-coremap-wire`, one `data-coremap-hub` and **zero** `data-coremap-scene`
-(the canvas is client-only, so first paint is the CSS-3D map); every other route unchanged
-(`/products` 307, unknown 404, `/api/health` 500 only without Postgres).
+## 3. Risk register
 
-Nothing is committed until all of the above is green; the branch is pushed to the remote afterwards.
+| Risk | Mitigation |
+|---|---|
+| Canvas kills the page if WebGL lies | `SceneBoundary` + `dynamic(ssr:false)` + IntersectionObserver mount |
+| Pointer move re-renders React 60×/s | drag state lives in a ref the scene reads in `useFrame` |
+| Additive glow tints the light theme pink | palettes per theme + `NoToneMapping` + opacity budget (≤0.5 for lines) |
+| Focus mode hides the other three problems | they dim to 45 %, stay clickable, and `Escape` restores |
+| The focused node vanishes behind the hub badge | it swings *edge-on beside* the badge, not in front of it |
+| Mobile gets a 690 px stage squeezed into 360 px | `max-width: 1023px` drops perspective, wires, canvas and controls; cards stack |
+| Reduced motion loses the interaction | only the *automatic* motion is removed; drag/focus still work |
 
-## 4. Wave / ownership map
+## 4. Out of scope
 
-| Wave | Tasks | Files | Depends on |
-|---|---|---|---|
-| 1 | T1, T4 | `lib/coremap.ts`, `scripts/coremap.test.mjs`, `i18n/*`, `scripts/i18n-policy.test.mjs` | — |
-| 2 | T2, T3 | `product/CoreProblemScene.tsx`, `product/CoreProblemMap.tsx`, `app/globals.css`, `pages/ProductContent.tsx` | T1 |
-| 3 | T5 | `README.md`, `AGENT_PLAN.md` | T1–T3 |
-| Gate | — | — | all |
-
-Wave 1 is two disjoint file sets (geometry + tests vs. locale copy), so two workers can run it in
-parallel; wave 2 is single-owner for `globals.css`, and `ProductContent.tsx` is touched once. At most
-**2 workers** in parallel and **4** in total for the pass.
-
-> Environment note: this sandbox exposes no subagent tool and no `skill` tool. The plan is executed
-> directly, and the `awwwards` skill is applied as a written methodology (`SKILL.md` fetched from the
-> skills repository) rather than as a tool invocation. There is no browser either, so composition was
-> verified numerically (grid maths at three widths) and by rasterising an SVG mock of the stage; the
-> three.js layer is verified through the build, the lint rules and the pure-geometry tests.
+Changing the copy, adding a chapter, introducing `@react-three/postprocessing`, drei `<Html>` labels, or
+touching `RoleMindMap.tsx` (the policy page's own radial map, with its own local `WIRES`).

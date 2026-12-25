@@ -401,10 +401,11 @@ html:not(.dark) .glass {
 /* ------------------------------------------------------------------ *
  *  Core-problem mind map (products page)
  *
- *  Two layers of depth: the three.js hub graph sits behind the badge, and the
- *  whole stage is a CSS-3D rig (perspective + preserve-3d) whose cards float at
- *  different translateZ depths and lean with the pointer. With WebGL off the
- *  CSS layer is the whole map, so it never falls back to a plain list.
+ *  A constellation stage. The three.js canvas fills it; four cards sit at the
+ *  corners at different translateZ depths; the hub badge floats above both. With
+ *  WebGL off the SVG tether layer takes over and the stage keeps its depth from
+ *  CSS alone. Everything interactive is real DOM: the cards are buttons, the hub
+ *  is a readout, the reset control is a control.
  * ------------------------------------------------------------------ */
 .coremap {
   position: relative;
@@ -413,13 +414,21 @@ html:not(.dark) .glass {
 }
 .coremap__rig {
   position: relative;
+  height: clamp(25rem, 46vw, 33rem);
   transform-style: preserve-3d;
   will-change: transform;
 }
+.coremap__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
 .coremap__wires {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
   height: 100%;
   width: 100%;
   overflow: visible;
@@ -432,7 +441,7 @@ html:not(.dark) .glass {
   stroke-width: 1;
   stroke-linecap: round;
   opacity: 0.5;
-  /* the tether box is stretched over the grid, so keep the hairline crisp */
+  /* the tether box is stretched over the stage, so keep the hairline crisp */
   vector-effect: non-scaling-stroke;
   transition:
     opacity 0.3s ease,
@@ -444,17 +453,7 @@ html:not(.dark) .glass {
   stroke: rgb(251 113 133 / 0.95);
 }
 
-.coremap__scene {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-  width: min(30rem, 84%);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
+/* ---- the hub ---------------------------------------------------- */
 .coremap__hub {
   position: absolute;
   left: 50%;
@@ -462,39 +461,49 @@ html:not(.dark) .glass {
   z-index: 3;
   display: grid;
   place-items: center;
-  gap: 0.12rem;
-  width: clamp(6.5rem, 18vw, 8.5rem);
-  height: clamp(6.5rem, 18vw, 8.5rem);
+  gap: 0.14rem;
+  width: clamp(6.5rem, 15vw, 8.2rem);
+  height: clamp(6.5rem, 15vw, 8.2rem);
   padding: 0.6rem;
-  transform: translate(-50%, -50%) translateZ(72px);
-  border: 1px solid rgb(251 113 133 / 0.4);
+  transform: translate(-50%, -50%) translateZ(86px);
+  border: 1px solid rgb(251 113 133 / 0.38);
   border-radius: 999px;
   text-align: center;
   background:
-    radial-gradient(circle at 50% 20%, rgb(251 113 133 / 0.18), transparent 70%),
-    color-mix(in oklab, var(--page) 74%, transparent);
-  backdrop-filter: blur(8px);
+    radial-gradient(circle at 50% 20%, rgb(251 113 133 / 0.16), transparent 70%),
+    color-mix(in oklab, var(--page) 68%, transparent);
+  backdrop-filter: blur(9px);
   box-shadow:
-    0 24px 60px -30px rgb(251 113 133 / 0.85),
+    0 26px 70px -30px rgb(251 113 133 / 0.85),
     inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
-/* A dashed orbit around the badge: the 3D graph's rings, in CSS, so the hub
-   still reads as a solid core when WebGL is unavailable. */
+.coremap__hub[data-focused="true"] {
+  border-color: rgb(251 113 133 / 0.75);
+  box-shadow:
+    0 30px 80px -26px rgb(251 113 133 / 0.95),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
 .coremap__hub::before {
   content: "";
   position: absolute;
-  inset: -0.85rem;
-  border: 1px dashed rgb(251 113 133 / 0.32);
+  inset: -0.8rem;
+  border: 1px dashed rgb(251 113 133 / 0.3);
   border-radius: 999px;
   animation: coremap-orbit 28s linear infinite;
   pointer-events: none;
+}
+.coremap__hub[data-focused="true"]::before {
+  animation-duration: 9s;
+  border-color: rgb(251 113 133 / 0.5);
 }
 @keyframes coremap-orbit {
   to {
     transform: rotate(360deg);
   }
 }
-
 .coremap__hub-glyph {
   display: grid;
   place-items: center;
@@ -518,47 +527,88 @@ html:not(.dark) .glass {
   margin-inline-end: -0.18em;
 }
 
+/* ---- the cards -------------------------------------------------- */
 .coremap__cards {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 4;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(7rem, 16vw, 12rem);
-  row-gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .coremap__card {
+  position: absolute;
+  width: clamp(10rem, 34%, 13.5rem);
   transform: translateZ(var(--depth, 0px));
-  transition: transform 0.42s var(--ease-out-expo);
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    opacity 0.45s ease;
+}
+.coremap__card--0 {
+  left: 0;
+  top: 4%;
+}
+.coremap__card--1 {
+  right: 0;
+  top: 0;
+}
+.coremap__card--2 {
+  left: 3%;
+  bottom: 9%;
+}
+.coremap__card--3 {
+  right: 0;
+  bottom: 0;
 }
 .coremap__card.is-active {
-  transform: translateZ(calc(var(--depth, 0px) + 26px));
+  transform: translateZ(calc(var(--depth, 0px) + 28px));
+}
+.coremap__card.is-focused {
+  z-index: 6;
+  transform: translateZ(calc(var(--depth, 0px) + 44px)) scale(1.035);
+}
+.coremap__card.is-dim {
+  opacity: 0.45;
 }
 .coremap__card-inner {
-  display: flex;
   height: 100%;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem 1.1rem;
   border: 1px solid var(--edge);
   border-radius: 1rem;
-  background: color-mix(in oklab, var(--surface) 90%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
   box-shadow: 0 18px 44px -34px rgb(2 6 12 / 0.9);
   transition:
     border-color 0.3s ease,
-    box-shadow 0.3s ease;
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+.coremap__card-button {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.coremap__card-button:focus-visible {
+  outline: 2px solid rgb(251 113 133 / 0.75);
+  outline-offset: 2px;
 }
 .coremap__card.is-active .coremap__card-inner {
   border-color: rgb(251 113 133 / 0.55);
-  box-shadow: 0 26px 64px -34px rgb(251 113 133 / 0.7);
+  box-shadow: 0 28px 70px -34px rgb(251 113 133 / 0.75);
 }
 .coremap__card-head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 .coremap__index {
   font-family: var(--font-mono);
@@ -576,13 +626,117 @@ html.dark .coremap__index {
   text-transform: uppercase;
   color: var(--ink-mute);
 }
+.coremap__dot {
+  margin-inline-start: auto;
+  height: 6px;
+  width: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: rgb(251 113 133 / 0.85);
+  box-shadow: 0 0 10px rgb(251 113 133 / 0.7);
+  transition: transform 0.3s ease;
+}
+.coremap__card.is-active .coremap__dot {
+  transform: scale(1.45);
+}
+.coremap__card--1 .coremap__dot {
+  background: rgb(253 164 175 / 0.9);
+}
+.coremap__card--2 .coremap__dot {
+  background: rgb(251 191 36 / 0.9);
+}
+.coremap__card--3 .coremap__dot {
+  background: rgb(245 158 11 / 0.9);
+}
 .coremap__text {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   line-height: 1.5;
   color: var(--ink-soft);
 }
+
+/* ---- controls + captions ---------------------------------------- */
+.coremap__controls {
+  position: absolute;
+  right: 0;
+  bottom: -2.6rem;
+  z-index: 7;
+  opacity: 0;
+  transform: translateZ(60px);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.coremap__controls[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.coremap__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgb(251 113 133 / 0.35);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.coremap__reset:hover,
+.coremap__reset:focus-visible {
+  border-color: rgb(251 113 133 / 0.7);
+  color: var(--ink);
+}
+.coremap__reset:focus-visible {
+  outline: 2px solid rgb(251 113 133 / 0.75);
+  outline-offset: 2px;
+}
+.coremap__drag {
+  position: absolute;
+  left: 0;
+  bottom: -2.4rem;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.coremap__drag[data-visible="true"] {
+  opacity: 1;
+}
+.coremap__drag-dot {
+  height: 5px;
+  width: 5px;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.9);
+  box-shadow: 0 0 10px rgb(45 212 191 / 0.8);
+  animation: coremap-pulse 2.4s ease-in-out infinite;
+}
+@keyframes coremap-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
 .coremap__hint {
-  margin-top: 1.35rem;
+  margin-top: 3rem;
   text-align: center;
   font-family: var(--font-mono);
   font-size: 9px;
@@ -592,15 +746,14 @@ html.dark .coremap__index {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .coremap__rig {
-    transform: none !important;
-  }
-  .coremap__hub::before {
+  .coremap__hub::before,
+  .coremap__drag-dot {
     animation: none;
   }
   .coremap__card,
-  .coremap__card.is-active {
-    transform: none;
+  .coremap__card.is-active,
+  .coremap__card.is-focused {
+    transform: translateZ(var(--depth, 0px));
     transition: none;
   }
 }
@@ -610,10 +763,13 @@ html.dark .coremap__index {
     perspective: none;
   }
   .coremap__rig {
+    height: auto;
     transform: none !important;
   }
   .coremap__wires,
-  .coremap__scene {
+  .coremap__scene,
+  .coremap__controls,
+  .coremap__drag {
     display: none;
   }
   .coremap__hub {
@@ -624,12 +780,22 @@ html.dark .coremap__index {
     transform: none;
   }
   .coremap__cards {
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: 0;
+    position: static;
+    display: grid;
+    gap: 0.7rem;
   }
   .coremap__card,
-  .coremap__card.is-active {
+  .coremap__card.is-active,
+  .coremap__card.is-focused {
+    position: static;
+    width: auto;
     transform: none;
+  }
+  .coremap__card.is-dim {
+    opacity: 1;
+  }
+  .coremap__hint {
+    margin-top: 1.35rem;
   }
 }
 
