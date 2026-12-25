@@ -428,6 +428,15 @@ const en = {
     rights: "LoBot, LLC - All rights reserved",
     updated: "Last updated:",
   },
+  world: {
+    label: "3D engine",
+    auto: "Auto",
+    full: "Full",
+    static: "Static",
+    webgl: "WebGL",
+    lite: "WebGL lite",
+    dom: "CSS only",
+  },
 };
 
 export default en;

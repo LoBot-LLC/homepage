@@ -19,13 +19,13 @@ import { world } from "@/lib/world";
 
 const ZONES = [Origin, Fracture, Lattice, Monolith, Neural, Portal];
 
-function Journey({ theme }: { theme: ThemeName }) {
+function Journey({ theme, lite }: { theme: ThemeName; lite: boolean }) {
   const palette = PALETTES[theme];
   return (
     <>
       <CameraRig />
       <color attach="background" args={[palette.background]} />
-      <fog attach="fog" args={[palette.fog, 14, 72]} />
+      <fog attach="fog" args={[palette.fog, lite ? 20 : 14, lite ? 60 : 72]} />
 
       <ambientLight intensity={theme === "dark" ? 0.55 : 1.15} />
       <directionalLight position={[6, 9, 8]} intensity={theme === "dark" ? 1.1 : 1.8} color="#d8fff8" />
@@ -39,13 +39,14 @@ function Journey({ theme }: { theme: ThemeName }) {
         </group>
       ))}
 
-      <Preload all />
+      {/* Warm the shader cache once; skipped on software raster to keep the
+          first seconds responsive. */}
+      {!lite && <Preload all />}
     </>
   );
 }
 
 function Effects({ theme }: { theme: ThemeName }) {
-  if (world.quality !== "high" || world.reduced) return null;
   return (
     <EffectComposer multisampling={0}>
       <Bloom
@@ -60,13 +61,26 @@ function Effects({ theme }: { theme: ThemeName }) {
   );
 }
 
+export type SceneMode = "webgl" | "lite";
+
 /**
- * Fixed, full-viewport WebGL stage. Loaded with `next/dynamic({ ssr: false })`
- * so no Three.js code is ever shipped in the server bundle.
+ * The WebGL stage.
+ *
+ * `mode === "lite"` is the software-raster path (hardware acceleration off,
+ * SwiftShader / llvmpipe / WARP): the same world, but a fraction of the
+ * particles, a low device-pixel-ratio, no post-processing and no shader
+ * pre-warm, so the CPU can keep up with the rest of the page.
  */
-export default function Scene() {
+export default function Scene({
+  mode = "webgl",
+  onReady,
+}: {
+  mode?: SceneMode;
+  onReady?: () => void;
+}) {
   const [theme, setTheme] = useState<ThemeName>("dark");
-  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const lite = mode === "lite";
 
   useEffect(() => {
     const root = document.documentElement;
@@ -81,36 +95,45 @@ export default function Scene() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      setFailed(true);
-    };
-    window.addEventListener("webglcontextlost", onLost);
-    return () => window.removeEventListener("webglcontextlost", onLost);
-  }, []);
-
-  if (failed) {
-    return <div className="h-full w-full bg-[radial-gradient(60%_60%_at_50%_20%,rgba(45,212,191,0.16),transparent_70%)]" />;
-  }
-
   return (
-    <Canvas
-      className="h-full w-full"
-      dpr={world.quality === "high" ? [1, 1.75] : [1, 1.15]}
-      gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false, depth: true }}
-      camera={{ position: [0, 0.35, 9.6], fov: 44, near: 0.1, far: 240 }}
-      onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
-        gl.setClearColor(new THREE.Color(PALETTES[theme].background), 1);
-      }}
-      style={{ touchAction: "auto" }}
+    <div
+      className="absolute inset-0 transition-opacity duration-1000"
+      style={{ opacity: ready ? 1 : 0 }}
+      data-scene-mode={mode}
     >
-      <Suspense fallback={null}>
-        <Journey theme={theme} />
-        <Effects theme={theme} />
-      </Suspense>
-    </Canvas>
+      <Canvas
+        className="h-full w-full"
+        dpr={lite ? 0.6 : [1, 1.75]}
+        frameloop="always"
+        performance={{ min: 0.4 }}
+        gl={{
+          antialias: false,
+          alpha: false,
+          stencil: false,
+          depth: true,
+          powerPreference: lite ? "low-power" : "high-performance",
+          failIfMajorPerformanceCaveat: false,
+          preserveDrawingBuffer: false,
+        }}
+        camera={{ position: [0, 0.45, 9.2], fov: 44, near: 0.1, far: 240 }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.05;
+          gl.setClearColor(new THREE.Color(PALETTES[theme].background), 1);
+          // First frame will be drawn on the next rAF; fading in from here
+          // avoids a flash of an empty (black) buffer over the CSS world.
+          requestAnimationFrame(() => {
+            setReady(true);
+            onReady?.();
+          });
+        }}
+        style={{ touchAction: "auto" }}
+      >
+        <Suspense fallback={null}>
+          <Journey theme={theme} lite={lite} />
+          {!lite && !world.reduced && <Effects theme={theme} />}
+        </Suspense>
+      </Canvas>
+    </div>
   );
 }

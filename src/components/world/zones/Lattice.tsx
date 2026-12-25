@@ -28,7 +28,8 @@ export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
       const x = Math.sin(seed * 91.7) * 43758.5453;
       return x - Math.floor(x);
     };
-    return Array.from({ length: 42 }, (_, i) => {
+    const total = world.quality === "high" ? 42 : 20;
+    return Array.from({ length: total }, (_, i) => {
       const phi = Math.acos(2 * rand(i + 3) - 1);
       const theta = rand(i + 17) * Math.PI * 2;
       return {

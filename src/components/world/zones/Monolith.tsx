@@ -8,7 +8,7 @@ import { PALETTES } from "../layout";
 import type { ThemeName } from "../theme";
 import { damp, focusOn, world } from "@/lib/world";
 
-const BARS = 18;
+const BARS = 14;
 
 /** Chapter 3 — the flagship: a holographic forecast monolith with commodity orbs. */
 export function Monolith({ index, theme }: { index: number; theme: ThemeName }) {

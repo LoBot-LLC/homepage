@@ -11,7 +11,7 @@ import { world } from "@/lib/world";
 /** Star-dust that fills the whole journey; parallax sells the depth. */
 export function Dust({ theme }: { theme: ThemeName }) {
   const palette = PALETTES[theme];
-  const count = world.quality === "high" ? 2600 : 1100;
+  const count = world.quality === "high" ? 2600 : 420;
   const points = useRef<THREE.Points>(null);
   const group = useRef<THREE.Group>(null);
 

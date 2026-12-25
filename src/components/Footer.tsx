@@ -9,6 +9,7 @@ import { GITHUB_ORG, LINKEDIN_URL } from "@/lib/site";
 import lobotLogo from "../../images/lobotlogoonly.svg";
 import { Shell } from "./ui";
 import { Reveal } from "./fx/motion";
+import { WorldToggle } from "./fx/WorldToggle";
 
 export function Footer() {
   const { t, lang } = useApp();
@@ -102,8 +103,9 @@ export function Footer() {
           </Reveal>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-[var(--edge)] pt-6 font-mono text-[10.5px] tracking-[0.12em] text-[var(--ink-mute)] uppercase sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-4 border-t border-[var(--edge)] pt-6 font-mono text-[10.5px] tracking-[0.12em] text-[var(--ink-mute)] uppercase sm:flex-row sm:items-center sm:justify-between">
           <p data-testid="copyright">© {year} {t.footer.rights}</p>
+          <WorldToggle />
           <p data-testid="last-updated" suppressHydrationWarning>
             {t.footer.updated} {updated}
           </p>

@@ -19,7 +19,7 @@ type Shard = {
 export function Fracture({ index, theme }: { index: number; theme: ThemeName }) {
   const palette = PALETTES[theme];
   const high = world.quality === "high";
-  const count = high ? 150 : 64;
+  const count = high ? 150 : 48;
 
   const shards = useMemo<Shard[]>(() => {
     const rand = (seed: number) => {

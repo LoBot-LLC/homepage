@@ -380,6 +380,15 @@ const es: Dict = {
     rights: "LoBot, LLC - Todos los derechos reservados",
     updated: "Última actualización:",
   },
+  world: {
+    label: "Motor 3D",
+    auto: "Auto",
+    full: "Completo",
+    static: "Estático",
+    webgl: "WebGL",
+    lite: "WebGL ligero",
+    dom: "Solo CSS",
+  },
 };
 
 export default es;

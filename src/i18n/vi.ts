@@ -380,6 +380,15 @@ const vi: Dict = {
     rights: "LoBot, LLC - Bảo lưu mọi quyền",
     updated: "Cập nhật lần cuối:",
   },
+  world: {
+    label: "Bộ máy 3D",
+    auto: "Tự động",
+    full: "Đầy đủ",
+    static: "Tĩnh",
+    webgl: "WebGL",
+    lite: "WebGL nhẹ",
+    dom: "Chỉ CSS",
+  },
 };
 
 export default vi;

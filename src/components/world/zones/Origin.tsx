@@ -99,7 +99,7 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
   return (
     <group ref={group}>
       <mesh ref={core}>
-        <icosahedronGeometry args={[1.15, world.quality === "high" ? 5 : 3]} />
+        <icosahedronGeometry args={[1.15, world.quality === "high" ? 5 : 2]} />
         <shaderMaterial
           vertexShader={CORE_VERT}
           fragmentShader={CORE_FRAG}

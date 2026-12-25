@@ -13,8 +13,8 @@ type Edge = [number, number];
 export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
   const palette = PALETTES[theme];
   const high = world.quality === "high";
-  const nodeCount = high ? 90 : 48;
-  const signalCount = high ? 14 : 8;
+  const nodeCount = high ? 90 : 36;
+  const signalCount = high ? 14 : 6;
 
   const group = useRef<THREE.Group>(null);
   const nodesMesh = useRef<THREE.InstancedMesh>(null);

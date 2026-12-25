@@ -4,7 +4,7 @@ The official landing website for **LoBot LLC** — an AI-native startup building
 
 <img width="2048" height="1152" alt="lobotintro" src="https://github.com/user-attachments/assets/562df521-125c-4a42-96c2-513a49e4c1be" />
 
-> **2026 redesign — "Signal Horizon".** The site is no longer a flat card grid. It is a single, persistent WebGL world that the visitor travels through as they scroll: a camera flies a Catmull-Rom spline across six 3D chapters (Origin → Fracture → Lattice → Monolith → Neural → Portal), with GSAP ScrollTrigger choreographing masked typography, pinned-stage fades, parallax instruments, magnetic buttons and tilt cards on top. See [The Immersive Experience](#-the-immersive-experience).
+> **2026 redesign — "Signal Horizon".** The site is no longer a flat card grid. It is a single, persistent 3D world that the visitor travels through as they scroll: a camera flies a Catmull-Rom spline across six chapters (Origin → Fracture → Lattice → Monolith → Neural → Portal), with GSAP ScrollTrigger choreographing masked typography, pinned-stage fades, parallax instruments, magnetic buttons and tilt cards on top. The world is rendered three ways — full WebGL, a light WebGL tier for software rasterisers, and a CSS-3D tier for machines with no WebGL at all — so the experience survives hardware acceleration being switched off ([details](#three-renderers-one-design)).
 
 ## 🏢 About LoBot LLC
 
@@ -38,6 +38,36 @@ One fixed, full-viewport `<Canvas>` lives behind the entire site (`src/component
 
 Global layers: 2,600-point depth dust (`Dust.tsx`), theme-aware fog and lighting, ACES filmic tone mapping, and a `Bloom` + `Vignette` post chain on high-tier devices.
 
+### Three renderers, one design
+
+The site has to survive a machine with **hardware acceleration switched off** and still be a 3D site. Chromium 137+ no longer falls back to SwiftShader on its own, so `canvas.getContext("webgl2")` just returns `null` — and `new THREE.WebGLRenderer()` then throws during React's commit phase, taking the page (and the preloader curtain) down with it. The homepage therefore probes the GPU *before* three.js is imported:
+
+| Probe result | Mode | What renders | three.js |
+|---|---|---|---|
+| strict `webgl2` OK, hardware renderer | `webgl` | the full scene: `dpr` ≤ 1.75, bloom + vignette, shader pre-warm | ✅ full |
+| strict refused, lenient `webgl2` OK (SwiftShader / llvmpipe / WARP) | `lite` | the same six zones at a fraction of the cost: `dpr` 0.6, `low-power`, no post chain, no pre-warm | ✅ light |
+| no `webgl2` at all (acceleration off, blocklisted driver, WebGL1-only) | `dom` | `DomWorld`: a 3D scene built from CSS `perspective` + `preserve-3d` — sky, orbs, a rotating rig of rings/nodes/cage, a perspective grid and a scanline | — |
+
+Order of operations in `src/lib/world-mode.ts`:
+
+1. a throwaway canvas asks for `webgl2` with `failIfMajorPerformanceCaveat: true`;
+2. if refused, a second throwaway asks leniently (the SwiftShader path);
+3. otherwise a `webgl` (1) context is recorded as a diagnostic only — three r187 needs WebGL2;
+4. the `WEBGL_debug_renderer_info` string is matched against `swiftshader|llvmpipe|lavapipe|softpipe|microsoft basic render|…`, because the caveat flag is a hint that not every browser honours;
+5. every context is released with `WEBGL_lose_context`.
+
+`DomWorld` is **server-rendered and always mounted**: it is the first paint *and* the fallback. The WebGL scene is loaded through `next/dynamic(..., { ssr: false })` inside `WorldErrorBoundary`, which drops back to `dom` if anything throws at all — including a `webglcontextlost` that never restores. The preloader curtain additionally has a 3 s JS timeout *and* a CSS animation that hides it after 3.2 s, so no failure can leave a locked overlay on screen.
+
+Visitors can override the automatic choice from the footer (**Auto / Full / Static**, persisted in `localStorage["lobot-world"]`) or from the URL:
+
+```bash
+/?world=full     # force the WebGL scene even on a software rasteriser
+/?world=static   # CSS-3D world only, no canvas at all
+/?world=auto     # back to the probe
+```
+
+To reproduce the reported failure locally, launch Chrome under the same conditions: `--disable-gpu --disable-software-rasterizer` (total refusal → `dom`) or `--use-angle=swiftshader --enable-unsafe-swiftshader` (software raster → `lite`), then read `chrome://gpu` and the `[world] …` console line the site logs.
+
 ### The scroll contract
 
 ```
@@ -59,7 +89,7 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 
 | Effect | Where | Notes |
 |--------|-------|-------|
-| Curtain preloader with % counter | `fx/Preloader.tsx` | Hides the first shader compile, runs once per session, respects reduced motion |
+| Curtain preloader with % counter | `fx/Preloader.tsx` | Hides the first shader compile, runs once per session, respects reduced motion, skips itself in `dom` mode, and is force-hidden by a 3 s timeout + CSS failsafe |
 | Masked line/word reveals | `fx/motion.tsx` → `MaskedLine`, `SplitText` | Initial state is set in JS, so no-JS and reduced-motion visitors see plain readable text |
 | Scroll-scrubbed hero dive | `fx/motion.tsx` → `ScrubFade` | Copy fades and lifts while the camera flies into the core |
 | Magnetic buttons | `Magnetic` | Cursor-proportional displacement with an elastic release |
@@ -72,12 +102,12 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 
 ### Performance & accessibility budget
 
-- **Quality tiers** (`detectQuality()`): coarse pointer, < 900 px viewport or ≤ 4 cores ⇒ fewer particles/shards, `dpr` capped at 1.15 and the post-processing chain disabled.
+- **Quality tiers**: the probe picks the renderer (see *Three renderers, one design*), then `detectQuality()` downgrades `webgl` further on a coarse pointer, a viewport under 900 px or ≤ 4 cores. `lite` and `dom` already run the reduced particle counts (420 dust points instead of 2,600, 36 neural nodes instead of 90, and so on).
 - **`dpr`** is capped at 1.75 on high tier; `antialias` is off because bloom + high-density geometry carry the edges.
 - **Shader warm-up** via drei `<Preload all />` so the first reveal of a zone doesn't stall.
 - **Only `transform`, `opacity` and shader uniforms animate.** No layout-affecting properties are tweened.
 - **Reduced motion** (`prefers-reduced-motion: reduce`) disables Lenis smoothing, GSAP reveals, parallax, tilt, the preloader and post-processing, freezes the camera drift, and leaves a static, fully readable composition.
-- **No WebGL?** `webglcontextlost` falls back to a CSS gradient stage; all content is server-rendered HTML either way.
+- **No WebGL?** The `dom` tier is a full CSS-3D world (not a gradient placeholder), `webglcontextlost` downgrades to it live, and all content is server-rendered HTML either way. The three.js chunk is never even fetched in `dom` mode.
 - The canvas is `pointer-events-none` and `aria-hidden`; every interaction target is real DOM.
 
 ---
@@ -154,6 +184,8 @@ npm run start
 | 3D bindings | `@react-three/fiber` | ^9.8.2 |
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
 | Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
+| Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
+| Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
@@ -175,7 +207,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-105 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+112 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
 
 ```
 .github/
@@ -220,9 +252,11 @@ src/
 │       └── health/route.ts
 │
 ├── components/
-│   ├── world/                     # THE WEBGL LAYER (imperative, client-only)
-│   │   ├── WorldCanvas.tsx        # fixed stage, pointer/scroll/route wiring, quality tier
-│   │   ├── Scene.tsx              # Canvas, fog, lights, zones, post-processing, WebGL fallback
+│   ├── world/                     # THE WORLD LAYER (WebGL + CSS-3D fallback)
+│   │   ├── WorldCanvas.tsx        # fixed stage: boot probe, mode switch, pointer/scroll/route wiring
+│   │   ├── DomWorld.tsx           # CSS-3D world — first paint and permanent WebGL fallback
+│   │   ├── WorldErrorBoundary.tsx # last resort: any throw in the canvas drops to the CSS world
+│   │   ├── Scene.tsx              # Canvas, fog, lights, zones, post chain (`mode: webgl | lite`)
 │   │   ├── CameraRig.tsx          # Catmull-Rom camera spline, parallax, FOV speed-kick
 │   │   ├── Dust.tsx               # 2,600-point shader dust field
 │   │   ├── layout.ts              # zone anchors, camera/target paths, per-theme palettes
@@ -241,8 +275,9 @@ src/
 │   │   │                          # Magnetic, TiltCard, Counter, ScrubFade
 │   │   ├── SmoothScroll.tsx       # Lenis ↔ GSAP ticker ↔ ScrollTrigger, anchor handling
 │   │   ├── Cursor.tsx             # custom cursor
-│   │   ├── Preloader.tsx          # curtain + percentage counter
-│   │   └── ScrollRail.tsx         # fixed chapter index + page progress line
+│   │   ├── Preloader.tsx          # curtain + percentage counter (JS timeout + CSS failsafe)
+│   │   ├── ScrollRail.tsx         # fixed chapter index + page progress line
+│   │   └── WorldToggle.tsx        # footer Auto / Full / Static renderer switch + live mode badge
 │   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
@@ -271,8 +306,14 @@ src/
 │   ├── es.ts
 │   └── vi.ts
 │
+├── scripts/
+│   ├── world-mode.test.mjs        # pure resolver/probe unit tests
+│   └── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
+│
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
+    ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
+    ├── use-world.ts               # useSyncExternalStore hook over the world snapshot
     ├── gsap.ts                    # single plugin registration point
     ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
     ├── blog.ts                    # seed posts, DB sync, graceful fallback
@@ -290,7 +331,7 @@ LICENSE                            # BSD 3-Clause
 
 ### How the pieces fit
 
-1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world), `.vignette` + `.grain` (grade), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
+1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world: CSS-3D backdrop plus, when the GPU allows, the WebGL scene above it), `.vignette` + `.grain` (grade), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
 2. Each page view is a client component that composes `<Chapter>` sections. Chapters feed `world.chapterProgress`; the `CameraRig` converts the sum into a camera pose.
 3. `ScrollRail` and `Navbar` read `data-chapter` / `data-chapter-label` attributes, so any new `<Chapter label="…">` automatically appears in the rail.
 4. Nothing in the 3D layer imports page content: text always lives in i18n + DOM, geometry never encodes copy. That keeps the scene reusable across routes and languages.
@@ -381,6 +422,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
+npm test            # renderer probe + boot-path tests (17 assertions, no browser needed)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -391,6 +433,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
+- `npm test` — 17/17 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot.
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
@@ -398,7 +441,7 @@ Verified for this redesign:
 
 **Runtime notes**
 
-- The 3D scene needs a WebGL2 browser; without it the site falls back to a CSS gradient stage and all content remains readable.
+- The 3D scene needs a WebGL2 browser; without one the site renders the CSS-3D world (`dom` mode) and all content remains readable. Both paths are covered by `npm test`; the WebGL path additionally logs the detected renderer to the console.
 - Scroll-driven effects are verified through the scroll-state contract (`world.ts`) rather than pixel snapshots — the camera pose is a pure function of scroll progress, so it can be reasoned about and replayed deterministically.
 - If you change zone spacing or camera keys, re-check the framing with a quick geometry pass (each zone should land near the centre of the frustum at its anchor).
 

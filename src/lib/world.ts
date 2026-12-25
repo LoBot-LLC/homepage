@@ -11,6 +11,7 @@ export type ChapterName = (typeof CHAPTERS)[number];
 export const LAST_CHAPTER = CHAPTERS.length - 1;
 
 export type Quality = "high" | "low";
+export type RenderMode = "webgl" | "lite" | "dom";
 
 type WorldState = {
   /** Journey position along the camera spline, 0 → 5 (fractional). */
@@ -37,6 +38,8 @@ type WorldState = {
   theme: "dark" | "light";
   reduced: boolean;
   quality: Quality;
+  /** Which rendering path is live right now. */
+  mode: RenderMode;
   /** Nearest integer chapter, updated by polling triggers (used by the rail). */
   active: number;
   mounted: boolean;
@@ -61,6 +64,7 @@ export const world: WorldState = {
   theme: "dark",
   reduced: false,
   quality: "high",
+  mode: "dom",
   active: 0,
   mounted: false,
   firstFrame: false,

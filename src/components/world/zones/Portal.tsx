@@ -18,7 +18,7 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
   const focus = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  const count = world.quality === "high" ? 260 : 120;
+  const count = world.quality === "high" ? 260 : 72;
   const spiralData = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {

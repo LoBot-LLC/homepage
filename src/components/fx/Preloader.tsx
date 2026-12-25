@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { world } from "@/lib/world";
+import { getWorldState } from "@/lib/world-mode";
 
 let alreadyShown = false;
 
@@ -20,33 +21,43 @@ export function Preloader() {
     if (!visible) return;
     alreadyShown = true;
 
-    if (world.reduced) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate one-shot skip
-      setVisible(false);
+    const finish = () => {
       document.documentElement.classList.remove("no-scroll");
-      return;
-    }
+      setVisible(false);
+    };
+
+    // Nothing to hide: with reduced motion, or when the browser cannot create a
+    // WebGL context (hardware acceleration off), the CSS world is already
+    // painted — a curtain would only be in the way.
+    if (world.reduced || getWorldState().mode === "dom") return finish();
 
     document.documentElement.classList.add("no-scroll");
-    const counter = { v: 0 };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        document.documentElement.classList.remove("no-scroll");
-        setVisible(false);
-      },
-    });
 
-    tl.to(counter, {
-      v: 100,
-      duration: 0.95,
-      ease: "power2.inOut",
-      onUpdate: () => setCount(Math.round(counter.v)),
-    })
-      .to(bar.current, { scaleX: 1, duration: 0.2, ease: "none" }, 0)
-      .to(root.current, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, "+=0.05");
+    // Hard failsafe: whatever happens below (a thrown animation, a stalled
+    // ticker, a background tab), the curtain and the scroll lock always clear.
+    const failsafe = window.setTimeout(finish, 3000);
+
+    let tl: gsap.core.Timeline | null = null;
+    try {
+      const counter = { v: 0 };
+      tl = gsap.timeline({ onComplete: finish });
+
+      tl.to(counter, {
+        v: 100,
+        duration: 0.95,
+        ease: "power2.inOut",
+        onUpdate: () => setCount(Math.round(counter.v)),
+      })
+        .to(bar.current, { scaleX: 1, duration: 0.2, ease: "none" }, 0)
+        .to(root.current, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, "+=0.05");
+    } catch (error) {
+      console.warn("[preloader] falling back to an instant reveal", error);
+      finish();
+    }
 
     return () => {
-      tl.kill();
+      window.clearTimeout(failsafe);
+      tl?.kill();
       document.documentElement.classList.remove("no-scroll");
     };
   }, [visible]);
@@ -56,7 +67,7 @@ export function Preloader() {
   return (
     <div
       ref={root}
-      className="fixed inset-0 z-[80] flex flex-col justify-between bg-[#04060b] px-6 py-8 text-white sm:px-10"
+      className="preloader-failsafe fixed inset-0 z-[80] flex flex-col justify-between bg-[#04060b] px-6 py-8 text-white sm:px-10"
       role="status"
       aria-live="polite"
     >
