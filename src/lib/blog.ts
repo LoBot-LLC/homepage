@@ -13,6 +13,48 @@ function byPublishedAtDesc(a: PublicPost, b: PublicPost): number {
 
 export const SEED_POSTS: PublicPost[] = [
   {
+    slug: "lobot-tecnoindicator-fully-restored",
+    author: "LoBot LLC Team",
+    coverEmoji: "✅",
+    coverImage: "/images/blog/lobot tecnoindicator restored.png",
+    publishedAt: "2026-12-22",
+    translations: {
+      en: {
+        title: "LoBot TecnoIndicator is back",
+        excerpt:
+          "LoBot TecnoIndicator is fully restored after a Vercel infrastructure accident, and we thank the Technology Department for bringing it back.",
+        body: [
+          "LoBot TecnoIndicator is now fully restored. Shortly after LoBot launched, an accident in our Vercel infrastructure brought the whole service down.",
+          "For over a week, members of our Technology Department mustered everything they could to fix the infrastructure and bring the whole service back.",
+          "We are sincerely grateful to them for sticking with the repair and bringing LoBot TecnoIndicator back.",
+          "__LAUNCH_CTA__",
+        ],
+      },
+      es: {
+        title: "LoBot TecnoIndicator vuelve a estar operativo",
+        excerpt:
+          "LoBot TecnoIndicator está completamente restablecido tras un accidente en la infraestructura de Vercel, y agradecemos al departamento de Tecnología por su trabajo.",
+        body: [
+          "LoBot TecnoIndicator ahora está completamente restablecido. Poco después del lanzamiento de LoBot, un accidente en la infraestructura de Vercel de LoBot dejó todo el servicio fuera de línea.",
+          "Durante más de una semana, los miembros del departamento de Tecnología emplearon todo lo que tenían a su alcance para reparar la infraestructura y recuperar el servicio.",
+          "Les estamos muy agradecidos por su constancia y por recuperar LoBot TecnoIndicator.",
+          "__LAUNCH_CTA__",
+        ],
+      },
+      vi: {
+        title: "LoBot TecnoIndicator trở lại sau sự cố",
+        excerpt:
+          "Toàn bộ dịch vụ của LoBot TecnoIndicator đã hoạt động trở lại sau hơn một tuần bộ phận Technology sửa chữa hạ tầng Vercel.",
+        body: [
+          "Toàn bộ dịch vụ của LoBot TecnoIndicator đã hoạt động trở lại. Không lâu sau khi LoBot ra mắt, một sự cố trong hạ tầng Vercel của LoBot khiến toàn bộ dịch vụ ngừng hoạt động.",
+          "Các nhân viên thuộc department Technology đã và dốc hết tâm hết sức để sửa hạ tầng.",
+          "LoBot muốn gửi lời cảm ơn chân thành và sâu sắc cho các nhân viên của chúng tôi vì đã kiên trì suốt hơn một tuần để đưa dịch vụ hoạt động trở lại.",
+          "__LAUNCH_CTA__",
+        ],
+      },
+    } satisfies BlogTranslations,
+  },
+  {
     slug: "lobot-tecnoindicator-v1-0-official-launch",
     author: "LoBot LLC Team",
     coverEmoji: "🚀",

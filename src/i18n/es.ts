@@ -220,7 +220,8 @@ const es: Dict = {
         { date: "Sep 2026", title: "Nace TecnoIndicator", desc: "Nuestra app insignia de pronóstico de precios de energía se publica como código abierto." },
         { date: "Oct 2026", title: "Se funda LoBot LLC", desc: "LoBot LLC se funda oficialmente." },
         { date: "Nov 2026", title: "LoBot acumuló más de 500 commits y más de 100 pull requests (PR)", desc: "Un buen primer paso para todos los ingenieros de LoBot que desarrollan los productos de la empresa." },
-        { date: "Nov 2026 – Presente", title: "Mejora continua", desc: "LoBot mejora continuamente TecnoIndicator y crea herramientas útiles similares para gerentes de negocio y logística." },
+        { date: "Dic 2026", title: "LoBot TecnoIndicator v1.0 se lanza y queda completamente restablecido", desc: "La versión 1.0 ya está disponible y el servicio vuelve a estar operativo tras un accidente en la infraestructura de Vercel." },
+        { date: "Dic 2026 – Presente", title: "Mejora continua", desc: "LoBot mejora continuamente TecnoIndicator y crea herramientas útiles similares para gerentes de negocio y logística." },
       ],
     },
     community: {
