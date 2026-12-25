@@ -49,13 +49,22 @@
   color-scheme: light;
   --page: #f4faf9;
   --page-2: #e8f4f2;
+  /* Channel form of --page, for scrims: `rgb(var(--page-rgb) / 0.84)` gives an
+     exact, alpha-correct colour in every browser, where color-mix() would be
+     transpiled to an opaque fallback and hide the world. Asserted in sync by
+     scripts/readability.test.mjs. */
+  --page-rgb: 244 250 249;
   --ink: #071417;
   --ink-soft: #3d5b62;
-  --ink-mute: #6b868d;
+  /* 4.80:1 on --page and 4.50:1 on --page-2 — the old #6b868d measured 3.67:1,
+     i.e. below WCAG 2.2 SC 1.4.3 for the micro-labels it is used on. */
+  --ink-mute: #587379;
   --edge: rgb(9 62 66 / 0.12);
   --edge-strong: rgb(9 62 66 / 0.24);
-  --surface: rgb(255 255 255 / 0.72);
-  --surface-2: rgb(255 255 255 / 0.5);
+  /* Panels sit over a live 3D world, so they need enough alpha to be a surface
+     rather than a tint. Floors are asserted by scripts/readability.test.mjs. */
+  --surface: rgb(255 255 255 / 0.86);
+  --surface-2: rgb(255 255 255 / 0.72);
   --glow: rgb(20 184 166 / 0.22);
   --select: rgb(45 212 191 / 0.35);
 }
@@ -64,13 +73,16 @@
   color-scheme: dark;
   --page: #04060b;
   --page-2: #070d14;
+  --page-rgb: 4 6 11;
   --ink: #eaf7f5;
   --ink-soft: #a9c5c8;
-  --ink-mute: #6d8a90;
+  /* 6.76:1 on --page (was 5.49:1) — headroom for the veil plus the brightest
+     frame the bloom pass can produce behind a micro-label. */
+  --ink-mute: #7d9aa0;
   --edge: rgb(148 233 220 / 0.14);
   --edge-strong: rgb(148 233 220 / 0.28);
-  --surface: rgb(7 16 22 / 0.62);
-  --surface-2: rgb(10 22 30 / 0.45);
+  --surface: rgb(7 16 22 / 0.8);
+  --surface-2: rgb(10 22 30 / 0.62);
   --glow: rgb(45 212 191 / 0.28);
   --select: rgb(45 212 191 / 0.28);
 }
@@ -149,10 +161,13 @@ p {
     linear-gradient(180deg, var(--page) 0%, var(--page-2) 55%, var(--page) 100%);
 }
 
+/* Grade layers sit *under* the content. The grain used to be `z-index: 60`,
+   i.e. a noise field painted across every headline on the site: it costs
+   legibility and buys nothing the world does not already give. */
 .grain {
   position: fixed;
   inset: -50%;
-  z-index: 60;
+  z-index: 2;
   pointer-events: none;
   opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
@@ -179,6 +194,166 @@ p {
 }
 html:not(.dark) .vignette {
   background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(9 62 66 / 0.12) 100%);
+}
+
+/* ------------------------------------------------------------------ *
+ *  The reading layer
+ *
+ *  A background shader's luminance changes every frame, so contrast measured on
+ *  one screenshot says nothing about the next. The answer is architectural: put
+ *  a *known* surface between the world and the words (see
+ *  .github/skills/readability-over-3d/SKILL.md).
+ *
+ *  These scrims are children of the fixed world stage, so they travel with the
+ *  canvas and never with the scroll. Layer order, bottom to top:
+ *      world (DomWorld + WebGL Scene) → .reading-layer → .vignette + .grain →
+ *      main (z-10) → navbar (z-40) → cursor → preloader (z-80)
+ * ------------------------------------------------------------------ */
+.reading-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.reading-layer__base,
+.reading-layer__column,
+.reading-layer__edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 1 — the wash: the world keeps its colour and motion, it loses its glare.
+   Strong under the navbar, gone at mid-height, strong again under the footer. */
+.reading-layer__base {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--page-rgb) / 0.88) 0%,
+    rgb(var(--page-rgb) / 0.46) 16%,
+    rgb(var(--page-rgb) / 0.3) 46%,
+    rgb(var(--page-rgb) / 0.4) 74%,
+    rgb(var(--page-rgb) / 0.94) 100%
+  );
+}
+
+/* 2 — the reading column. On desktop the copy lives on the left and the world on
+   the right, so the scrim is a horizontal gradient: page-solid under the column,
+   fully transparent over the stage. Below `lg` content is full width, so it turns
+   into a gentler vertical band and the world shows in the gaps between sections
+   instead of behind a paragraph. */
+.reading-layer__column {
+  background: linear-gradient(
+    100deg,
+    rgb(var(--page-rgb) / 0.84) 0%,
+    rgb(var(--page-rgb) / 0.68) 32%,
+    rgb(var(--page-rgb) / 0.24) 58%,
+    transparent 78%
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+/* 3 — the seam frame. The WebGL stage is translated right on desktop (see
+   .world-stage__webgl); these two soft edges keep the canvas boundary from ever
+   becoming a visible line behind type. */
+.reading-layer__edge {
+  background:
+    linear-gradient(90deg, rgb(var(--page-rgb) / 0.72) 0%, transparent 6%),
+    linear-gradient(270deg, rgb(var(--page-rgb) / 0.72) 0%, transparent 6%);
+}
+
+@media (max-width: 1023px) {
+  .reading-layer__column {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(var(--page-rgb) / 0.34) 22%,
+      rgb(var(--page-rgb) / 0.26) 78%,
+      transparent 100%
+    );
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .reading-layer__edge {
+    background: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Reading surfaces for the copy itself
+ * ------------------------------------------------------------------ */
+
+/* A page-coloured halo for text that sits straight on the world. It inherits, so
+   one class on a heading covers its words; it is *not* inherited by
+   background-clip text, see the exclusion below. */
+.reading-text {
+  text-shadow:
+    0 1px 1px rgb(var(--page-rgb) / 0.92),
+    0 0 22px rgb(var(--page-rgb) / 0.72);
+}
+
+/* Gradient type paints with a transparent fill, so an inherited text-shadow
+   would show up as a blurred blob instead of a halo. A drop-shadow is applied to
+   the rendered pixels instead — same separation, no artefact. */
+.reading-text .text-gradient,
+.reading-text.text-gradient {
+  text-shadow: none;
+}
+.text-gradient {
+  filter: drop-shadow(0 1px 1px rgb(var(--page-rgb) / 0.7));
+}
+
+/* Long-form columns (the blog article body) get a real, feathered sheet rather
+   than a halo per line: the world still frames the article, the article reads
+   like a document. `isolation` keeps the negative z-index inside this element. */
+.reading-sheet {
+  position: relative;
+  isolation: isolate;
+}
+.reading-sheet::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -1.75rem;
+  z-index: -1;
+  border-radius: 2.75rem;
+  background: rgb(var(--page-rgb) / 0.84);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-mask-image: radial-gradient(125% 105% at 50% 50%, #000 54%, transparent 100%);
+  mask-image: radial-gradient(125% 105% at 50% 50%, #000 54%, transparent 100%);
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .reading-sheet::before {
+    inset: -1.5rem -0.75rem;
+    border-radius: 1.75rem;
+    background: rgb(var(--page-rgb) / 0.92);
+  }
+}
+
+/** Visitors who ask the OS for more contrast get the world almost fully
+   retired behind the copy — the composition and the DOM stay identical, only the
+   alpha changes. This is the one place where it is correct to nearly hide the 3D. */
+@media (prefers-contrast: more) {
+  .reading-layer__base {
+    background: rgb(var(--page-rgb) / 0.94);
+  }
+  .reading-layer__column {
+    background: rgb(var(--page-rgb) / 0.96);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .reading-layer__edge {
+    background: none;
+  }
+  .reading-text {
+    text-shadow: none;
+  }
+  .glass,
+  .reading-sheet::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -256,6 +431,14 @@ html:not(.dark) .vignette {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* The same gradient in the light theme, re-stopped. The dark-theme stops are
+   pastels: on `--page #f4faf9` they measure 1.40:1 – 1.82:1, i.e. a display
+   headline that is technically there and practically unreadable. Every stop
+   below clears 5:1 on the light page, so the accent survives the theme flip. */
+html:not(.dark) .text-gradient {
+  background: linear-gradient(100deg, #0f766e 0%, #0e7490 42%, #047857 76%, #115e59 100%);
 }
 
 .text-muted {
@@ -1248,6 +1431,43 @@ html.dark .mind-map__center-dept {
   .mind-map__center {
     align-items: flex-start;
     text-align: left;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Composition — the world gets its own half of the screen
+ *
+ *  Before this pass the shader's brightest geometry sat directly under the
+ *  headline at every width. On `lg+` the WebGL stage is translated to the right
+ *  of the reading column and its left edge is feathered; the CSS-3D fallback rig
+ *  takes the same offset, so the two renderers compose identically. Below `lg`
+ *  both stay centred and the reading layer dims harder instead of moving
+ *  anything — a phone has no "other half" of the screen to move to.
+ * ------------------------------------------------------------------ */
+.world-stage__webgl {
+  will-change: transform;
+}
+
+@media (min-width: 1024px) {
+  .world-stage__webgl {
+    transform: translate3d(11%, -1%, 0);
+    transform-origin: 80% 50%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 16%);
+  }
+  .dom-world__scene {
+    transform: translate3d(16%, -3%, 0) scale(0.95);
+  }
+  .dom-world__orb {
+    opacity: 0.38;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion removes movement, never the composition. */
+  .world-stage__webgl,
+  .dom-world__scene {
+    transition: none;
   }
 }
 

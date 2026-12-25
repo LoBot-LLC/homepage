@@ -4,7 +4,7 @@ The official landing website for **LoBot LLC** — an AI-native startup building
 
 <img width="2048" height="1152" alt="lobotintro" src="https://github.com/user-attachments/assets/562df521-125c-4a42-96c2-513a49e4c1be" />
 
-> **2026 redesign — "Signal Horizon".** The site is no longer a flat card grid. It is a single, persistent 3D world that the visitor travels through as they scroll: a camera flies a Catmull-Rom spline across six chapters (Origin → Fracture → Lattice → Monolith → Neural → Portal), with GSAP ScrollTrigger choreographing masked typography, pinned-stage fades, parallax instruments, magnetic buttons and tilt cards on top. The world is rendered three ways — full WebGL, a light WebGL tier for software rasterisers, and a CSS-3D tier for machines with no WebGL at all — so the experience survives hardware acceleration being switched off ([details](#three-renderers-one-design)).
+> **2026 redesign — "Signal Horizon".** The site is no longer a flat card grid. It is a single, persistent 3D world that the visitor travels through as they scroll: a camera flies a Catmull-Rom spline across six chapters (Origin → Fracture → Lattice → Monolith → Neural → Portal), with GSAP ScrollTrigger choreographing masked typography, pinned-stage fades, parallax instruments, magnetic buttons and tilt cards on top. The world is rendered three ways — full WebGL, a light WebGL tier for software rasterisers, and a CSS-3D tier for machines with no WebGL at all — so the experience survives hardware acceleration being switched off ([details](#three-renderers-one-design)). And the copy is no longer a passenger on that world: a fixed reading layer of page-coloured scrims, a re-stopped light theme and a measured 4.5:1 contrast floor keep every sentence legible while the 3D keeps its own half of the screen ([details](#readability-over-the-world)).
 
 ## 🏢 About LoBot LLC
 
@@ -99,6 +99,95 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 | Chapter rail + scroll progress | `fx/ScrollRail.tsx`, `Navbar` | IntersectionObserver-driven active state |
 | Count-up statistics | `Counter` | GitHub community numbers animate on first view |
 | Marquee technology strip | `ui.tsx` → `Marquee` | CSS-driven, pauses on hover |
+
+### Readability over the world
+
+The world is the design; the words are the product. For a while those two were fighting: the fixed
+`WorldCanvas` sits at `z-0`, `main` is transparent, so whichever ring, core or lattice was on screen sat
+directly behind the headline, the paragraph and the micro-labels — and `.glass` at 0.62 alpha let the
+shader glow straight through the cards. The film grain did not help either: it was `z-index: 60`, i.e. a
+noise field painted across every piece of text on the site.
+
+The fix is architectural, not cosmetic. A shader's luminance changes every frame, so a contrast ratio
+measured on one screenshot says nothing about the next one; the only stable answer is a *known surface*
+between the world and the words ([21st.dev on shader backgrounds](https://21st.dev/blog/react-shader-background-components),
+[W3C WCAG 2.2 SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html),
+[Bytog on text over gradients](https://bytog.framer.website/blog/readable-text-over-gradient-background)).
+Every rule below is enforced by `scripts/readability.test.mjs`, and the repeatable procedure lives in
+[`.github/skills/readability-over-3d/SKILL.md`](.github/skills/readability-over-3d/SKILL.md).
+
+#### The layer stack
+
+| # | Layer | z | Job |
+|---|-------|---|-----|
+| 0 | `.atmosphere`, `WorldCanvas` (`DomWorld` + WebGL `Scene`) | 0 | the 3D stage, untouched |
+| 1 | `.reading-layer` — `__base`, `__column`, `__edge` | 2 (inside the stage) | knock the world back, hold the reading column, hide the canvas seam |
+| 2 | `.vignette`, `.grain` | 1, 2 | cinematic grade — **below** the content, never over the type |
+| 3 | `main`, `.glass`, `.reading-sheet`, `.reading-text` | 10 | the reading surface itself |
+
+`ReadingLayer.tsx` is server-rendered inside the fixed stage, so the first paint — before any WebGL,
+before hydration — is already readable. It is `aria-hidden` and `pointer-events: none`: it is a colour,
+not a control.
+
+#### The composition — both are displayed
+
+The scrims alone would flatten the world into a gradient, so the layout moves too:
+
+- **`lg+`** — the WebGL stage is translated `11%` right and its left edge is feathered with a
+  `mask-image`, and the CSS-3D fallback rig takes the same `16%` offset so the two renderers compose
+  identically. The reading column is then nearly page-solid on the copy side (`0.84` → `0.68` → `0.24`
+  alpha across the first 58 % of the width) and fully clear from 78 % onward: the world keeps its own
+  half of the screen instead of sitting under the words. Nothing is scaled, so the canvas keeps its
+  native resolution.
+- **below `lg`** — content is full width, so there is no "other half" to move into. The world stays
+  centred, the scrim flips to a vertical band, and the world is read in the gaps between sections.
+- **reduced motion** — the scrims stay; only motion is removed. A visitor who asked for less movement
+  still gets the same composition.
+- **`prefers-contrast: more`** — the one place where the world is *supposed* to nearly disappear: the
+  base wash goes to `0.94` and the column to `0.96` page alpha, the halo and the panel blurs switch
+  off, and the DOM is untouched.
+
+The world is never hidden to make text readable: no `display: none`, no zero-opacity layer, and
+`scripts/readability.test.mjs` fails if a scrim is ever shipped that way.
+
+#### The surfaces
+
+| Surface | What it is | Where |
+|---------|-----------|-------|
+| `.reading-text` | A page-coloured text halo (`--page` at 92 % / 72 %), inherited by the words | page heroes, section heads, the home hero (badge, headline, subtitle, stats, scroll hint), the core-map caption, rail labels |
+| `.reading-sheet` | A feathered page-colour backdrop with a 16 px backdrop blur, masked with a radial gradient | the blog article body — a 700-word column centred over a shader needs a sheet, not a halo |
+| `.glass` | Raised to `0.80` alpha dark / `0.86` light (was `0.62` / `0.72`) | every card, panel and chip |
+| `.text-gradient` | Re-stopped for the light theme, `drop-shadow` instead of `text-shadow` | the hero accent line |
+
+The gradient rule matters: `background-clip: text` paints with a transparent fill, so an inherited
+`text-shadow` would render as a blurred blob instead of a halo. `.reading-text` explicitly cancels the
+shadow on gradient type and the gradient gets a `drop-shadow` of its own.
+
+#### Contrast, measured
+
+Ratios are computed with the WCAG 2.2 relative-luminance formula in `scripts/readability.test.mjs`,
+against both page surfaces (`--page` and `--page-2`), in both themes:
+
+| Token | Before | After | Requirement |
+|-------|--------|-------|-------------|
+| `--ink-mute` (light) | 3.67:1 ❌ | **4.80:1** / 4.50:1 | 4.5:1 — micro-labels |
+| `--ink-mute` (dark) | 5.49:1 | **6.76:1** / 6.50:1 | 4.5:1, with headroom for the veil |
+| `--ink-soft` (light / dark) | 6.93:1 / 11.11:1 | unchanged | 4.5:1 — body copy |
+| `--ink` (light / dark) | 17.73:1 / 18.46:1 | unchanged | 7:1 |
+| `.text-gradient` stops (light) | 1.40:1 – 1.82:1 ❌ | **5.07:1 – 7.18:1** | 3:1 large text |
+
+The scrims are built from `--page-rgb` (`rgb(var(--page-rgb) / 0.84)`) rather than `color-mix()`:
+Lightning CSS transpiles `color-mix()` to a legacy `var(--page) 100%` declaration, which for a scrim
+means *an opaque sheet over the entire world* — the exact bug this pass exists to prevent. A test
+asserts the channels stay in sync with `--page` and that no scrim reintroduces `color-mix()`.
+
+#### The guards
+
+`scripts/readability.test.mjs` (20 tests) checks the WCAG maths on the real tokens, that the reading
+layer exists and is inert and below `main`, that grain sits below the content, that the reading column
+is page-solid on the copy side and clear on the stage side, that the desktop shift is desktop-only and
+masked with a matching CSS-3D offset, that reduced motion keeps the scrims, that the halo never reaches
+gradient type, and that the halo is actually applied to the copy that sits on the world.
 
 ### The type system
 
@@ -300,7 +389,12 @@ translated alert.
 - The canvas is `pointer-events-none` and `aria-hidden`; every interaction target is real DOM.
 - **Backgrounds stay quiet.** The hero orb was cut back hard in this pass: the additive glow disc is
   gone from the WebGL chapter and the CSS rig lost its halo and outer ring, so no large opaque shape
-  sits under the headline.
+  sits under the headline. The rest of the world is now held back by the reading layer, which also
+  moves the desktop stage off the copy column (see *Readability over the world*).
+- **Contrast is enforced, not hoped for.** `--ink`, `--ink-soft`, `--ink-mute` and the light-theme
+  gradient stops are measured against both page surfaces in both themes by
+  `scripts/readability.test.mjs`; the grade layers sit below the content, so no noise field crosses a
+  glyph.
 - **Split headings keep their spaces.** `SplitText` renders plain `[data-word]` inline-block spans
   separated by real space text nodes and animates only `transform` / `opacity`. The earlier per-word
   `overflow: hidden` masks were removed: they distorted line rhythm, forced hyphenated compounds to
@@ -383,6 +477,7 @@ npm run start
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
 | Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
 | Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
+| Readability | `.reading-layer` scrims (`src/components/world/ReadingLayer.tsx`), `.reading-text` halo, `.reading-sheet` feathered column, `--page-rgb` scrim channels, WCAG token guards | — |
 | Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
@@ -406,13 +501,17 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-119 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+125 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
 
 ```
 .github/
 ├── ISSUE_TEMPLATE/
 │   ├── bug_report.md
 │   └── feature_request.md
+├── skills/
+│   └── readability-over-3d/
+│       ├── SKILL.md               # repeatable procedure: layers, contrast, composition
+│       └── PLAN.md                # the four workstreams this pass was built from
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
@@ -436,7 +535,7 @@ src/
 ├── app/
 │   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
 │   ├── fonts.css                  # self-hosted type system (Fontsource: Bricolage, Geist, Instrument Serif)
-│   ├── globals.css                # design tokens, atmosphere, glass, buttons, cursor, reveals
+│   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals
 │   ├── page.tsx                   # → HomeContent
 │   ├── not-found.tsx              # "Signal lost" 404
 │   ├── about/page.tsx
@@ -453,7 +552,8 @@ src/
 │
 ├── components/
 │   ├── world/                     # THE WORLD LAYER (WebGL + CSS-3D fallback)
-│   │   ├── WorldCanvas.tsx        # fixed stage: boot probe, mode switch, pointer/scroll/route wiring
+│   │   ├── WorldCanvas.tsx        # fixed stage: boot probe, mode switch, reading layer, input wiring
+│   │   ├── ReadingLayer.tsx       # the scrim the copy sits on: base wash, reading column, seam frame
 │   │   ├── DomWorld.tsx           # CSS-3D world — first paint and permanent WebGL fallback
 │   │   ├── WorldErrorBoundary.tsx # last resort: any throw in the canvas drops to the CSS world
 │   │   ├── Scene.tsx              # Canvas, fog, lights, zones, post chain (`mode: webgl | lite`)
@@ -520,7 +620,8 @@ src/
 │   ├── i18n-policy.test.mjs       # locale guards: applicants explorer + core-problem map copy
 │   ├── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
 │   ├── coremap.test.mjs           # ring + tether geometry, focus yaw, rotation invariants
-│   └── ui-regressions.test.mjs    # heading split, player width, scenario buttons, mind-map guards
+│   ├── ui-regressions.test.mjs    # heading split, player width, scenario buttons, mind-map guards
+│   └── readability.test.mjs       # WCAG token maths, layer order, scrim/composition guards
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
@@ -545,10 +646,11 @@ LICENSE                            # BSD 3-Clause
 
 ### How the pieces fit
 
-1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world: CSS-3D backdrop plus, when the GPU allows, the WebGL scene above it), `.vignette` + `.grain` (grade), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
+1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world: CSS-3D backdrop, the WebGL scene above it when the GPU allows, and the `ReadingLayer` scrims on top of both), `.vignette` + `.grain` (grade, now *below* the content), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
 2. Each page view is a client component that composes `<Chapter>` sections. Chapters feed `world.chapterProgress`; the `CameraRig` converts the sum into a camera pose.
 3. `ScrollRail` and `Navbar` read `data-chapter` / `data-chapter-label` attributes, so any new `<Chapter label="…">` automatically appears in the rail.
 4. Nothing in the 3D layer imports page content: text always lives in i18n + DOM, geometry never encodes copy. That keeps the scene reusable across routes and languages.
+5. The only thing the world shares with the copy is a *surface*: `ReadingLayer` (a fixed scrim inside the stage) and the `.reading-*` utilities in `globals.css`. Text never moves for the 3D and the 3D is never hidden for the text.
 
 ---
 
@@ -636,7 +738,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions (58)
+npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions, readability (78)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -647,11 +749,11 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 58/58 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself).
+- `npm test` — 78/78 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, and the light-theme gradient stops clearing 4.5:1.
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
-- Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200`; `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
+- Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200` **and ship all three reading-layer scrims in the server HTML** (the first paint is readable before WebGL or hydration); `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
@@ -689,8 +791,8 @@ The server renders English; the selected language is restored from `localStorage
 
 - **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live.
 - **Type** — Bricolage Grotesque display with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`.
-- **Surfaces** — `.glass` (blur + hairline + inset highlight), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
-- **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world.
+- **Surfaces** — `.glass` (blur + hairline + inset highlight, now 0.80/0.86 alpha so the world cannot glow through a card), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.reading-layer` (base wash + reading column + seam frame), `.reading-text` halo, `.reading-sheet` for long-form columns, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
+- **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world (both below the content, so neither ever crosses a glyph).
 - **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 43-glyph stroke set drawn on a 24px grid with a 20px live area, one 1.6px stroke, round caps and `currentColor`; standalone emblems sit in a 40px tile (see *Role emblems*).
 
 ---

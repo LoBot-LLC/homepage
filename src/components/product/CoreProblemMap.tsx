@@ -278,7 +278,7 @@ export function CoreProblemMap({
         </div>
       </div>
 
-      <p className="coremap__hint">{hint}</p>
+      <p className="coremap__hint reading-text">{hint}</p>
     </div>
   );
 }
