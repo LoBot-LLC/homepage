@@ -358,7 +358,7 @@ export function HomeContent() {
           title={h.problem.title}
           subtitle={h.problem.subtitle}
         />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
           {h.problem.items.map((it, i) => (
             <div key={it.title} className="card card-hover relative flex flex-col justify-between">
               <div>
@@ -389,7 +389,7 @@ export function HomeContent() {
           title={h.solution.title}
           subtitle={h.solution.subtitle}
         />
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
+        <div className="mt-14 grid gap-6 md:grid-cols-2" data-reveal>
           {h.solution.items.map((it, i) => (
             <div key={it.title} className="card card-hover flex gap-5 p-7">
               <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
@@ -489,7 +489,7 @@ export function HomeContent() {
           title={h.ai.title}
           subtitle={h.ai.subtitle}
         />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
           {h.ai.features.map((f, i) => (
             <div key={f.title} className="card card-hover">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl dark:bg-teal-400/10">

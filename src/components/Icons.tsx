@@ -119,6 +119,29 @@ export const ArrowLeft = base("M19 12H5m6 6-6-6 6-6");
 export const MailIcon = base("M3 6h18v12H3zm0 0 9 7 9-7");
 export const ExternalIcon = base("M14 4h6v6m0-6L10 14M18 14v6H4V6h6");
 
+/* ---- Policy explorer role icons (one per open LoBot role) ---- */
+
+/** Software Engineer — code brackets with a slash. */
+export const CodeIcon = base("m8 6-6 6 6 6M16 6l6 6-6 6M13.5 4l-3 16");
+
+/** DevOps Engineer — stacked infrastructure / server racks. */
+export const ServerStackIcon = base("M4 4h16v6H4zM4 14h16v6H4zM7.5 7h.01M7.5 17h.01M12 10v4M16.5 7h.01M16.5 17h.01");
+
+/** HR Specialist — two people. */
+export const PeopleIcon = base("M8.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20v-1a6 6 0 0 1 6-6h1a6 6 0 0 1 6 6v1M16 4.6a3.5 3.5 0 0 1 0 6.8M18.6 13.4a6 6 0 0 1 3.4 5.6v1");
+
+/** External Relations Coordinator — globe with a clasped-hands link. */
+export const GlobeHandshakeIcon = base("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM6.5 13.5 9 11l2.5 2.5L14 11l3.5 3.5M9 16l3 3 3-3");
+
+/** Market Research Analyst — magnifier over a mini bar chart. */
+export const SearchChartIcon = base("M18 18l3.5 3.5M11 18.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15ZM7.5 14v-3M11 14V8.5M14.5 14v-2");
+
+/** Content Manager — pen writing on a line. */
+export const PenIcon = base("M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7.5 18.5l-4.5 1 1-4.5Z");
+
+/** Graphic Designer — painter's palette. */
+export const PaletteIcon = base("M12 21a9 9 0 1 1 9-9c0 2-1.4 3-3.2 3H16a2 2 0 0 0-1.4 3.4c.3.4.4.7.4 1.1 0 .9-.8 1.5-3 1.5ZM7.5 10.5h.01M10 7.2h.01M14 7.2h.01M16.5 10.5h.01");
+
 export function LinkedinIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">

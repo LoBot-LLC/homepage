@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/motion/Reveal";
 
 export function Section({ id, children, className = "" }: { id?: string; children: ReactNode; className?: string }) {
   return (
     <section id={id} className={`scroll-mt-20 py-20 sm:py-24 ${className}`}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal>{children}</Reveal>
+      </div>
     </section>
   );
 }
@@ -12,13 +15,13 @@ export function SectionHeader({ eyebrow, title, subtitle, center = true }: { eye
   return (
     <div className={`max-w-3xl ${center ? "mx-auto text-center" : ""}`}>
       {eyebrow && (
-        <span className="eyebrow">
+        <span className="eyebrow" data-reveal>
           <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
           {eyebrow}
         </span>
       )}
-      <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{title}</h2>
-      {subtitle && <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{subtitle}</p>}
+      <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white" data-reveal>{title}</h2>
+      {subtitle && <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400" data-reveal>{subtitle}</p>}
     </div>
   );
 }
@@ -49,7 +52,9 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow: stri
             {subtitle}
           </p>
         )}
-        {children}
+        <Reveal>
+          <div data-reveal>{children}</div>
+        </Reveal>
       </div>
     </div>
   );
