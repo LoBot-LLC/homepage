@@ -306,6 +306,87 @@ test("the map's controls sit under the stage, never on top of the caption", () =
   assert.match(coreMap, /coremap__bar[\s\S]{0,300}data-visible=\{!dragged\}/);
 });
 
+/* ---------------------------------------------------------------- *
+ *  6. Blog videos and the TecnoIndicator launch video
+ * ---------------------------------------------------------------- */
+
+test("blog articles render embedded videos from __VIDEO__ markers", () => {
+  const blog = read("src/components/pages/BlogContent.tsx");
+  const seed = read("src/lib/blog.ts");
+  assert.match(blog, /block\.startsWith\("__VIDEO__:"\)/);
+  assert.match(blog, /<video/);
+  assert.match(blog, /controls/);
+  assert.match(blog, /preload="metadata"/);
+  assert.match(blog, /<source src=\{trimmedSrc\} type="video\/mp4" \/>/);
+  assert.match(blog, /loading: "lazy"/);
+  assert.match(seed, /__VIDEO__:\/video\/blog\/lobot 2026 recap\.mp4/);
+  // reading time must not count marker blocks as words
+  const readingTime = blog.slice(blog.indexOf("function readingTime"), blog.indexOf("function renderTextWithCitations"));
+  assert.match(readingTime, /!paragraph\.startsWith\("__IMAGE__:"\)/);
+  assert.match(readingTime, /!paragraph\.startsWith\("__VIDEO__:"\)/);
+  assert.match(readingTime, /!paragraph\.startsWith\("__SUBTITLE__:"\)/);
+});
+
+test("TecnoIndicator page embeds the official launch video between the dashboard and Core problem", () => {
+  const page = read("src/components/pages/ProductContent.tsx");
+  const heroEnd = page.indexOf("</PageHero>");
+  const problem = page.indexOf('id="problem"');
+  const video = page.indexOf("official tecnoindicator launch.mp4");
+  assert.ok(heroEnd > 0 && problem > heroEnd, "Core problem chapter must come after the hero");
+  assert.ok(video > heroEnd && video < problem, "launch video must sit between the dashboard hero and Core problem");
+  const between = page.slice(heroEnd, problem);
+  assert.match(between, /<video[\s\S]*?controls/);
+  assert.match(between, /preload="metadata"/);
+  assert.match(between, /<source src="\/video\/blog\/official tecnoindicator launch\.mp4" type="video\/mp4" \/>/);
+  assert.match(between, /aria-label=\{p\.launchVideo\.label\}/);
+  assert.match(between, /title=\{p\.launchVideo\.title\}/);
+  assert.match(between, /subtitle=\{p\.launchVideo\.description\}/);
+  for (const [name, file] of [
+    ["en", en],
+    ["es", es],
+    ["vi", vi],
+  ]) {
+    const block = file.match(/launchVideo:\s*\{[\s\S]*?\n {4}\}/);
+    assert.ok(block, `${name}: product.launchVideo missing`);
+    for (const key of ["title", "description", "label"]) {
+      assert.match(block[0], new RegExp(`\\b${key}:\\s*"[^"]+"`), `${name}: product.launchVideo.${key} missing`);
+    }
+  }
+});
+
+test("the LoBot 2026 Recap post is seeded with video, cover image, strong CTA and no references", () => {
+  const seed = read("src/lib/blog.ts");
+  const start = seed.indexOf('slug: "lobot-2026-recap"');
+  assert.ok(start > -1, "lobot-2026-recap seed post missing");
+  const nextPost = seed.indexOf('slug: "lobot-tecnoindicator-fully-restored"');
+  assert.ok(nextPost > start, "lobot-2026-recap must be the first seed post");
+  const block = seed.slice(start, nextPost);
+  // it must be the very first entry of SEED_POSTS (newest first)
+  assert.ok(seed.indexOf("SEED_POSTS") < start);
+  assert.equal((seed.slice(seed.indexOf("SEED_POSTS"), start).match(/slug:/g) ?? []).length, 0, "new post must be at the top of SEED_POSTS");
+  assert.match(block, /author: "LoBot LLC Team"/);
+  assert.match(block, /publishedAt: "2026-12-26"/);
+  assert.match(block, /coverImage: "\/images\/blog\/lobot 2026 recap\.png"/);
+  assert.match(block, /__VIDEO__:\/video\/blog\/lobot 2026 recap\.mp4\|[^|"]+\|[^"]+"/);
+  assert.match(block, /__CAREERS_CTA__/);
+  assert.doesNotMatch(block, /references\s*:/);
+  const titles = block.match(/title:\s*"[^"]+"/g) ?? [];
+  assert.equal(titles.length, 3, "title must exist in en/es/vi");
+  const bodies = [...block.matchAll(/body:\s*\[([\s\S]*?)\n\s*\],/g)];
+  assert.equal(bodies.length, 3, "body for en, es and vi");
+  for (const [i, match] of bodies.entries()) {
+    const entries = [...match[1].matchAll(/^\s*"(?:[^"\\]|\\.)*",?$/gm)].map((m) => m[0].trim().replace(/,$/, ""));
+    assert.ok(entries.length >= 25, `locale ${i}: expected a long article, got ${entries.length} blocks`);
+    assert.equal(entries[entries.length - 1], '"__CAREERS_CTA__"', `locale ${i}: __CAREERS_CTA__ must be the last body entry`);
+    assert.ok(entries.some((e) => e.startsWith('"__VIDEO__:')), `locale ${i}: embedded video marker missing`);
+    const prose = entries
+      .filter((e) => !/^"(__IMAGE__|__VIDEO__|__SUBTITLE__):/.test(e) && !/^"__[A-Z_]+__"$/.test(e))
+      .join(" ");
+    const words = prose.split(/\s+/).filter(Boolean).length;
+    assert.ok(words >= 1300, `locale ${i}: expected at least 1300 words, got ${words}`);
+  }
+});
+
 test("the map honours reduced motion and keeps the ring geometry pure", () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,260}animation: none;/);
   assert.match(coreScene, /if \(!world\.reduced\) object\.rotation\.y \+= delta \* speed/);

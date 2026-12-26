@@ -259,6 +259,10 @@ The details that do the work:
 - **Wrapping**: `text-wrap: balance` on display type, `text-wrap: pretty` on paragraphs, `hyphens: none`
   and `overflow-wrap: break-word` so a long word never breaks mid-syllable.
 
+### TecnoIndicator launch video
+
+`src/components/pages/ProductContent.tsx` puts the official launch video — `/video/blog/official tecnoindicator launch.mp4` — in its own section (`SectionHead index="00"`) between the illustrative dashboard (`ScenarioChart` in `PageHero`) and the "Core problem" chapter. Title, description and `aria-label` live in `product.launchVideo` in all three locales. The `<video>` uses `controls`, `playsInline`, `preload="metadata"`, `loading="lazy"`, explicit `width={1280}` / `height={720}`, a rounded `aspect-video` frame, and a `<source type="video/mp4">` fallback; `scripts/ui-regressions.test.mjs` asserts its position and copy.
+
 ### TecnoIndicator forecast chart
 
 `src/lib/forecast.ts` owns the scenario numbers (min / avg / max over a ten-year horizon) and derives
@@ -516,7 +520,8 @@ npm run start
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skill | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` — `/_next/mcp` runtime verification; pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification) and **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor); pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
+| Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
 | Database | PostgreSQL (`pg`) + Drizzle ORM | 8.20.0 / 0.45.2 |
 | DB tooling | Drizzle Kit (`drizzle.config.json`) | 0.31.10 |
@@ -536,24 +541,24 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-129 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+130 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
-.agents/
-└── skills/
-    └── next-dev-loop/
-        └── SKILL.md               # vercel/next.js "next-dev-loop": verify edits in the running app
+.agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
 
 .github/
 ├── ISSUE_TEMPLATE/
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   ├── SKILL.md                   # the agent skill used here, how it is installed + applied
-│   └── PLAN-contact-nav.md        # "Contact us" bug: root cause, four workstreams, gates
+│   └── SKILL.md                   # skills used here: frontend-design (skills.sh), modern-web-guidance, writing-plans
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
+
+docs/
+└── plans/
+    └── 2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md   # implementation plan for the launch video + recap post
 
 audio/                             # source copy of the company anthem
 images/
@@ -565,7 +570,10 @@ images/
 public/
 ├── audio/official company anthem.mp3
 ├── images/badge/lobotmostactiveproject.png
-├── images/blog/*.png|jpg          # 21 seeded article covers
+├── images/blog/*.png|jpg          # 22 seeded article covers (incl. "lobot 2026 recap.png")
+├── video/blog/
+│   ├── official tecnoindicator launch.mp4   # TecnoIndicator launch video (Products → TecnoIndicator)
+│   └── lobot 2026 recap.mp4                 # LoBot 2026 Recap article video
 ├── llms.txt                       # LLM crawler manifest
 ├── robots.txt
 └── sitemap.xml
@@ -576,7 +584,7 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── i18n-policy.test.mjs           # locale guards: applicants explorer + core-problem map copy
 ├── forecast.test.mjs              # min/avg/max chart geometry (higher forecast = higher line)
 ├── coremap.test.mjs               # ring + tether geometry, focus yaw, rotation invariants
-├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map guards
+├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
 └── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
 
@@ -638,7 +646,7 @@ src/
 │   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA (#contact)
-│   │   ├── ProductContent.tsx     # TecnoIndicator: interactive scenario chart, comparison
+│   │   ├── ProductContent.tsx     # TecnoIndicator: scenario chart dashboard, launch video, comparison
 │   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats
 │   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring (#apply)
 │   │   ├── PolicyContent.tsx      # employee rules + two application rounds
@@ -747,6 +755,7 @@ The blog is powered by a seeded editorial data pipeline (`src/lib/blog.ts`). Pos
 
 | Published | Slug | Topic |
 |-----------|-----------------------|-------|
+| 2026-12-26 | `lobot-2026-recap` | LoBot 2026 Recap — year-in-review with embedded recap video, timeline, community numbers, strong final CTA and Careers / Apply now! buttons |
 | 2026-12-22 | `lobot-tecnoindicator-fully-restored` | TecnoIndicator fully restored after a Vercel infrastructure accident — trilingual announcement with launch CTAs |
 | 2026-12-04 | `lobot-tecnoindicator-v1-0-official-launch` | Official v1.0 launch with inline forecast imagery per locale |
 | 2026-11-30 | `lobot-first-milestone` | First milestone — every repository past 500 commits and 100 pull requests |
@@ -759,11 +768,12 @@ The blog is powered by a seeded editorial data pipeline (`src/lib/blog.ts`). Pos
 
 - **Cover image** — high-resolution header image with a `coverEmoji` fallback.
 - **Inline images** — `__IMAGE__:/images/blog/<name>|<alt>|<caption>` body markers.
+- **Inline videos** — `__VIDEO__:/video/blog/<name>|<label>|<caption>` body markers render a `<video controls playsInline preload="metadata" loading="lazy" width="1280" height="720">` inside a rounded `aspect-video` figure with an optional caption (malformed/empty sources render nothing).
 - **Section subtitles** — `__SUBTITLE__:text` body markers become editorial `<h2>` subheadings with an accent rule.
 - **Launch call-to-action** — `__LAUNCH_CTA__` renders same-tab “Try TecnoIndicator” / “Apply now!” buttons instead of the generic CTA block.
 - **Careers call-to-action** — `__CAREERS_CTA__` renders Careers + Apply now! instead.
 - **IEEE-style references** — `[n]` citations jump to the matching entry in the References panel, localized per language.
-- **Metadata** — author, publication date and an automatic reading-time estimate in every locale.
+- **Metadata** — author, publication date and an automatic reading-time estimate in every locale (marker blocks such as `__VIDEO__:`, `__IMAGE__:`, `__SUBTITLE__:` and CTA tokens are excluded from the word count).
 - **Featured layout** — the newest post is promoted to a full-width split card; the rest flow into a cover grid.
 
 Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
@@ -785,7 +795,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 ```bash
 # Run every check (same order as CI)
 npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
-                    # readability, cross-route navigation (102)
+                    # readability, cross-route navigation, videos + recap post (105)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -796,7 +806,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 102/102 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `npm test` — 105/105 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-four source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a
@@ -818,6 +828,8 @@ Verified for this redesign:
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
+- `/products/tecnoindicator` launch video assertions (verified against the production server) — the SSR HTML ships the `<video controls playsinline preload="metadata" loading="lazy" width="1280" height="720">` source `/video/blog/official tecnoindicator launch.mp4` after the scenario chart dashboard and before the "Core problem" heading, with the "Official TecnoIndicator launch" title and description.
+- `/blog/lobot-2026-recap` smoke assertions (verified against the production server) — SSR HTML ships the cover `/images/blog/lobot 2026 recap.png`, the embedded `/video/blog/lobot 2026 recap.mp4`, the author "LoBot LLC Team", the date "December 26, 2026", a reading-time estimate, no References panel, and the `/careers` "Careers" + `/careers#apply` "Apply now!" buttons; `/api/blog` returns `lobot-2026-recap` first (2026-12-26) among the 8 seeded posts.
 - `/products/tecnoindicator` smoke assertions — the SSR HTML ships one `data-coremap` stage
   (`data-coremap-live="false"`) with four `data-coremap-card` nodes wrapping four real buttons, four
   `data-coremap-wire` tether paths, one `data-coremap-hub` reading `04` / `Core problem`, one
