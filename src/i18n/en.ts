@@ -169,6 +169,12 @@ const en = {
       max: "Max",
       hint: "Higher line = higher forecast.",
     },
+    launchVideo: {
+      title: "Official TecnoIndicator launch",
+      description:
+        "Watch the official TecnoIndicator launch: what the studio does, how the three scenarios work and how to read a ten-year energy forecast in seconds.",
+      label: "Official TecnoIndicator launch video",
+    },
     back: "All products",
     tagline: "Real-time 10-year forecasts for global oil, electricity & water prices.",
     intro:

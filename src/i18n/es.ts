@@ -130,6 +130,12 @@ const es: Dict = {
       max: "Máx",
       hint: "Línea más alta = previsión más alta.",
     },
+    launchVideo: {
+      title: "Lanzamiento oficial de TecnoIndicator",
+      description:
+        "Mira el lanzamiento oficial de TecnoIndicator: qué hace el estudio, cómo funcionan los tres escenarios y cómo leer un pronóstico energético a diez años en segundos.",
+      label: "Vídeo del lanzamiento oficial de TecnoIndicator",
+    },
     back: "Todos los productos",
     tagline: "Pronósticos en tiempo real a 10 años de los precios globales de petróleo, electricidad y agua.",
     intro:
