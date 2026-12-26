@@ -4,8 +4,6 @@ The official landing website for **LoBot LLC** — an AI-native startup building
 
 <img width="2048" height="1152" alt="lobotintro" src="https://github.com/user-attachments/assets/562df521-125c-4a42-96c2-513a49e4c1be" />
 
-> **2026 redesign — "Signal Horizon".** The site is no longer a flat card grid. It is a single, persistent 3D world that the visitor travels through as they scroll: a camera flies a Catmull-Rom spline across six chapters (Origin → Fracture → Lattice → Monolith → Neural → Portal), with GSAP ScrollTrigger choreographing masked typography, pinned-stage fades, parallax instruments, magnetic buttons and tilt cards on top. The world is rendered three ways — full WebGL, a light WebGL tier for software rasterisers, and a CSS-3D tier for machines with no WebGL at all — so the experience survives hardware acceleration being switched off ([details](#three-renderers-one-design)). And the copy is no longer a passenger on that world: a fixed reading layer of page-coloured scrims, a re-stopped light theme and a measured 4.5:1 contrast floor keep every sentence legible while the 3D keeps its own half of the screen ([details](#readability-over-the-world)).
-
 ## 🏢 About LoBot LLC
 
 LoBot LLC is a fast-moving, AI-native company founded in October 2026. Our mission is simple:
