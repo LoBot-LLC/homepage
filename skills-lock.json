@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "next-dev-loop": {
+      "commit": "bc742d672dece384d5b9dbbc00121f3c2b7b26e9",
+      "computedHash": "6a6adc024e1ce774c17c01dfdf59a3495c52a30d46e8ce0e7d9a3e24ec1108bd",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

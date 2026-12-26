@@ -82,7 +82,7 @@ const es: Dict = {
         { title: "Cotizaciones en vivo", desc: "Agentes de IA buscan y obtienen precios actuales de fuentes públicas fiables y extraen valores estructurados." },
         { title: "Análisis dinámico de factores", desc: "Los modelos seleccionan los 8 factores de precio más influyentes, global y regionalmente, y califican su impacto." },
         { title: "Análisis estratégico con IA", desc: "Hasta 3 recomendaciones a medida generadas a partir de los mismos factores que ve el usuario: totalmente trazables." },
-        { title: "Bandas de prostico", desc: "Bandas de 11 años asistidas por IA que combinan fundamentos y señales en vivo, actualizadas cada che." },
+        { title: "Bandas de prostico", desc: "Bandas de 10 años asistidas por IA que combinan fundamentos y señales en vivo, actualizadas cada che." },
       ],
       flowTitle: "Cómo funciona",
       poweredBy: "Desarrollado con",
@@ -99,8 +99,43 @@ const es: Dict = {
       contact: "Contáctanos",
       hint: "Haz clic en el correo para copiarlo al portapapeles",
     },
+    showcase: {
+      badgeTitle: "Código abierto MIT",
+      badgeSub: "Gratis · Sin registro",
+      cardTitle: "TecnoIndicator · 10 Años",
+      horizon: "Horizonte 10A",
+      analysing: "Analizando...",
+      insightTag: "8× Factores",
+      insightText: "Pronósticos de petróleo, electricidad y agua con bandas a 10 años y factores en vivo.",
+      row1Title: "Bandas de escenarios",
+      row1Desc: "Rutas optimista, promedio y pesimista de 1 a 10 años",
+      row2Title: "Estrategia IA",
+      row2Desc: "Hasta 3 recomendaciones accionables listas para usar",
+      nodeOil: "Crudo Brent",
+      nodeOilSub: "Banda 10A",
+      nodePower: "Electricidad",
+      nodePowerSub: "kWh global",
+      nodeWater: "Agua",
+      nodeWaterSub: "m³ global",
+      nodeAi: "Núcleo IA",
+      nodeAiSub: "8× Factores",
+      bannerLead: "Insignia en vivo:",
+      bannerText: "Inteligencia de precios de energía a 10 años — código abierto (MIT)",
+    },
   },
   product: {
+    chart: {
+      avg: "Media",
+      min: "Mín",
+      max: "Máx",
+      hint: "Línea más alta = previsión más alta.",
+    },
+    launchVideo: {
+      title: "Lanzamiento oficial de TecnoIndicator",
+      description:
+        "Mira el lanzamiento oficial de TecnoIndicator: qué hace el producto, cómo funcionan los tres escenarios y cómo leer un pronóstico energético a diez años en segundos.",
+      label: "Vídeo del lanzamiento oficial de TecnoIndicator",
+    },
     back: "Todos los productos",
     tagline: "Pronósticos en tiempo real a 10 años de los precios globales de petróleo, electricidad y agua.",
     intro:
@@ -114,6 +149,11 @@ const es: Dict = {
         "Las fuentes están fragmentadas, suelen ser de corto plazo (1–2 años) y rara vez explican los factores detrás de las cifras.",
         "Los equipos terminan con hojas de cálculo de supuestos obsoletos, reaccionando a los choques de precios en vez de planificarlos.",
       ],
+      tags: ["Volatilidad", "Precio del dato", "Fragmentación", "Equipos reactivos"],
+      mapLabel: "Problema de fondo",
+      mapHint: "Pasa el cursor por un nodo para encender su rama. Haz clic para fijar el mapa en él.",
+      mapReset: "Restablecer vista",
+      mapDrag: "Arrastra para orbitar",
     },
     features: {
       title: "Funciones clave",
@@ -197,11 +237,12 @@ const es: Dict = {
         { date: "Sep 2026", title: "Nace TecnoIndicator", desc: "Nuestra app insignia de pronóstico de precios de energía se publica como código abierto." },
         { date: "Oct 2026", title: "Se funda LoBot LLC", desc: "LoBot LLC se funda oficialmente." },
         { date: "Nov 2026", title: "LoBot acumuló más de 500 commits y más de 100 pull requests (PR)", desc: "Un buen primer paso para todos los ingenieros de LoBot que desarrollan los productos de la empresa." },
-        { date: "Nov 2026 – Presente", title: "Mejora continua", desc: "LoBot mejora continuamente TecnoIndicator y crea herramientas útiles similares para gerentes de negocio y logística." },
+        { date: "Dic 2026", title: "LoBot TecnoIndicator v1.0 se lanza y queda completamente restablecido", desc: "La versión 1.0 ya está disponible y el servicio vuelve a estar operativo tras un accidente en la infraestructura de Vercel." },
+        { date: "Dic 2026 – Presente", title: "Mejora continua", desc: "LoBot mejora continuamente TecnoIndicator y crea herramientas útiles similares para gerentes de negocio y logística." },
       ],
     },
     community: {
-      title: "Comunidad open source",
+      title: "La comunidad open‑source de LoBot",
       subtitle: "Estadísticas en vivo de la organización LoBot-LLC en GitHub.",
       developers: "Desarrolladores (est.)",
       developersNote: "desarrolladores + agentes de IA",
@@ -317,31 +358,124 @@ const es: Dict = {
       ],
     },
     applicants: {
-      title: "Para nuevos candidatos",
-      subtitle: "Dos rondas: revisión de la solicitud y luego una reunión con la Junta Ejecutiva.",
-      firstRound: {
-        title: "Primera ronda — solicitud",
-        items: [
-          "Tu CV es obligatorio y debe incluir tu correo electrónico.",
-          "SWE / DevOps: incluye la URL de un repositorio donde debes tener al menos 1 proyecto y más del 50% de tus proyectos sean productos finales viables (excepto los repositorios relacionado a API, MCP o otros protocols): apps web desplegadas en Vercel o Cloud Run, apps de escritorio con .exe + .flatpak exportados, apps móviles con .apk instalable.",
-          "RR. HH. / RR. EE.: muestra 2 organizaciones con las que hayas trabajado, con imágenes.",
-          "Investigación de mercado: muestra 2 regiones o plataformas investigadas, lo aprendido y un repositorio (CSV o Markdown más otros formatos).",
-          "Content Managers: muestra 2 proyectos de contenido que hayas creado, con sus URL.",
-          "Diseñadores: muestra 1 proyecto de diseño en cualquier formato.",
-          "Sé respetuoso/a en cada correo que nos envíes.",
-          "Espera nuestro correo con los resultados de la primera ronda.",
-        ],
-      },
-      secondRound: {
-        title: "Segunda ronda — reunión con la Junta Ejecutiva",
-        items: [
-          "Elige una entrevista en línea o presencial.",
-          "En entrevistas presenciales, el lugar es un café o restaurante elegido por la empresa.",
-          "En entrevistas en línea, únete con el enlace que te enviamos, con cámara y micrófono encendidos.",
-          "Sé respetuoso/a durante toda la entrevista.",
-          "Espera nuestro correo con los resultados finales.",
-        ],
-      },
+      title:
+        "Para nuevos aspirantes",
+      subtitle:
+        "Elige el puesto que quieres. Cada requisito está separado y mapeado, así nada se pierde en un párrafo.",
+      pickLabel:
+        "Puestos abiertos ahora",
+      pickHint:
+        "Selecciona un puesto para ver qué necesita.",
+      mapTitle:
+        "Mapa de requisitos",
+      mapHint:
+        "Las cuatro ramas son las cuatro cosas que revisamos: tu CV, las reglas de todos, la prueba que exige este puesto y lo que viene después.",
+      centerLabel:
+        "Estás aplicando a",
+      timelineTitle:
+        "Cronograma de la candidatura",
+      cvLabel:
+        "Esenciales del CV",
+      coreLabel:
+        "Para todos",
+      roleLabel:
+        "Este puesto",
+      processLabel:
+        "Qué pasa después",
+      applyCta:
+        "Aplicar a este puesto",
+      cv: [
+        "Un CV en PDF con tu nombre completo y un correo que leas de verdad.",
+        "El nombre del puesto en el asunto del correo.",
+        "Enlaces que funcionen: repositorios, despliegues, portafolio, publicaciones.",
+        "Una nota breve sobre por qué LoBot, con tus palabras.",
+      ],
+      core: [
+        "Sé respetuoso en cada correo y en cada entrevista.",
+        "Aplica a un solo puesto por correo.",
+        "Envía solo lo que puedas demostrar: abrimos los enlaces.",
+      ],
+      steps: [
+        { label: "Ronda 01", title: "Envía tu CV", desc: "Escríbenos al correo de la empresa con el puesto en el asunto." },
+        { label: "Revisión", title: "Primera ronda", desc: "Abrimos cada enlace y comprobamos la prueba de trabajo que pide el puesto." },
+        { label: "Ronda 02", title: "Junta Ejecutiva", desc: "Elige entrevista en línea o presencial; la presencial es en un café o restaurante que elegimos nosotros." },
+        { label: "Resultado", title: "Respuesta final", desc: "Te escribimos el resultado de ambas rondas. La primera suele responder en una semana." },
+      ],
+      roles: [
+        {
+          dept: "Technology",
+          title: "Software Engineer",
+          icon: "code",
+          items: [
+            "Una URL de repositorio con al menos un proyecto real.",
+            "Publica más de la mitad de tus proyectos de escritorio, web o móvil como productos finales usables.",
+            "Productos finales: .exe para Windows y .flatpak para Linux, una URL web publicada, o un .apk para Android.",
+            "Los proyectos fuera de esas tres categorías necesitan documentación excelente y rastreable de instalación, despliegue y uso.",
+            "Los repositorios de API, MCP y otros protocolos están exentos de la regla de producto final.",
+          ],
+        },
+        {
+          dept: "Technology",
+          title: "DevOps Engineer",
+          icon: "pipeline",
+          items: [
+            "La misma regla de repositorio que ingeniería: al menos un proyecto desplegable.",
+            "Muestra un pipeline, despliegue o incidente que tú mantuviste en pie.",
+            "Nombra los proveedores que has operado: Vercel, Supabase, Cloudflare o cualquier VPS.",
+            "Escribe cómo reproducirlo, porque lo intentaremos.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "HR Specialist",
+          icon: "users",
+          items: [
+            "Dos organizaciones con las que hayas trabajado, con imágenes.",
+            "Tu papel en cada una: contratación, incorporación o cultura.",
+            "Un resultado medible, por ejemplo tiempo de contratación o retención del primer año.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "External Relations Coordinator",
+          icon: "link",
+          items: [
+            "Dos organizaciones con las que hayas trabajado, con imágenes.",
+            "Un evento o alianza que organizaste de principio a fin.",
+            "Una negociación que dirigiste y cómo terminó.",
+          ],
+        },
+        {
+          dept: "Market Research",
+          title: "Market Research Analyst",
+          icon: "search",
+          items: [
+            "Dos regiones o plataformas que hayas investigado.",
+            "Lo que aprendiste en cada una, un párrafo por estudio.",
+            "Un repositorio con los datos: CSV o Markdown, más cualquier otro formato que hayas usado.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Content Manager",
+          icon: "pen",
+          items: [
+            "Dos proyectos de contenido que hayas creado, con URLs.",
+            "En qué canal se publicaron y qué lograron.",
+            "Una muestra escrita por ti, no editada.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Graphic Designer",
+          icon: "layers",
+          items: [
+            "Un proyecto de diseño, en cualquier formato.",
+            "El brief que respondiste y la restricción que lo moldeó.",
+            "Archivos o un enlace que podamos abrir sin cuenta.",
+          ],
+        },
+      ],
     },
   },
   footer: {
@@ -350,11 +484,20 @@ const es: Dict = {
     resources: "Recursos",
     blogs: "Blogs",
     company: "Empresa",
-    about: "Acerca de",
+    about: "Acerca",
     policy: "Política",
     careers: "Empleo",
     rights: "LoBot, LLC - Todos los derechos reservados",
     updated: "Última actualización:",
+  },
+  world: {
+    label: "Motor 3D",
+    auto: "Auto",
+    full: "Completo",
+    static: "Estático",
+    webgl: "WebGL",
+    lite: "WebGL ligero",
+    dom: "Solo CSS",
   },
 };
 

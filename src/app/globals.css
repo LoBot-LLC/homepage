@@ -2,6 +2,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ------------------------------------------------------------------ *
+ *  Design tokens — same teal/emerald hue family as the previous brand,
+ *  re-tuned for a cinematic, deep-space surface instead of flat cards.
+ * ------------------------------------------------------------------ */
 @theme {
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
@@ -14,68 +18,1755 @@
   --color-brand-800: #115e59;
   --color-brand-900: #134e4a;
   --color-teal-glow: #2dd4bf;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
+  --color-ember: #fb7185;
+  --color-signal: #22d3ee;
 
-html {
-  scroll-behavior: smooth;
+  --color-ink-950: #04060b;
+  --color-ink-900: #070c14;
+  --color-ink-800: #0a121c;
+  --color-ink-700: #0f1b26;
+  --color-ink-600: #16242f;
+
+  --color-mist-50: #f6fbfa;
+  --color-mist-100: #eaf5f3;
+  --color-mist-200: #d6e9e6;
+
+  /* Self-hosted, licence-clean type system (see src/app/fonts.css):
+     display  Bricolage Grotesque Variable  — variable wght/wdth/opsz grotesque
+     text     Geist Variable                — neutral UI sans, tabular figures
+     labels   Geist Mono Variable           — HUD numerals and eyebrow labels
+     accent   Instrument Serif              — italic display accent, one word */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
   color-scheme: light;
+  --page: #f4faf9;
+  --page-2: #e8f4f2;
+  /* Channel form of --page, for scrims: `rgb(var(--page-rgb) / 0.84)` gives an
+     exact, alpha-correct colour in every browser, where color-mix() would be
+     transpiled to an opaque fallback and hide the world. Asserted in sync by
+     scripts/readability.test.mjs. */
+  --page-rgb: 244 250 249;
+  --ink: #071417;
+  --ink-soft: #3d5b62;
+  /* 4.80:1 on --page and 4.50:1 on --page-2 — the old #6b868d measured 3.67:1,
+     i.e. below WCAG 2.2 SC 1.4.3 for the micro-labels it is used on. */
+  --ink-mute: #587379;
+  --edge: rgb(9 62 66 / 0.12);
+  --edge-strong: rgb(9 62 66 / 0.24);
+  /* Panels sit over a live 3D world, so they need enough alpha to be a surface
+     rather than a tint. Floors are asserted by scripts/readability.test.mjs. */
+  --surface: rgb(255 255 255 / 0.86);
+  --surface-2: rgb(255 255 255 / 0.72);
+  --glow: rgb(20 184 166 / 0.22);
+  --select: rgb(45 212 191 / 0.35);
 }
+
 .dark {
   color-scheme: dark;
+  --page: #04060b;
+  --page-2: #070d14;
+  --page-rgb: 4 6 11;
+  --ink: #eaf7f5;
+  --ink-soft: #a9c5c8;
+  /* 6.76:1 on --page (was 5.49:1) — headroom for the veil plus the brightest
+     frame the bloom pass can produce behind a micro-label. */
+  --ink-mute: #7d9aa0;
+  --edge: rgb(148 233 220 / 0.14);
+  --edge-strong: rgb(148 233 220 / 0.28);
+  --surface: rgb(7 16 22 / 0.8);
+  --surface-2: rgb(10 22 30 / 0.62);
+  --glow: rgb(45 212 191 / 0.28);
+  --select: rgb(45 212 191 / 0.28);
+}
+
+* {
+  border-color: var(--edge);
+}
+
+html {
+  scroll-behavior: auto; /* Lenis owns smoothing */
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  @apply bg-white text-slate-900 antialiased dark:bg-[#05070d] dark:text-slate-100;
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  /* Geist has a tall x-height; a hair of tracking keeps 16px UI text calm. */
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-x: clip;
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(100 116 139 / 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(100 116 139 / 0.12) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+/* Avoid a lone word on the last line of body copy. */
+p {
+  text-wrap: pretty;
 }
 
+::selection {
+  background: var(--select);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--ink-mute) 45%, transparent);
+  border-radius: 999px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Atmosphere
+ * ------------------------------------------------------------------ */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgb(45 212 191 / 0.16), transparent 60%),
+    radial-gradient(70% 60% at 90% 20%, rgb(34 211 238 / 0.09), transparent 65%),
+    radial-gradient(80% 70% at 5% 70%, rgb(16 185 129 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--page) 0%, var(--page-2) 55%, var(--page) 100%);
+}
+
+/* Grade layers sit *under* the content. The grain used to be `z-index: 60`,
+   i.e. a noise field painted across every headline on the site: it costs
+   legibility and buys nothing the world does not already give. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  animation: grain-shift 7s steps(6) infinite;
+}
+.dark .grain {
+  opacity: 0.055;
+}
+@keyframes grain-shift {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-2%, 1%, 0); }
+  40% { transform: translate3d(1%, -2%, 0); }
+  60% { transform: translate3d(-1%, 2%, 0); }
+  80% { transform: translate3d(2%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(2 6 10 / 0.55) 100%);
+}
+html:not(.dark) .vignette {
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(9 62 66 / 0.12) 100%);
+}
+
+/* ------------------------------------------------------------------ *
+ *  The reading layer
+ *
+ *  A background shader's luminance changes every frame, so contrast measured on
+ *  one screenshot says nothing about the next. The answer is architectural: put
+ *  a *known* surface between the world and the words (see
+ *  .github/skills/readability-over-3d/SKILL.md).
+ *
+ *  These scrims are children of the fixed world stage, so they travel with the
+ *  canvas and never with the scroll. Layer order, bottom to top:
+ *      world (DomWorld + WebGL Scene) → .reading-layer → .vignette + .grain →
+ *      main (z-10) → navbar (z-40) → cursor → preloader (z-80)
+ * ------------------------------------------------------------------ */
+.reading-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.reading-layer__base,
+.reading-layer__column,
+.reading-layer__edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 1 — the wash: the world keeps its colour and motion, it loses its glare.
+   Strong under the navbar, gone at mid-height, strong again under the footer. */
+.reading-layer__base {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--page-rgb) / 0.88) 0%,
+    rgb(var(--page-rgb) / 0.46) 16%,
+    rgb(var(--page-rgb) / 0.3) 46%,
+    rgb(var(--page-rgb) / 0.4) 74%,
+    rgb(var(--page-rgb) / 0.94) 100%
+  );
+}
+
+/* 2 — the reading column. On desktop the copy lives on the left and the world on
+   the right, so the scrim is a horizontal gradient: page-solid under the column,
+   fully transparent over the stage. Below `lg` content is full width, so it turns
+   into a gentler vertical band and the world shows in the gaps between sections
+   instead of behind a paragraph. */
+.reading-layer__column {
+  background: linear-gradient(
+    100deg,
+    rgb(var(--page-rgb) / 0.84) 0%,
+    rgb(var(--page-rgb) / 0.68) 32%,
+    rgb(var(--page-rgb) / 0.24) 58%,
+    transparent 78%
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+/* 3 — the seam frame. The WebGL stage is translated right on desktop (see
+   .world-stage__webgl); these two soft edges keep the canvas boundary from ever
+   becoming a visible line behind type. */
+.reading-layer__edge {
+  background:
+    linear-gradient(90deg, rgb(var(--page-rgb) / 0.72) 0%, transparent 6%),
+    linear-gradient(270deg, rgb(var(--page-rgb) / 0.72) 0%, transparent 6%);
+}
+
+@media (max-width: 1023px) {
+  .reading-layer__column {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(var(--page-rgb) / 0.34) 22%,
+      rgb(var(--page-rgb) / 0.26) 78%,
+      transparent 100%
+    );
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .reading-layer__edge {
+    background: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Reading surfaces for the copy itself
+ * ------------------------------------------------------------------ */
+
+/* A page-coloured halo for text that sits straight on the world. It inherits, so
+   one class on a heading covers its words; it is *not* inherited by
+   background-clip text, see the exclusion below. */
+.reading-text {
+  text-shadow:
+    0 1px 1px rgb(var(--page-rgb) / 0.92),
+    0 0 22px rgb(var(--page-rgb) / 0.72);
+}
+
+/* Gradient type paints with a transparent fill, so an inherited text-shadow
+   would show up as a blurred blob instead of a halo. A drop-shadow is applied to
+   the rendered pixels instead — same separation, no artefact. */
+.reading-text .text-gradient,
+.reading-text.text-gradient {
+  /* no halo here: the fill is transparent, so a text-shadow would paint a
+     blurred blob instead of hugging the glyphs. Separation comes from the
+     reading column behind the hero. */
+  text-shadow: none;
+}
+
+/* Long-form columns (the blog article body) get a real, feathered sheet rather
+   than a halo per line: the world still frames the article, the article reads
+   like a document. `isolation` keeps the negative z-index inside this element. */
+.reading-sheet {
+  position: relative;
+  isolation: isolate;
+}
+.reading-sheet::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -1.75rem;
+  z-index: -1;
+  border-radius: 2.75rem;
+  background: rgb(var(--page-rgb) / 0.84);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-mask-image: radial-gradient(125% 105% at 50% 50%, #000 54%, transparent 100%);
+  mask-image: radial-gradient(125% 105% at 50% 50%, #000 54%, transparent 100%);
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .reading-sheet::before {
+    inset: -1.5rem -0.75rem;
+    border-radius: 1.75rem;
+    background: rgb(var(--page-rgb) / 0.92);
+  }
+}
+
+/** Visitors who ask the OS for more contrast get the world almost fully
+   retired behind the copy — the composition and the DOM stay identical, only the
+   alpha changes. This is the one place where it is correct to nearly hide the 3D. */
+@media (prefers-contrast: more) {
+  .reading-layer__base {
+    background: rgb(var(--page-rgb) / 0.94);
+  }
+  .reading-layer__column {
+    background: rgb(var(--page-rgb) / 0.96);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .reading-layer__edge {
+    background: none;
+  }
+  .reading-text {
+    text-shadow: none;
+  }
+  .glass,
+  .reading-sheet::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Type
+ * ------------------------------------------------------------------ */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  line-height: 0.95;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  hyphens: none;
+  /* Optical margin alignment, done properly: punctuation hangs into the margin
+     instead of shifting the whole first line with `text-indent`. */
+  hanging-punctuation: first last;
+}
+
+.display-xl {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  font-size: clamp(2.6rem, 8.4vw, 7.75rem);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  hyphens: none;
+  overflow-wrap: break-word;
+  hanging-punctuation: first last;
+}
+
+.display-lg {
+  font-family: var(--font-display);
+  font-weight: 680;
+  letter-spacing: -0.038em;
+  line-height: 0.9;
+  font-size: clamp(2rem, 5.2vw, 4.35rem);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  hyphens: none;
+  overflow-wrap: break-word;
+  /* Optical alignment: let punctuation hang in the margin instead of shifting
+     the first line with `text-indent`. */
+  hanging-punctuation: first last;
+  text-align: left;
+  padding-inline-start: 0;
+}
+
+.display-md {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: 1;
+  font-size: clamp(1.55rem, 2.9vw, 2.5rem);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  hyphens: none;
+  hanging-punctuation: first last;
+}
+
+/* One italic serif word inside an otherwise grotesque headline: the cheapest
+   10 % of the theatre, and the reason a heading stops looking like a template. */
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.075em;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+  padding-right: 0.045em;
+}
+
+/* Gradient display type — two rules of survival, both learned the hard way.
+ *
+ *  1. NEVER use the `background` shorthand here. It resets every background
+ *     longhand it does not list, `background-clip` included, back to
+ *     `border-box`. Put it in a *separate* rule (a theme override, say) and the
+ *     reset outranks the base rule's clip, so the gradient paints its whole box
+ *     while `color: transparent` hides the glyphs: the headline becomes a
+ *     blurred rectangle. Longhands only, and the clip is re-declared in every
+ *     override so it never depends on cascade order again.
+ *  2. NEVER put a `filter` on the element. Chromium rasterises a filtered
+ *     element into its own layer and then clips the glyphs at that layer's
+ *     edge, which eats letters at large sizes.
+ *
+ * The glyph fill only goes transparent inside the `@supports` guard, so a
+ * browser that refuses `background-clip: text` still shows readable, solid text
+ * instead of a gradient block (MDN's own advice for this feature).
+ */
 .text-gradient {
-  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 45%, #2dd4bf 100%);
+  background-image: linear-gradient(100deg, #5eead4 0%, #2dd4bf 32%, #22d3ee 66%, #34d399 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  /* baseline for engines without `background-clip: text` */
+  color: #99f6e4;
 }
 
-.card {
-  @apply rounded-2xl border border-slate-200 bg-white/70 p-6 shadow-sm backdrop-blur transition dark:border-white/10 dark:bg-white/[0.03];
+/* The same gradient in the light theme, re-stopped. The dark-theme stops are
+   pastels: on `--page #f4faf9` they measure 1.40:1 – 1.82:1, i.e. a display
+   headline that is technically there and practically unreadable. Every stop
+   below clears 5:1 on the light page, so the accent survives the theme flip. */
+html:not(.dark) .text-gradient {
+  background-image: linear-gradient(100deg, #0f766e 0%, #0e7490 42%, #047857 76%, #115e59 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #0f766e;
 }
-.card-hover {
-  @apply hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg dark:hover:border-brand-500/50;
+
+/* Only where the clip exists does the fill go transparent — and the light-theme
+   variant is repeated at the same specificity, or the higher-specificity theme
+   rule above would keep the glyphs opaque and quietly cancel the gradient. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .text-gradient {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  html:not(.dark) .text-gradient {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
 }
+
+.text-muted {
+  color: var(--ink-soft);
+}
+.text-faint {
+  color: var(--ink-mute);
+}
+
 .eyebrow {
-  @apply inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold tracking-wide text-brand-700 uppercase dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-brand-400) 82%, var(--ink));
 }
+html:not(.dark) .eyebrow {
+  color: color-mix(in oklab, var(--color-brand-700) 88%, #04181a);
+}
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.hairline {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--edge-strong), transparent);
+}
+
+/* Masked line reveal — the inner span is translated by GSAP. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.mask > span {
+  display: block;
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Surfaces
+ * ------------------------------------------------------------------ */
+.glass {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.06) inset,
+    0 24px 60px -32px rgb(0 0 0 / 0.65);
+}
+html:not(.dark) .glass {
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.8) inset,
+    0 20px 48px -34px rgb(9 62 66 / 0.45);
+}
+
+.glass-soft {
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.edge-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-brand-400) 35%, transparent),
+    0 0 48px -12px var(--glow);
+}
+
+/* 3D tilt card — rotate driven by --rx / --ry CSS vars set on pointer move. */
+.tilt {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo);
+  will-change: transform;
+}
+.tilt-inner {
+  transform: translateZ(28px);
+}
+.sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(94 234 212 / 0.16),
+    transparent 65%
+  );
+}
+.tilt:hover .sheen {
+  opacity: 1;
+}
+
+/* Range input used by the anthem player: a long, calm track with a real thumb. */
+.seek {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+.seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  border: 3px solid #2dd4bf;
+  box-shadow: 0 2px 12px rgb(45 212 191 / 0.55);
+  cursor: grab;
+}
+.seek::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+.seek::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  border: 3px solid #2dd4bf;
+  box-shadow: 0 2px 12px rgb(45 212 191 / 0.55);
+}
+.seek:focus-visible {
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 0.35);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Core-problem mind map (products page)
+ *
+ *  A constellation stage. The three.js canvas fills it; four cards sit at the
+ *  corners at different translateZ depths; the hub badge floats above both. With
+ *  WebGL off the SVG tether layer takes over and the stage keeps its depth from
+ *  CSS alone. Everything interactive is real DOM: the cards are buttons, the hub
+ *  is a readout, the reset control is a control.
+ * ------------------------------------------------------------------ */
+.coremap {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+.coremap__rig {
+  position: relative;
+  height: clamp(25rem, 46vw, 33rem);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.coremap__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.coremap__wires {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: rgb(251 113 133 / 0.45);
+}
+.coremap__wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.5;
+  /* the tether box is stretched over the stage, so keep the hairline crisp */
+  vector-effect: non-scaling-stroke;
+  transition:
+    opacity 0.3s ease,
+    stroke 0.3s ease;
+}
+.coremap__wire.is-active {
+  opacity: 1;
+  stroke-width: 1.6;
+  stroke: rgb(251 113 133 / 0.95);
+}
+
+/* ---- the hub ---------------------------------------------------- */
+.coremap__hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  gap: 0.14rem;
+  width: clamp(6.5rem, 15vw, 8.2rem);
+  height: clamp(6.5rem, 15vw, 8.2rem);
+  padding: 0.6rem;
+  transform: translate(-50%, -50%) translateZ(86px);
+  border: 1px solid rgb(251 113 133 / 0.38);
+  border-radius: 999px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 20%, rgb(251 113 133 / 0.16), transparent 70%),
+    color-mix(in oklab, var(--page) 68%, transparent);
+  backdrop-filter: blur(9px);
+  box-shadow:
+    0 26px 70px -30px rgb(251 113 133 / 0.85),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.coremap__hub[data-focused="true"] {
+  border-color: rgb(251 113 133 / 0.75);
+  box-shadow:
+    0 30px 80px -26px rgb(251 113 133 / 0.95),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+.coremap__hub::before {
+  content: "";
+  position: absolute;
+  inset: -0.8rem;
+  border: 1px dashed rgb(251 113 133 / 0.3);
+  border-radius: 999px;
+  animation: coremap-orbit 28s linear infinite;
+  pointer-events: none;
+}
+.coremap__hub[data-focused="true"]::before {
+  animation-duration: 9s;
+  border-color: rgb(251 113 133 / 0.5);
+}
+@keyframes coremap-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.coremap__hub-glyph {
+  display: grid;
+  place-items: center;
+  color: rgb(251 113 133 / 0.9);
+}
+.coremap__hub-count {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.coremap__hub-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  /* trailing letter-spacing would drag the centred label left */
+  margin-inline-end: -0.18em;
+}
+
+/* ---- the cards -------------------------------------------------- */
+.coremap__cards {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.coremap__card {
+  position: absolute;
+  width: clamp(10rem, 34%, 13.5rem);
+  transform: translateZ(var(--depth, 0px));
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    opacity 0.45s ease;
+}
+.coremap__card--0 {
+  left: 0;
+  top: 4%;
+}
+.coremap__card--1 {
+  right: 0;
+  top: 0;
+}
+.coremap__card--2 {
+  left: 3%;
+  bottom: 9%;
+}
+.coremap__card--3 {
+  right: 0;
+  bottom: 0;
+}
+.coremap__card.is-active {
+  transform: translateZ(calc(var(--depth, 0px) + 28px));
+}
+.coremap__card.is-focused {
+  z-index: 6;
+  transform: translateZ(calc(var(--depth, 0px) + 44px)) scale(1.035);
+}
+.coremap__card.is-dim {
+  opacity: 0.45;
+}
+.coremap__card-inner {
+  height: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 44px -34px rgb(2 6 12 / 0.9);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+.coremap__card-button {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.coremap__card-button:focus-visible {
+  outline: 2px solid rgb(251 113 133 / 0.75);
+  outline-offset: 2px;
+}
+.coremap__card.is-active .coremap__card-inner {
+  border-color: rgb(251 113 133 / 0.55);
+  box-shadow: 0 28px 70px -34px rgb(251 113 133 / 0.75);
+}
+.coremap__card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.coremap__index {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: rgb(225 29 72 / 0.85);
+}
+html.dark .coremap__index {
+  color: rgb(251 113 133 / 0.9);
+}
+.coremap__tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.coremap__dot {
+  margin-inline-start: auto;
+  height: 6px;
+  width: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: rgb(251 113 133 / 0.85);
+  box-shadow: 0 0 10px rgb(251 113 133 / 0.7);
+  transition: transform 0.3s ease;
+}
+.coremap__card.is-active .coremap__dot {
+  transform: scale(1.45);
+}
+.coremap__card--1 .coremap__dot {
+  background: rgb(253 164 175 / 0.9);
+}
+.coremap__card--2 .coremap__dot {
+  background: rgb(251 191 36 / 0.9);
+}
+.coremap__card--3 .coremap__dot {
+  background: rgb(245 158 11 / 0.9);
+}
+.coremap__text {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ---- controls + captions ---------------------------------------- *
+ * These live *below* the stage, in normal flow, as a two-column bar. An
+ * absolutely positioned control inside the stage hangs out of the flow and lands
+ * on whatever comes after it — which is exactly how "Reset view" ended up
+ * printed on top of the caption. And because the reset chip only appears once
+ * there is something to reset, its slot is reserved with `visibility: hidden`
+ * rather than `opacity: 0`: the box keeps its space (no shift when it appears)
+ * while the button stays out of the tab order and out of the a11y tree.
+ * ------------------------------------------------------------------ */
+.coremap__bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  /* one row of chip, always: the caption below can never be pushed around */
+  min-height: 2.15rem;
+  margin-top: 1.15rem;
+}
+.coremap__controls {
+  grid-column: 2;
+  justify-self: end;
+  /* reserved, not removed: no layout shift, no invisible tab stop */
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+.coremap__controls[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+.coremap__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgb(251 113 133 / 0.35);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.coremap__reset:hover,
+.coremap__reset:focus-visible {
+  border-color: rgb(251 113 133 / 0.7);
+  color: var(--ink);
+}
+.coremap__reset:focus-visible {
+  outline: 2px solid rgb(251 113 133 / 0.75);
+  outline-offset: 2px;
+}
+.coremap__drag {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  /* retires after the first drag, but never moves the reset chip while doing it */
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
+}
+.coremap__drag[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+.coremap__drag-dot {
+  height: 5px;
+  width: 5px;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.9);
+  box-shadow: 0 0 10px rgb(45 212 191 / 0.8);
+  animation: coremap-pulse 2.4s ease-in-out infinite;
+}
+@keyframes coremap-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+.coremap__hint {
+  /* measure in rem, not ch: with 0.18em tracking a ch-based cap wraps this line
+     three times over */
+  max-width: 32rem;
+  margin: 1rem auto 0;
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coremap__hub::before,
+  .coremap__drag-dot {
+    animation: none;
+  }
+  .coremap__card,
+  .coremap__card.is-active,
+  .coremap__card.is-focused {
+    transform: translateZ(var(--depth, 0px));
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .coremap {
+    perspective: none;
+  }
+  .coremap__rig {
+    height: auto;
+    transform: none !important;
+  }
+  /* no canvas and no orbit on touch: the wires and the drag chip go away,
+     the reset chip stays (tapping a card still focuses it) */
+  .coremap__wires,
+  .coremap__scene,
+  .coremap__drag {
+    display: none;
+  }
+  .coremap__bar {
+    grid-template-columns: 1fr;
+    margin-top: 0.9rem;
+  }
+  .coremap__hub {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0 auto 1.1rem;
+    transform: none;
+  }
+  .coremap__cards {
+    position: static;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .coremap__card,
+  .coremap__card.is-active,
+  .coremap__card.is-focused {
+    position: static;
+    width: auto;
+    transform: none;
+  }
+  .coremap__card.is-dim {
+    opacity: 1;
+  }
+  .coremap__hint {
+    margin-top: 1.35rem;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Buttons
+ * ------------------------------------------------------------------ */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 0.95rem 1.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.3s var(--ease-out-expo),
+    box-shadow 0.3s var(--ease-out-expo),
+    border-color 0.3s ease,
+    color 0.3s ease;
+  will-change: transform;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-brand-600 hover:to-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
+  color: #02100f;
+  background: linear-gradient(120deg, #5eead4, #2dd4bf 55%, #34d399);
+  box-shadow: 0 12px 32px -14px var(--glow), 0 1px 0 0 rgb(255 255 255 / 0.5) inset;
 }
-.btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10;
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, transparent 20%, rgb(255 255 255 / 0.6) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.btn-primary:hover::after {
+  transform: translateX(120%);
+}
+.btn-primary:hover {
+  box-shadow: 0 18px 44px -14px var(--glow), 0 1px 0 0 rgb(255 255 255 / 0.6) inset;
 }
 
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+.btn-ghost {
+  color: var(--ink);
+  border: 1px solid var(--edge-strong);
+  background: var(--surface-2);
+  backdrop-filter: blur(12px);
 }
-.animate-fade-up {
-  animation: fade-up 0.6s ease-out both;
+.btn-ghost:hover {
+  border-color: color-mix(in oklab, var(--color-brand-400) 60%, transparent);
+  color: var(--color-brand-300);
+}
+html:not(.dark) .btn-ghost:hover {
+  color: var(--color-brand-700);
 }
 
-@keyframes pulse-line {
-  0% { stroke-dashoffset: 60; }
-  100% { stroke-dashoffset: 0; }
+.link-underline {
+  position: relative;
 }
-.pulse-line {
-  stroke-dasharray: 60;
-  animation: pulse-line 2.4s linear infinite;
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.2rem;
+  height: 1px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: right;
+  background: currentColor;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface-2);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  backdrop-filter: blur(8px);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Cursor
+ * ------------------------------------------------------------------ */
+@media (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+.cursor-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  display: none;
+}
+html.has-cursor .cursor-layer {
+  display: block;
+}
+.cursor-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #eafffb;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgb(234 255 251 / 0.7);
+  transform: translate(-50%, -50%);
+  transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), opacity 0.25s ease;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Utilities
+ * ------------------------------------------------------------------ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.no-scroll {
+  overflow: hidden;
+}
+
+.stacked-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.float-y {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 0.7; }
+  100% { transform: translateY(1200%); opacity: 0; }
+}
+.scanline {
+  animation: scan 5.5s linear infinite;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  70% { transform: scale(1.6); opacity: 0; }
+  100% { opacity: 0; }
+}
+.pulse-ring {
+  animation: pulse-ring 3s ease-out infinite;
+}
+
+@keyframes bar-breathe {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1); }
+}
+.bar-breathe {
+  transform-origin: bottom;
+  animation: bar-breathe 3.2s ease-in-out infinite;
+}
+
+/* Horizontal, GSAP-free ticker used on the product page */
+.ticker {
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+/* Reduced motion: strip every ambient animation, keep the layout intact. */
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .marquee-track,
+  .float-y,
+  .scanline,
+  .pulse-ring,
+  .bar-breathe {
+    animation: none !important;
+  }
+  .tilt {
+    transform: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* One word of a split heading. Inline-block so the transform applies, in flow
+   so the browser's line breaking is never disturbed. */
+.split-word {
+  display: inline-block;
+  margin: 0;
+  padding: 0 0.02em 0 0;
+  vertical-align: baseline;
+  will-change: transform, opacity;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Requirements mind map  ("For new applicants")
+ *  HTML nodes on a 3x3 grid with an SVG wire layer: radial on desktop,
+ *  a readable stack on small screens. Text stays real text, so it can be
+ *  translated, selected and read by assistive tech.
+ * ------------------------------------------------------------------ */
+.mind-map {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    ".    top    ."
+    "left center right"
+    ".    bottom .";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.mind-map__wires {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+  color: rgb(45 212 191 / 0.35);
+  pointer-events: none;
+}
+.mind-map__wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  /* keep hairlines crisp even though the viewBox is stretched */
+  vector-effect: non-scaling-stroke;
+}
+
+.mind-map__center {
+  grid-area: center;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.85rem 0.7rem;
+  text-align: center;
+  border: 1px solid rgb(45 212 191 / 0.4);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(45 212 191 / 0.16), transparent 72%),
+    var(--surface);
+  box-shadow: 0 22px 55px -34px rgb(45 212 191 / 0.8);
+}
+/* The emblem tile: one equal box for every role glyph, centred in the card.
+   A glyph inside a square reads low even when the numbers say it is centred, so
+   the box carries 1px of bottom padding as the optical lift. */
+.mind-map__center-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding-bottom: 1px;
+  margin: 0 auto 0.5rem;
+  border: 1px solid rgb(45 212 191 / 0.45);
+  border-radius: 0.85rem;
+  background:
+    radial-gradient(circle at 50% 18%, rgb(45 212 191 / 0.24), transparent 76%),
+    color-mix(in oklab, rgb(45 212 191) 10%, transparent);
+  color: rgb(13 148 136);
+  box-shadow: 0 12px 28px -20px rgb(45 212 191 / 0.95);
+}
+.mind-map__center-icon svg {
+  height: 1.25rem;
+  width: 1.25rem;
+  flex: none;
+}
+html.dark .mind-map__center-icon {
+  color: rgb(94 234 212);
+  background:
+    radial-gradient(circle at 50% 18%, rgb(94 234 212 / 0.22), transparent 76%),
+    color-mix(in oklab, rgb(94 234 212) 12%, transparent);
+}
+
+.mind-map__center-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  /* trailing letter-spacing makes centred text look shifted left; pull it back
+     so the label, the emblem and the role name share one optical axis */
+  margin-inline-end: -0.2em;
+}
+.mind-map__center-role {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.mind-map__center-dept {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(13 148 136 / 0.95);
+  margin-inline-end: -0.16em;
+}
+html.dark .mind-map__center-dept {
+  color: rgb(94 234 212 / 0.95);
+}
+
+.mind-map__branch {
+  z-index: 1;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--page) 82%, transparent);
+  backdrop-filter: blur(6px);
+}
+.mind-map__branch--top { grid-area: top; }
+.mind-map__branch--right { grid-area: right; }
+.mind-map__branch--bottom { grid-area: bottom; }
+.mind-map__branch--left { grid-area: left; }
+
+.mind-map__branch-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.mind-map__branch-mark {
+  height: 6px;
+  width: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.85);
+  box-shadow: 0 0 10px rgb(45 212 191 / 0.6);
+}
+.mind-map__leaves {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  margin-top: 0.5rem;
+}
+.mind-map__leaf {
+  display: flex;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.mind-map__leaf-dot {
+  margin-top: 0.33rem;
+  height: 4px;
+  width: 4px;
+  flex: none;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.55);
+}
+
+@media (max-width: 1023px) {
+  .mind-map {
+    grid-template-areas:
+      "center"
+      "top"
+      "right"
+      "bottom"
+      "left";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mind-map__wires {
+    display: none;
+  }
+  .mind-map__center {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Composition — the world gets its own half of the screen
+ *
+ *  Before this pass the shader's brightest geometry sat directly under the
+ *  headline at every width. On `lg+` the WebGL stage is translated to the right
+ *  of the reading column and its left edge is feathered; the CSS-3D fallback rig
+ *  takes the same offset, so the two renderers compose identically. Below `lg`
+ *  both stay centred and the reading layer dims harder instead of moving
+ *  anything — a phone has no "other half" of the screen to move to.
+ * ------------------------------------------------------------------ */
+.world-stage__webgl {
+  will-change: transform;
+}
+
+@media (min-width: 1024px) {
+  .world-stage__webgl {
+    transform: translate3d(11%, -1%, 0);
+    transform-origin: 80% 50%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 16%);
+  }
+  .dom-world__scene {
+    transform: translate3d(16%, -3%, 0) scale(0.95);
+  }
+  .dom-world__orb {
+    opacity: 0.38;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion removes movement, never the composition. */
+  .world-stage__webgl,
+  .dom-world__scene {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  CSS-3D world
+ *  Server-rendered first paint and the permanent fallback when WebGL is
+ *  unavailable (hardware acceleration off, blocklisted driver, WebGL1-only).
+ *  Everything here is a compositor transform: no canvas, no GPU requirement.
+ * ------------------------------------------------------------------ */
+.dom-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+  transition: opacity 1s ease;
+}
+.dom-world[data-active="false"] {
+  opacity: 0.4;
+}
+.dom-world[data-active="false"] * {
+  animation-play-state: paused !important;
+}
+
+.dom-world__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 46% at 50% 34%, rgb(45 212 191 / 0.22), transparent 68%),
+    radial-gradient(40% 34% at 78% 18%, rgb(34 211 238 / 0.16), transparent 70%),
+    radial-gradient(46% 40% at 18% 72%, rgb(16 185 129 / 0.14), transparent 72%),
+    linear-gradient(180deg, var(--page) 0%, var(--page-2) 60%, var(--page) 100%);
+}
+html:not(.dark) .dom-world__sky {
+  background:
+    radial-gradient(58% 46% at 50% 34%, rgb(13 148 136 / 0.16), transparent 68%),
+    radial-gradient(40% 34% at 78% 18%, rgb(34 211 238 / 0.12), transparent 70%),
+    radial-gradient(46% 40% at 18% 72%, rgb(16 185 129 / 0.1), transparent 72%),
+    linear-gradient(180deg, var(--page) 0%, var(--page-2) 60%, var(--page) 100%);
+}
+
+.dom-world__layer {
+  position: absolute;
+  inset: -10%;
+  will-change: transform;
+}
+
+.dom-world__orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(48px);
+  opacity: 0.55;
+  animation: dom-float 16s ease-in-out infinite;
+}
+.dom-world__orb--a {
+  top: 8%;
+  left: 8%;
+  height: 34vmax;
+  width: 34vmax;
+  background: radial-gradient(circle at 40% 40%, rgb(94 234 212 / 0.5), transparent 65%);
+}
+.dom-world__orb--b {
+  right: 4%;
+  bottom: 6%;
+  height: 40vmax;
+  width: 40vmax;
+  background: radial-gradient(circle at 60% 50%, rgb(34 211 238 / 0.32), transparent 68%);
+  animation-delay: -6s;
+}
+
+.dom-world__beam {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  height: 120%;
+  width: 40%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, rgb(45 212 191 / 0.1) 35%, transparent 75%);
+  mask-image: radial-gradient(60% 50% at 50% 40%, black, transparent 75%);
+}
+
+.dom-world__scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  perspective-origin: 50% 44%;
+  will-change: transform;
+}
+
+.dom-rig {
+  position: relative;
+  height: min(34vmin, 320px);
+  width: min(34vmin, 320px);
+  transform-style: preserve-3d;
+  /* Pointer parallax + a per-route yaw: every route parks the rig at a slightly
+     different angle, so navigation reads as travel. */
+  transform:
+    translate3d(var(--dom-px, 0), var(--dom-py, 0), 0)
+    rotateX(-6deg)
+    rotateY(calc((var(--dom-zone, 1.5) - 1.5) * 5deg));
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.dom-rig__travel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.dom-rig__spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: dom-spin 46s linear infinite;
+}
+
+/* A translucent orb, not a filled disc: the headline has to stay the loudest
+   thing on the page. */
+.dom-rig__core {
+  position: absolute;
+  inset: 30%;
+  border-radius: 999px;
+  border: 1px solid rgb(94 234 212 / 0.34);
+  background:
+    radial-gradient(circle at 36% 30%, rgb(204 251 241 / 0.18), transparent 58%),
+    radial-gradient(circle at 64% 72%, rgb(13 148 136 / 0.22), transparent 70%);
+  box-shadow: inset 0 0 32px rgb(45 212 191 / 0.16);
+  animation: dom-breathe 9s ease-in-out infinite;
+}
+html:not(.dark) .dom-rig__core {
+  border-color: rgb(13 148 136 / 0.3);
+  background:
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(circle at 64% 72%, rgb(13 148 136 / 0.18), transparent 72%);
+}
+
+.dom-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgb(94 234 212 / 0.55);
+  transform-style: preserve-3d;
+}
+.dom-ring--a {
+  inset: 2%;
+  animation: dom-ring-a 22s linear infinite;
+}
+.dom-ring--b {
+  inset: -6%;
+  border-color: rgb(94 234 212 / 0.22);
+  animation: dom-ring-b 31s linear infinite;
+}
+.dom-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 7px;
+  width: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  box-shadow: 0 0 12px 2px rgb(45 212 191 / 0.7);
+  animation: dom-pulse 4.4s ease-in-out infinite;
+}
+.dom-node--0 { transform: translate3d(180px, -60px, 90px); animation-delay: 0s; }
+.dom-node--1 { transform: translate3d(-170px, 40px, 120px); animation-delay: 0.6s; }
+.dom-node--2 { transform: translate3d(60px, 170px, -110px); animation-delay: 1.2s; }
+.dom-node--3 { transform: translate3d(-80px, -170px, 60px); animation-delay: 1.8s; }
+.dom-node--4 { transform: translate3d(200px, 90px, -60px); animation-delay: 2.4s; }
+.dom-node--5 { transform: translate3d(-210px, -100px, -40px); animation-delay: 3s; }
+
+.dom-cage {
+  position: absolute;
+  inset: 12%;
+  transform-style: preserve-3d;
+}
+.dom-cage__face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(94 234 212 / 0.16);
+  border-radius: 6px;
+}
+.dom-cage__face--0 { transform: translateZ(70px); }
+.dom-cage__face--1 { transform: translateZ(-70px); }
+.dom-cage__face--2 { transform: rotateY(90deg) translateZ(70px); }
+.dom-cage__face--3 { transform: rotateY(90deg) translateZ(-70px); }
+.dom-cage__face--4 { transform: rotateX(90deg) translateZ(70px); }
+.dom-cage__face--5 { transform: rotateX(90deg) translateZ(-70px); }
+
+.dom-world__grid {
+  position: absolute;
+  right: -25%;
+  bottom: -18%;
+  left: -25%;
+  height: 62%;
+  transform: perspective(620px) rotateX(74deg)
+    translate3d(calc(var(--dom-zone, 1.5) * 5px), calc(var(--dom-zone, 1.5) * -4px), 0);
+  transform-origin: bottom center;
+  background-image:
+    linear-gradient(to right, rgb(94 234 212 / 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(94 234 212 / 0.24) 1px, transparent 1px);
+  background-size: 62px 62px;
+  mask-image: radial-gradient(70% 80% at 50% 100%, black, transparent 78%);
+  opacity: 0.45;
+}
+
+.dom-world__scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgb(45 212 191 / 0.05) 50%, transparent 100%);
+  animation: dom-scan 11s linear infinite;
+}
+
+@keyframes dom-spin {
+  0% { transform: rotateY(0deg) rotateX(2deg); }
+  50% { transform: rotateY(180deg) rotateX(-4deg); }
+  100% { transform: rotateY(360deg) rotateX(2deg); }
+}
+@keyframes dom-ring-a {
+  0% { transform: rotateX(74deg) rotateZ(0deg); }
+  100% { transform: rotateX(74deg) rotateZ(360deg); }
+}
+@keyframes dom-ring-b {
+  0% { transform: rotateX(28deg) rotateY(24deg) rotateZ(360deg); }
+  100% { transform: rotateX(28deg) rotateY(24deg) rotateZ(0deg); }
+}
+@keyframes dom-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -3%, 0) scale(1.06); }
+}
+@keyframes dom-breathe {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.035); }
+}
+@keyframes dom-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes dom-scan {
+  0% { transform: translateY(-40%); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: translateY(60%); opacity: 0; }
+}
+
+/* Failsafe: even if JavaScript never runs (or React throws before the
+   preloader can animate out), the curtain removes itself. */
+@keyframes curtain-failsafe {
+  0% { opacity: 1; visibility: visible; }
+  99% { opacity: 0; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.preloader-failsafe {
+  animation: curtain-failsafe 0.6s ease 3.2s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dom-world * {
+    animation: none !important;
+  }
+  /* The curtain still has to get out of the way, instantly instead of fading. */
+  .preloader-failsafe {
+    animation: curtain-failsafe 1ms linear 3.2s forwards !important;
+  }
+  .dom-world__layer,
+  .dom-rig {
+    transform: none !important;
+  }
 }

@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "./fonts.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SmoothScroll } from "@/components/fx/SmoothScroll";
+import { Cursor } from "@/components/fx/Cursor";
+import { Preloader } from "@/components/fx/Preloader";
+import { ScrollRail } from "@/components/fx/ScrollRail";
+import { WorldCanvas } from "@/components/world/WorldCanvas";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -25,10 +31,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body className="relative min-h-screen antialiased">
         <Providers>
+          <SmoothScroll />
+          <div className="atmosphere" aria-hidden="true" />
+          <WorldCanvas />
+          <div className="vignette" aria-hidden="true" />
+          <div className="grain" aria-hidden="true" />
+          <Cursor />
+          <Preloader />
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <ScrollRail />
+          <main className="relative z-10">{children}</main>
           <Footer />
         </Providers>
         <Analytics />

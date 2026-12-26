@@ -82,7 +82,7 @@ const vi: Dict = {
         { title: "Báo giá trực tiếp", desc: "Tác nhân AI tìm kiếm và lấy giá thị trường hiện tại từ nguồn công khai uy tín, sau đó trích xuất dữ liệu có cấu trúc." },
         { title: "Phân tích yếu tố động", desc: "Mô hình chọn ra 8 yếu tố ảnh hưởng giá lớn nhất trên toàn cầu và từng khu vực, đánh giá mức độ và chiều hướng." },
         { title: "AI phân tích chiến lược", desc: "Tối đa 3 khuyến nghị được tạo từ chính các yếu tố người dùng nhìn thấy — hoàn toàn truy xuất được." },
-        { title: "Dải dự báo", desc: "Dải dự báo 11 năm có AI hỗ trợ, kết hợp yếu tố cơ bản và tín hiệu trực tiếp, được refresh mỗi đêm." },
+        { title: "Dải dự báo", desc: "Dải dự báo 10 năm có AI hỗ trợ, kết hợp yếu tố cơ bản và tín hiệu trực tiếp, được refresh mỗi đêm." },
       ],
       flowTitle: "Cách hoạt động",
       poweredBy: "Vận hành bởi",
@@ -99,8 +99,43 @@ const vi: Dict = {
       contact: "Liên hệ",
       hint: "Nhấn vào email để sao chép vào bộ nhớ tạm",
     },
+    showcase: {
+      badgeTitle: "Mã nguồn mở MIT",
+      badgeSub: "Miễn phí · Không cần đăng nhập",
+      cardTitle: "TecnoIndicator · Dự báo 10 năm",
+      horizon: "Khung 10 năm",
+      analysing: "Đang phân tích...",
+      insightTag: "8× Yếu tố",
+      insightText: "Dự báo giá dầu, điện & nước với dải kịch bản 10 năm và động lực thị trường trực tiếp.",
+      row1Title: "Dải kịch bản",
+      row1Desc: "Lạc quan, Trung bình & Bi quan trong 1–10 năm",
+      row2Title: "Chiến lược AI",
+      row2Desc: "Tối đa 3 khuyến nghị hành động sẵn sàng áp dụng",
+      nodeOil: "Dầu Brent",
+      nodeOilSub: "Dải 10 năm",
+      nodePower: "Điện năng",
+      nodePowerSub: "kWh toàn cầu",
+      nodeWater: "Nước sạch",
+      nodeWaterSub: "m³ toàn cầu",
+      nodeAi: "Lõi AI",
+      nodeAiSub: "8× Yếu tố",
+      bannerLead: "Sản phẩm chủ lực:",
+      bannerText: "Phân tích giá năng lượng 10 năm theo thời gian thực — mã nguồn mở (MIT)",
+    },
   },
   product: {
+    chart: {
+      avg: "TB",
+      min: "Thấp",
+      max: "Cao",
+      hint: "Đường càng cao, dự báo càng cao.",
+    },
+    launchVideo: {
+      title: "Ra mắt chính thức LoBot TecnoIndicator",
+      description:
+        "Hãy đón xem video ra mắt chính thức của LoBot TecnoIndicator: sản phẩm làm được gì, ba kịch bản hoạt động ra sao và cách đọc dự báo giá năng lượng 10 năm trong vài giây.",
+      label: "Video ra mắt chính thức TecnoIndicator",
+    },
     back: "Sản phẩm",
     tagline: "Dự báo thời gian thực 10 năm cho giá dầu, điện & nước toàn cầu.",
     intro:
@@ -114,6 +149,11 @@ const vi: Dict = {
         "Các nguồn miễn phí thì rời rạc, thường ngắn hạn (1–2 năm) và hiếm khi giải thích nguyên nhân đằng sau các con số.",
         "Các nhóm cuối cùng dùng bảng tính với giả định cũ, phản ứng với cú sốc giá thay vì lên kế hoạch trước.",
       ],
+      tags: ["Biến động", "Chi phí dữ liệu", "Phân mảnh", "Đội ngũ bị động"],
+      mapLabel: "Vấn đề cốt lõi",
+      mapHint: "Rê chuột lên một nút để thắp sáng nhánh của nó. Nhấp để khóa bản đồ vào nút đó.",
+      mapReset: "Đặt lại góc nhìn",
+      mapDrag: "Kéo để xoay",
     },
     features: {
       title: "Tính năng chính",
@@ -197,11 +237,12 @@ const vi: Dict = {
         { date: "Th9 2026", title: "TecnoIndicator ra đời", desc: "Ứng dụng dự báo giá năng lượng chủ lực được phát hành dưới mã nguồn mở." },
         { date: "Th10 2026", title: "Thành lập LoBot LLC", desc: "LoBot LLC được chính thức thành lập." },
         { date: "Th11 2026", title: "LoBot đạt hơn 500 commit và hơn 100 pull request (PR)", desc: "Đây là bước khởi đầu tốt đẹp cho tất cả các kỹ sư LoBot đang phát triển sản phẩm của công ty." },
-        { date: "Th11 2026 – Nay", title: "Cải tiến liên tục", desc: "LoBot liên tục cải tiến TecnoIndicator và xây dựng các công cụ hữu ích tương tự cho nhà quản lý kinh doanh và logistics." },
+        { date: "Th12 2026", title: "LoBot TecnoIndicator v1.0 ra mắt và được khôi phục hoàn toàn", desc: "Phiên bản 1.0 chính thức ra mắt. Sau sự cố hạ tầng Vercel, toàn bộ dịch vụ hoạt động trở lại." },
+        { date: "Th12 2026 – Nay", title: "Cải tiến liên tục", desc: "LoBot liên tục cải tiến TecnoIndicator và xây dựng các công cụ hữu ích tương tự cho nhà quản lý kinh doanh và logistics." },
       ],
     },
     community: {
-      title: "Cộng đồng mã nguồn mở",
+      title: "Cộng đồng mã nguồn mở của LoBot",
       subtitle: "Số liệu trực tiếp từ tổ chức LoBot-LLC trên GitHub.",
       developers: "Nhà phát triển (ước tính)",
       developersNote: "developer + AI agents",
@@ -317,31 +358,124 @@ const vi: Dict = {
       ],
     },
     applicants: {
-      title: "Dành cho ứng viên mới",
-      subtitle: "Hai vòng: xét duyệt hồ sơ, sau đó gặp Ban điều hành.",
-      firstRound: {
-        title: "Vòng một — hồ sơ ứng tuyển",
-        items: [
-          "Phải có CV có đính kèm địa chỉ email của bạn.",
-          "SWE / DevOps: đính kèm URL repository trong đó có ít nhất 1 project và hơn 50% số đó là sản phẩm hoàn chỉnh (trừ các repo liên quan đến API, MCP và các protocol khác) — web app đã deploy lên Vercel hoặc Cloud Run, desktop app có file .exe + .flatpak, mobile app có file .apk cài được.",
-          "HR / ER: nêu 2 tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
-          "Market Research: nêu 2 khu vực hoặc nền tảng bạn đã nghiên cứu, bài học bạn rút ra, và đường dẫn repository (CSV hoặc Markdown kèm các định dạng khác).",
-          "Content Manager: nêu 2 dự án nội dung bạn đã tạo, kèm URL.",
-          "Designer: nêu 1 dự án thiết kế ở bất kỳ định dạng nào.",
-          "Hãy lịch sự, tôn trọng trong mọi email gửi cho chúng tôi.",
-          "Chờ email thông báo kết quả vòng một của chúng tôi.",
-        ],
-      },
-      secondRound: {
-        title: "Vòng hai — gặp Ban điều hành",
-        items: [
-          "Chọn phỏng vấn trực tuyến hoặc trực tiếp.",
-          "Với phỏng vấn trực tiếp, địa điểm là quán cà phê hoặc nhà hàng do công ty chọn.",
-          "Với phỏng vấn trực tuyến, tham gia qua link chúng tôi gửi, bật camera và micro.",
-          "Hãy tôn trọng, lịch sự trong suốt buổi phỏng vấn.",
-          "Chờ email thông báo kết quả cuối cùng của chúng tôi.",
-        ],
-      },
+      title:
+        "Dành cho ứng viên mới",
+      subtitle:
+        "Chọn vị trí bạn muốn. Mọi yêu cầu được tách riêng và lập bản đồ để không điều gì bị thất lạc trong một đoạn văn.",
+      pickLabel:
+        "Vị trí đang tuyển",
+      pickHint:
+        "Chọn một vị trí để xem yêu cầu.",
+      mapTitle:
+        "Bản đồ yêu cầu",
+      mapHint:
+        "Bốn nhánh là bốn điều chúng tôi kiểm tra: CV của bạn, quy định chung, bằng chứng cho vị trí này và các bước tiếp theo.",
+      centerLabel:
+        "Bạn đang ứng tuyển",
+      timelineTitle:
+        "Lộ trình ứng tuyển",
+      cvLabel:
+        "CV cần có",
+      coreLabel:
+        "Mọi ứng viên",
+      roleLabel:
+        "Vị trí này",
+      processLabel:
+        "Điều gì xảy ra tiếp theo",
+      applyCta:
+        "Ứng tuyển vị trí này",
+      cv: [
+        "Một CV dạng PDF, có họ tên đầy đủ và email bạn thực sự đọc.",
+        "Tên vị trí ứng tuyển ở tiêu đề email.",
+        "Liên kết còn hoạt động: kho mã, bản triển khai, hồ sơ năng lực, bài viết.",
+        "Một đoạn ngắn vì sao chọn LoBot, bằng lời của bạn.",
+      ],
+      core: [
+        "Lịch sự trong mọi email và mọi buổi phỏng vấn.",
+        "Mỗi email chỉ ứng tuyển một vị trí.",
+        "Chỉ gửi những gì bạn chứng minh được — chúng tôi mở từng liên kết.",
+      ],
+      steps: [
+        { label: "Vòng 01", title: "Gửi CV", desc: "Gửi CV tới email công ty với tên vị trí ở tiêu đề." },
+        { label: "Xem xét", title: "Vòng một", desc: "Chúng tôi mở từng liên kết và kiểm tra bằng chứng công việc mà vị trí yêu cầu." },
+        { label: "Vòng 02", title: "Ban Điều hành", desc: "Chọn phỏng vấn trực tuyến hoặc trực tiếp; trực tiếp diễn ra tại quán cà phê hoặc nhà hàng do chúng tôi chọn." },
+        { label: "Kết quả", title: "Trả lời cuối", desc: "Chúng tôi gửi kết quả cả hai vòng qua email. Vòng một thường phản hồi trong một tuần." },
+      ],
+      roles: [
+        {
+          dept: "Technology",
+          title: "Software Engineer",
+          icon: "code",
+          items: [
+            "Đường dẫn kho mã có ít nhất một dự án thật.",
+            "Triển khai hơn một nửa số dự án desktop, web hoặc di động thành sản phẩm dùng được.",
+            "Sản phẩm cuối: .exe cho Windows kèm .flatpak cho Linux, một URL web đã triển khai, hoặc .apk cho Android.",
+            "Dự án ngoài ba loại đó cần tài liệu cài đặt, triển khai và sử dụng rõ ràng, có thể lần theo.",
+            "Kho mã API, MCP và các giao thức khác được miễn yêu cầu sản phẩm cuối.",
+          ],
+        },
+        {
+          dept: "Technology",
+          title: "DevOps Engineer",
+          icon: "pipeline",
+          items: [
+            "Cùng quy định kho mã như kỹ thuật: ít nhất một dự án có thể triển khai.",
+            "Cho thấy một pipeline, lần triển khai hoặc sự cố mà chính bạn giữ cho chạy.",
+            "Nêu các nhà cung cấp bạn từng vận hành: Vercel, Supabase, Cloudflare hoặc VPS bất kỳ.",
+            "Ghi lại cách tái lập, vì chúng tôi sẽ thử.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "HR Specialist",
+          icon: "users",
+          items: [
+            "Hai tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
+            "Vai trò của bạn ở mỗi nơi: tuyển dụng, hội nhập hoặc văn hoá.",
+            "Một kết quả đo được, ví dụ thời gian tuyển dụng hoặc tỷ lệ giữ chân năm đầu.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "External Relations Coordinator",
+          icon: "link",
+          items: [
+            "Hai tổ chức bạn từng làm việc cùng, kèm hình ảnh.",
+            "Một sự kiện hoặc quan hệ đối tác bạn tổ chức từ đầu đến cuối.",
+            "Một cuộc đàm phán bạn dẫn dắt và kết quả ra sao.",
+          ],
+        },
+        {
+          dept: "Market Research",
+          title: "Market Research Analyst",
+          icon: "search",
+          items: [
+            "Hai khu vực hoặc nền tảng bạn đã nghiên cứu.",
+            "Điều bạn học được ở mỗi nơi, một đoạn cho mỗi nghiên cứu.",
+            "Một kho mã chứa dữ liệu: CSV hoặc Markdown, kèm định dạng khác bạn đã dùng.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Content Manager",
+          icon: "pen",
+          items: [
+            "Hai dự án nội dung bạn đã tạo, kèm URL.",
+            "Chúng chạy trên kênh nào và tạo ra kết quả gì.",
+            "Một mẫu do chính bạn viết, không qua biên tập.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Graphic Designer",
+          icon: "layers",
+          items: [
+            "Một dự án thiết kế, ở bất kỳ định dạng nào.",
+            "Brief bạn đã trả lời và ràng buộc định hình nó.",
+            "Tệp hoặc liên kết mở được mà không cần tài khoản.",
+          ],
+        },
+      ],
     },
   },
   footer: {
@@ -355,6 +489,15 @@ const vi: Dict = {
     careers: "Tuyển dụng",
     rights: "LoBot, LLC - Bảo lưu mọi quyền",
     updated: "Cập nhật lần cuối:",
+  },
+  world: {
+    label: "Bộ máy 3D",
+    auto: "Tự động",
+    full: "Đầy đủ",
+    static: "Tĩnh",
+    webgl: "WebGL",
+    lite: "WebGL nhẹ",
+    dom: "Chỉ CSS",
   },
 };
 

@@ -15,6 +15,10 @@ Policy: /policy
 Careers: /careers
 Blog: /blog
 
+# Latest release
+Latest release: /blog/lobot-tecnoindicator-v1-0-official-launch — official launch of LoBot TecnoIndicator version 1.0.
+Latest update: /blog/lobot-tecnoindicator-fully-restored — LoBot TecnoIndicator is fully restored after the Vercel infrastructure accident.
+
 # Contact
 Email: lobotllc@atomicmail.io
 GitHub: https://github.com/LoBot-LLC
@@ -23,7 +27,7 @@ GitHub: https://github.com/LoBot-LLC
 Stack: Next.js, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM
 
 # License
-License: MIT
+License: BSD-3-Clause
 
 # Last updated
-Last Updated: 2026-11-07
+Last Updated: 2026-12-22

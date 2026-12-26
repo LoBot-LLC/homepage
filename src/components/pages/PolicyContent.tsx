@@ -1,60 +1,53 @@
 "use client";
 
 import { useApp } from "../Providers";
-import { NumberBadge, PageHero, Section, SectionHeader } from "../ui";
+import { PageHero, Section, SectionHead } from "../ui";
+import { Chapter, Reveal, TiltCard } from "../fx/motion";
+import { Glyph } from "../Glyphs";
+import { ApplicantsExplorer } from "../policy/ApplicantsExplorer";
 
-const employeeIcons = ["🤝", "✅", "🚭", "🛡️", "🔒", "🤫", "🎉"];
+const RULE_GLYPHS = ["handshake", "check", "nosmoke", "shield", "lock", "whisper", "party"];
 
 export function PolicyContent() {
   const { t } = useApp();
   const p = t.policy;
 
   return (
-    <>
-      <PageHero eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+    <div className="relative">
+      <PageHero index="P1" eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
 
-      <Section id="employees">
-        <SectionHeader title={p.employees.title} subtitle={p.employees.subtitle} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {p.employees.items.map((rule, i) => (
-            <div key={rule.title} className="card card-hover">
-              <span className="text-3xl">{employeeIcons[i % employeeIcons.length]}</span>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
-                {i + 1}. {rule.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{rule.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
+      <Chapter index={1} id="employees" label="Employees">
+        <Section className="pt-4">
+          <SectionHead index="01" title={p.employees.title} subtitle={p.employees.subtitle} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {p.employees.items.map((rule, index) => (
+              <Reveal key={rule.title} delay={index * 0.05} y={28}>
+                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={RULE_GLYPHS[index % RULE_GLYPHS.length]} className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-[10px] tracking-[0.24em] text-[var(--ink-mute)]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-[1rem] font-semibold text-[var(--ink)]">
+                    <span className="text-teal-300/70">{index + 1}.</span> {rule.title}
+                  </h3>
+                  <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{rule.desc}</p>
+                </TiltCard>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+      </Chapter>
 
-      <Section id="applicants" className="bg-slate-50 dark:bg-white/[0.015]">
-        <SectionHeader title={p.applicants.title} subtitle={p.applicants.subtitle} />
-        <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
-          <div className="card">
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white">{p.applicants.firstRound.title}</h3>
-            <ol className="mt-6 space-y-4">
-              {p.applicants.firstRound.items.map((item, i) => (
-                <li key={i} className="flex gap-3">
-                  <NumberBadge n={i + 1} />
-                  <p className="pt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{item}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="card">
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white">{p.applicants.secondRound.title}</h3>
-            <ol className="mt-6 space-y-4">
-              {p.applicants.secondRound.items.map((item, i) => (
-                <li key={i} className="flex gap-3">
-                  <NumberBadge n={i + 1} />
-                  <p className="pt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{item}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </Section>
-    </>
+      <Chapter index={2} id="applicants" label="Applicants">
+        <Section>
+          <SectionHead index="02" title={p.applicants.title} subtitle={p.applicants.subtitle} />
+          <ApplicantsExplorer />
+        </Section>
+      </Chapter>
+    </div>
   );
 }

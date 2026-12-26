@@ -119,7 +119,7 @@ const en = {
         },
         {
           title: "Forecast bands",
-          desc: "AI-assisted 11-year forecast bands blend fundamentals with live signals, refreshed every night.",
+          desc: "AI-assisted 10-year forecast bands blend fundamentals with live signals, refreshed every night.",
         },
       ],
       flowTitle: "How it works",
@@ -138,8 +138,43 @@ const en = {
       contact: "Contact us",
       hint: "Click the email to copy it to your clipboard",
     },
+    showcase: {
+      badgeTitle: "MIT Open Source",
+      badgeSub: "Free forever · No login",
+      cardTitle: "TecnoIndicator · 10Y Forecast",
+      horizon: "10Y Horizon",
+      analysing: "Analysing...",
+      insightTag: "8× Drivers",
+      insightText: "Oil, electricity & water forecasts with 10-year scenario bands and live drivers.",
+      row1Title: "Scenario Bands",
+      row1Desc: "Optimistic, Average & Pessimistic paths across 1–10 years",
+      row2Title: "AI Strategy",
+      row2Desc: "Up to 3 actionable procurement & hedging moves ready",
+      nodeOil: "Brent Oil",
+      nodeOilSub: "10Y Band",
+      nodePower: "Electricity",
+      nodePowerSub: "Global kWh",
+      nodeWater: "Water",
+      nodeWaterSub: "Global m³",
+      nodeAi: "AI Core",
+      nodeAiSub: "8× Factors",
+      bannerLead: "Flagship live now:",
+      bannerText: "Real-time 10-year energy price intelligence — open source (MIT)",
+    },
   },
   product: {
+    chart: {
+      avg: "Avg",
+      min: "Min",
+      max: "Max",
+      hint: "Higher line = higher forecast.",
+    },
+    launchVideo: {
+      title: "Official TecnoIndicator launch",
+      description:
+        "Watch the official TecnoIndicator launch: what the product does, how the three scenarios work and how to read a ten-year energy forecast in seconds.",
+      label: "Official TecnoIndicator launch video",
+    },
     back: "All products",
     tagline: "Real-time 10-year forecasts for global oil, electricity & water prices.",
     intro:
@@ -153,6 +188,11 @@ const en = {
         "Sources (government outlooks, news) are fragmented, usually short-term (1–2 years) and rarely explain the drivers behind the numbers.",
         "Teams end up with spreadsheets of stale assumptions, reacting to price shocks instead of planning for them.",
       ],
+      tags: ["Volatility", "Price of insight", "Fragmentation", "Reactive teams"],
+      mapLabel: "Core problem",
+      mapHint: "Hover a node to light its branch. Click to lock the map onto it.",
+      mapReset: "Reset view",
+      mapDrag: "Drag to orbit",
     },
     features: {
       title: "Key features",
@@ -239,11 +279,12 @@ const en = {
         { date: "Sep 2026", title: "TecnoIndicator is born", desc: "Our flagship energy price forecasting app is released as open source." },
         { date: "Oct 2026", title: "LoBot LLC is founded", desc: "LoBot LLC is officially founded." },
         { date: "Nov 2026", title: "LoBot reached >500 commits and >100 pull requests (PRs)", desc: "A good first step for all LoBot engineers working towards the company's products." },
-        { date: "Nov 2026 – Present", title: "Continuous improvement", desc: "LoBot keeps improving TecnoIndicator and building similar useful tools for business and logistics managers." },
+        { date: "Dec 2026", title: "LoBot TecnoIndicator v1.0 is released and fully restored", desc: "Version 1.0 launches, and the service is fully restored after a Vercel infrastructure accident." },
+        { date: "Dec 2026 – Present", title: "Continuous improvement", desc: "LoBot keeps improving TecnoIndicator and building similar useful tools for business and logistics managers." },
       ],
     },
     community: {
-      title: "LoBot's Open-source community",
+      title: "LoBot's open‑source community",
       subtitle: "Live statistics from the LoBot-LLC GitHub organization.",
       developers: "Developers (est.)",
       developersNote: "developers + AI agents",
@@ -365,31 +406,124 @@ const en = {
       ],
     },
     applicants: {
-      title: "For new applicants",
-      subtitle: "Two rounds: an application review, then a meeting with the Executive Board.",
-      firstRound: {
-        title: "First round — application",
-        items: [
-          "Your CV is required and must include your email address.",
-          "SWE / DevOps: include a repository URL where you must include at least 1 project and more than 50% of your projects are viable end products (except repositories related to API, MCP or other protocols) — web apps deployed to Vercel or Cloud Run, desktop apps with an exported .exe + .flatpak, mobile apps with an installable .apk.",
-          "HR / ER: show 2 organizations you have worked with, with images.",
-          "Market Research: show 2 regions or platforms you have researched, what you learned, and a repository (CSV or Markdown plus other formats).",
-          "Content Managers: show 2 content projects you have created, with URLs.",
-          "Designers: show 1 design project in any format.",
-          "Be respectful in every email you send us.",
-          "Wait for our email with the results of the first round.",
-        ],
-      },
-      secondRound: {
-        title: "Second round — Executive Board meeting",
-        items: [
-          "Choose an online or offline interview.",
-          "For offline interviews, the location is a cafe or restaurant chosen by the company.",
-          "For online interviews, join via the meeting link we send, with your camera and microphone on.",
-          "Be respectful during the whole interview.",
-          "Wait for our email with the final results.",
-        ],
-      },
+      title:
+        "For new applicants",
+      subtitle:
+        "Pick the role you want. Every requirement is separated and mapped, so nothing disappears into a paragraph.",
+      pickLabel:
+        "Roles open right now",
+      pickHint:
+        "Select a role to see what it needs.",
+      mapTitle:
+        "Requirements map",
+      mapHint:
+        "The four branches are the four things we check: your CV, the rules everyone follows, the proof this role needs, and what happens next.",
+      centerLabel:
+        "You are applying for",
+      timelineTitle:
+        "Application timeline",
+      cvLabel:
+        "CV essentials",
+      coreLabel:
+        "Every applicant",
+      roleLabel:
+        "This role",
+      processLabel:
+        "What happens next",
+      applyCta:
+        "Apply for this role",
+      cv: [
+        "One PDF CV, with your full name and an email address you actually read.",
+        "The role name in the subject line of the email.",
+        "Working links: repositories, deployments, portfolio, publications.",
+        "A short note on why LoBot, in your own words.",
+      ],
+      core: [
+        "Be respectful in every email and every interview.",
+        "Apply for one role per email.",
+        "Send only what you can prove — we open the links.",
+      ],
+      steps: [
+        { label: "Round 01", title: "Send your CV", desc: "Email your CV to our company address with the role in the subject line." },
+        { label: "Review", title: "First round", desc: "We open every link and check the proof of work this role asks for." },
+        { label: "Round 02", title: "Executive Board", desc: "Choose an online or offline interview; offline meetings happen at a cafe or restaurant we pick." },
+        { label: "Result", title: "Final answer", desc: "We email the outcome of both rounds. The first round usually answers within a week." },
+      ],
+      roles: [
+        {
+          dept: "Technology",
+          title: "Software Engineer",
+          icon: "code",
+          items: [
+            "A repository URL with at least one real project.",
+            "Deploy more than half of your desktop, web or mobile projects as usable end products.",
+            "End products: .exe for Windows plus .flatpak for Linux, a live web URL, or an .apk for Android.",
+            "Projects outside those three categories need excellent, traceable install, deploy and use docs.",
+            "API, MCP and protocol repositories are exempt from the end-product rule.",
+          ],
+        },
+        {
+          dept: "Technology",
+          title: "DevOps Engineer",
+          icon: "pipeline",
+          items: [
+            "The same repository rule as engineering: at least one project, deployable.",
+            "Show one pipeline, deployment or incident you personally kept alive.",
+            "Name the providers you have run: Vercel, Supabase, Cloudflare or any VPS.",
+            "Write down how to reproduce it, because we will try.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "HR Specialist",
+          icon: "users",
+          items: [
+            "Two organizations you have worked with, with images.",
+            "Your part in each: hiring, onboarding or culture.",
+            "One measurable outcome, for example time-to-hire or first-year retention.",
+          ],
+        },
+        {
+          dept: "Operations",
+          title: "External Relations Coordinator",
+          icon: "link",
+          items: [
+            "Two organizations you have worked with, with images.",
+            "One event or partnership you organized end to end.",
+            "One negotiation you ran, and how it ended.",
+          ],
+        },
+        {
+          dept: "Market Research",
+          title: "Market Research Analyst",
+          icon: "search",
+          items: [
+            "Two regions or platforms you have researched.",
+            "What you learned in each, one paragraph per study.",
+            "A repository with the data: CSV or Markdown, plus any other format you used.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Content Manager",
+          icon: "pen",
+          items: [
+            "Two content projects you created, with URLs.",
+            "Which channel they ran on, and what they moved.",
+            "One sample you wrote yourself, not edited.",
+          ],
+        },
+        {
+          dept: "MarCom",
+          title: "Graphic Designer",
+          icon: "layers",
+          items: [
+            "One design project, in any format.",
+            "The brief you answered and the constraint that shaped it.",
+            "Files or a link we can open without an account.",
+          ],
+        },
+      ],
     },
   },
   footer: {
@@ -403,6 +537,15 @@ const en = {
     careers: "Careers",
     rights: "LoBot, LLC - All rights reserved",
     updated: "Last updated:",
+  },
+  world: {
+    label: "3D engine",
+    auto: "Auto",
+    full: "Full",
+    static: "Static",
+    webgl: "WebGL",
+    lite: "WebGL lite",
+    dom: "CSS only",
   },
 };
 
