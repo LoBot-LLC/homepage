@@ -84,6 +84,20 @@ DOM scroll  ──►  Lenis (smooth)  ──►  ScrollTrigger (chapter progres
 - **State is a pure function of progress.** Camera position, rotation and FOV are recomputed from `world.ts` each frame, so a scrollbar jump, a reload mid-page or a reduced-motion visitor all resolve to the identical frame.
 - **Chapters are DOM sections.** `<Chapter index={n}>` creates one ScrollTrigger (`src/components/fx/motion.tsx`) and adds its progress to `world.chapterProgress`; the sum is the journey position `t` (0 → 5).
 - **Sub-pages** set a fixed `routeZone` (`/products/tecnoindicator` → 3, `/about` → 4, `/careers` → 4.6 …) plus a small scroll drift.
+- **Lenis owns scroll position, including fragments.** `SmoothScroll` resolves `window.location.hash` on every route change (`scrollToId` → `src/lib/scroll.ts`) instead of blindly scrolling to the top, and every in-page anchor is routed through `scrollToTarget`, so a native smooth scroll can never fight the tween.
+
+#### Cross-route anchors — the "Contact us" contract
+
+Chapter 05 (`#contact` → "05 / portal" → *Ready to make future-ready decisions?*) exists **only** on the home page, while `<Navbar>` renders on every route. The CTA therefore carries a route-aware `href` (`src/lib/navigation.ts`):
+
+| Route | CTA `href` | Click behaviour |
+|-------|-----------|-----------------|
+| `/` | `#contact` | `preventDefault()` → Lenis scroll to chapter 05, `offset: -20` |
+| `/about`, `/policy`, `/products`, `/products/tecnoindicator`, `/blog`, `/blog/[slug]`, `/careers` | `/#contact` | real navigation (prefetched `<Link>`), then hash resolution once the home route mounts |
+
+Because the control is a real `<a>` it also survives middle-click, "open in new tab" and JS-less navigation, and the mobile overlay carries the same link (`data-testid="nav-contact-mobile"`) — the desktop CTA is `hidden sm:inline-flex`, so phones previously had no path to the portal at all.
+
+`scrollToId(id, { offset, maxFrames, settle, settleDelay })` is the piece that makes a deep link land: it polls (rAF, bounded) until the destination section exists **and** the `.no-scroll` lock is released — the preloader holds that lock on a cold load, and the destination chapter mounts a frame or two after the route commits — then scrolls, with one corrective pass after Lenis settles because `ScrollTrigger.refresh()` and late media can shift the section mid-tween. That pass detaches itself on the first `wheel`, `touchstart` or `keydown`, so a visitor who takes over is never yanked back. The same mechanism fixes the blog's `/careers#apply` CTAs, which had the identical failure mode.
 
 ### The 2.5D craft layer
 
@@ -113,8 +127,9 @@ measured on one screenshot says nothing about the next one; the only stable answ
 between the world and the words ([21st.dev on shader backgrounds](https://21st.dev/blog/react-shader-background-components),
 [W3C WCAG 2.2 SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html),
 [Bytog on text over gradients](https://bytog.framer.website/blog/readable-text-over-gradient-background)).
-Every rule below is enforced by `scripts/readability.test.mjs`, and the repeatable procedure lives in
-[`.github/skills/readability-over-3d/SKILL.md`](.github/skills/readability-over-3d/SKILL.md).
+Every rule below is enforced by `scripts/readability.test.mjs`, and the repeatable procedure for this kind of
+verification lives in [`.github/skills/SKILL.md`](.github/skills/SKILL.md) (the `next-dev-loop` agent skill), with
+the "Contact us" case study in [`.github/skills/PLAN-contact-nav.md`](.github/skills/PLAN-contact-nav.md).
 
 #### The layer stack
 
@@ -500,6 +515,8 @@ npm run start
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
+| Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
+| Agent skill | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` — `/_next/mcp` runtime verification; pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
 | Database | PostgreSQL (`pg`) + Drizzle ORM | 8.20.0 / 0.45.2 |
 | DB tooling | Drizzle Kit (`drizzle.config.json`) | 0.31.10 |
@@ -519,18 +536,21 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-126 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+129 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
+.agents/
+└── skills/
+    └── next-dev-loop/
+        └── SKILL.md               # vercel/next.js "next-dev-loop": verify edits in the running app
+
 .github/
 ├── ISSUE_TEMPLATE/
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   └── readability-over-3d/
-│       ├── SKILL.md               # repeatable procedure: layers, contrast, gradient text
-│       ├── PLAN.md                # the four workstreams of the first pass
-│       └── PLAN-GRADIENT-CLIP.md  # the gradient-headline regression: cause, fix, guards
+│   ├── SKILL.md                   # the agent skill used here, how it is installed + applied
+│   └── PLAN-contact-nav.md        # "Contact us" bug: root cause, four workstreams, gates
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
@@ -549,6 +569,16 @@ public/
 ├── llms.txt                       # LLM crawler manifest
 ├── robots.txt
 └── sitemap.xml
+
+scripts/                           # node:test suites (no test framework, no browser)
+├── world-mode.test.mjs            # pure resolver/probe unit tests
+├── world-boot.test.mjs            # boot path against a fake browser (GPU off / software / hardware)
+├── i18n-policy.test.mjs           # locale guards: applicants explorer + core-problem map copy
+├── forecast.test.mjs              # min/avg/max chart geometry (higher forecast = higher line)
+├── coremap.test.mjs               # ring + tether geometry, focus yaw, rotation invariants
+├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map guards
+├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
+└── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
 
 src/
 ├── app/
@@ -592,7 +622,7 @@ src/
 │   ├── fx/                        # THE MOTION LAYER
 │   │   ├── motion.tsx             # Reveal, SplitText, MaskedLine, Chapter, Parallax,
 │   │   │                          # Magnetic, TiltCard, Counter, ScrubFade
-│   │   ├── SmoothScroll.tsx       # Lenis ↔ GSAP ticker ↔ ScrollTrigger, anchor handling
+│   │   ├── SmoothScroll.tsx       # Lenis ↔ GSAP ticker ↔ ScrollTrigger, deep links (hash), anchors
 │   │   ├── Cursor.tsx             # custom cursor
 │   │   ├── Preloader.tsx          # curtain + percentage counter (JS timeout + CSS failsafe)
 │   │   ├── ScrollRail.tsx         # fixed chapter index + page progress line
@@ -607,14 +637,14 @@ src/
 │   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
 │   │
 │   ├── pages/                     # one client view per route
-│   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA
+│   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA (#contact)
 │   │   ├── ProductContent.tsx     # TecnoIndicator: interactive scenario chart, comparison
 │   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats
-│   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring
+│   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring (#apply)
 │   │   ├── PolicyContent.tsx      # employee rules + two application rounds
-│   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, CTAs)
+│   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, #apply CTAs)
 │   │
-│   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay
+│   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay, contact CTA
 │   ├── Footer.tsx                 # editorial footer, fading wordmark, live date
 │   ├── Providers.tsx              # language + theme context (localStorage, system pref)
 │   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
@@ -633,34 +663,30 @@ src/
 │   ├── es.ts
 │   └── vi.ts
 │
-├── scripts/
-│   ├── world-mode.test.mjs        # pure resolver/probe unit tests
-│   ├── world-boot.test.mjs        # boot path against a fake browser (GPU off / software / hardware)
-│   ├── i18n-policy.test.mjs       # locale guards: applicants explorer + core-problem map copy
-│   ├── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
-│   ├── coremap.test.mjs           # ring + tether geometry, focus yaw, rotation invariants
-│   ├── ui-regressions.test.mjs    # heading split, player width, scenario buttons, mind-map guards
-│   └── readability.test.mjs       # WCAG token maths, layer order, scrim/composition guards
-│
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
     ├── forecast.ts                # TecnoIndicator scenario data → SVG geometry (pure + testable)
     ├── coremap.ts                 # mind-map geometry: ring points, rotateY, focusYaw, tether paths (pure)
+    ├── navigation.ts              # route-aware hrefs (contactHref/contactAction) + hashId validation (pure)
     ├── use-world.ts               # useSyncExternalStore hook over the world snapshot
     ├── gsap.ts                    # single plugin registration point
-    ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
+    ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop/scrollToId (waits for the target)
     ├── blog.ts                    # seed posts, DB sync, graceful fallback
     ├── github.ts                  # live community stats + fallback snapshot
     └── site.ts                    # company email, social + product URLs
 
-next.config.ts                     # image remotePatterns (GitHub avatars)
+.gitignore                         # deps, build output, generated Next/TS files, local env
+AGENT_PROMPT.md                    # agent task brief
+LICENSE                            # BSD 3-Clause
+README.md
+next.config.ts                     # image remotePatterns (GitHub avatars) + allowed dev origins
 eslint.config.mjs                  # flat config + react-three-fiber immutability override
 tsconfig.json                      # strict, @/* path alias
 postcss.config.mjs                 # @tailwindcss/postcss
 drizzle.config.json                # Drizzle Kit config
-AGENT_PROMPT.md                    # agent task brief
-LICENSE                            # BSD 3-Clause
+package.json / package-lock.json   # scripts (dev, build, test, typecheck, lint) + pinned deps
+skills-lock.json                   # skills CLI lockfile (source repo + commit + hash)
 ```
 
 ### How the pieces fit
@@ -670,6 +696,7 @@ LICENSE                            # BSD 3-Clause
 3. `ScrollRail` and `Navbar` read `data-chapter` / `data-chapter-label` attributes, so any new `<Chapter label="…">` automatically appears in the rail.
 4. Nothing in the 3D layer imports page content: text always lives in i18n + DOM, geometry never encodes copy. That keeps the scene reusable across routes and languages.
 5. The only thing the world shares with the copy is a *surface*: `ReadingLayer` (a fixed scrim inside the stage) and the `.reading-*` utilities in `globals.css`. Text never moves for the 3D and the 3D is never hidden for the text.
+6. Route changes are owned by `SmoothScroll`: a `window.location.hash` is resolved (`scrollToId` waits for the destination section *and* for the preloader's scroll lock), otherwise the new page starts at the top. The chrome is route-aware through `src/lib/navigation.ts`, which is what keeps chapter 05 (`#contact`) reachable from every page instead of only from `/`.
 
 ---
 
@@ -757,7 +784,8 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions, readability (82)
+npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
+                    # readability, cross-route navigation (102)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -768,10 +796,24 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 82/82 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `npm test` — 102/102 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
+  route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
+  and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a
+  fake DOM with deterministic frames (the section mounts late, the preloader holds `.no-scroll`, the scroll is
+  handed to Lenis exactly once with `offset: -20`), the single corrective pass that absorbs a late layout shift
+  and its back-off the moment the visitor scrolls or presses a key, plus source guards that the CTA is a real `<Link>` driven by
+  `contactAction(pathname)`, that phones get their own CTA in the mobile overlay, that `#contact` is defined by
+  chapter 05 **only**, and that every `href="/path#id"` in `src/` points at an anchor its destination page defines
+  (this is what caught the blog's `/careers#apply` CTAs, which had the same failure mode).
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
 - `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
+- Route smoke test on the dev server (`/_next/mcp`) — `get_routes` lists all 11 entry points and
+  `get_compilation_issues` returns `{"issues":[]}`; the server HTML of `/about`, `/policy`,
+  `/products/tecnoindicator`, `/blog` and `/careers` all ship
+  `<a data-testid="nav-contact" href="/#contact">`, while `/` ships `href="#contact"` and defines `id="contact"`
+  exactly once (chapter 05).
 - Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200` **and ship all three reading-layer scrims in the server HTML** (the first paint is readable before WebGL or hydration); `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
@@ -791,6 +833,9 @@ Verified for this redesign:
 - The 3D scene needs a WebGL2 browser; without one the site renders the CSS-3D world (`dom` mode) and all content remains readable. Both paths are covered by `npm test`; the WebGL path additionally logs the detected renderer to the console.
 - Scroll-driven effects are verified through the scroll-state contract (`world.ts`) rather than pixel snapshots — the camera pose is a pure function of scroll progress, so it can be reasoned about and replayed deterministically.
 - If you change zone spacing or camera keys, re-check the framing with a quick geometry pass (each zone should land near the centre of the frustum at its anchor).
+- Cross-route fragments are verified in two halves: the SSR HTML proves the `href` and the anchor id, and the
+  fake-DOM test proves the wait-then-scroll behaviour. The browser half of the `next-dev-loop` skill
+  (`agent-browser`) needs a Chrome binary that this sandbox cannot download — see `.github/skills/SKILL.md`.
 
 ---
 
