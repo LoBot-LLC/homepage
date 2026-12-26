@@ -133,7 +133,7 @@ const es: Dict = {
     launchVideo: {
       title: "Lanzamiento oficial de TecnoIndicator",
       description:
-        "Mira el lanzamiento oficial de TecnoIndicator: qué hace el estudio, cómo funcionan los tres escenarios y cómo leer un pronóstico energético a diez años en segundos.",
+        "Mira el lanzamiento oficial de TecnoIndicator: qué hace el producto, cómo funcionan los tres escenarios y cómo leer un pronóstico energético a diez años en segundos.",
       label: "Vídeo del lanzamiento oficial de TecnoIndicator",
     },
     back: "Todos los productos",
