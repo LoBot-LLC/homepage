@@ -131,9 +131,9 @@ const vi: Dict = {
       hint: "Đường càng cao, dự báo càng cao.",
     },
     launchVideo: {
-      title: "Ra mắt chính thức TecnoIndicator",
+      title: "Ra mắt chính thức LoBot TecnoIndicator",
       description:
-        "Xem video ra mắt chính thức TecnoIndicator: sản phẩm làm được gì, ba kịch bản hoạt động ra sao và cách đọc dự báo giá năng lượng 10 năm trong vài giây.",
+        "Hãy đón xem video ra mắt chính thức của LoBot TecnoIndicator: sản phẩm làm được gì, ba kịch bản hoạt động ra sao và cách đọc dự báo giá năng lượng 10 năm trong vài giây.",
       label: "Video ra mắt chính thức TecnoIndicator",
     },
     back: "Sản phẩm",
