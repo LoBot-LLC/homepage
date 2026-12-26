@@ -1,30 +1,134 @@
 "use client";
 
+import { useState } from "react";
 import { useApp } from "../Providers";
 import { CheckIcon, CloseIcon, ExternalIcon, GithubIcon, TecnoLogo } from "../Icons";
-import { Section, SectionHeader } from "../ui";
+import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
+import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { CoreProblemMap } from "../product/CoreProblemMap";
+import { Glyph } from "../Glyphs";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
+import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
 
-const audienceIcons = ["🚚", "📦", "💼", "🏭", "📊", "🚀"];
+const FEATURE_GLYPHS = ["target", "columns", "globe", "sliders", "globe", "brain", "arrowUpRight", "unlock"];
+const AUDIENCE_GLYPHS = ["truck", "box", "briefcase", "factory", "chart", "rocket"];
+
+const CHART = buildChart();
+
+function ScenarioChart({
+  labels,
+  hint,
+}: {
+  labels: { avg: string; min: string; max: string };
+  hint: string;
+}) {
+  const [active, setActive] = useState<Scenario>("avg");
+  // Button order mirrors the chart stack (highest forecast on top) so the
+  // top button always means the top line — Min can never read as Max.
+  const scenarios: { key: Scenario; label: string }[] = [
+    { key: "max", label: labels.max },
+    { key: "avg", label: labels.avg },
+    { key: "min", label: labels.min },
+  ];
+
+  return (
+    <div className="relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
+      <div className="relative flex items-center justify-between">
+        <p className="font-mono text-[10px] tracking-[0.2em] text-teal-200/80 uppercase">1Y — 10Y horizon · USD</p>
+        <span className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">
+          <span className="h-1.5 w-1.5 rounded-full bg-teal-400" /> live
+        </span>
+      </div>
+
+      <div className="relative mt-4">
+        <svg viewBox="0 0 240 90" className="h-44 w-full" aria-hidden="true">
+          {[20, 40, 60, 80].map((y) => (
+            <line key={y} x1="0" y1={y} x2="240" y2={y} stroke="rgba(45,212,191,0.12)" strokeWidth="0.6" />
+          ))}
+          {(Object.keys(SCENARIOS) as Scenario[]).map((key) => (
+            <path
+              key={key}
+              d={CHART.paths[key]}
+              fill="none"
+              stroke={SCENARIO_COLORS[key]}
+              strokeWidth={active === key ? 2.6 : 1}
+              strokeLinecap="round"
+              opacity={active === key ? 1 : 0.18}
+              style={{ transition: "opacity 400ms ease, stroke-width 400ms ease" }}
+            />
+          ))}
+          {/* Markers follow the selected line instead of a hardcoded average. */}
+          {CHART.points[active].map((point) => (
+            <circle key={point.x} cx={point.x} cy={point.y} r="2" fill={SCENARIO_COLORS[active]} />
+          ))}
+          {/* Name every line at its right end with its 10-year value, so the
+              top line is provably the highest forecast and Min can never read
+              as Max. */}
+          {(Object.keys(SCENARIOS) as Scenario[]).map((key) => {
+            const points = CHART.points[key];
+            const end = points[points.length - 1];
+            const value = SCENARIOS[key][SCENARIOS[key].length - 1];
+            return (
+              <text
+                key={`tag-${key}`}
+                x={CHART_W - 1}
+                y={Math.max(9, end.y - 4)}
+                textAnchor="end"
+                fontSize="7"
+                letterSpacing="0.9"
+                fill={SCENARIO_COLORS[key]}
+                opacity={active === key ? 1 : 0.55}
+                style={{ fontFamily: "var(--font-mono)", textTransform: "uppercase" }}
+              >
+                {labels[key]} {value.toFixed(1)}
+              </text>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="relative mt-4 flex flex-wrap gap-2">
+        {scenarios.map((scenario) => (
+          <button
+            key={scenario.key}
+            type="button"
+            onClick={() => setActive(scenario.key)}
+            aria-pressed={active === scenario.key}
+            className={`rounded-full border px-3 py-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase transition ${
+              active === scenario.key
+                ? "border-teal-300/60 bg-teal-300/15 text-teal-100"
+                : "border-white/12 text-white/50 hover:border-teal-300/40 hover:text-white/80"
+            }`}
+          >
+            {scenario.label}
+          </button>
+        ))}
+      </div>
+      <p className="relative mt-2 font-mono text-[9px] tracking-[0.12em] text-white/35 uppercase">{hint}</p>
+    </div>
+  );
+}
 
 function ActionButtons({ center = false }: { center?: boolean }) {
   const { t } = useApp();
   return (
     <div className={`flex flex-wrap items-center gap-3 ${center ? "justify-center" : ""}`}>
-      <a href={TECNO_URL} target="_blank" rel="noopener noreferrer" className="btn-primary px-6 py-3.5" data-testid="try-now">
-        {t.common.tryNow} <ExternalIcon className="h-4 w-4" />
-      </a>
-      <a
+      <MagneticButton href={TECNO_URL} external testId="try-now" className="!px-6 !py-3.5">
+        {t.common.tryNow}
+        <ExternalIcon className="h-4 w-4" />
+      </MagneticButton>
+      <MagneticButton
         href={TECNO_GITHUB}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t.common.viewGithub}
-        title={t.common.viewGithub}
-        data-testid="tecno-github"
-        className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-2xl border border-slate-200 bg-white/95 text-slate-800 shadow-xs transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50/40 dark:border-white/15 dark:bg-white/[0.06] dark:text-white dark:hover:border-brand-400/40 dark:hover:bg-white/10"
+        external
+        variant="ghost"
+        ariaLabel={t.common.viewGithub}
+        testId="tecno-github"
+        className="!px-5 !py-3.5"
       >
-        <GithubIcon className="h-5 w-5" />
-      </a>
+        <GithubIcon className="h-4 w-4" />
+        {t.common.viewGithub}
+      </MagneticButton>
     </div>
   );
 }
@@ -34,128 +138,144 @@ export function ProductContent() {
   const p = t.product;
 
   return (
-    <>
-      {/* HERO */}
-      <div className="hero-canvas relative overflow-hidden border-b border-slate-200/80 dark:border-white/10">
-        <div className="bg-grid pointer-events-none absolute inset-0" />
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/15" />
-        <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
-          <div className="animate-fade-up flex justify-center">
-            <div className="rounded-3xl border border-slate-200/80 bg-white/80 p-3 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-              <TecnoLogo className="h-16 w-16 drop-shadow-[0_0_24px_rgba(45,212,191,0.45)]" />
-            </div>
-          </div>
-          <span className="eyebrow mt-6">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-500 dark:bg-brand-300" aria-hidden="true" />
-            {t.nav.flagship} · LoBot LLC
-          </span>
-          <h1 className="animate-fade-up mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl dark:text-white">
-            TecnoIndicator
-          </h1>
-          <p className="text-gradient mt-4 text-xl font-bold">{p.tagline}</p>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">{p.intro}</p>
-          <div className="mt-8">
-            <ActionButtons center />
-          </div>
-        </div>
-      </div>
-
-      {/* PROBLEM */}
-      <Section id="problem">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+    <div className="relative">
+      <PageHero index="P1" eyebrow={`${t.nav.flagship} · LoBot LLC`} title="TecnoIndicator" subtitle={p.tagline}>
+        <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
           <div>
-            <SectionHeader center={false} eyebrow="01" title={p.problem.title} subtitle={p.problem.lead} />
+            <div className="flex items-center gap-3">
+              <TecnoLogo className="h-16 w-16" />
+              <p className="reading-text max-w-xl text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{p.intro}</p>
+            </div>
+            <div className="mt-7">
+              <ActionButtons />
+            </div>
           </div>
-          <ul className="space-y-4">
-            {p.problem.items.map((it, i) => (
-              <li key={i} className="card card-hover flex gap-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-sm font-bold text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="text-sm leading-relaxed text-slate-700 sm:text-base dark:text-slate-300">{it}</p>
-              </li>
+          <ScenarioChart labels={p.chart} hint={p.chart.hint} />
+        </div>
+      </PageHero>
+
+      <Chapter index={1} id="problem" label="Problem">
+        <Section>
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+            <div className="self-start lg:sticky lg:top-28">
+              <SectionHead index="01" title={p.problem.title} subtitle={p.problem.lead} />
+            </div>
+            <CoreProblemMap
+              items={p.problem.items}
+              tags={p.problem.tags}
+              hubLabel={p.problem.mapLabel}
+              hint={p.problem.mapHint}
+              resetLabel={p.problem.mapReset}
+              dragLabel={p.problem.mapDrag}
+              label={p.problem.title}
+            />
+          </div>
+        </Section>
+      </Chapter>
+
+      <Chapter index={2} id="features" label="Features">
+        <Section>
+          <SectionHead index="02" title={p.features.title} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {p.features.items.map((feature, index) => (
+              <Reveal key={feature.title} delay={index * 0.05} y={30}>
+                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
+                  <div className="tilt-inner">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={FEATURE_GLYPHS[index]} className="h-4.5 w-4.5" />
+                    </span>
+                    <h3 className="mt-5 text-[0.98rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
+                    <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
+                  </div>
+                </TiltCard>
+              </Reveal>
             ))}
-          </ul>
-        </div>
-      </Section>
-
-      {/* FEATURES */}
-      <Section id="features" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader eyebrow="02" title={p.features.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {p.features.items.map((f) => (
-            <div key={f.title} className="card card-hover">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-400/10">
-                <CheckIcon className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* WHY BETTER */}
-      <Section id="why">
-        <SectionHeader eyebrow="03" title={p.better.title} subtitle={p.better.lead} />
-        <div className="mt-12 overflow-x-auto rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_6px_28px_rgba(15,23,42,0.04)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-slate-200/80 bg-slate-50/90 dark:border-white/10 dark:bg-white/[0.03]">
-              <tr>
-                <th className="px-6 py-4 font-bold text-slate-700 dark:text-slate-300">{p.better.headers.capability}</th>
-                <th className="bg-brand-50/60 px-6 py-4 font-bold text-teal-700 dark:bg-brand-500/10 dark:text-teal-300">
-                  <span className="inline-flex items-center gap-2"><TecnoLogo className="h-5 w-5" />{p.better.headers.us}</span>
-                </th>
-                <th className="px-6 py-4 font-bold text-slate-500 dark:text-slate-400">{p.better.headers.them}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-white/10">
-              {p.better.rows.map((r) => (
-                <tr key={r.label} className="transition hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-white">{r.label}</td>
-                  <td className="bg-brand-50/30 px-6 py-4 text-slate-700 dark:bg-brand-500/[0.04] dark:text-slate-200">
-                    <span className="inline-flex items-start gap-2"><CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />{r.us}</span>
-                  </td>
-                  <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
-                    <span className="inline-flex items-start gap-2"><CloseIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />{r.them}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      {/* AUDIENCE */}
-      <Section id="audience" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader eyebrow="04" title={p.audience.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {p.audience.items.map((a, i) => (
-            <div key={a.title} className="card card-hover flex gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {audienceIcons[i]}
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 dark:text-white">{a.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{a.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* CTA */}
-      <Section>
-        <div className="relative overflow-hidden rounded-[2rem] border border-teal-400/30 bg-gradient-to-br from-[#0a1a22] to-[#0f2a33] px-6 py-16 text-center shadow-2xl">
-          <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
-          <TecnoLogo className="relative mx-auto h-14 w-14" />
-          <h2 className="relative mt-5 text-3xl font-extrabold text-white">{p.cta.title}</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-slate-300">{p.cta.subtitle}</p>
-          <div className="relative mt-8">
-            <ActionButtons center />
           </div>
-        </div>
-      </Section>
-    </>
+        </Section>
+      </Chapter>
+
+      <Chapter index={3} id="why" label="Comparison">
+        <Section>
+          <SectionHead index="03" title={p.better.title} subtitle={p.better.lead} />
+          <div className="mt-12 overflow-x-auto rounded-3xl border border-[var(--edge)]">
+            <div className="min-w-[680px]">
+            <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-px bg-[var(--edge)] font-mono text-[10px] tracking-[0.16em] uppercase">
+              <div className="bg-[color-mix(in_oklab,var(--page)_88%,transparent)] px-4 py-3 text-[var(--ink-mute)] sm:px-6">
+                {p.better.headers.capability}
+              </div>
+              <div className="flex items-center gap-2 bg-teal-400/[0.12] px-4 py-3 text-teal-300 sm:px-6">
+                <TecnoLogo className="h-4 w-4" />
+                {p.better.headers.us}
+              </div>
+              <div className="bg-[color-mix(in_oklab,var(--page)_88%,transparent)] px-4 py-3 text-[var(--ink-mute)] sm:px-6">
+                {p.better.headers.them}
+              </div>
+            </div>
+            <div className="divide-y divide-[var(--edge)]">
+              {p.better.rows.map((row, index) => (
+                <Reveal key={row.label} delay={index * 0.03} y={16}>
+                  <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-px bg-[var(--edge)] text-[0.86rem]">
+                    <div className="bg-[color-mix(in_oklab,var(--page)_92%,transparent)] px-4 py-4 font-semibold text-[var(--ink)] sm:px-6">
+                      {row.label}
+                    </div>
+                    <div className="flex items-start gap-2 bg-teal-400/[0.06] px-4 py-4 text-[var(--ink)] sm:px-6">
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                      {row.us}
+                    </div>
+                    <div className="flex items-start gap-2 bg-[color-mix(in_oklab,var(--page)_92%,transparent)] px-4 py-4 text-[var(--ink-mute)] sm:px-6">
+                      <CloseIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-400/70" />
+                      {row.them}
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            </div>
+          </div>
+        </Section>
+      </Chapter>
+
+      <Chapter index={4} id="audience" label="Audience">
+        <Section>
+          <SectionHead index="04" title={p.audience.title} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {p.audience.items.map((audience, index) => (
+              <Reveal key={audience.title} delay={index * 0.05}>
+                <TiltCard max={6} className="glass flex h-full gap-4 rounded-2xl p-6">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                    <Glyph name={AUDIENCE_GLYPHS[index]} className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-[var(--ink)]">{audience.title}</h3>
+                    <p className="mt-1.5 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{audience.desc}</p>
+                  </div>
+                </TiltCard>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+      </Chapter>
+
+      <Chapter index={5} id="cta" label="Launch">
+        <Section className="pt-0">
+          <div className="relative overflow-hidden rounded-[2.2rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.92)_50%,rgba(7,26,31,0.96))] px-6 py-16 text-center sm:px-12 sm:py-20">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
+            <TecnoLogo className="relative mx-auto h-14 w-14" />
+            <SplitText as="h2" text={p.cta.title} className="display-lg relative mx-auto mt-6 max-w-3xl text-white" />
+            <Reveal delay={0.1}>
+              <p className="relative mx-auto mt-5 max-w-xl text-[0.98rem] leading-relaxed text-teal-50/70">{p.cta.subtitle}</p>
+            </Reveal>
+            <Reveal delay={0.18} className="relative mt-9 flex flex-wrap items-center justify-center gap-2">
+              <Chip className="!border-teal-300/30 !text-teal-100/80">MIT license</Chip>
+              <Chip className="!border-teal-300/30 !text-teal-100/80">No sign-up</Chip>
+              <Chip className="!border-teal-300/30 !text-teal-100/80">1–10Y horizon</Chip>
+            </Reveal>
+            <div className="relative mt-8 flex justify-center">
+              <ActionButtons center />
+            </div>
+          </div>
+        </Section>
+      </Chapter>
+    </div>
   );
 }

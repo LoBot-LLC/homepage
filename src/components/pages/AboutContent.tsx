@@ -3,13 +3,16 @@
 import Image from "next/image";
 import { useApp } from "../Providers";
 import { GithubIcon } from "../Icons";
-import { PageHero, Section, SectionHeader } from "../ui";
+import { MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import AudioPlayer from "../ui/AudioPlayer";
+import { Chapter, Counter, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { Glyph } from "../Glyphs";
 import type { CommunityStats } from "@/lib/github";
 import { GITHUB_ORG } from "@/lib/site";
 
-const missionIcons = ["🏢", "🤖", "🔓", "📐"];
-const cultureIcons = ["⚡", "🤖", "❤️", "🔍", "🤝", "🌏", "💡"];
+const MISSION_GLYPHS = ["building", "bot", "unlock", "ruler"];
+const CULTURE_GLYPHS = ["bolt", "bot", "heart", "eye", "users", "globe", "bulb"];
+
 const STACK = [
   { name: "TypeScript", color: "#3178c6" },
   { name: "JavaScript", color: "#f7df1e" },
@@ -26,6 +29,11 @@ const STACK = [
   { name: "@supabase/supabase-js", color: "#3ecf8e" },
   { name: "Upstash Redis", color: "#00e9a3" },
   { name: "Chart.js", color: "#ff6384" },
+  { name: "Three.js", color: "#2dd4bf" },
+  { name: "React Three Fiber", color: "#7dd3fc" },
+  { name: "drei", color: "#a7f3ea" },
+  { name: "GSAP + ScrollTrigger", color: "#88ce02" },
+  { name: "Lenis", color: "#5eead4" },
   { name: "npm", color: "#cb3837" },
   { name: "pnpm", color: "#f69220" },
   { name: "Vercel", color: "#999999" },
@@ -45,10 +53,6 @@ const STACK = [
   { name: "HTML / CSS", color: "#e34f26" },
   { name: "JSON / YAML", color: "#cb171e" },
   { name: "Markdown", color: "#7c8590" },
-  { name: "lucide-react", color: "#f56565" },
-  { name: "clsx", color: "#a0aec0" },
-  { name: "tailwind-merge", color: "#38bdf8" },
-  { name: "flags", color: "#805ad5" },
   { name: "Playwright", color: "#2ead33" },
   { name: "tsx", color: "#3178c6" },
   { name: "ESLint", color: "#4b32c3" },
@@ -61,10 +65,10 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
   const c = a.community;
 
   const statCards = [
-    { value: `${stats.developers}+`, label: c.developers, note: c.developersNote },
+    { value: stats.developers, suffix: "+", label: c.developers, note: c.developersNote },
     { value: stats.humans, label: c.humans },
     { value: stats.agents, label: c.agents },
-    { value: `${stats.contributions}+`, label: c.contributions, note: c.contributionsNote },
+    { value: stats.contributions, suffix: "+", label: c.contributions, note: c.contributionsNote },
     { value: stats.pulls, label: c.pulls },
     { value: stats.forks, label: c.forks },
   ];
@@ -75,157 +79,265 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
   const mapLabel = c.mostActiveProject ?? "Most Active Project";
 
   return (
-    <>
-      <PageHero eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle} />
+    <div className="relative">
+      <PageHero index="A1" eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle}>
+        <div className="flex flex-wrap gap-3">
+          <MagneticButton href={GITHUB_ORG} external className="!px-5 !py-3">
+            <GithubIcon className="h-4 w-4" />
+            {c.source.split("—")[0].replace("Source:", "").trim() || "GitHub"}
+          </MagneticButton>
+          <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
+            {t.nav.careers}
+          </MagneticButton>
+        </div>
+      </PageHero>
 
-      <Section id="anthem">
-        <div className="mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-brand-50/60 via-white to-teal-50/40 p-8 shadow-sm sm:p-10 dark:border-white/10 dark:from-[#08161c] dark:via-white/[0.03] dark:to-[#061116]">
-          <SectionHeader title={a.anthem.title} subtitle={a.anthem.desc} />
-          <div className="mt-8">
+      {/* Anthem */}
+      <Chapter index={1} id="anthem" label="Anthem">
+        <Section className="pt-4">
+          <div className="glass relative overflow-hidden rounded-[2rem] p-7 sm:p-10">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(45,212,191,0.14),transparent_70%)]" />
+            <div className="relative flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-xl">
+                <SectionHead index="01" title={a.anthem.title} subtitle={a.anthem.desc} />
+              </div>
+              <div className="flex items-end gap-1 pb-1" aria-hidden="true">
+                {Array.from({ length: 28 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="bar-breathe w-1 rounded-full bg-gradient-to-t from-teal-500/40 to-teal-300/90"
+                    style={{ height: `${12 + Math.abs(Math.sin(i * 1.4)) * 34}px`, animationDelay: `${i * 0.08}s` }}
+                  />
+                ))}
+              </div>
+            </div>
             <AudioPlayer
               src="/audio/official company anthem.mp3"
               label={a.anthem.title}
               fallback={a.error || "Could not load audio"}
-              className="mx-auto max-w-lg"
+              className="relative mt-8"
             />
           </div>
-        </div>
-      </Section>
+        </Section>
+      </Chapter>
 
-      <Section id="mission" className="pt-4">
-        <SectionHeader title={a.mission.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {a.mission.items.map((m, i) => (
-            <div key={m.title} className="card card-hover">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {missionIcons[i]}
-              </div>
-              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">{m.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{m.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="deliver" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div className="card p-8">
-            <SectionHeader center={false} title={a.deliver.title} />
-            <ul className="mt-8 space-y-4">
-              {a.deliver.items.map((d) => (
-                <li key={d} className="flex items-start gap-3.5 text-sm leading-relaxed text-slate-700 sm:text-base dark:text-slate-300">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gradient-to-br from-brand-500 to-teal-400" />
-                  {d}
-                </li>
-              ))}
-            </ul>
+      {/* Mission */}
+      <Chapter index={2} id="mission" label="Mission">
+        <Section>
+          <SectionHead index="02" title={a.mission.title} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {a.mission.items.map((mission, index) => (
+              <Reveal key={mission.title} delay={index * 0.06} y={30}>
+                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
+                  <div className="tilt-inner">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={MISSION_GLYPHS[index]} className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-6 text-[1rem] font-semibold text-[var(--ink)]">{mission.title}</h3>
+                    <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{mission.desc}</p>
+                  </div>
+                </TiltCard>
+              </Reveal>
+            ))}
           </div>
-          <div className="card p-8">
-            <SectionHeader center={false} title={a.stack.title} subtitle={a.stack.subtitle} />
-            <div className="mt-8 flex flex-wrap gap-2.5">
-              {STACK.map((s) => (
-                <span key={s.name} className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs sm:text-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-                  {s.name}
+        </Section>
+      </Chapter>
+
+      {/* Values + stack */}
+      <Chapter index={3} id="deliver" label="Values">
+        <Section>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Reveal>
+              <div className="glass h-full rounded-[2rem] p-7 sm:p-9">
+                <SectionHead align="left" index="03" title={a.deliver.title} />
+                <ul className="mt-8 space-y-4">
+                  {a.deliver.items.map((item, index) => (
+                    <li key={item} className="group flex items-start gap-4 border-b border-[var(--edge)] pb-4 last:border-0">
+                      <span className="font-mono text-[10px] tracking-[0.2em] text-teal-300/70">0{index + 1}</span>
+                      <span className="text-[0.94rem] leading-relaxed text-[var(--ink-soft)] transition group-hover:text-[var(--ink)]">
+                        {item}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="glass h-full rounded-[2rem] p-7 sm:p-9">
+                <SectionHead align="left" index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
+                <div className="mt-8 flex flex-wrap gap-2">
+                  {STACK.map((tech) => (
+                    <span
+                      key={tech.name}
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--ink-soft)] transition hover:border-teal-400/40 hover:text-[var(--ink)]"
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: tech.color }} />
+                      {tech.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </Section>
+      </Chapter>
+
+      {/* Milestones */}
+      <Chapter index={4} id="milestones" label="Milestones">
+        <Section>
+          <SectionHead index="05" title={a.milestones.title} />
+          <ol className="relative mx-auto mt-14 max-w-3xl border-l border-[var(--edge-strong)] pl-8 sm:pl-12">
+            {a.milestones.items.map((milestone, index) => (
+              <li key={milestone.title} className="relative pb-10 last:pb-0">
+                <span
+                  className={`absolute top-2 -left-[41px] flex h-4 w-4 items-center justify-center rounded-full sm:-left-[57px] ${
+                    index === a.milestones.items.length - 1
+                      ? "bg-teal-300 shadow-[0_0_20px_4px_rgba(45,212,191,0.35)]"
+                      : "border border-teal-400/50 bg-[var(--page)]"
+                  }`}
+                  aria-hidden="true"
+                />
+                <Reveal y={22}>
+                  <div className="glass rounded-2xl p-6">
+                    <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">{milestone.date}</p>
+                    <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{milestone.title}</h3>
+                    <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{milestone.desc}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      </Chapter>
+
+      {/* Community */}
+      <Chapter index={5} id="community" label="Community">
+        <Section>
+          <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {statCards.map((stat, index) => (
+              <Reveal key={stat.label} delay={index * 0.04}>
+                <div className="glass group relative overflow-hidden rounded-2xl p-6">
+                  <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
+                  <p className="font-display text-4xl text-[var(--ink)]">
+                    <Counter value={stat.value} suffix={stat.suffix ?? ""} />
+                  </p>
+                  <p className="mt-2 font-mono text-[10px] tracking-[0.18em] text-[var(--ink-soft)] uppercase">{stat.label}</p>
+                  {stat.note && <p className="mt-1 text-[11px] text-[var(--ink-mute)]">{stat.note}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <Reveal>
+              <div className="glass flex h-full flex-col items-center rounded-3xl p-7 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                  <GithubIcon className="h-5 w-5" />
                 </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section id="milestones">
-        <SectionHeader title={a.milestones.title} />
-        <ol className="relative mx-auto mt-12 max-w-3xl border-l-2 border-brand-200 pl-8 dark:border-brand-500/30">
-          {a.milestones.items.map((m, i) => (
-            <li key={m.title} className="relative mb-8 last:mb-0">
-              <span className={`absolute top-6 -left-[41px] h-5 w-5 rounded-full border-4 border-white dark:border-[#05070d] ${i === a.milestones.items.length - 1 ? "animate-pulse bg-teal-400" : "bg-brand-500"}`} />
-              <div className="card card-hover">
-                <p className="text-xs font-bold tracking-wider text-brand-600 uppercase dark:text-brand-300">{m.date}</p>
-                <h3 className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white">{m.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">{m.desc}</p>
+                <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{madLabel}</p>
+                {mad ? (
+                  <a
+                    href={`https://github.com/${encodeURIComponent(mad.login)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
+                  >
+                    {mad.avatarUrl ? (
+                      <Image
+                        src={mad.avatarUrl}
+                        alt={`${mad.name} avatar`}
+                        width={88}
+                        height={88}
+                        className="h-20 w-20 rounded-full ring-2 ring-teal-400/30"
+                        unoptimized
+                      />
+                    ) : (
+                      <span className="h-20 w-20 rounded-full bg-teal-400/15" aria-hidden="true" />
+                    )}
+                    <span className="text-lg font-semibold text-[var(--ink)]">{mad.name}</span>
+                    <span className="font-mono text-[11px] text-[var(--ink-mute)]">@{mad.login}</span>
+                    <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
+                      {mad.contributions} commits
+                    </span>
+                    {mad.bio && <p className="mt-1 max-w-[240px] text-[11.5px] leading-snug text-[var(--ink-mute)]">{mad.bio}</p>}
+                  </a>
+                ) : (
+                  <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
+                )}
               </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
+            </Reveal>
 
-      <Section id="community" className="bg-slate-50/75 dark:bg-white/[0.015]">
-        <SectionHeader title={c.title} subtitle={c.subtitle} />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {statCards.map((s) => (
-            <div key={s.label} className="card card-hover text-center">
-              <p className="text-gradient text-4xl font-extrabold">{s.value}</p>
-              <p className="mt-2 font-bold text-slate-900 dark:text-white">{s.label}</p>
-              {s.note && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{s.note}</p>}
-            </div>
-          ))}
-        </div>
-        <div className="mt-6 flex flex-wrap justify-center gap-6">
-          <div className="card card-hover flex w-full max-w-xs flex-col items-center text-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">
-              <GithubIcon className="h-5 w-5" />
-            </div>
-            <p className="mt-3 text-xs font-bold tracking-wider text-brand-600 uppercase dark:text-brand-300">{madLabel}</p>
-            <div className="mt-3">
-              {mad ? (
-                <a href={`https://github.com/${encodeURIComponent(mad.login)}`} target="_blank" rel="noopener noreferrer" className="inline-flex flex-col items-center gap-2 rounded-2xl p-2 transition hover:bg-brand-50/60 dark:hover:bg-white/5">
-                  {mad.avatarUrl ? (
-                    <Image src={mad.avatarUrl} alt={`${mad.name} avatar`} width={80} height={80} className="h-20 w-20 rounded-full ring-2 ring-brand-200 dark:ring-brand-500/40" unoptimized />
-                  ) : (
-                    <span className="h-20 w-20 rounded-full bg-brand-500/20" aria-hidden="true" />
-                  )}
-                  <span className="text-lg font-bold text-slate-900 dark:text-white">{mad.name}</span>
-                  <span className="text-sm text-slate-500 dark:text-slate-400">@{mad.login}</span>
-                  <span className="rounded-full bg-brand-50 px-3 py-0.5 text-xs font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">{mad.contributions} commits</span>
-                  {mad.bio && <p className="mt-1 max-w-[200px] text-xs text-slate-500 dark:text-slate-400">{mad.bio}</p>}
-                  {mad.createdAt && <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Joined {new Date(mad.createdAt).toLocaleDateString()}</p>}
-                </a>
-              ) : (
-                <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
-              )}
-            </div>
+            <Reveal delay={0.06}>
+              <div className="glass flex h-full flex-col items-center rounded-3xl p-7 text-center">
+                <Image
+                  src="/images/badge/lobotmostactiveproject.png"
+                  alt={mapLabel}
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 object-contain"
+                  unoptimized
+                />
+                <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{mapLabel}</p>
+                {map ? (
+                  <a
+                    href={map.url ?? GITHUB_ORG}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex flex-col items-center gap-1.5 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
+                  >
+                    <span className="text-lg font-semibold text-[var(--ink)]">{map.name}</span>
+                    <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
+                      {map.commits} commits
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--ink-mute)]">
+                      {map.stargazers_count} ★ {map.language ? `· ${map.language}` : ""}
+                    </span>
+                  </a>
+                ) : (
+                  <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
+                )}
+              </div>
+            </Reveal>
           </div>
-          <div className="card card-hover flex w-full max-w-xs flex-col items-center text-center">
-            <Image src="/images/badge/lobotmostactiveproject.png" alt={mapLabel} width={64} height={64} className="h-16 w-16 object-contain" unoptimized />
-            <p className="mt-3 text-xs font-bold tracking-wider text-brand-600 uppercase dark:text-brand-300">{mapLabel}</p>
-            <div className="mt-3">
-              {map ? (
-                <a href={`https://github.com/${map.full_name}`} target="_blank" rel="noopener noreferrer" className="inline-flex flex-col items-center gap-2 rounded-2xl p-2 transition hover:bg-brand-50/60 dark:hover:bg-white/5">
-                  <span className="text-lg font-bold text-slate-900 dark:text-white">{map.name}</span>
-                  {map.description && <p className="max-w-[220px] text-xs text-slate-500 dark:text-slate-400">{map.description}</p>}
-                  <span className="rounded-full bg-brand-50 px-3 py-0.5 text-xs font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">{map.commits} commits</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {map.stargazers_count} stars{map.language ? ` · ${map.language}` : ""}
+
+          <p className="mt-8 flex items-center justify-center gap-2 text-center font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">
+            <GithubIcon className="h-3.5 w-3.5" />
+            <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer" className="hover:text-teal-300">
+              {c.source}
+            </a>
+            {stats.live && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" title="live" />}
+          </p>
+        </Section>
+      </Chapter>
+
+      {/* Culture */}
+      <Chapter index={5} id="culture" label="Culture">
+        <Section className="pt-0">
+          <SectionHead index="07" title={a.culture.title} />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {a.culture.items.map((culture, index) => (
+              <Reveal key={culture.title} delay={index * 0.05}>
+                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                    <Glyph name={CULTURE_GLYPHS[index] ?? "spark"} className="h-4.5 w-4.5" />
                   </span>
-                </a>
-              ) : (
-                <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
-              )}
-            </div>
+                  <h3 className="mt-5 font-semibold text-[var(--ink)]">{culture.title}</h3>
+                  <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{culture.desc}</p>
+                </TiltCard>
+              </Reveal>
+            ))}
           </div>
-        </div>
-        <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs text-slate-500 dark:text-slate-400">
-          <GithubIcon className="h-4 w-4" />
-          <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer" className="hover:underline">{c.source}</a>
-          {stats.live ? <span className="h-2 w-2 rounded-full bg-emerald-500" title="live" /> : null}
-        </p>
-      </Section>
-
-      <Section id="culture">
-        <SectionHeader title={a.culture.title} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {a.culture.items.map((cu, i) => (
-            <div key={cu.title} className={`card card-hover ${i === 6 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl dark:bg-brand-500/10">
-                {cultureIcons[i]}
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{cu.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{cu.desc}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-    </>
+          <Reveal className="mt-14">
+            <SplitText
+              as="p"
+              text={a.subtitle}
+              className="mx-auto max-w-3xl text-center text-lg leading-relaxed text-[var(--ink-soft)]"
+              stagger={0.02}
+            />
+          </Reveal>
+        </Section>
+      </Chapter>
+    </div>
   );
 }

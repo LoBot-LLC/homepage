@@ -16,7 +16,16 @@ export function getDb(): ReturnType<typeof drizzle> {
     if (!databaseUrl) {
       throw new Error("DATABASE_URL is required");
     }
-    pool = new Pool({ connectionString: databaseUrl });
+    pool = new Pool({
+      connectionString: databaseUrl,
+      // Fail fast: a missing/unreachable database must never hang a page render.
+      connectionTimeoutMillis: 4000,
+      max: 5,
+      idleTimeoutMillis: 10_000,
+    });
+    pool.on("error", (error) => {
+      console.error("[db] idle client error:", error.message);
+    });
     if (process.env.NODE_ENV !== "production") {
       globalForDb.__arenaNextJsPostgresqlPool = pool;
     }
