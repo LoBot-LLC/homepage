@@ -909,8 +909,3 @@ Copyright (c) 2026, LoBot LLC
 
 **Author & Maintainer**
 🤖 [LoBot LLC](https://github.com/LoBot-LLC)
-
-**References that shaped the motion direction**
-- Awwwards-winning scroll-cinema builds (Immersive Garden-style camera splines, Lenis + GSAP, progressive preloaders)
-- Three.js / React Three Fiber scroll-performance guidance (input → state → single render pass)
-- GSAP ScrollTrigger documentation on pinning, scrubbing, batching and context cleanup
