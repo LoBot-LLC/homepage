@@ -22,7 +22,15 @@ function formatDate(iso: string, lang: Lang) {
 
 function readingTime(body: string[]) {
   const words = body
-    .filter((paragraph) => !paragraph.startsWith("__IMAGE__:"))
+    .filter(
+      (paragraph) =>
+        !paragraph.startsWith("__IMAGE__:") &&
+        !paragraph.startsWith("__VIDEO__:") &&
+        !paragraph.startsWith("__SUBTITLE__:") &&
+        paragraph !== "__CAREERS_CTA__" &&
+        paragraph !== "__LAUNCH_CTA__" &&
+        paragraph !== "__CTA__",
+    )
     .join(" ")
     .split(/\s+/)
     .filter(Boolean).length;
@@ -61,6 +69,35 @@ function renderBodyBlock(block: string, index: number) {
       <figure key={index} className="my-10">
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)]">
           <Image src={src.trim()} alt={alt.trim()} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
+        </div>
+        {caption.trim() ? (
+          <figcaption className="mt-3 text-center font-mono text-[10.5px] tracking-[0.12em] text-[var(--ink-mute)] uppercase">
+            {caption.trim()}
+          </figcaption>
+        ) : null}
+      </figure>
+    );
+  }
+  if (block.startsWith("__VIDEO__:")) {
+    const payload = block.slice("__VIDEO__:".length);
+    const [src = "", label = "", caption = ""] = payload.split("|");
+    const trimmedSrc = src.trim();
+    if (!trimmedSrc) return null;
+    return (
+      <figure key={index} className="my-10">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-black">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            {...({ loading: "lazy" } as Record<string, string>)}
+            width={1280}
+            height={720}
+            className="h-full w-full"
+            aria-label={label.trim() || undefined}
+          >
+            <source src={trimmedSrc} type="video/mp4" />
+          </video>
         </div>
         {caption.trim() ? (
           <figcaption className="mt-3 text-center font-mono text-[10.5px] tracking-[0.12em] text-[var(--ink-mute)] uppercase">

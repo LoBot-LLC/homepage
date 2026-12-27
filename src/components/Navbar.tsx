@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useApp, type Lang, type ThemePref } from "./Providers";
 import { ChevronDown, CloseIcon, GlobeIcon, LoBotLogo, MenuIcon, MonitorIcon, MoonIcon, SunIcon, TecnoLogo } from "./Icons";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
+import { contactAction, contactHref } from "@/lib/navigation";
 
 function useOutsideClose(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -134,6 +135,20 @@ export function Navbar() {
     { href: "/blog", label: t.nav.blog },
     { href: "/careers", label: t.nav.careers },
   ];
+
+  /**
+   * "Contact us" points at chapter 05 of the home page (`#contact`, the
+   * "Ready to make future-ready decisions?" portal). Only `/` owns that anchor:
+   * everywhere else the same control is a real navigation back to `/#contact`,
+   * which `SmoothScroll` then resolves once the home route has mounted.
+   */
+  const onContactClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    const action = contactAction(pathname);
+    if (action.kind === "navigate") return; // the router takes us to /#contact
+    event.preventDefault();
+    scrollToTarget(action.hash, -20);
+  };
 
   const productsMenu = (close: () => void) => (
     <div className="w-[21rem] p-1">
@@ -272,13 +287,14 @@ export function Navbar() {
                 )}
               </Dropdown>
 
-              <button
-                type="button"
-                onClick={() => scrollToTarget("#contact", -20)}
+              <Link
+                href={contactHref(pathname)}
+                data-testid="nav-contact"
+                onClick={onContactClick}
                 className="btn btn-primary hidden !px-4 !py-2.5 !text-[12px] sm:inline-flex"
               >
                 {t.home.cta.contact}
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -317,6 +333,15 @@ export function Navbar() {
                 </div>
               ))}
             </div>
+            <Link
+              href={contactHref(pathname)}
+              data-testid="nav-contact-mobile"
+              data-mobile-link="true"
+              onClick={onContactClick}
+              className="btn btn-primary mt-8 w-full justify-center !py-3.5"
+            >
+              {t.home.cta.contact}
+            </Link>
           </div>
           <div className="mt-10 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)] uppercase">
             <span>LoBot LLC</span>

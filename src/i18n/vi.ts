@@ -130,6 +130,12 @@ const vi: Dict = {
       max: "Cao",
       hint: "Đường càng cao, dự báo càng cao.",
     },
+    launchVideo: {
+      title: "Ra mắt chính thức LoBot TecnoIndicator",
+      description:
+        "Hãy đón xem video ra mắt chính thức của LoBot TecnoIndicator: sản phẩm làm được gì, ba kịch bản hoạt động ra sao và cách đọc dự báo giá năng lượng 10 năm trong vài giây.",
+      label: "Video ra mắt chính thức TecnoIndicator",
+    },
     back: "Sản phẩm",
     tagline: "Dự báo thời gian thực 10 năm cho giá dầu, điện & nước toàn cầu.",
     intro:

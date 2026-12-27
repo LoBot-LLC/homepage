@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { world } from "@/lib/world";
-import { registerLenis, scrollToTop } from "@/lib/scroll";
+import { registerLenis, scrollToId, scrollToTarget, scrollToTop } from "@/lib/scroll";
+import { hashId } from "@/lib/navigation";
 
 /**
  * Lenis smooth scrolling wired into the GSAP ticker, plus global anchor
@@ -61,14 +62,26 @@ export function SmoothScroll() {
     };
   }, []);
 
-  // New route → back to the top, then re-measure every trigger.
+  // New route → honour a deep link (e.g. "/#contact" from another page), else top.
+  // The destination section mounts a frame or two after the route commits, and
+  // the preloader may still hold the scroll lock, so `scrollToId` waits for it.
   useEffect(() => {
-    scrollToTop();
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(raf);
+    const id = hashId(window.location.hash);
+    let cancel = () => {};
+    const raf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      if (id) cancel = scrollToId(id, { offset: -20 });
+      else scrollToTop();
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      cancel();
+    };
   }, [pathname]);
 
-  // Smooth-scroll in-page anchors instead of jumping.
+  // Smooth-scroll in-page anchors instead of jumping. Routed through the same
+  // helper the navbar CTA uses, so Lenis stays the only owner of scroll position
+  // and the header offset is identical for both.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const anchor = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
@@ -78,7 +91,7 @@ export function SmoothScroll() {
       const el = document.querySelector<HTMLElement>(hash);
       if (!el) return;
       event.preventDefault();
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToTarget(hash, -20);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

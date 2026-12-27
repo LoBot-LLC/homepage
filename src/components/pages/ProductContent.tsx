@@ -154,6 +154,28 @@ export function ProductContent() {
         </div>
       </PageHero>
 
+      <Section className="pt-10">
+        <SectionHead index="00" title={p.launchVideo.title} subtitle={p.launchVideo.description} />
+        <Reveal className="mt-10">
+          <figure className="mx-auto max-w-3xl">
+            <div className="relative aspect-video w-full overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-black">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                {...({ loading: "lazy" } as Record<string, string>)}
+                width={1280}
+                height={720}
+                className="h-full w-full"
+                aria-label={p.launchVideo.label}
+              >
+                <source src="/video/blog/official tecnoindicator launch.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </figure>
+        </Reveal>
+      </Section>
+
       <Chapter index={1} id="problem" label="Problem">
         <Section>
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
