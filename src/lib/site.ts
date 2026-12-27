@@ -1,6 +1,14 @@
-export const COMPANY_EMAIL = "lobotllc@atomicmail.io";
-export const GITHUB_ORG = "https://github.com/LoBot-LLC";
-export const LINKEDIN_URL = "https://www.linkedin.com/company/lobot-llc";
-export const TECNO_URL = "https://tecnoindicator.vercel.app/";
-export const TECNO_LAUNCH_URL = "https://tecnoindicator-lobot.vercel.app";
-export const TECNO_GITHUB = "https://github.com/LoBot-LLC/TecnoIndicator";
+/**
+ * Brand/company URLs used by components today.
+ *
+ * The values live in `src/lib/seo.ts` so the metadata layer, sitemap and JSON-LD
+ * share one definition; this module keeps the existing `@/lib/site` import path.
+ */
+export {
+  COMPANY_EMAIL,
+  GITHUB_ORG,
+  LINKEDIN_URL,
+  TECNO_GITHUB,
+  TECNO_LAUNCH_URL,
+  TECNO_URL,
+} from "./seo";

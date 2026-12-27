@@ -447,6 +447,7 @@ Create a `.env.local` file in the project root with the following variables:
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DATABASE_URL` | For persistence/health | PostgreSQL connection string (e.g., `postgresql://postgres:postgres@localhost:5432/app_db`); blog routes can use seed posts without a reachable database |
+| `NEXT_PUBLIC_SITE_URL` | No (defaults to `https://lobotllc.vercel.app`) | Canonical site origin used by `metadataBase`, every canonical/`og:url`, the JSON-LD `@id`s, `/sitemap.xml` and `/robots.txt`. Set it to the preview domain (e.g. `http://localhost:3000`) when auditing locally so the wrapped URLs match what you are testing. |
 
 > **Note**: The database is required at runtime for persisted blog posts and the health endpoint. If unreachable, the blog gracefully falls back to seed posts and only the health endpoint returns 500. During CI/build, a placeholder URL is used because Next.js imports the database module during compilation but does not connect to it (all DB routes are `dynamic = "force-dynamic"`).
 
@@ -505,6 +506,7 @@ npm run start
 | DB tooling | Drizzle Kit (`drizzle.config.json`) | 0.31.10 |
 | Env | dotenv | 17.3.1 |
 | Analytics | `@vercel/analytics`, `@vercel/speed-insights` | ^2.0.1 / ^2.1.0 |
+| SEO / metadata | App Router `metadata` + `generateMetadata` factory (`src/lib/seo.ts`), `next/og` dynamic cards, JSON-LD, generated `sitemap.ts` / `robots.ts` | — |
 | Lint | ESLint + `eslint-config-next` (flat config) | ^9.39.5 / 16.2.6 |
 | Runtime | Node.js 22+ | — |
 | Package manager | npm (`package-lock.json`) | — |
@@ -519,7 +521,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-126 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
+141 files, excluding `.git/`, `node_modules/`, `.next/` and generated caches.
 
 ```
 .github/
@@ -527,10 +529,14 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   └── readability-over-3d/
-│       ├── SKILL.md               # repeatable procedure: layers, contrast, gradient text
-│       ├── PLAN.md                # the four workstreams of the first pass
-│       └── PLAN-GRADIENT-CLIP.md  # the gradient-headline regression: cause, fix, guards
+│   ├── SKILL.md                   # skill index + the SEO one-screen reference
+│   ├── readability-over-3d/
+│   │   ├── SKILL.md               # repeatable procedure: layers, contrast, gradient text
+│   │   ├── PLAN.md                # the four workstreams of the first pass
+│   │   └── PLAN-GRADIENT-CLIP.md  # the gradient-headline regression: cause, fix, guards
+│   └── seo/
+│       ├── SKILL.md               # imported from skills.sh, adapted to the App Router
+│       └── PLAN-SEO-METADATA.md   # audit → decisions → workstreams → acceptance criteria
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
@@ -545,25 +551,33 @@ images/
 public/
 ├── audio/official company anthem.mp3
 ├── images/badge/lobotmostactiveproject.png
-├── images/blog/*.png|jpg          # 21 seeded article covers
-├── llms.txt                       # LLM crawler manifest
-├── robots.txt
-└── sitemap.xml
+├── images/blog/*.png|jpg          # seeded article covers
+└── llms.txt                       # LLM crawler manifest (robots/sitemap are now generated)
 
 src/
 ├── app/
 │   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
 │   ├── fonts.css                  # self-hosted type system (Fontsource: Bricolage, Geist, Instrument Serif)
 │   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals
-│   ├── page.tsx                   # → HomeContent
-│   ├── not-found.tsx              # "Signal lost" 404
+│   ├── page.tsx                   # → HomeContent (metadata from pageMetadata("home"))
+│   ├── not-found.tsx              # "Signal lost" 404 (Next adds robots: noindex)
+│   ├── opengraph-image.tsx        # 1200×630 social card for / (src/lib/og.tsx renderer)
+│   ├── icon.png                   # favicon via the app icon convention
+│   ├── sitemap.ts                 # generated sitemap: ROUTE_SEO + live posts (ISR 1h)
+│   ├── robots.ts                  # crawl policy: allow public + AI bots, block /api/
 │   ├── about/page.tsx
+│   ├── about/opengraph-image.tsx
 │   ├── blog/page.tsx
+│   ├── blog/opengraph-image.tsx
 │   ├── blog/[slug]/page.tsx
+│   ├── blog/[slug]/opengraph-image.tsx   # per-article card, same getPost() lookup
 │   ├── careers/page.tsx
+│   ├── careers/opengraph-image.tsx
 │   ├── policy/page.tsx
-│   ├── products/page.tsx          # redirects → /products/tecnoindicator
+│   ├── policy/opengraph-image.tsx
+│   ├── products/page.tsx          # 308 → /products/tecnoindicator
 │   ├── products/tecnoindicator/page.tsx
+│   ├── products/tecnoindicator/opengraph-image.tsx
 │   └── api/
 │       ├── blog/route.ts
 │       ├── blog/[slug]/route.ts
@@ -621,6 +635,7 @@ src/
 │   │                              # PageHero, NumberBadge, MagneticButton
 │   ├── Glyphs.tsx                 # 43 hand-drawn stroke icons on a 24px grid, incl. the role emblems
 │   ├── Icons.tsx                  # brand marks + platform icons + small line icons
+│   ├── seo/JsonLd.tsx             # JSON-LD <script> emitter, escapes '<' as \u003c
 │   ├── CopyEmail.tsx              # clipboard chip / copy button with tooltips
 │   └── ui/AudioPlayer.tsx         # full-width anthem player (.seek track, time, remaining, errors)
 │
@@ -640,7 +655,8 @@ src/
 │   ├── forecast.test.mjs          # min/avg/max chart geometry (higher forecast = higher line)
 │   ├── coremap.test.mjs           # ring + tether geometry, focus yaw, rotation invariants
 │   ├── ui-regressions.test.mjs    # heading split, player width, scenario buttons, mind-map guards
-│   └── readability.test.mjs       # WCAG token maths, layer order, scrim/composition guards
+│   ├── readability.test.mjs       # WCAG token maths, layer order, scrim/composition guards
+│   └── seo.test.mjs               # metadata factory, canonical/OG/Twitter, JSON-LD, sitemap/robots guards
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
@@ -652,7 +668,10 @@ src/
     ├── scroll.ts                  # Lenis handle + scrollToTarget/scrollToTop
     ├── blog.ts                    # seed posts, DB sync, graceful fallback
     ├── github.ts                  # live community stats + fallback snapshot
-    └── site.ts                    # company email, social + product URLs
+    ├── seo.ts                     # THE metadata registry: SITE_URL, ROUTE_SEO, pageMetadata(),
+    │                              #   sitemap/robots data, JSON-LD builders (dependency-free)
+    ├── og.tsx                     # next/og card renderer (1200×630, brand type, no external assets)
+    └── site.ts                    # re-exports brand URLs from lib/seo
 
 next.config.ts                     # image remotePatterns (GitHub avatars)
 eslint.config.mjs                  # flat config + react-three-fiber immutability override
@@ -670,6 +689,7 @@ LICENSE                            # BSD 3-Clause
 3. `ScrollRail` and `Navbar` read `data-chapter` / `data-chapter-label` attributes, so any new `<Chapter label="…">` automatically appears in the rail.
 4. Nothing in the 3D layer imports page content: text always lives in i18n + DOM, geometry never encodes copy. That keeps the scene reusable across routes and languages.
 5. The only thing the world shares with the copy is a *surface*: `ReadingLayer` (a fixed scrim inside the stage) and the `.reading-*` utilities in `globals.css`. Text never moves for the 3D and the 3D is never hidden for the text.
+6. `src/lib/seo.ts` sits **outside** the render tree: routes import `pageMetadata()` for their head tags, the same registry feeds `sitemap.ts` and `robots.ts`, and `layout.tsx` emits the `Organization`/`WebSite` JSON-LD once. Nothing about metadata is duplicated in a page component.
 
 ---
 
@@ -743,13 +763,95 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ---
 
-## 🔍 SEO & Header Meta
+## 🔍 SEO, Metadata & Crawl Surface
 
-- **Root layout** — `src/app/layout.tsx` exports `metadata` (title template `%s | LoBot LLC`, default description) plus a pre-paint script that applies the saved/system theme and `document.documentElement.lang` from `lobot-lang` before first paint (no theme flash).
-- **Per-page metadata** — every page exports `metadata` (or `generateMetadata` for `/blog/[slug]`, using the post's English title and excerpt).
-- **Crawlers** — `public/robots.txt` allows all search engines and AI crawlers (GPTBot, ClaudeBot, etc.).
-- **Sitemap** — `public/sitemap.xml` with per-URL `lastmod`, `changefreq` and `priority`.
-- **llms.txt** — `public/llms.txt` exposes site sections, the latest release and latest update to LLM crawlers.
+Search and social metadata is generated from **one registry** — `src/lib/seo.ts` — instead of being
+hand-written per page. A route cannot ship a `<title>` without a canonical, or a canonical without a
+social card, because `pageMetadata(key)` builds all of it from `ROUTE_SEO[key]`.
+
+| Route | `<title>` (before the `\| LoBot LLC` template) | Canonical | Social card |
+|-------|----------------------------------------------|-----------|-------------|
+| `/` | LoBot LLC — AI-native business & logistics solutions *(absolute, no suffix)* | `https://lobotllc.vercel.app/` | `/opengraph-image` |
+| `/about` | About LoBot LLC: mission, values & team | `/about` | `/about/opengraph-image` |
+| `/blog` | Blog: product news, engineering & AI stories | `/blog` | `/blog/opengraph-image` |
+| `/blog/[slug]` | the article headline (brand suffix dropped when the title is long) | `/blog/<slug>` | `/blog/<slug>/opengraph-image` |
+| `/careers` | Careers: build future-ready logistics tools | `/careers` | `/careers/opengraph-image` |
+| `/policy` | Company policy: privacy, security & terms | `/policy` | `/policy/opengraph-image` |
+| `/products/tecnoindicator` | TecnoIndicator: 10-year energy price forecasts | `/products/tecnoindicator` | `/products/tecnoindicator/opengraph-image` |
+
+Every one of them ships `<title>`, `<meta name="description">`, `<link rel="canonical">`, the full
+`og:*` set (`title`, `description`, `url`, `type`, `siteName`, `locale`, `locale:alternate`, `image`
+with `type`/`width`/`height`/`alt`), `twitter:card=summary_large_image` with its own title,
+description and image, `robots` (`index, follow`, `max-image-preview:large`, `max-snippet:-1`) and
+JSON-LD.
+
+### The metadata contract
+
+- **`metadataBase` lives in the root layout** (`new URL(SITE_URL)`), so every relative URL resolves to
+  an absolute one. `SITE_URL` comes from `NEXT_PUBLIC_SITE_URL` and is normalised defensively
+  (`normalizeSiteUrl` trims slashes and falls back to the production origin instead of throwing).
+- **Title template once**: `title: { default, template: "%s | LoBot LLC" }` in `layout.tsx`. A page
+  title that would push the link past 62 characters drops the suffix instead of being truncated
+  mid-phrase (`pageMetadata` decides; a 45+ character article headline keeps its own brand-free form).
+- **Shallow-merge guard**: Next merges metadata shallowly, so a page-level `openGraph` object would
+  silently drop `siteName`, `locale` and `alternateLocale`. `pageMetadata()` always spreads
+  `BASE_OPEN_GRAPH` back in — verified by a guard test.
+- **Descriptions are clipped, not truncated**: `clampDescription()` collapses whitespace and cuts at a
+  word boundary (158 chars max) so a 400-character article excerpt still produces a valid snippet.
+- **Cards are files, not URLs**: each route has an `opengraph-image.tsx` (1200×630 PNG rendered by
+  `next/og` in `src/lib/og.tsx`, brand gradient + eyebrow + headline + description), so the card is
+  content-hashed and cache-busted on deploy. `pageMetadata()` therefore never sets `openGraph.images`
+  — an explicit array would override the generated card.
+- **Robots are per page**: the layout deliberately does **not** set `robots`; the 404 route emits
+  Next's own `noindex`, and a layout-level `index, follow` would ship two conflicting tags on every
+  error page.
+- **No `hreflang`** — the language switcher translates in place on a single URL (`<html lang>` is
+  patched from `lobot-lang`), so `/es/...` alternates would be dead links. Translations are declared
+  through `openGraph.alternateLocale` instead; revisit if localised routes are ever added.
+- **`/products` is a 308**, not the old 307, so crawlers consolidate it with
+  `/products/tecnoindicator`.
+
+### Structured data (JSON-LD)
+
+`src/components/seo/JsonLd.tsx` renders `<script type="application/ld+json">` with `<` escaped to
+`\u003c` (so article copy can never break out of the tag). The builders live in `src/lib/seo.ts`:
+
+| Where | Schema |
+|-------|--------|
+| root layout (every page) | `Organization` (`@id .../#organization`, email, GitHub + LinkedIn `sameAs`) and `WebSite` (`inLanguage: en`, publisher → organization) |
+| `/about`, `/careers`, `/policy`, `/blog` | `WebPage` with the route's canonical URL and description |
+| `/products/tecnoindicator` | `Product` (brand, category, `offers` at $0, TecnoIndicator repo `sameAs`) + `BreadcrumbList` |
+| `/blog/[slug]` | `BlogPosting` (headline, description, `datePublished`, author, publisher) + `BreadcrumbList` |
+
+### Crawl surface
+
+- **`src/app/robots.ts`** (replaces the old `public/robots.txt`) — one rule group with an absolute
+  `Sitemap:` and `Host:`, `Allow: /`, `Disallow: /api/`, and explicit `User-Agent` entries for
+  Googlebot, Bingbot, Applebot, DuckDuckBot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot,
+  Claude-SearchBot, Claude-User, PerplexityBot, Google-Extended, facebookexternalhit, Twitterbot and
+  LinkedInBot. `_next/static` is never blocked.
+- **`src/app/sitemap.ts`** (replaces the old static XML) — every `SITEMAP_ROUTE_KEYS` entry from the
+  registry plus every published article from `listPosts()` (PostgreSQL, seed fallback), with per-URL
+  `lastModified`, `changefreq` and `priority`; regenerated hourly (`revalidate = 3600`). `/products` is
+  excluded because it redirects.
+- **`public/llms.txt`** stays as the optional LLM manifest (not a ranking factor, kept accurate).
+
+### Verifying metadata
+
+```bash
+# Head tags for a route (production server on :3000)
+curl -s http://localhost:3000/about | grep -oE '<title>[^<]*|<link rel="canonical"[^>]*>|<meta (property|name)="(og|twitter):[^>]*>'
+curl -s http://localhost:3000/about | grep -o '"@type":"[A-Za-z]*"' | sort | uniq -c   # JSON-LD types
+curl -sI http://localhost:3000/products | head -3                                      # 308 → product page
+curl -s http://localhost:3000/robots.txt && curl -s http://localhost:3000/sitemap.xml | head -20
+curl -s -o card.png -w '%{content_type} %{size_download}\n' http://localhost:3000/about/opengraph-image
+npm run test:seo   # 38 source-level guards for all of the above
+```
+
+> **Honest scope:** everything above is verified from the server-rendered HTML, the generated
+> `robots.txt`/`sitemap.xml`, the PNG bytes of each card and the guard suite. Search-engine
+> indexing, Rich Results eligibility and Lighthouse SEO scores need a live crawl of the deployed
+> domain — that validation is still pending.
 
 ---
 
@@ -757,7 +859,9 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 
 ```bash
 # Run every check (same order as CI)
-npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions, readability (82)
+npm test            # test:world (82) + test:seo (38): renderer probe, boot path, locale shape,
+                    # chart + mind-map geometry, UI regressions, readability, SEO/metadata
+npm run test:seo    # metadata factory, canonical/OG/Twitter, JSON-LD, robots + sitemap only
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -768,11 +872,22 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 82/82 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `npm test` — **120/120 passing** (82 world/readability + 38 SEO).
+- `npm run test:seo` — 38/38: route registry (six indexable routes, unique titles within the template
+  budget, unique 120–158-char descriptions, ISO `lastModified`, priority ranges), absolute
+  self-referencing canonicals for every route, the OpenGraph shallow-merge guard, Twitter
+  `summary_large_image`, article overrides (`og:type=article`, published/modified dates, long-title
+  suffix drop), description clamping at word boundaries, `absoluteUrl`/`normalizeSiteUrl` edge cases,
+  sitemap coverage (and the redirect excluded), robots rules (`/api/` blocked, `_next` not),
+  `Organization`/`WebSite`/`WebPage`/`Product`/`BlogPosting`/`BreadcrumbList` shapes, `<`-escaping in
+  the JSON-LD emitter, a card file per route wired to its registry entry, no `next/head`, no
+  layout-level `robots`, the 308 product redirect, the favicon, and the absence of the old static
+  `public/robots.txt` / `public/sitemap.xml`.
+- `npm test` world/readability half (82) — 82/82 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-one source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, and the reduced-motion/mobile fallbacks), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
 - `npm run typecheck` — clean (route types regenerated).
 - `npm run lint` — clean.
-- `npm run build` — clean: 8 routes prerendered, 3 dynamic API routes.
-- Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200` **and ship all three reading-layer scrims in the server HTML** (the first paint is readable before WebGL or hydration); `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
+- `npm run build` — clean: 16 static entries (7 routes, 6 social cards, `/icon.png`, `/robots.txt`, `/sitemap.xml`) and 6 dynamic routes (3 API handlers, `/blog`, `/blog/[slug]`, `/blog/[slug]/opengraph-image`).
+- Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200` **and ship all three reading-layer scrims in the server HTML** (the first paint is readable before WebGL or hydration); `/products` redirects **308** to `/products/tecnoindicator`; unknown routes return the immersive `404` carrying exactly one `robots: noindex`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
 
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
@@ -781,6 +896,15 @@ Verified for this redesign:
   `data-coremap-wire` tether paths, one `data-coremap-hub` reading `04` / `Core problem`, one
   `data-coremap-reset` control and the orbit hint, and **no** `data-coremap-scene`: the three.js layer is
   client-only by design, so the first paint is the CSS-3D map and the canvas upgrades it in place.
+- `/`, `/about`, `/blog`, `/blog/[slug]`, `/careers`, `/policy`, `/products/tecnoindicator` smoke
+  assertions — each response ships one `<title>`, one `<meta name="description">`, one absolute
+  self-referencing `<link rel="canonical">`, `og:title`/`og:description`/`og:url`/`og:type`/
+  `og:image` (with `type`, `width`, `height`, `alt`), `twitter:card=summary_large_image` plus its own
+  title/description/image, `robots: index, follow`, `Organization` + `WebSite` JSON-LD, and the
+  route-specific schema (`Product` + `BreadcrumbList` on the flagship page, `BlogPosting` +
+  `BreadcrumbList` on articles). `/robots.txt` serves the `/api/` disallow + absolute `Sitemap:`,
+  `/sitemap.xml` lists all six canonical routes plus all seeded articles, and each card URL returns
+  `200 image/png` (≈100 KB, 1200×630).
 - Typography — the production CSS bundle contains the four `@font-face` families over 18 emitted
   `woff2` subsets (Latin-only payload: 78 KB Bricolage, 29 KB Geist, 23 KB Geist Mono, 22 KB Instrument
   Serif italic; the browser downloads only the `unicode-range` that matches the page language), and page
