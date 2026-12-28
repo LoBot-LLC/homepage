@@ -395,3 +395,44 @@ test("the map honours reduced motion and keeps the ring geometry pure", () => {
   assert.match(coreLib, /export function focusYaw/);
   assert.match(coreScene, /ringPoint\(index/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  7. Community stat logos (About → "LoBot's open-source community")
+ * ---------------------------------------------------------------- */
+
+test("every community stat carries its own respective logo, keyed by slug", () => {
+  const cards = [...about.matchAll(/\{ key: "(\w+)", icon: "(\w+)"/g)].map((m) => ({ key: m[1], icon: m[2] }));
+  assert.deepEqual(cards, [
+    { key: "developers", icon: "code" },
+    { key: "humans", icon: "users" },
+    { key: "agents", icon: "bot" },
+    { key: "contributions", icon: "gitCommit" },
+    { key: "pulls", icon: "gitPullRequest" },
+    { key: "forks", icon: "gitFork" },
+  ]);
+  // one logo per part — never a shared fallback repeated across cards
+  assert.equal(new Set(cards.map((c) => c.icon)).size, cards.length, "each stat needs a distinct logo");
+  // the logos are drawn in the shared glyph set, on the shared 24px grid
+  for (const { icon } of cards) {
+    assert.match(glyphs, new RegExp(`\\b${icon}: "`), `${icon} glyph missing from Glyphs.tsx`);
+  }
+  assert.match(glyphs, /viewBox="0 0 24 24"/);
+  assert.match(glyphs, /stroke="currentColor"/);
+});
+
+test("the community cards render the logo tile above the number, decoratively", () => {
+  assert.match(about, /data-testid=\{`community-stat-icon-\$\{stat\.key\}`\}/);
+  assert.match(about, /data-glyph=\{stat\.icon\}/);
+  assert.match(about, /<Glyph name=\{stat\.icon\} className="h-5 w-5" \/>/);
+  // the emblem tile matches the Mission-card vocabulary on the same page
+  assert.match(about, /flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400\/25 bg-teal-400\/10 text-teal-300/);
+  // decorative, because the visible (translated) label names the stat:
+  // the tile wrapper and the Glyph itself are both hidden from AT
+  assert.match(about, /data-glyph=\{stat\.icon\}[\s\S]{0,120}aria-hidden="true"/);
+  assert.match(glyphs, /aria-hidden="true"/);
+  // tile sits before the counter inside the card; the slug key never
+  // leaks into visible copy (labels stay the i18n strings)
+  const tileAt = about.indexOf("community-stat-icon-");
+  const counterAt = about.indexOf("<Counter value={stat.value}", tileAt);
+  assert.ok(tileAt > 0 && counterAt > tileAt, "logo tile must precede the stat number");
+});

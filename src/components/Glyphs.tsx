@@ -45,6 +45,15 @@ const PATHS: Record<string, string> = {
   arrowUpRight: "M7 17 17 7m0 0h-7m7 0v7",
   users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-7 9c0-3.5 3-6 7-6s7 2.5 7 6M17 11a3 3 0 1 0 0-6m1 15c0-2.5-.8-4.3-2-5.4",
   code: "m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14",
+  // community-stat logos (About → "LoBot's open-source community") — the
+  // git marks GitHub users already read fluently (Octicon/Lucide geometry:
+  // git-commit, git-pull-request, git-fork), redrawn as single-path strokes
+  // on this same 24px grid. Paired with the existing code/users/bot glyphs
+  // above, one per stat card: developers, humans, agents, contributions,
+  // pull requests, forks.
+  gitCommit: "M3 12h6M15 12h6M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  gitPullRequest: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 9v12M9 6h7a2 2 0 0 1 2 2v7",
+  gitFork: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9M12 12v3",
   // role glyphs — one per open role at LoBot, sharing the 24px grid, 1.6px
   // stroke and currentColor so they sit in any theme and never need a fork.
   pipeline: "M3 9h5v6H3zM16 9h5v6h-5zM8 12h8m-2-2 2 2-2 2",
