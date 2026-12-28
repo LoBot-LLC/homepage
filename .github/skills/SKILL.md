@@ -79,3 +79,63 @@ Date: 2026-12-26
   `docs/plans/2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md`:
   exact files, interfaces, tests first, then implementation, followed by full
   verification (`npm test`).
+
+---
+
+# Skill used for the community stat logos (2026-12-28)
+
+## `icon-design` (fetched)
+
+- Source: https://www.skills.sh/arnavpuri/designskills/icon-design
+- Repository: `arnavpuri/designskills`
+- Path: `skills/icon-design/SKILL.md` (github.com/arnavpuri/designskills)
+- Fetched 2026-12-28 via skills.sh (full text cross-checked on the LobeHub
+  mirror); repo `HEAD` at fetch time:
+  `a2196abf00ec9a2ef149b745fb74025ddd64fc6e` (`git ls-remote`).
+- Not added to `skills-lock.json`: this notes file is the record the repo
+  already uses for fetched skills that guide a single change, and the icon
+  system itself lives in `src/components/Glyphs.tsx`, not in a dependency.
+
+### What it prescribes
+
+- Read the existing icon library first and match its grid/style instead of
+  mixing in a second style; prefer the library's icon over drawing a new one.
+- One style per set: `viewBox="0 0 24 24"`, `fill="none"`,
+  `stroke="currentColor"`, one consistent stroke width, round caps/joins,
+  a 20x20 live area inside the 24px trim, optical corrections for circles.
+- Semantic selection: the mark must say what the label says (person for a
+  user, branching nodes for a fork/PR), never a decorative stand-in.
+- Accessibility: icons next to a text label are decorative —
+  `aria-hidden="true"` (plus `focusable="false"` where legacy engines need
+  it); never rely on the icon alone for meaning; icon-only controls own
+  their accessible name on the control itself.
+
+### How it was applied here
+
+- **Matched, not mixed**: the six "LoBot's open-source community" stat
+  cards (About, chapter 06) previously had no logo at all. Each now leads
+  with the same emblem tile the Mission/Culture cards already use
+  (`h-11 w-11`, teal border/background) — no new chrome, no new dependency.
+- **Reused before drawing**: `code` (developers), `users` (human
+  contributors) and `bot` (AI Agents & Bots) already existed in
+  `src/components/Glyphs.tsx` and were reused as-is.
+- **Drew only the missing git marks**: `gitCommit`, `gitPullRequest` and
+  `gitFork` were added to the same `PATHS` table — single-path strokes on
+  the shared 24px grid, `currentColor`, round caps/joins, circles drawn
+  with the arc idiom the existing `target`/`globe` glyphs use. Their
+  geometry follows the canonical marks fetched before coding: GitHub
+  Primer Octicons (`git-pull-request`, `git-commit`, fork/people) and
+  Lucide's `git-commit-horizontal` / `git-pull-request` / `git-fork`
+  stroke geometry.
+- **Decorative, label-carried**: `Glyph` already renders
+  `aria-hidden="true"`, and the tile wrapper repeats it; the visible
+  (en/es/vi) label under each number is the accessible name, so no locale
+  copy changed. Cards are keyed by a stable slug (`developers`, `humans`,
+  `agents`, `contributions`, `pulls`, `forks`), never by translated text.
+- **Guarded**: `scripts/ui-regressions.test.mjs` §7 asserts the exact
+  key→icon mapping, that all six icons are distinct and exist in
+  `Glyphs.tsx`, and that the tile renders above the counter. Plan:
+  `docs/plans/2026-12-28-community-stat-logos.md`.
+- `frontend-design` (above, re-fetched from skills.sh for this task) was
+  applied alongside it: restraint — one teal tile vocabulary, no per-card
+  rainbow accents, boldness left to the numbers and the 3D world.

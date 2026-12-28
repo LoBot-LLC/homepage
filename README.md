@@ -413,6 +413,41 @@ the seek track looked stubby), and the range input uses the shared `.seek` class
 elapsed, remaining time and the track title sit on the bar, and playback errors fall back to a
 translated alert.
 
+### Community stat logos
+
+The **"LoBot's open‑source community"** chapter (About, `06`) shows six live GitHub stats. Each card
+now leads with its own respective logo — the same teal emblem tile the Mission and Culture cards use
+(`h-11 w-11`, `border-teal-400/25 bg-teal-400/10`) — so the six stats are tellable apart at a glance
+instead of by reading every label:
+
+| Stat (slug key) | Logo | Meaning |
+|-----------------|------|---------|
+| `developers` | `code` — `</>` brackets | developers (est.), humans + agents combined |
+| `humans` | `users` — two people | human contributors |
+| `agents` | `bot` — robot head | AI Agents & Bots (`Bot`-type / `[bot]` accounts) |
+| `contributions` | `gitCommit` — ring on a horizontal line | commits across repos |
+| `pulls` | `gitPullRequest` — two ring nodes joined by a branch curve | pull requests |
+| `forks` | `gitFork` — two top nodes joining into one bottom node | forks |
+
+The marks live in `src/components/Glyphs.tsx` alongside the other 43 glyphs: one shared 24px grid,
+single-path `currentColor` strokes with round caps/joins, drawn with the same arc idiom as the existing
+`target`/`globe` glyphs. `code`, `users` and `bot` already existed and were reused; `gitCommit`,
+`gitPullRequest` and `gitFork` are new, following the canonical geometry fetched from GitHub's Primer
+Octicons and Lucide's `git-commit-horizontal` / `git-pull-request` / `git-fork` (no new npm dependency:
+no Octicons/Lucide package was added). The two highlight cards keep their existing logos — the GitHub
+mark for Most Active Developer, `/images/badge/lobotmostactiveproject.png` for Most Active Project.
+
+Per the fetched **`icon-design`** skill (skills.sh `arnavpuri/designskills`, recorded in
+`.github/skills/SKILL.md`): one style per set, icons matched to the library that already exists, and
+**decorative next to a visible label** — each tile is `aria-hidden="true"` (the `Glyph` component hides
+itself too) because the translated label under the number already names the stat in en/es/vi, so no
+locale copy changed and screen readers hear the label, never a duplicated logo name. Cards are keyed
+by a stable slug (`data-testid="community-stat-icon-<slug>"`, `data-glyph="<icon>"`), never by the
+translated label. Live counting in `src/lib/github.ts` is untouched. Plan:
+`docs/plans/2026-12-28-community-stat-logos.md`; guards: §7 of `scripts/ui-regressions.test.mjs`
+(exact key→icon mapping, six distinct icons, every glyph present in `Glyphs.tsx`, tile above the
+counter).
+
 ### Performance & accessibility budget
 
 - **Quality tiers**: the probe picks the renderer (see *Three renderers, one design*), then `detectQuality()` downgrades `webgl` further on a coarse pointer, a viewport under 900 px or ≤ 4 cores. `lite` and `dom` already run the reduced particle counts (420 dust points instead of 2,600, 36 neural nodes instead of 90, and so on).
@@ -518,7 +553,8 @@ npm run start
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification) and **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor); pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor) and **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos; pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
+| Icon system | `src/components/Glyphs.tsx` — 46 hand-drawn single-path stroke glyphs on a shared 24px grid (`currentColor`, round caps/joins, `aria-hidden` decorative contract), incl. the `gitCommit` / `gitPullRequest` / `gitFork` community-stat logos (Octicon/Lucide geometry, no icon dependency); brand marks stay in `src/components/Icons.tsx` | — |
 | Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
 | Database | PostgreSQL (`pg`) + Drizzle ORM | 8.20.0 / 0.45.2 |
@@ -539,7 +575,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-130 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+131 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
 .agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
@@ -549,14 +585,15 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   └── SKILL.md                   # skills used here: frontend-design (skills.sh), modern-web-guidance, writing-plans
+│   └── SKILL.md                   # skills used here: frontend-design + icon-design (skills.sh), modern-web-guidance, writing-plans
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
 
 docs/
 └── plans/
-    └── 2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md   # implementation plan for the launch video + recap post
+    ├── 2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md   # implementation plan for the launch video + recap post
+    └── 2026-12-28-community-stat-logos.md                       # plan: logos for every "open-source community" stat
 
 audio/                             # source copy of the company anthem
 images/
@@ -582,7 +619,7 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── i18n-policy.test.mjs           # locale guards: applicants explorer + core-problem map copy
 ├── forecast.test.mjs              # min/avg/max chart geometry (higher forecast = higher line)
 ├── coremap.test.mjs               # ring + tether geometry, focus yaw, rotation invariants
-├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post guards
+├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post + community stat logo guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
 └── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
 
@@ -645,7 +682,7 @@ src/
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA (#contact)
 │   │   ├── ProductContent.tsx     # TecnoIndicator: scenario chart dashboard, launch video, comparison
-│   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats
+│   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats with per-stat logos
 │   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring (#apply)
 │   │   ├── PolicyContent.tsx      # employee rules + two application rounds
 │   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, #apply CTAs)
@@ -655,7 +692,7 @@ src/
 │   ├── Providers.tsx              # language + theme context (localStorage, system pref)
 │   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
 │   │                              # PageHero, NumberBadge, MagneticButton
-│   ├── Glyphs.tsx                 # 43 hand-drawn stroke icons on a 24px grid, incl. the role emblems
+│   ├── Glyphs.tsx                 # 46 hand-drawn stroke icons on a 24px grid, incl. role emblems + gitCommit/gitPullRequest/gitFork community logos
 │   ├── Icons.tsx                  # brand marks + platform icons + small line icons
 │   ├── CopyEmail.tsx              # clipboard chip / copy button with tooltips
 │   └── ui/AudioPlayer.tsx         # full-width anthem player (.seek track, time, remaining, errors)
@@ -793,7 +830,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 ```bash
 # Run every check (same order as CI)
 npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
-                    # readability, cross-route navigation, videos + recap post (105)
+                    # readability, cross-route navigation, videos + recap post + community stat logos (107)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -804,7 +841,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 105/105 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-four source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `npm test` — 107/107 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a

@@ -64,13 +64,19 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
   const a = t.about;
   const c = a.community;
 
+  // One respective logo per stat, keyed by a stable slug (never by the
+  // translated label): code brackets for developers, people for human
+  // contributors, the robot for AI agents & bots, and the git marks
+  // (commit / pull request / fork) for the activity counts. The glyphs
+  // live in Glyphs.tsx; the tile below reuses the Mission-card emblem
+  // style so the community grid speaks the same visual language.
   const statCards = [
-    { value: stats.developers, suffix: "+", label: c.developers, note: c.developersNote },
-    { value: stats.humans, label: c.humans },
-    { value: stats.agents, label: c.agents },
-    { value: stats.contributions, suffix: "+", label: c.contributions, note: c.contributionsNote },
-    { value: stats.pulls, label: c.pulls },
-    { value: stats.forks, label: c.forks },
+    { key: "developers", icon: "code", value: stats.developers, suffix: "+", label: c.developers, note: c.developersNote },
+    { key: "humans", icon: "users", value: stats.humans, label: c.humans },
+    { key: "agents", icon: "bot", value: stats.agents, label: c.agents },
+    { key: "contributions", icon: "gitCommit", value: stats.contributions, suffix: "+", label: c.contributions, note: c.contributionsNote },
+    { key: "pulls", icon: "gitPullRequest", value: stats.pulls, label: c.pulls },
+    { key: "forks", icon: "gitFork", value: stats.forks, label: c.forks },
   ];
 
   const mad = stats.mostActiveDeveloper;
@@ -219,6 +225,17 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
               <Reveal key={stat.label} delay={index * 0.04}>
                 <div className="glass group relative overflow-hidden rounded-2xl p-6">
                   <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
+                  {/* Respective logo for this stat. Decorative: the visible
+                      label under the number already names the stat in every
+                      locale, so the tile is hidden from assistive tech. */}
+                  <span
+                    data-testid={`community-stat-icon-${stat.key}`}
+                    data-glyph={stat.icon}
+                    aria-hidden="true"
+                    className="relative mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300"
+                  >
+                    <Glyph name={stat.icon} className="h-5 w-5" />
+                  </span>
                   <p className="font-display text-4xl text-[var(--ink)]">
                     <Counter value={stat.value} suffix={stat.suffix ?? ""} />
                   </p>
