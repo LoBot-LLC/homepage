@@ -13,6 +13,13 @@
       "skillPath": "skills/next-dev-loop/SKILL.md",
       "source": "vercel/next.js",
       "sourceType": "github"
+    },
+    "threejs-react-three-fiber": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "7fe2c5bc64d41c59f6df220bf25e8f3e9009a7c64f57fb3ea0bd934a83b73f65",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
     }
   },
   "version": 2

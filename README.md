@@ -415,6 +415,27 @@ the seek track looked stubby), and the range input uses the shared `.seek` class
 elapsed, remaining time and the track title sit on the bar, and playback errors fall back to a
 translated alert.
 
+### Community 3D logos — one emblem per statistic
+
+The *LoBot's open‑source community* chapter on the About page renders six statistic cards
+(developers, human contributors, AI agents & bots, contributions, pull requests, forks). Each card
+carries its own 3D logo: six pre‑rendered emblems in `public/images/community/` (`developers.png`,
+`contributors.png`, `agents.png`, `contributions.png`, `pull-requests.png`, `forks.png`), all drawn on
+one art direction — glossy translucent teal glass, an ember rim light and a deep charcoal ground — so
+the set reads as a family rather than six unrelated stock icons.
+
+`src/components/community/CommunityLogo.tsx` maps the six `CommunityLogoKind`s onto those files and
+renders the tile: a fixed 72 px rounded square (dark ground, teal edge, soft glow) holding the artwork
+at a fixed intrinsic size, so nothing shifts when the images load. Motion is hover‑only and inherits the
+card's `group`, so `prefers-reduced-motion` disables it and no emblem animates on its own.
+
+The logos are pre‑rendered rather than live WebGL on purpose: the About page already runs the world
+canvas, and six more live contexts would spend the mobile context budget for decoration. A static 3D
+mark also renders identically in the `webgl`, `lite` and `dom` tiers, matching the existing
+`public/images/badge/lobotmostactiveproject.png` convention. `scripts/community-logos.test.mjs` locks
+the contract — six kinds, six files, six cards and six translated alt strings per locale; the alt text
+lives in `about.community.logoAlts` in `en.ts`, `es.ts` and `vi.ts`.
+
 ### Performance & accessibility budget
 
 - **Quality tiers**: the probe picks the renderer (see *Three renderers, one design*), then `detectQuality()` downgrades `webgl` further on a coarse pointer, a viewport under 900 px or ≤ 4 cores. `lite` and `dom` already run the reduced particle counts (420 dust points instead of 2,600, 36 neural nodes instead of 90, and so on).
@@ -516,11 +537,12 @@ npm run start
 | Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
 | Readability | `.reading-layer` scrims (`src/components/world/ReadingLayer.tsx`), `.reading-text` halo, `.reading-sheet` feathered column, `--page-rgb` scrim channels, WCAG token guards | — |
 | Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
+| Community 3D logos | `src/components/community/CommunityLogo.tsx` + `public/images/community/*.png` — six pre‑rendered 3D emblems (developers, human contributors, AI agents & bots, contributions, pull requests, forks) drawn on one art direction and served as a fixed 72 px tile; hover‑only motion, no extra WebGL contexts, identical in every renderer tier | 512×512 PNG |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification) and **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor); pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **threejs-react-three-fiber** from `cloudai-x/threejs-skills` (R3F scene/performance rules matching this repo's three/fiber/drei lines), **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification) and **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor); pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
 | Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
 | Database | PostgreSQL (`pg`) + Drizzle ORM | 8.20.0 / 0.45.2 |
@@ -541,24 +563,25 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-130 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+140 files, excluding `.git/`, `node_modules/`, `.next/`, the gitignored skills‑CLI install dirs and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
-.agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
+.agents/                           # skills CLI install target (gitignored) — pinned in skills-lock.json
 
 .github/
 ├── ISSUE_TEMPLATE/
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   └── SKILL.md                   # skills used here: frontend-design (skills.sh), modern-web-guidance, writing-plans
+│   └── SKILL.md                   # skills used here: threejs-react-three-fiber, frontend-design (skills.sh), modern-web-guidance, writing-plans
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
 
 docs/
 └── plans/
-    └── 2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md   # implementation plan for the launch video + recap post
+    ├── 2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md   # implementation plan for the launch video + recap post
+    └── 2026-12-28-community-3d-logos.md                          # implementation plan for the community 3D logos
 
 audio/                             # source copy of the company anthem
 images/
@@ -570,6 +593,7 @@ images/
 public/
 ├── audio/official company anthem.mp3
 ├── images/badge/lobotmostactiveproject.png
+├── images/community/*.png          # 6 pre‑rendered 3D logos — one per community statistic card
 ├── images/blog/*.png|jpg          # 22 seeded article covers (incl. "lobot 2026 recap.png")
 ├── video/blog/
 │   ├── official tecnoindicator launch.mp4   # TecnoIndicator launch video (Products → TecnoIndicator)
@@ -586,7 +610,8 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── coremap.test.mjs               # ring + tether geometry, focus yaw, rotation invariants
 ├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
-└── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
+├── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
+└── community-logos.test.mjs       # six 3D logo assets, six kinds, six cards, six alt strings per locale
 
 src/
 ├── app/
@@ -644,10 +669,13 @@ src/
 │   │   ├── CoreProblemMap.tsx     # mind map: orbit drag, hover/focus, in-flow control bar, lazy scene
 │   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
 │   │
+│   ├── community/                 # ABOUT PAGE — COMMUNITY 3D LOGOS
+│   │   └── CommunityLogo.tsx      # six pre‑rendered 3D emblems, one per statistic card
+│   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA (#contact)
 │   │   ├── ProductContent.tsx     # TecnoIndicator: scenario chart dashboard, launch video, comparison
-│   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats
+│   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats + 3D logos
 │   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring (#apply)
 │   │   ├── PolicyContent.tsx      # employee rules + two application rounds
 │   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, #apply CTAs)
@@ -684,7 +712,7 @@ src/
     ├── github.ts                  # live community stats + fallback snapshot
     └── site.ts                    # company email, social + product URLs
 
-.gitignore                         # deps, build output, generated Next/TS files, local env
+.gitignore                         # deps, build output, generated Next/TS files, local env, skills install dirs
 AGENT_PROMPT.md                    # agent task brief
 LICENSE                            # BSD 3-Clause
 README.md
@@ -795,7 +823,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 ```bash
 # Run every check (same order as CI)
 npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
-                    # readability, cross-route navigation, videos + recap post (105)
+                    # readability, cross-route navigation, videos + recap post, community 3D logos (110)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -806,7 +834,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 105/105 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-four source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `npm test` — 110/110 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-four source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`, plus the five community-logo guards (six 3D logo assets present and square, six kinds mapped onto those files, six statistic cards using them in order, six translated alt strings per locale, and the tile reserving its layout with hover‑only motion).
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a

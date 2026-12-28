@@ -7,6 +7,7 @@ import { MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import AudioPlayer from "../ui/AudioPlayer";
 import { Chapter, Counter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
+import { CommunityLogo, type CommunityLogoKind } from "../community/CommunityLogo";
 import type { CommunityStats } from "@/lib/github";
 import { GITHUB_ORG } from "@/lib/site";
 
@@ -64,13 +65,34 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
   const a = t.about;
   const c = a.community;
 
-  const statCards = [
-    { value: stats.developers, suffix: "+", label: c.developers, note: c.developersNote },
-    { value: stats.humans, label: c.humans },
-    { value: stats.agents, label: c.agents },
-    { value: stats.contributions, suffix: "+", label: c.contributions, note: c.contributionsNote },
-    { value: stats.pulls, label: c.pulls },
-    { value: stats.forks, label: c.forks },
+  const statCards: {
+    value: number;
+    suffix?: string;
+    label: string;
+    note?: string;
+    logo: CommunityLogoKind;
+    logoAlt: string;
+  }[] = [
+    {
+      value: stats.developers,
+      suffix: "+",
+      label: c.developers,
+      note: c.developersNote,
+      logo: "developers",
+      logoAlt: c.logoAlts.developers,
+    },
+    { value: stats.humans, label: c.humans, logo: "contributors", logoAlt: c.logoAlts.humans },
+    { value: stats.agents, label: c.agents, logo: "agents", logoAlt: c.logoAlts.agents },
+    {
+      value: stats.contributions,
+      suffix: "+",
+      label: c.contributions,
+      note: c.contributionsNote,
+      logo: "contributions",
+      logoAlt: c.logoAlts.contributions,
+    },
+    { value: stats.pulls, label: c.pulls, logo: "pulls", logoAlt: c.logoAlts.pulls },
+    { value: stats.forks, label: c.forks, logo: "forks", logoAlt: c.logoAlts.forks },
   ];
 
   const mad = stats.mostActiveDeveloper;
@@ -219,6 +241,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
               <Reveal key={stat.label} delay={index * 0.04}>
                 <div className="glass group relative overflow-hidden rounded-2xl p-6">
                   <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
+                  <CommunityLogo kind={stat.logo} alt={stat.logoAlt} />
                   <p className="font-display text-4xl text-[var(--ink)]">
                     <Counter value={stat.value} suffix={stat.suffix ?? ""} />
                   </p>

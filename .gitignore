@@ -11,3 +11,8 @@ next-env.d.ts
 # Local configuration and logs
 .env*
 npm-debug.log*
+
+# Agent skills CLI install targets — the pinned skill + lockfile are tracked
+# instead (skills-lock.json, .github/skills/SKILL.md); see README → Project Structure.
+.agents/
+.claude/

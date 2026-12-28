@@ -1,8 +1,62 @@
-# Skills used for the TecnoIndicator launch video + "LoBot 2026 Recap"
+# Skills used in this repository
 
-Date: 2026-12-26
+Skills are pinned in `skills-lock.json` and installed with the Vercel skills CLI
+(`npx skills add <owner>/<repo> --skill <name> -p -y`). The local install targets
+(`.agents/`, `.claude/`) are gitignored; this file is the durable record.
+
+## `threejs-react-three-fiber` (fetched)
+
+Date: 2026-12-28 · Task: 3D logos for the "LoBot's open‑source community" section.
+
+- Source: https://skills.sh/cloudai-x/threejs-skills/threejs-react-three-fiber
+- Repository: `cloudai-x/threejs-skills`
+- Path: `skills/threejs-react-three-fiber/SKILL.md`
+- Commit: `9dd1234d3a3bbc23be6d0d46bce63c2962b940c6`
+- SHA-256 of the fetched markdown: `f7dea450d2b53f3614c01deb2a67b90ac52e4fe4f2b2b5adf2d038387cf64c02`
+  (the CLI's `computedHash` in the lockfile is `7fe2c5bc64d41c59f6df220bf25e8f3e9009a7c64f57fb3ea0bd934a83b73f65`)
+- Lockfile: `skills-lock.json` → `skills.threejs-react-three-fiber`
+
+### Why this skill
+
+It targets three.js r188 with `@react-three/fiber` 9.8, React 19 and
+`@react-three/drei` 10.7 — the same major lines this repo pins (`three` ^0.187,
+`@react-three/fiber` ^9.8.2, `@react-three/drei` ^10.7.9, React 19.2.6), so its
+guidance applies without translation. It was the top match when searching
+skills.sh for this repo's exact 3D stack.
+
+### What it prescribes
+
+- The `<Canvas>` owns the renderer, scene and camera; three.js objects are JSX and
+  the canvas fills its parent, so the parent needs a height.
+- `useFrame` mutates refs with the frame delta — never `setState` in the loop;
+  read per-frame values from the `state` argument, not from a hook.
+- `state.clock.elapsedTime`, not `getElapsedTime()` (which shortens the next delta).
+- `frameloop="demand"` + `invalidate()` for anything that only moves on interaction;
+  `dpr` driven from React state, not `setDpr` from inside the canvas.
+- One shared canvas over many tracked DOM views (drei `View`) instead of a canvas
+  per element; instancing for repeated geometry; dispose what you create.
+- Reduced-motion and adaptive-performance are part of the design, not a patch.
+
+### How it was applied here
+
+- The community logos are **pre‑rendered 3D marks** (`public/images/community/*.png`),
+  following the existing `public/images/badge/lobotmostactiveproject.png` convention.
+  The skill's performance chapter is the reason: the About page already runs the
+  world `<Canvas>`, and six additional live WebGL contexts would spend the mobile
+  context budget for decoration. One shared canvas was the skill's own alternative,
+  but the emblems are static brand marks, so a pre‑rendered 3D asset is the cheaper
+  and more robust answer — it is identical across the `webgl` / `lite` / `dom` tiers.
+- `src/components/community/CommunityLogo.tsx` keeps the parts the skill calls out
+  for the surrounding UI: fixed `width`/`height` on the `<Image>` plus an explicit
+  tile box (no layout shift), hover‑only motion inherited from the card's `group`
+  (no autonomous animation, so `prefers-reduced-motion` is respected), and no
+  per-frame React state anywhere.
+- `scripts/community-logos.test.mjs` locks the contract (six kinds, six files,
+  six alt strings per locale) so the set cannot silently drift.
 
 ## `frontend-design` (fetched)
+
+Date: 2026-12-26 · Task: TecnoIndicator launch video + "LoBot 2026 Recap".
 
 - Source: https://skills.sh/anthropics/skills/frontend-design
 - Repository: `anthropics/skills`
@@ -79,3 +133,5 @@ Date: 2026-12-26
   `docs/plans/2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md`:
   exact files, interfaces, tests first, then implementation, followed by full
   verification (`npm test`).
+- Reused for the community 3D logos at
+  `docs/plans/2026-12-28-community-3d-logos.md`.
