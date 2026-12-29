@@ -6,6 +6,7 @@ import { CheckIcon, CloseIcon, ExternalIcon, GithubIcon, TecnoLogo } from "../Ic
 import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { CoreProblemMap } from "../product/CoreProblemMap";
+import TecnoSpaceScene from "../product/TecnoSpaceScene";
 import { Glyph } from "../Glyphs";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
 import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
@@ -153,6 +154,10 @@ export function ProductContent() {
           <ScenarioChart labels={p.chart} hint={p.chart.hint} />
         </div>
       </PageHero>
+
+      <Section className="pt-10">
+        <TecnoSpaceScene />
+      </Section>
 
       <Section className="pt-10">
         <SectionHead index="00" title={p.launchVideo.title} subtitle={p.launchVideo.description} />
