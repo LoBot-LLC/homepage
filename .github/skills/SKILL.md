@@ -58,6 +58,22 @@ Date: 2026-12-26
 
 ## Local skills used
 
+### `tecnoindicator-3d-fallback` (date: Tue Dec 29 2026)
+
+- **Pattern**: make the 3D TecnoIndicator outer-space scene degrade gracefully when the user has turned off hardware acceleration / WebGL2 context unavailable.
+- **useWorld() hook and three-mode system**: the `useWorld()` hook manages rendering mode among three states: `webgl` (full scene with Three.js), `lite` (CSS-throttled reduced-computation scene), and `dom` (deterministic CSS/SVG fallback). The mode is selected based on detected hardware availability and user preferences.
+- **WorldErrorBoundary**: a React error boundary that catches WebGL renderer creation errors and transitions the scene to the `lite` or `dom` fallback mode rather than crashing the entire component.
+- **mode-aware rendering**:
+  - `webgl` mode: full Three.js scene with stars, planets, and effects.
+  - `lite` mode: CSS-based throttled-down version that reduces compute load.
+  - `dom` mode: deterministic CSS/SVG starfield that avoids hydration mismatch and works even without WebGL2.
+- **webglcontextlost / webglcontextrestored timer fallback (3s)** from `world-mode.ts`: when the WebGL context is lost, a 3-second timer waits before attempting restoration; if restoration fails, it falls back to the `dom` mode.
+- **prefers-reduced-motion**: the hook respects the `prefers-reduced-motion` media query, automatically switching to `dom` mode (static SVG starfield) when the user has reduced motion enabled, avoiding any animated WebGL content.
+- **deterministic starfield SVG**: the `dom` mode generates a starfield using a deterministic SVG pattern (no random seed per render) so that server-rendered HTML matches client-side hydration exactly, avoiding React hydration mismatch warnings.
+- **no new dependencies added**: the fallback uses only React, the existing `useWorld()` hook, and standard SVG/CSS; no additional npm packages were introduced.
+
+*This skill is not a direct match on skills.sh; it is a combination of the `world-mode` pattern, `error-boundary` principles, and `frontend-design` accessibility practices (particularly reduced-motion awareness and deterministic SSR). Future maintainers can replicate the approach by implementing the three-mode `useWorld()` system, wrapping the WebGL setup in an error boundary, and providing a deterministic SVG fallback that respects `prefers-reduced-motion`.*
+
 ### `modern-web-guidance` (guide: `lazy-load-video-and-audio`)
 
 - Pair `loading="lazy"` with explicit integer `width` and `height` attributes to

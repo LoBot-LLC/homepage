@@ -54,7 +54,7 @@ Order of operations in `src/lib/world-mode.ts`:
 4. the `WEBGL_debug_renderer_info` string is matched against `swiftshader|llvmpipe|lavapipe|softpipe|microsoft basic render|…`, because the caveat flag is a hint that not every browser honours;
 5. every context is released with `WEBGL_lose_context`.
 
-`DomWorld` is **server-rendered and always mounted**: it is the first paint *and* the fallback. The WebGL scene is loaded through `next/dynamic(..., { ssr: false })` inside `WorldErrorBoundary`, which drops back to `dom` if anything throws at all — including a `webglcontextlost` that never restores. The preloader curtain additionally has a 3 s JS timeout *and* a CSS animation that hides it after 3.2 s, so no failure can leave a locked overlay on screen.
+`DomWorld` is **server-rendered and always mounted**: it is the first paint *and* the fallback. The WebGL scene is loaded through `next/dynamic(..., { ssr: false })` inside `WorldErrorBoundary`, which drops back to `dom` if anything throws at all — including a `webglcontextlost` that never restores. This is the graceful-degradation contract for every lazy three.js canvas: the resolver (`src/lib/world-mode.ts`) picks `webgl` (full: dpr ≤ 1.75, bloom + vignette), `lite` (software raster: dpr 0.6, `low-power`, no post chain) or `dom` (no WebGL at all); each consumer (`WorldCanvas`'s scene, `CoreProblemScene`, `TecnoSpaceScene`) reads the mode from `useWorld()`, mounts its `<Canvas>` only in `webgl` / `lite`, and wraps the canvas in `WorldErrorBoundary` with the `dom` fallback — so a context that dies after the probe said yes still degrades to the CSS-3D/`dom` path instead of crashing the page. The preloader curtain additionally has a 3 s JS timeout *and* a CSS animation that hides it after 3.2 s, so no failure can leave a locked overlay on screen.
 
 Visitors can override the automatic choice from the footer (**Auto / Full / Static**, persisted in `localStorage["lobot-world"]`) or from the URL:
 
@@ -259,7 +259,19 @@ The details that do the work:
 
 ### TecnoIndicator launch video
 
-`src/components/pages/ProductContent.tsx` puts the official launch video — `/video/blog/official tecnoindicator launch.mp4` — in its own section (`SectionHead index="00"`) between the illustrative dashboard (`ScenarioChart` in `PageHero`) and the "Core problem" chapter. Title, description and `aria-label` live in `product.launchVideo` in all three locales. The `<video>` uses `controls`, `playsInline`, `preload="metadata"`, `loading="lazy"`, explicit `width={1280}` / `height={720}`, a rounded `aspect-video` frame, and a `<source type="video/mp4">` fallback; `scripts/ui-regressions.test.mjs` asserts its position and copy.
+`src/components/pages/ProductContent.tsx` puts the official launch video — `/video/blog/official tecnoindicator launch.mp4` — in its own section (`SectionHead index="00"`) between the illustrative dashboard (`ScenarioChart` in `PageHero`) and the "Core problem" chapter. Title, description and `aria-label` live in `product.launchVideo` in all three locales. The `<video>` uses `controls`, `playsInline`, `preload="metadata"`, `loading="lazy"`, explicit `width={1280}` / `height={720}`, a rounded `aspect-video` frame, and a `<source type="video/mp4">` fallback; `scripts/ui-regressions.test.mjs` asserts its position and copy. The launch video is **not** replaced by the 3D scene — both sections remain.
+
+### TecnoIndicator 3D spatial animation
+
+Below the launch video, the TecnoIndicator product page mounts `src/components/product/TecnoSpaceScene.tsx` — a cinematic, scroll-driven orbital preview. It renders a 120 vh black stage (`id="tecno-space-stage"`) with three.js `<Stars>`, a `Float`ing teal `ProductCore` (an `icosahedronGeometry` whose `MeshDistortMaterial` gives way to a plain `meshBasicMaterial` on the `lite` tier) and two coloured point lights. `CameraCinematic` drives the camera along three keyframes (`[0, 0, 4] → [3.5, 1.2, 6] → [-2.5, -0.8, 5]`) with a scrubbed `gsap.timeline` bound to the stage's `ScrollTrigger`, so the orbit is a pure function of scroll position and is skipped under `prefers-reduced-motion`.
+
+The scene degrades in layers so it never breaks when **hardware acceleration is off**:
+
+- `useWorld()` reports the same GPU-probed `webgl` / `lite` / `dom` mode the rest of the site uses, and the component renders a deterministic 600-point SVG starfield (`dom` fallback) whenever `mode === "dom"`;
+- the `<Canvas>` is only mounted in `webgl` / `lite` and is wrapped in `WorldErrorBoundary` with the DOM starfield as its `fallback`, so any render throw drops back to the CSS preview;
+- a `webglcontextlost` listener runs unconditionally (the hook counts must match across the server-rendered `dom` → client `webgl` transition) and calls `overrideMode("dom")` after a 3 s timeout if the context does not restore.
+
+The same `id="tecno-space-stage"` is reused by both paths, so the ScrollTrigger target exists in every mode.
 
 ### TecnoIndicator forecast chart
 
@@ -513,7 +525,7 @@ npm run start
 | Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
 | Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
 | Readability | `.reading-layer` scrims (`src/components/world/ReadingLayer.tsx`), `.reading-text` halo, `.reading-sheet` feathered column, `--page-rgb` scrim channels, WCAG token guards | — |
-| Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
+| Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; `TecnoSpaceScene.tsx` — outer-space orbital preview with a cinematic GSAP-driven camera orbit, hardware probe + `WorldErrorBoundary` graceful degradation | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7, @gsap/react 2.1 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
@@ -640,7 +652,8 @@ src/
 │   │
 │   ├── product/                   # TECNOINDICATOR FEATURE
 │   │   ├── CoreProblemMap.tsx     # mind map: orbit drag, hover/focus, in-flow control bar, lazy scene
-│   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
+│   │   ├── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
+│   │   └── TecnoSpaceScene.tsx    # outer-space orbital preview: cinematic GSAP camera orbit, lazy Canvas, WorldErrorBoundary fallback
 │   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA (#contact)
