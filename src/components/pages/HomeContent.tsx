@@ -7,6 +7,7 @@ import { EmailCopyChip } from "../CopyEmail";
 import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
+import { OrbitalTelemetry } from "../space/OrbitalTelemetry";
 
 const PROBLEM_GLYPHS = ["volatility", "lock", "layers", "columns"];
 const SOLUTION_GLYPHS = ["horizon", "brain", "target", "globe"];
@@ -347,7 +348,10 @@ export function HomeContent() {
                 </div>
 
                 <div className="relative">
-                  <ForecastTerminal />
+                  <OrbitalTelemetry />
+                  <div className="mt-4">
+                    <ForecastTerminal />
+                  </div>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
                       <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row1Title}</p>

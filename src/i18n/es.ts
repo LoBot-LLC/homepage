@@ -16,6 +16,7 @@ const es: Dict = {
     system: "Sistema",
     language: "Idioma",
     menu: "Menú",
+    skip: "Saltar al contenido",
   },
   common: {
     copy: "Copiar",
@@ -494,10 +495,10 @@ const es: Dict = {
     label: "Motor 3D",
     auto: "Auto",
     full: "Completo",
-    static: "Estático",
+    static: "CSS 3D",
     webgl: "WebGL",
     lite: "WebGL ligero",
-    dom: "Solo CSS",
+    dom: "Solo CSS 3D",
   },
 };
 

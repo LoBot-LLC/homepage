@@ -41,7 +41,7 @@ export function Monolith({ index, theme }: { index: number; theme: ThemeName }) 
   );
 
   useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
+    const t = world.reduced ? 0 : state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
     const f = focus.current;
     slabUniforms.uTime.value = t;

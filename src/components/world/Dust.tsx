@@ -46,15 +46,16 @@ export function Dust({ theme }: { theme: ThemeName }) {
     uniforms.uColor.value.set(palette.dust);
   }, [uniforms, palette]);
 
-  useFrame((state, delta) => {
-    uniforms.uTime.value = state.clock.elapsedTime;
+  useFrame((state) => {
+    const time = world.reduced ? 0 : state.clock.elapsedTime;
+    uniforms.uTime.value = time;
     uniforms.uScroll.value = world.ts;
     if (points.current) {
-      points.current.rotation.z = state.clock.elapsedTime * 0.008;
+      points.current.rotation.z = time * 0.008;
     }
     if (group.current) {
-      group.current.position.x = world.sx * 0.6;
-      group.current.position.y = -world.sy * 0.4;
+      group.current.position.x = world.reduced ? 0 : world.sx * 0.6;
+      group.current.position.y = world.reduced ? 0 : -world.sy * 0.4;
     }
   });
 

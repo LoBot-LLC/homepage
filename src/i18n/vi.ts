@@ -16,6 +16,7 @@ const vi: Dict = {
     system: "Hệ thống",
     language: "Ngôn ngữ",
     menu: "Menu",
+    skip: "Chuyển đến nội dung",
   },
   common: {
     copy: "Sao chép",
@@ -494,10 +495,10 @@ const vi: Dict = {
     label: "Bộ máy 3D",
     auto: "Tự động",
     full: "Đầy đủ",
-    static: "Tĩnh",
+    static: "CSS 3D",
     webgl: "WebGL",
     lite: "WebGL nhẹ",
-    dom: "Chỉ CSS",
+    dom: "Chỉ CSS 3D",
   },
 };
 

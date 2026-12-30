@@ -14,6 +14,7 @@ const en = {
     system: "System",
     language: "Language",
     menu: "Menu",
+    skip: "Skip to content",
   },
   common: {
     copy: "Copy",
@@ -542,10 +543,10 @@ const en = {
     label: "3D engine",
     auto: "Auto",
     full: "Full",
-    static: "Static",
+    static: "CSS 3D",
     webgl: "WebGL",
     lite: "WebGL lite",
-    dom: "CSS only",
+    dom: "CSS 3D",
   },
 };
 

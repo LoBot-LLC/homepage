@@ -8,7 +8,7 @@ import { ReadingLayer } from "./ReadingLayer";
 import { WorldErrorBoundary } from "./WorldErrorBoundary";
 import { bootWorld, overrideMode, qualityForMode } from "@/lib/world-mode";
 import { useWorld } from "@/lib/use-world";
-import { detectQuality, prefersReducedMotion, world } from "@/lib/world";
+import { detectQuality, world } from "@/lib/world";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
@@ -55,9 +55,18 @@ export function WorldCanvas() {
 
   // Environment flags + input capture for the parallax/scroll rigs.
   useEffect(() => {
-    world.reduced = prefersReducedMotion();
-
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncReduced = () => {
+      world.reduced = media.matches;
+      if (world.reduced) {
+        world.px = 0;
+        world.py = 0;
+        world.sx = 0;
+        world.sy = 0;
+      }
+    };
     const onPointerMove = (event: PointerEvent) => {
+      if (world.reduced) return;
       world.px = (event.clientX / window.innerWidth) * 2 - 1;
       world.py = (event.clientY / window.innerHeight) * 2 - 1;
     };
@@ -66,20 +75,17 @@ export function WorldCanvas() {
       const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       world.docProgress = Math.min(Math.max(window.scrollY / max, 0), 1);
     };
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMedia = () => {
-      world.reduced = media.matches;
-    };
 
+    syncReduced();
     onScroll();
     world.mounted = true;
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
-    media.addEventListener("change", onMedia);
+    media.addEventListener("change", syncReduced);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", onScroll);
-      media.removeEventListener("change", onMedia);
+      media.removeEventListener("change", syncReduced);
     };
   }, []);
 

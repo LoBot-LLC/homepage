@@ -38,7 +38,7 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
   }, [palette, uniforms]);
 
   useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
+    const t = world.reduced ? 0 : state.clock.elapsedTime;
     uniforms.uTime.value = t;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.15), 6, delta);
     uniforms.uFocus.value = focus.current;

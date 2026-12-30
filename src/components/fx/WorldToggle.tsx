@@ -9,7 +9,7 @@ const OPTIONS: WorldPref[] = ["auto", "full", "static"];
 /**
  * Small, honest control in the footer: which engine is live, and a way to
  * override it. A visitor on a software rasteriser sees `WebGL lite` or
- * `CSS only` and can still ask for the full scene.
+ * `CSS 3D` and can still ask for the full scene.
  */
 export function WorldToggle() {
   const { t } = useApp();

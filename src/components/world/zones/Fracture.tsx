@@ -60,7 +60,7 @@ export function Fracture({ index, theme }: { index: number; theme: ThemeName }) 
   const kick = useRef(0);
 
   useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
+    const t = world.reduced ? 0 : state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
     kick.current = damp(kick.current, Math.min(Math.abs(world.velocity) * 2.4, 1), 5, delta);
     const f = focus.current;

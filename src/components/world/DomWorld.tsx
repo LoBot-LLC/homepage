@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { world } from "@/lib/world";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * The CSS-3D world: a server-rendered, GPU-cheap backdrop made of real 3D
@@ -17,53 +18,74 @@ import { world } from "@/lib/world";
 export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: number }) {
   const root = useRef<HTMLDivElement>(null);
   const rig = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
 
   useGSAP(
     () => {
-      if (!active || world.reduced) return;
-      // ScrollTrigger already guards reduced motion; this keeps the tweens out
-      // of the timeline for visitors who asked for less movement.
-      if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+      if (!active || reduced || !root.current) return;
+      const scope = root.current;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const far = scope.querySelector("[data-dom-layer='far']");
+        const near = scope.querySelector("[data-dom-layer='near']");
+        const travel = scope.querySelector("[data-dom-travel]");
+        if (!far || !near || !travel) return;
 
-      // Depth drift: the three layers move at different rates while scrolling.
-      gsap.to("[data-dom-layer='far']", {
-        yPercent: -12,
-        ease: "none",
-        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.2 },
+        // Depth drift: the three layers move at different rates while scrolling.
+        gsap.to(far, {
+          yPercent: -12,
+          ease: "none",
+          scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.2 },
+        });
+        gsap.to(near, {
+          yPercent: 18,
+          ease: "none",
+          scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.8 },
+        });
+        gsap.to(travel, {
+          rotateX: -8,
+          rotateY: 14,
+          ease: "none",
+          scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.5 },
+        });
       });
-      gsap.to("[data-dom-layer='near']", {
-        yPercent: 18,
-        ease: "none",
-        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.8 },
-      });
-      gsap.to("[data-dom-travel]", {
-        rotateX: -8,
-        rotateY: 14,
-        ease: "none",
-        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.5 },
-      });
+      return () => mm.revert();
     },
-    { scope: root, dependencies: [active] },
+    { scope: root, dependencies: [active, reduced] },
   );
 
   useEffect(() => {
-    if (!active || world.reduced) return;
+    const element = rig.current;
+    if (!element) return;
+    const reset = () => {
+      element.style.setProperty("--dom-px", "0px");
+      element.style.setProperty("--dom-py", "0px");
+    };
+    if (!active || reduced || world.reduced) {
+      reset();
+      return;
+    }
+
     const onMove = (event: PointerEvent) => {
-      if (!rig.current) return;
+      if (world.reduced) return;
       const x = (event.clientX / window.innerWidth) * 2 - 1;
       const y = (event.clientY / window.innerHeight) * 2 - 1;
-      rig.current.style.setProperty("--dom-px", `${x * 12}px`);
-      rig.current.style.setProperty("--dom-py", `${y * 9}px`);
+      element.style.setProperty("--dom-px", `${x * 12}px`);
+      element.style.setProperty("--dom-py", `${y * 9}px`);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [active]);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      reset();
+    };
+  }, [active, reduced]);
 
   return (
     <div
       ref={root}
       className="dom-world"
       data-active={active ? "true" : "false"}
+      data-reduced={reduced ? "true" : "false"}
       style={{ "--dom-zone": zone } as CSSProperties}
       aria-hidden="true"
     >

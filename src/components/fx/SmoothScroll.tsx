@@ -7,6 +7,7 @@ import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { world } from "@/lib/world";
 import { registerLenis, scrollToId, scrollToTarget, scrollToTop } from "@/lib/scroll";
 import { hashId } from "@/lib/navigation";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * Lenis smooth scrolling wired into the GSAP ticker, plus global anchor
@@ -15,15 +16,24 @@ import { hashId } from "@/lib/navigation";
  */
 export function SmoothScroll() {
   const pathname = usePathname();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (world.reduced) {
+    world.reduced = reduced;
+
+    // Reduced motion is a live preference, not just an initial mount check.
+    // Tear down Lenis and use the browser's native, immediate scrollbar when it
+    // changes while the visitor is already on the page.
+    if (reduced) {
+      registerLenis(null);
       const onScroll = () => {
         world.scrollY = window.scrollY;
         const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
         world.docProgress = Math.min(Math.max(window.scrollY / max, 0), 1);
+        ScrollTrigger.update();
       };
       window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
       return () => window.removeEventListener("scroll", onScroll);
     }
 
@@ -37,11 +47,13 @@ export function SmoothScroll() {
     });
     registerLenis(lenis);
 
-    lenis.on("scroll", () => {
+    const update = () => {
       ScrollTrigger.update();
       world.scrollY = lenis.scroll;
       world.docProgress = lenis.limit > 0 ? Math.min(Math.max(lenis.scroll / lenis.limit, 0), 1) : 0;
-    });
+    };
+    lenis.on("scroll", update);
+    update();
 
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -60,7 +72,7 @@ export function SmoothScroll() {
       registerLenis(null);
       lenis.destroy();
     };
-  }, []);
+  }, [reduced]);
 
   // New route → honour a deep link (e.g. "/#contact" from another page), else top.
   // The destination section mounts a frame or two after the route commits, and
@@ -86,6 +98,9 @@ export function SmoothScroll() {
     const onClick = (event: MouseEvent) => {
       const anchor = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!anchor) return;
+      // The skip link must perform native fragment navigation and move focus;
+      // it is not a decorative in-page CTA and must not be hijacked by Lenis.
+      if (anchor.hasAttribute("data-skip-link")) return;
       const hash = anchor.getAttribute("href");
       if (!hash || hash === "#") return;
       const el = document.querySelector<HTMLElement>(hash);

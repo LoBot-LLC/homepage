@@ -35,11 +35,14 @@ export function CameraRig() {
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 30);
 
-    // Where along the journey should we be?
-    const target =
-      world.routeZone === null
-        ? world.chapterSum
-        : world.routeZone + clamp(world.docProgress * 0.45, 0, 0.45);
+    // Where along the journey should we be? Reduced motion keeps the current
+    // pose instead of turning scrolling into another camera animation.
+    let target: number;
+    if (world.routeZone === null) {
+      target = world.reduced ? world.ts : world.chapterSum;
+    } else {
+      target = world.routeZone + (world.reduced ? 0 : clamp(world.docProgress * 0.45, 0, 0.45));
+    }
     world.t = clamp(target, 0, LAST_CHAPTER);
 
     // Smooth pointer + journey values.
@@ -83,7 +86,7 @@ export function CameraRig() {
     camera.lookAt(lookAt.current);
 
     // Scroll velocity widens the lens: the classic speed-kick.
-    const nextFov = baseFov.current + Math.abs(world.velocity) * 2.6;
+    const nextFov = world.reduced ? baseFov.current : baseFov.current + Math.abs(world.velocity) * 2.6;
     if (Math.abs(camera.fov - nextFov) > 0.01) {
       camera.fov = damp(camera.fov, nextFov, 4, dt);
       camera.updateProjectionMatrix();

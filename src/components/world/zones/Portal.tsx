@@ -41,7 +41,7 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
   }, [glowUniforms, palette]);
 
   useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
+    const t = world.reduced ? 0 : state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.2), 5, delta);
     const f = focus.current;
 

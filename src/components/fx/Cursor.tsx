@@ -2,20 +2,24 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { world } from "@/lib/world";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /** Custom cursor: a precision dot with a lagging ring that reacts to targets. */
 export function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (world.reduced) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-
     const root = document.documentElement;
+    if (reduced || !window.matchMedia("(pointer: fine)").matches) {
+      root.classList.remove("has-cursor");
+      return;
+    }
+
     root.classList.add("has-cursor");
+    const layerElement = layer.current;
 
     const dotX = gsap.quickTo(dot.current, "x", { duration: 0.12, ease: "power3.out" });
     const dotY = gsap.quickTo(dot.current, "y", { duration: 0.12, ease: "power3.out" });
@@ -49,11 +53,12 @@ export function Cursor() {
 
     return () => {
       root.classList.remove("has-cursor");
+      if (layerElement) layerElement.style.opacity = "0";
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <div ref={layer} className="cursor-layer" style={{ opacity: 0 }} aria-hidden="true">

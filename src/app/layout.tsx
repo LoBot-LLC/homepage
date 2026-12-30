@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./fonts.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { SkipLink } from "@/components/SkipLink";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/fx/SmoothScroll";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="relative min-h-screen antialiased">
         <Providers>
+          <SkipLink />
           <SmoothScroll />
           <div className="atmosphere" aria-hidden="true" />
           <WorldCanvas />
@@ -42,7 +44,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Preloader />
           <Navbar />
           <ScrollRail />
-          <main className="relative z-10">{children}</main>
+          <div id="main-content" tabIndex={-1} className="relative z-10">
+            <main className="relative z-10">{children}</main>
+          </div>
           <Footer />
         </Providers>
         <Analytics />

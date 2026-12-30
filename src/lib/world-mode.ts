@@ -364,5 +364,5 @@ export const MODE_KEYS: Record<WorldMode, WorldMode> = {
 export function modeLabel(mode: WorldMode, kind: GpuKind): string {
   if (mode === "webgl") return "Full 3D";
   if (mode === "lite") return kind === "software" ? "3D Lite (GPU off)" : "3D Lite";
-  return "Static scene";
+  return "CSS 3D scene";
 }

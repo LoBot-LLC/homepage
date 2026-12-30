@@ -183,7 +183,7 @@ export function Navbar() {
       <header className="fixed inset-x-0 top-0 z-40">
         <div className="h-px w-full origin-left bg-gradient-to-r from-teal-300 via-emerald-400 to-cyan-300 opacity-70" ref={progress} style={{ transform: "scaleX(0)" }} />
         <div
-          className={`transition-all duration-500 ${
+          className={`transition-colors duration-500 ${
             scrolled
               ? "border-b border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_78%,transparent)] backdrop-blur-2xl"
               : "border-b border-transparent bg-transparent"
@@ -211,7 +211,7 @@ export function Navbar() {
                   >
                     {link.label}
                     <span
-                      className={`absolute bottom-0.5 left-3 h-px bg-teal-400 transition-all duration-300 ${
+                      className={`absolute bottom-0.5 left-3 h-px bg-teal-400 transition-[width] duration-300 ${
                         active ? "w-[calc(100%-1.5rem)]" : "w-0 group-hover:w-[calc(100%-1.5rem)]"
                       }`}
                     />

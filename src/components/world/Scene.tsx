@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Preload } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import { usePathname } from "next/navigation";
 import * as THREE from "three";
 import { CameraRig } from "./CameraRig";
 import { Dust } from "./Dust";
@@ -16,6 +17,7 @@ import { Monolith } from "./zones/Monolith";
 import { Neural } from "./zones/Neural";
 import { Portal } from "./zones/Portal";
 import { world } from "@/lib/world";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const ZONES = [Origin, Fracture, Lattice, Monolith, Neural, Portal];
 
@@ -61,6 +63,20 @@ function Effects({ theme }: { theme: ThemeName }) {
   );
 }
 
+/** In reduced-motion mode the canvas renders on demand, not on a perpetual rAF. */
+function MotionInvalidator({ pathname }: { pathname: string }) {
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    const onScroll = () => invalidate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    invalidate();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [invalidate, pathname]);
+
+  return null;
+}
+
 export type SceneMode = "webgl" | "lite";
 
 /**
@@ -80,7 +96,13 @@ export default function Scene({
 }) {
   const [theme, setTheme] = useState<ThemeName>("dark");
   const [ready, setReady] = useState(false);
+  const reduced = useReducedMotion();
+  const pathname = usePathname();
   const lite = mode === "lite";
+
+  useEffect(() => {
+    world.reduced = reduced;
+  }, [reduced]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -97,14 +119,15 @@ export default function Scene({
 
   return (
     <div
-      className="absolute inset-0 transition-opacity duration-1000"
+      className={`absolute inset-0 ${reduced ? "" : "transition-opacity duration-1000"}`}
       style={{ opacity: ready ? 1 : 0 }}
       data-scene-mode={mode}
+      data-reduced={reduced ? "true" : "false"}
     >
       <Canvas
         className="h-full w-full"
         dpr={lite ? 0.6 : [1, 1.75]}
-        frameloop="always"
+        frameloop={reduced ? "demand" : "always"}
         performance={{ min: 0.4 }}
         gl={{
           antialias: false,
@@ -116,10 +139,11 @@ export default function Scene({
           preserveDrawingBuffer: false,
         }}
         camera={{ position: [0, 0.45, 9.2], fov: 44, near: 0.1, far: 240 }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, invalidate }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.05;
           gl.setClearColor(new THREE.Color(PALETTES[theme].background), 1);
+          invalidate();
           // First frame will be drawn on the next rAF; fading in from here
           // avoids a flash of an empty (black) buffer over the CSS world.
           requestAnimationFrame(() => {
@@ -131,7 +155,8 @@ export default function Scene({
       >
         <Suspense fallback={null}>
           <Journey theme={theme} lite={lite} />
-          {!lite && !world.reduced && <Effects theme={theme} />}
+          {!lite && !reduced && <Effects theme={theme} />}
+          <MotionInvalidator pathname={pathname} />
         </Suspense>
       </Canvas>
     </div>

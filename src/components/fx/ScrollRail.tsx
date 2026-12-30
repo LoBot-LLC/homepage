@@ -68,7 +68,7 @@ export function ScrollRail() {
           aria-current={active === item.index ? "true" : undefined}
         >
           <span
-            className={`reading-text font-mono text-[10px] tracking-[0.2em] uppercase transition-all duration-300 ${
+            className={`reading-text font-mono text-[10px] tracking-[0.2em] uppercase transition-[color,opacity,transform] duration-300 ${
               active === item.index
                 ? "text-teal-300 opacity-100"
                 : "translate-x-1 text-[var(--ink-mute)] opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
@@ -77,7 +77,7 @@ export function ScrollRail() {
             {item.label}
           </span>
           <span
-            className={`block h-px transition-all duration-500 ${
+            className={`block h-px transition-[width,background-color] duration-500 ${
               active === item.index ? "w-8 bg-teal-300" : "w-4 bg-[var(--edge-strong)] group-hover:w-6"
             }`}
           />
