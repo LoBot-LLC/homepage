@@ -2,353 +2,176 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { useApp, type Lang, type ThemePref } from "./Providers";
-import { ChevronDown, CloseIcon, GlobeIcon, LoBotLogo, MenuIcon, MonitorIcon, MoonIcon, SunIcon, TecnoLogo } from "./Icons";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { scrollToTarget } from "@/lib/scroll";
+import { ArrowRight, ChevronDown, CloseIcon, GlobeIcon, LoBotMark, MenuIcon, MoonIcon, MonitorIcon, SunIcon, TecnoLogo } from "./Icons";
 import { contactAction, contactHref } from "@/lib/navigation";
+import { scrollToTarget } from "@/lib/scroll";
 
-function useOutsideClose(open: boolean, close: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) close();
-    };
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, close]);
-  return ref;
-}
+const LANGS: { code: Lang; short: string; name: string }[] = [
+  { code: "en", short: "EN", name: "English" },
+  { code: "es", short: "ES", name: "Español" },
+  { code: "vi", short: "VI", name: "Tiếng Việt" },
+];
 
-function Dropdown({
-  label,
-  button,
-  children,
-  align = "left",
-  testId,
-  className = "",
-}: {
-  label: string;
-  button: ReactNode;
-  children: (close: () => void) => ReactNode;
-  align?: "left" | "right";
-  testId?: string;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-  const ref = useOutsideClose(open, close);
+function ProductsMenu({ onClose }: { onClose: () => void }) {
+  const { t } = useApp();
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        aria-label={label}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        data-testid={testId}
-        onClick={() => setOpen((value) => !value)}
-        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-[var(--ink-soft)] transition hover:text-[var(--ink)] ${className}`}
-      >
-        {button}
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className={`absolute top-full z-50 mt-3 rounded-2xl border border-[var(--edge)] bg-[var(--surface)] p-2 shadow-[0_28px_70px_-30px_rgba(0,0,0,0.75)] backdrop-blur-2xl ${
-            align === "right" ? "right-0" : "left-0"
-          }`}
-        >
-          {children(close)}
-        </div>
-      )}
+    <div className="products-menu" role="menu">
+      <p className="products-menu__hint">{t.nav.productsHint}</p>
+      <Link href="/products/tecnoindicator" role="menuitem" data-testid="nav-tecnoindicator" onClick={onClose} className="products-menu__product">
+        <TecnoLogo className="h-10 w-10" />
+        <span>
+          <span className="products-menu__name">TecnoIndicator <span>{t.nav.flagship}</span></span>
+          <span className="products-menu__description">{t.product.tagline}</span>
+        </span>
+        <ArrowRight className="h-4 w-4" />
+      </Link>
+      <p className="products-menu__more">{t.nav.moreSoon}</p>
     </div>
   );
 }
 
-const LANGS: { code: Lang; short: string; name: string }[] = [
-  { code: "en", short: "EN", name: "English" },
-  { code: "es", short: "ESP", name: "Español" },
-  { code: "vi", short: "VI", name: "Tiếng Việt" },
-];
+function ProductsDropdown() {
+  const { t } = useApp();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <div className="nav-dropdown" ref={ref}>
+      <button type="button" className="nav-dropdown__trigger" aria-expanded={open} aria-haspopup="menu" data-testid="nav-products" onClick={() => setOpen((value) => !value)}>
+        {t.nav.products}<ChevronDown className="h-3.5 w-3.5" />
+      </button>
+      {open ? <ProductsMenu onClose={() => setOpen(false)} /> : null}
+    </div>
+  );
+}
+
+function ThemeIcon({ theme, className = "h-4 w-4" }: { theme: ThemePref; className?: string }) {
+  if (theme === "light") return <SunIcon className={className} />;
+  if (theme === "dark") return <MoonIcon className={className} />;
+  return <MonitorIcon className={className} />;
+}
 
 export function Navbar() {
   const { t, lang, setLang, theme, setTheme } = useApp();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const progress = useRef<HTMLDivElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMobileOpen(false), [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("no-scroll", mobileOpen);
-    return () => root.classList.remove("no-scroll");
+    if (!mobileOpen) return;
+    document.documentElement.classList.add("no-scroll");
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && setMobileOpen(false);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.documentElement.classList.remove("no-scroll");
+      document.removeEventListener("keydown", escape);
+    };
   }, [mobileOpen]);
 
-  useGSAP(() => {
-    if (!progress.current) return;
-    gsap.fromTo(
-      progress.current,
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 },
-      },
-    );
-  }, [pathname]);
-
-  useGSAP(() => {
-    if (!mobileOpen || !menu.current) return;
-    const links = menu.current.querySelectorAll("[data-mobile-link]");
-    gsap.fromTo(links, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.05, ease: "power4.out" });
-  }, [mobileOpen]);
-
-  const themes: { value: ThemePref; label: string; icon: ReactNode }[] = [
-    { value: "light", label: t.nav.light, icon: <SunIcon className="h-4 w-4" /> },
-    { value: "dark", label: t.nav.dark, icon: <MoonIcon className="h-4 w-4" /> },
-    { value: "system", label: t.nav.system, icon: <MonitorIcon className="h-4 w-4" /> },
-  ];
-  const currentTheme = themes.find((item) => item.value === theme) ?? themes[2];
-  const currentLang = LANGS.find((item) => item.code === lang) ?? LANGS[0];
-
-  const navLinks = [
-    { href: "/about", label: t.nav.about },
+  const links = [
+    { href: "/about", label: t.nav.about, testId: "nav-about" },
     { href: "/policy", label: t.nav.policy, testId: "nav-policy" },
-    { href: "/blog", label: t.nav.blog },
-    { href: "/careers", label: t.nav.careers },
+    { href: "/blog", label: t.nav.blog, testId: "nav-blog" },
+    { href: "/careers", label: t.nav.careers, testId: "nav-careers" },
   ];
 
-  /**
-   * "Contact us" points at chapter 05 of the home page (`#contact`, the
-   * "Ready to make future-ready decisions?" portal). Only `/` owns that anchor:
-   * everywhere else the same control is a real navigation back to `/#contact`,
-   * which `SmoothScroll` then resolves once the home route has mounted.
-   */
   const onContactClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     setMobileOpen(false);
     const action = contactAction(pathname);
-    if (action.kind === "navigate") return; // the router takes us to /#contact
+    if (action.kind === "navigate") return;
     event.preventDefault();
-    scrollToTarget(action.hash, -20);
+    scrollToTarget("#contact", -88);
   };
-
-  const productsMenu = (close: () => void) => (
-    <div className="w-[21rem] p-1">
-      <p className="px-3 pt-2 pb-2 font-mono text-[10px] tracking-[0.22em] text-[var(--ink-mute)] uppercase">{t.nav.productsHint}</p>
-      <Link
-        href="/products/tecnoindicator"
-        onClick={close}
-        role="menuitem"
-        data-testid="nav-tecnoindicator"
-        className="group flex items-start gap-3 rounded-xl border border-transparent p-3 transition hover:border-teal-400/25 hover:bg-teal-400/[0.07]"
-      >
-        <TecnoLogo className="h-10 w-10 shrink-0 transition group-hover:scale-105" />
-        <span>
-          <span className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
-            TecnoIndicator
-            <span className="rounded-full bg-teal-400/15 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-teal-300 uppercase">
-              {t.nav.flagship}
-            </span>
-          </span>
-          <span className="mt-1 block text-xs leading-snug text-[var(--ink-mute)]">{t.product.tagline}</span>
-        </span>
-      </Link>
-      <p className="mt-1 border-t border-[var(--edge)] px-3 pt-2.5 pb-1 text-[11px] text-[var(--ink-mute)]">{t.nav.moreSoon}</p>
-    </div>
-  );
-
-  const iconBtn =
-    "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[var(--ink-soft)] transition hover:border-teal-400/40 hover:text-[var(--ink)]";
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-40">
-        <div className="h-px w-full origin-left bg-gradient-to-r from-teal-300 via-emerald-400 to-cyan-300 opacity-70" ref={progress} style={{ transform: "scaleX(0)" }} />
-        <div
-          className={`transition-colors duration-500 ${
-            scrolled
-              ? "border-b border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_78%,transparent)] backdrop-blur-2xl"
-              : "border-b border-transparent bg-transparent"
-          }`}
-        >
-          <nav className="mx-auto flex h-[74px] w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-            <Link href="/" aria-label="LoBot LLC home" data-testid="brand" className="shrink-0 transition hover:opacity-85">
-              <LoBotLogo />
-            </Link>
+      <header className="site-header">
+        <div className="scroll-progress" aria-hidden="true" />
+        <nav className="site-header__inner shell" aria-label="Main navigation">
+          <Link href="/" aria-label="LoBot LLC home" data-testid="brand" className="brand">
+            <span className="brand__mark"><LoBotMark className="h-8 w-8" /></span>
+            <span className="brand__wordmark">LoBot<span>LLC</span></span>
+          </Link>
 
-            <div className="hidden items-center gap-0.5 lg:flex">
-              <Dropdown label={t.nav.products} testId="nav-products" button={<>{t.nav.products}<ChevronDown className="h-3.5 w-3.5" /></>} className="uppercase tracking-[0.16em] !text-[10.5px]">
-                {productsMenu}
-              </Dropdown>
-              {navLinks.map((link) => {
-                const active = pathname.startsWith(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    data-testid={link.testId}
-                    className={`group relative px-3 py-2 font-mono text-[10.5px] tracking-[0.16em] uppercase transition ${
-                      active ? "text-teal-300" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    {link.label}
-                    <span
-                      className={`absolute bottom-0.5 left-3 h-px bg-teal-400 transition-[width] duration-300 ${
-                        active ? "w-[calc(100%-1.5rem)]" : "w-0 group-hover:w-[calc(100%-1.5rem)]"
-                      }`}
-                    />
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Dropdown
-                label={t.nav.theme}
-                align="right"
-                testId="theme-toggle"
-                button={currentTheme.icon}
-                className={`${iconBtn} !px-0 w-9`}
-              >
-                {(close) => (
-                  <div className="w-44">
-                    {themes.map((item) => (
-                      <button
-                        key={item.value}
-                        role="menuitemradio"
-                        aria-checked={theme === item.value}
-                        onClick={() => {
-                          setTheme(item.value);
-                          close();
-                        }}
-                        className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition hover:bg-teal-400/10 ${
-                          theme === item.value ? "font-semibold text-teal-300" : "text-[var(--ink-soft)]"
-                        }`}
-                      >
-                        {item.icon}
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </Dropdown>
-
-              <Dropdown
-                label={t.nav.language}
-                align="right"
-                testId="lang-toggle"
-                button={
-                  <>
-                    <GlobeIcon className="h-3.5 w-3.5" />
-                    <span className="font-mono text-[10px] font-bold tracking-[0.14em]">{currentLang.short}</span>
-                  </>
-                }
-                className={iconBtn}
-              >
-                {(close) => (
-                  <div className="w-44">
-                    {LANGS.map((item) => (
-                      <button
-                        key={item.code}
-                        role="menuitemradio"
-                        aria-checked={lang === item.code}
-                        data-testid={`lang-${item.code}`}
-                        onClick={() => {
-                          setLang(item.code);
-                          close();
-                        }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[13px] transition hover:bg-teal-400/10 ${
-                          lang === item.code ? "font-semibold text-teal-300" : "text-[var(--ink-soft)]"
-                        }`}
-                      >
-                        <span>{item.name}</span>
-                        <span className="font-mono text-[10px] text-[var(--ink-mute)]">{item.short}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </Dropdown>
-
+          <div className="desktop-nav">
+            <ProductsDropdown />
+            {links.map((link) => (
               <Link
-                href={contactHref(pathname)}
-                data-testid="nav-contact"
-                onClick={onContactClick}
-                className="btn btn-primary hidden !px-4 !py-2.5 !text-[12px] sm:inline-flex"
+                key={link.href}
+                href={link.href}
+                data-testid={link.testId}
+                aria-current={pathname.startsWith(link.href) ? "page" : undefined}
+                className={pathname.startsWith(link.href) ? "is-active" : ""}
               >
-                {t.home.cta.contact}
+                {link.label}
               </Link>
+            ))}
+          </div>
 
-              <button
-                type="button"
-                className={`${iconBtn} !px-0 w-9 lg:hidden`}
-                aria-label={t.nav.menu}
-                aria-expanded={mobileOpen}
-                onClick={() => setMobileOpen((value) => !value)}
-              >
-                {mobileOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
-              </button>
-            </div>
-          </nav>
-        </div>
+          <div className="header-controls">
+            <label className="select-control select-control--language">
+              <GlobeIcon className="h-4 w-4" />
+              <span className="sr-only">{t.nav.language}</span>
+              <select aria-label={t.nav.language} data-testid="lang-toggle" value={lang} onChange={(event) => setLang(event.target.value as Lang)}>
+                {LANGS.map((item) => <option key={item.code} value={item.code} data-testid={`lang-${item.code}`}>{item.short}</option>)}
+              </select>
+            </label>
+            <label className="select-control select-control--theme">
+              <ThemeIcon theme={theme} />
+              <span className="sr-only">{t.nav.theme}</span>
+              <select aria-label={t.nav.theme} data-testid="theme-toggle" value={theme} onChange={(event) => setTheme(event.target.value as ThemePref)}>
+                <option value="light">{t.nav.light}</option>
+                <option value="dark">{t.nav.dark}</option>
+                <option value="system">{t.nav.system}</option>
+              </select>
+            </label>
+            <Link href={contactHref(pathname)} data-testid="nav-contact" onClick={onContactClick} className="action action--primary header-contact">
+              {t.home.cta.contact}<ArrowRight className="h-4 w-4" />
+            </Link>
+            <button type="button" className="menu-toggle" aria-label={t.nav.menu} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)}>
+              {mobileOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+            </button>
+          </div>
+        </nav>
       </header>
 
-      {mobileOpen && (
-        <div
-          ref={menu}
-          className="fixed inset-0 z-30 flex flex-col justify-between overflow-y-auto bg-[color-mix(in_oklab,var(--page)_94%,transparent)] px-6 pt-28 pb-10 backdrop-blur-2xl lg:hidden"
-        >
-          <div>
-            <p className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">{t.nav.products}</p>
-            <div className="mt-3">{productsMenu(() => setMobileOpen(false))}</div>
-            <div className="mt-8 flex flex-col border-t border-[var(--edge)]">
-              {navLinks.map((link, i) => (
-                <div key={link.href} className="overflow-hidden border-b border-[var(--edge)]">
-                  <Link
-                    href={link.href}
-                    data-mobile-link="true"
-                    data-testid={link.testId}
-                    className="flex items-baseline justify-between py-5 font-display text-3xl text-[var(--ink)]"
-                  >
-                    {link.label}
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)]">0{i + 1}</span>
-                  </Link>
-                </div>
+      {mobileOpen ? (
+        <div className="mobile-menu" data-testid="mobile-menu">
+          <div className="mobile-menu__inner shell">
+            <p className="mobile-menu__label">{t.nav.products}</p>
+            <Link href="/products/tecnoindicator" data-testid="nav-tecnoindicator-mobile" className="mobile-menu__product" onClick={() => setMobileOpen(false)}>
+              <TecnoLogo className="h-11 w-11" /><span>TecnoIndicator<small>{t.product.tagline}</small></span><ArrowRight className="h-5 w-5" />
+            </Link>
+            <div className="mobile-menu__links">
+              {links.map((link, index) => (
+                <Link key={link.href} href={link.href} data-testid={link.testId} onClick={() => setMobileOpen(false)}>
+                  <span>0{index + 1}</span>{link.label}<ArrowRight className="h-5 w-5" />
+                </Link>
               ))}
             </div>
-            <Link
-              href={contactHref(pathname)}
-              data-testid="nav-contact-mobile"
-              data-mobile-link="true"
-              onClick={onContactClick}
-              className="btn btn-primary mt-8 w-full justify-center !py-3.5"
-            >
-              {t.home.cta.contact}
+            <Link href={contactHref(pathname)} data-testid="nav-contact-mobile" onClick={onContactClick} className="action action--primary mobile-menu__contact">
+              {t.home.cta.contact}<ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-          <div className="mt-10 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)] uppercase">
-            <span>LoBot LLC</span>
-            <span>© {new Date().getFullYear()}</span>
+            <p className="mobile-menu__footer">LoBot LLC <span>© {new Date().getFullYear()}</span></p>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   );
 }

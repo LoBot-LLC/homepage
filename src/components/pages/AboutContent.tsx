@@ -2,74 +2,25 @@
 
 import Image from "next/image";
 import { useApp } from "../Providers";
-import { GithubIcon } from "../Icons";
-import { MagneticButton, PageHero, Section, SectionHead } from "../ui";
+import { ArrowRight, GithubIcon } from "../Icons";
+import { ActionLink, Chip, PageHero, Reveal, Section, SectionHead } from "../ui";
 import AudioPlayer from "../ui/AudioPlayer";
-import { Chapter, Counter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
 import type { CommunityStats } from "@/lib/github";
 import { GITHUB_ORG } from "@/lib/site";
 
 const MISSION_GLYPHS = ["building", "bot", "unlock", "ruler"];
 const CULTURE_GLYPHS = ["bolt", "bot", "heart", "eye", "users", "globe", "bulb"];
-
 const STACK = [
-  { name: "TypeScript", color: "#3178c6" },
-  { name: "JavaScript", color: "#f7df1e" },
-  { name: "Next.js", color: "#888888" },
-  { name: "React", color: "#61dafb" },
-  { name: "Node.js", color: "#5fa04e" },
-  { name: "Tailwind CSS", color: "#38bdf8" },
-  { name: "PostCSS", color: "#dd3a0a" },
-  { name: "PostgreSQL", color: "#4169e1" },
-  { name: "Drizzle ORM", color: "#c5f74f" },
-  { name: "Drizzle Kit", color: "#c5f74f" },
-  { name: "Supabase", color: "#3ecf8e" },
-  { name: "@supabase/ssr", color: "#3ecf8e" },
-  { name: "@supabase/supabase-js", color: "#3ecf8e" },
-  { name: "Upstash Redis", color: "#00e9a3" },
-  { name: "Chart.js", color: "#ff6384" },
-  { name: "Three.js", color: "#2dd4bf" },
-  { name: "React Three Fiber", color: "#7dd3fc" },
-  { name: "drei", color: "#a7f3ea" },
-  { name: "GSAP + ScrollTrigger", color: "#88ce02" },
-  { name: "Lenis", color: "#5eead4" },
-  { name: "npm", color: "#cb3837" },
-  { name: "pnpm", color: "#f69220" },
-  { name: "Vercel", color: "#999999" },
-  { name: "Vercel Analytics", color: "#000000" },
-  { name: "Vercel Speed Insights", color: "#000000" },
-  { name: "OpenNext Cloudflare", color: "#f38020" },
-  { name: "Cloudflare Workers", color: "#f38020" },
-  { name: "Wrangler", color: "#f38020" },
-  { name: "GitHub Actions", color: "#2088ff" },
-  { name: "GitHub API", color: "#181717" },
-  { name: "Kilo Gateway", color: "#0ea5e9" },
-  { name: "TinyFish", color: "#14b8a6" },
-  { name: "GDELT", color: "#2563eb" },
-  { name: "Google News RSS", color: "#4285f4" },
-  { name: "ExchangeRate-API", color: "#16a34a" },
-  { name: "Frankfurter", color: "#0f172a" },
-  { name: "HTML / CSS", color: "#e34f26" },
-  { name: "JSON / YAML", color: "#cb171e" },
-  { name: "Markdown", color: "#7c8590" },
-  { name: "Playwright", color: "#2ead33" },
-  { name: "tsx", color: "#3178c6" },
-  { name: "ESLint", color: "#4b32c3" },
-  { name: "dotenv", color: "#e9d758" },
+  "TypeScript", "JavaScript", "Next.js", "React", "Node.js", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "Supabase",
+  "Upstash Redis", "Three.js", "React Three Fiber", "GSAP + ScrollTrigger", "Lenis", "Vercel", "Cloudflare Workers",
+  "GitHub API", "HTML / CSS", "Playwright", "ESLint",
 ];
 
 export function AboutContent({ stats }: { stats: CommunityStats }) {
   const { t } = useApp();
   const a = t.about;
   const c = a.community;
-
-  // One respective logo per stat, keyed by a stable slug (never by the
-  // translated label): code brackets for developers, people for human
-  // contributors, the robot for AI agents & bots, and the git marks
-  // (commit / pull request / fork) for the activity counts. The glyphs
-  // live in Glyphs.tsx; the tile below reuses the Mission-card emblem
-  // style so the community grid speaks the same visual language.
   const statCards = [
     { key: "developers", icon: "code", value: stats.developers, suffix: "+", label: c.developers, note: c.developersNote },
     { key: "humans", icon: "users", value: stats.humans, label: c.humans },
@@ -78,283 +29,92 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
     { key: "pulls", icon: "gitPullRequest", value: stats.pulls, label: c.pulls },
     { key: "forks", icon: "gitFork", value: stats.forks, label: c.forks },
   ];
-
   const mad = stats.mostActiveDeveloper;
-  const madLabel = c.mostActiveDeveloper ?? "Most Active Developer";
   const map = stats.mostActiveProject;
-  const mapLabel = c.mostActiveProject ?? "Most Active Project";
 
   return (
-    <div className="relative">
+    <div className="about-page">
       <PageHero index="A1" eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle}>
-        <div className="flex flex-wrap gap-3">
-          <MagneticButton href={GITHUB_ORG} external className="!px-5 !py-3">
-            <GithubIcon className="h-4 w-4" />
-            {c.source.split("—")[0].replace("Source:", "").trim() || "GitHub"}
-          </MagneticButton>
-          <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
-            {t.nav.careers}
-          </MagneticButton>
-        </div>
+        <ActionLink href={GITHUB_ORG} external><GithubIcon className="h-4 w-4" />{c.source.split("—")[0].replace("Source:", "").trim() || "GitHub"}</ActionLink>
+        <ActionLink href="/careers" variant="ghost">{t.nav.careers}<ArrowRight className="h-4 w-4" /></ActionLink>
       </PageHero>
 
-      {/* Anthem */}
-      <Chapter index={1} id="anthem" label="Anthem">
-        <Section className="pt-4">
-          <div className="glass relative overflow-hidden rounded-[2rem] p-7 sm:p-10">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(45,212,191,0.14),transparent_70%)]" />
-            <div className="relative flex flex-wrap items-end justify-between gap-6">
-              <div className="max-w-xl">
-                <SectionHead index="01" title={a.anthem.title} subtitle={a.anthem.desc} />
-              </div>
-              <div className="flex items-end gap-1 pb-1" aria-hidden="true">
-                {Array.from({ length: 28 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className="bar-breathe w-1 rounded-full bg-gradient-to-t from-teal-500/40 to-teal-300/90"
-                    style={{ height: `${12 + Math.abs(Math.sin(i * 1.4)) * 34}px`, animationDelay: `${i * 0.08}s` }}
-                  />
-                ))}
-              </div>
-            </div>
-            <AudioPlayer
-              src="/audio/official company anthem.mp3"
-              label={a.anthem.title}
-              fallback={a.error || "Could not load audio"}
-              className="relative mt-8"
-            />
-          </div>
-        </Section>
-      </Chapter>
+      <Section id="anthem">
+        <Reveal className="anthem-panel">
+          <SectionHead index="01" title={a.anthem.title} subtitle={a.anthem.desc} />
+          <div className="anthem-panel__wave" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <span key={index} style={{ height: `${12 + Math.abs(Math.sin(index * 1.4)) * 35}px` }} />)}</div>
+          <AudioPlayer src="/audio/official company anthem.mp3" label={a.anthem.title} fallback={a.error || "Could not load audio"} className="relative mt-8" />
+        </Reveal>
+      </Section>
 
-      {/* Mission */}
-      <Chapter index={2} id="mission" label="Mission">
-        <Section>
-          <SectionHead index="02" title={a.mission.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {a.mission.items.map((mission, index) => (
-              <Reveal key={mission.title} delay={index * 0.06} y={30}>
-                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
-                  <div className="tilt-inner">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                      <Glyph name={MISSION_GLYPHS[index]} className="h-5 w-5" />
-                    </span>
-                    <h3 className="mt-6 text-[1rem] font-semibold text-[var(--ink)]">{mission.title}</h3>
-                    <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{mission.desc}</p>
-                  </div>
-                </TiltCard>
-              </Reveal>
-            ))}
-          </div>
-        </Section>
-      </Chapter>
+      <Section id="mission">
+        <SectionHead index="02" title={a.mission.title} />
+        <div className="card-grid mission-grid">
+          {a.mission.items.map((mission, index) => (
+            <Reveal key={mission.title} delay={index * 0.05}><article className="space-card"><div className="space-card__top"><span className="space-card__icon"><Glyph name={MISSION_GLYPHS[index]} /></span><span className="space-card__index">0{index + 1}</span></div><h3>{mission.title}</h3><p>{mission.desc}</p></article></Reveal>
+          ))}
+        </div>
+      </Section>
 
-      {/* Values + stack */}
-      <Chapter index={3} id="deliver" label="Values">
-        <Section>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Reveal>
-              <div className="glass h-full rounded-[2rem] p-7 sm:p-9">
-                <SectionHead align="left" index="03" title={a.deliver.title} />
-                <ul className="mt-8 space-y-4">
-                  {a.deliver.items.map((item, index) => (
-                    <li key={item} className="group flex items-start gap-4 border-b border-[var(--edge)] pb-4 last:border-0">
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-teal-300/70">0{index + 1}</span>
-                      <span className="text-[0.94rem] leading-relaxed text-[var(--ink-soft)] transition group-hover:text-[var(--ink)]">
-                        {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="glass h-full rounded-[2rem] p-7 sm:p-9">
-                <SectionHead align="left" index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
-                <div className="mt-8 flex flex-wrap gap-2">
-                  {STACK.map((tech) => (
-                    <span
-                      key={tech.name}
-                      className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--ink-soft)] transition hover:border-teal-400/40 hover:text-[var(--ink)]"
-                    >
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: tech.color }} />
-                      {tech.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </Section>
-      </Chapter>
-
-      {/* Milestones */}
-      <Chapter index={4} id="milestones" label="Milestones">
-        <Section>
-          <SectionHead index="05" title={a.milestones.title} />
-          <ol className="relative mx-auto mt-14 max-w-3xl border-l border-[var(--edge-strong)] pl-8 sm:pl-12">
-            {a.milestones.items.map((milestone, index) => (
-              <li key={milestone.title} className="relative pb-10 last:pb-0">
-                <span
-                  className={`absolute top-2 -left-[41px] flex h-4 w-4 items-center justify-center rounded-full sm:-left-[57px] ${
-                    index === a.milestones.items.length - 1
-                      ? "bg-teal-300 shadow-[0_0_20px_4px_rgba(45,212,191,0.35)]"
-                      : "border border-teal-400/50 bg-[var(--page)]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <Reveal y={22}>
-                  <div className="glass rounded-2xl p-6">
-                    <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">{milestone.date}</p>
-                    <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{milestone.title}</h3>
-                    <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{milestone.desc}</p>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      </Chapter>
-
-      {/* Community */}
-      <Chapter index={5} id="community" label="Community">
-        <Section>
-          <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {statCards.map((stat, index) => (
-              <Reveal key={stat.label} delay={index * 0.04}>
-                <div className="glass group relative overflow-hidden rounded-2xl p-6">
-                  <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
-                  {/* Respective logo for this stat. Decorative: the visible
-                      label under the number already names the stat in every
-                      locale, so the tile is hidden from assistive tech. */}
-                  <span
-                    data-testid={`community-stat-icon-${stat.key}`}
-                    data-glyph={stat.icon}
-                    aria-hidden="true"
-                    className="relative mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300"
-                  >
-                    <Glyph name={stat.icon} className="h-5 w-5" />
-                  </span>
-                  <p className="font-display text-4xl text-[var(--ink)]">
-                    <Counter value={stat.value} suffix={stat.suffix ?? ""} />
-                  </p>
-                  <p className="mt-2 font-mono text-[10px] tracking-[0.18em] text-[var(--ink-soft)] uppercase">{stat.label}</p>
-                  {stat.note && <p className="mt-1 text-[11px] text-[var(--ink-mute)]">{stat.note}</p>}
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <Reveal>
-              <div className="glass flex h-full flex-col items-center rounded-3xl p-7 text-center">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                  <GithubIcon className="h-5 w-5" />
-                </span>
-                <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{madLabel}</p>
-                {mad ? (
-                  <a
-                    href={`https://github.com/${encodeURIComponent(mad.login)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
-                  >
-                    {mad.avatarUrl ? (
-                      <Image
-                        src={mad.avatarUrl}
-                        alt={`${mad.name} avatar`}
-                        width={88}
-                        height={88}
-                        className="h-20 w-20 rounded-full ring-2 ring-teal-400/30"
-                        unoptimized
-                      />
-                    ) : (
-                      <span className="h-20 w-20 rounded-full bg-teal-400/15" aria-hidden="true" />
-                    )}
-                    <span className="text-lg font-semibold text-[var(--ink)]">{mad.name}</span>
-                    <span className="font-mono text-[11px] text-[var(--ink-mute)]">@{mad.login}</span>
-                    <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
-                      {mad.contributions} commits
-                    </span>
-                    {mad.bio && <p className="mt-1 max-w-[240px] text-[11.5px] leading-snug text-[var(--ink-mute)]">{mad.bio}</p>}
-                  </a>
-                ) : (
-                  <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
-                )}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.06}>
-              <div className="glass flex h-full flex-col items-center rounded-3xl p-7 text-center">
-                <Image
-                  src="/images/badge/lobotmostactiveproject.png"
-                  alt={mapLabel}
-                  width={64}
-                  height={64}
-                  className="h-16 w-16 object-contain"
-                  unoptimized
-                />
-                <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{mapLabel}</p>
-                {map ? (
-                  <a
-                    href={map.url ?? GITHUB_ORG}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 flex flex-col items-center gap-1.5 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
-                  >
-                    <span className="text-lg font-semibold text-[var(--ink)]">{map.name}</span>
-                    <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
-                      {map.commits} commits
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--ink-mute)]">
-                      {map.stargazers_count} ★ {map.language ? `· ${map.language}` : ""}
-                    </span>
-                  </a>
-                ) : (
-                  <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
-                )}
-              </div>
-            </Reveal>
-          </div>
-
-          <p className="mt-8 flex items-center justify-center gap-2 text-center font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">
-            <GithubIcon className="h-3.5 w-3.5" />
-            <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer" className="hover:text-teal-300">
-              {c.source}
-            </a>
-            {stats.live && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" title="live" />}
-          </p>
-        </Section>
-      </Chapter>
-
-      {/* Culture */}
-      <Chapter index={5} id="culture" label="Culture">
-        <Section className="pt-0">
-          <SectionHead index="07" title={a.culture.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {a.culture.items.map((culture, index) => (
-              <Reveal key={culture.title} delay={index * 0.05}>
-                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                    <Glyph name={CULTURE_GLYPHS[index] ?? "spark"} className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="mt-5 font-semibold text-[var(--ink)]">{culture.title}</h3>
-                  <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{culture.desc}</p>
-                </TiltCard>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal className="mt-14">
-            <SplitText
-              as="p"
-              text={a.subtitle}
-              className="mx-auto max-w-3xl text-center text-lg leading-relaxed text-[var(--ink-soft)]"
-              stagger={0.02}
-            />
+      <Section id="deliver">
+        <div className="values-stack">
+          <Reveal className="panel panel--flat values-panel">
+            <SectionHead index="03" title={a.deliver.title} />
+            <ol className="value-list">{a.deliver.items.map((item, index) => <li key={item}><span>0{index + 1}</span>{item}</li>)}</ol>
           </Reveal>
-        </Section>
-      </Chapter>
+          <Reveal className="panel panel--flat values-panel" delay={0.08}>
+            <SectionHead index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
+            <div className="stack-cloud">{STACK.map((tech) => <span key={tech}><i />{tech}</span>)}</div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section id="milestones">
+        <SectionHead index="05" title={a.milestones.title} />
+        <ol className="timeline">
+          {a.milestones.items.map((milestone) => (
+            <li className="timeline__item" key={milestone.title} data-space-reveal>
+              <time>{milestone.date}</time><h3>{milestone.title}</h3><p>{milestone.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="community">
+        <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
+        <div className="community-grid">
+          {statCards.map((stat, index) => (
+            <Reveal key={stat.key} delay={index * 0.04}>
+              <article className="community-card" data-testid={`community-stat-icon-${stat.key}`} data-glyph={stat.icon}>
+                <span className="community-card__icon"><Glyph name={stat.icon} className="h-5 w-5" /></span>
+                <strong>{stat.value.toLocaleString()}{stat.suffix ?? ""}</strong><p>{stat.label}</p>{stat.note ? <small>{stat.note}</small> : null}
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <div className="community-features">
+          <Reveal className="community-feature">
+            <GithubIcon className="h-6 w-6 accent" /><h3>{c.mostActiveDeveloper ?? "Most Active Developer"}</h3>
+            {mad ? <a href={`https://github.com/${encodeURIComponent(mad.login)}`} target="_blank" rel="noopener noreferrer"><span>{mad.name}</span><p>@{mad.login} · {mad.contributions} commits</p>{mad.avatarUrl ? <Image src={mad.avatarUrl} alt={`${mad.name} avatar`} width={64} height={64} className="community-avatar" unoptimized /> : null}{mad.bio ? <p>{mad.bio}</p> : null}</a> : <span>—</span>}
+          </Reveal>
+          <Reveal className="community-feature" delay={0.06}>
+            <Image src="/images/badge/lobotmostactiveproject.png" alt={c.mostActiveProject ?? "Most Active Project"} width={54} height={54} className="community-project-badge" unoptimized />
+            <h3>{c.mostActiveProject ?? "Most Active Project"}</h3>
+            {map ? <a href={map.url ?? GITHUB_ORG} target="_blank" rel="noopener noreferrer"><span>{map.name}</span><p>{map.commits} commits · {map.stargazers_count} ★ {map.language ? `· ${map.language}` : ""}</p></a> : <span>—</span>}
+          </Reveal>
+        </div>
+        <p className="community-source"><GithubIcon className="h-3.5 w-3.5" /><a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">{c.source}</a>{stats.live ? <Chip>{t.common.live}</Chip> : null}</p>
+      </Section>
+
+      <Section id="culture">
+        <SectionHead index="07" title={a.culture.title} />
+        <div className="card-grid culture-grid">
+          {a.culture.items.map((culture, index) => (
+            <Reveal key={culture.title} delay={index * 0.04}><article className="space-card"><div className="space-card__top"><span className="space-card__icon"><Glyph name={CULTURE_GLYPHS[index] ?? "spark"} /></span><span className="space-card__index">0{index + 1}</span></div><h3>{culture.title}</h3><p>{culture.desc}</p></article></Reveal>
+          ))}
+        </div>
+        <p className="about-page__closing">{a.subtitle}</p>
+      </Section>
     </div>
   );
 }

@@ -2,68 +2,42 @@
 
 import { useApp } from "@/components/Providers";
 import { Glyph } from "@/components/Glyphs";
-import { LoBotMark } from "@/components/Icons";
 
-/**
- * A small, canvas-free observatory for the three inputs behind TecnoIndicator.
- * The orbital drawing is decorative; the commodity names and horizon labels are
- * real DOM so the panel remains useful with WebGL, CSS transforms, or JS off.
- */
+/** Semantic telemetry: the orbit is decoration, the signals are real HTML. */
 export function OrbitalTelemetry() {
   const { t } = useApp();
   const sc = t.home.showcase;
   const signals = [
-    { key: "oil", label: sc.nodeOil, detail: sc.nodeOilSub, glyph: "volatility" },
-    { key: "power", label: sc.nodePower, detail: sc.nodePowerSub, glyph: "bolt" },
-    { key: "water", label: sc.nodeWater, detail: sc.nodeWaterSub, glyph: "globe" },
-  ] as const;
-
+    { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
+    { label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
+    { label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
+    { label: sc.nodeAi, sub: sc.nodeAiSub, glyph: "brain" },
+  ];
   return (
-    <div className="orbital-telemetry" role="group" aria-label={sc.cardTitle} data-testid="orbital-telemetry">
-      <div className="orbital-telemetry__head">
-        <span className="orbital-telemetry__title">
-          <span className="orbital-telemetry__live" aria-hidden="true" />
-          {sc.cardTitle}
-        </span>
-        <span className="orbital-telemetry__horizon">{sc.horizon}</span>
+    <div className="orbital-telemetry panel" data-testid="orbital-telemetry">
+      <div className="orbital-telemetry__top">
+        <span>{sc.cardTitle}</span><span>{sc.horizon}</span>
       </div>
-
-      <div className="orbital-telemetry__stage" aria-hidden="true">
-        <svg viewBox="0 0 320 180" className="orbital-telemetry__drawing" focusable="false">
-          <ellipse className="orbital-telemetry__orbit orbital-telemetry__orbit--outer" cx="160" cy="90" rx="132" ry="60" />
-          <ellipse className="orbital-telemetry__orbit orbital-telemetry__orbit--middle" cx="160" cy="90" rx="98" ry="48" transform="rotate(-18 160 90)" />
-          <ellipse className="orbital-telemetry__orbit orbital-telemetry__orbit--inner" cx="160" cy="90" rx="58" ry="28" transform="rotate(24 160 90)" />
-          <path className="orbital-telemetry__route" d="M28 90 C70 18 112 22 160 90 S250 162 292 90" />
-          <path className="orbital-telemetry__route orbital-telemetry__route--reverse" d="M28 90 C70 162 112 158 160 90 S250 18 292 90" />
-          <circle className="orbital-telemetry__star" cx="42" cy="42" r="2" />
-          <circle className="orbital-telemetry__star" cx="278" cy="132" r="1.5" />
-          <circle className="orbital-telemetry__star" cx="248" cy="30" r="1.5" />
-        </svg>
-        <div className="orbital-telemetry__core">
-          <LoBotMark className="h-6 w-6" />
-          <span>{sc.nodeAi}</span>
-        </div>
-        {signals.map((signal, index) => (
-          <span key={signal.key} className={`orbital-telemetry__satellite orbital-telemetry__satellite--${index}`}>
-            <Glyph name={signal.glyph} className="h-3.5 w-3.5" />
-          </span>
-        ))}
-      </div>
-
+      <svg viewBox="0 0 320 190" aria-hidden="true">
+        <circle cx="160" cy="95" r="48" fill="none" stroke="currentColor" strokeOpacity="0.18" />
+        <circle cx="160" cy="95" r="72" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 6" />
+        <ellipse cx="160" cy="95" rx="135" ry="40" fill="none" stroke="currentColor" strokeOpacity="0.25" transform="rotate(-18 160 95)" />
+        <circle cx="160" cy="95" r="8" fill="currentColor" />
+        <circle cx="62" cy="74" r="5" fill="currentColor" />
+        <circle cx="260" cy="125" r="4" fill="currentColor" />
+        <path d="M160 95L62 74M160 95L260 125M160 95L160 22" fill="none" stroke="currentColor" strokeOpacity="0.3" />
+      </svg>
       <ol className="orbital-telemetry__signals">
-        {signals.map((signal, index) => (
-          <li key={signal.key} data-testid={`orbital-signal-${signal.key}`}>
-            <span className="orbital-telemetry__signal-icon" aria-hidden="true">
-              <Glyph name={signal.glyph} className="h-4 w-4" />
-            </span>
-            <span className="min-w-0">
-              <span className="orbital-telemetry__signal-label">{signal.label}</span>
-              <span className="orbital-telemetry__signal-detail">{signal.detail}</span>
-            </span>
-            <span className="orbital-telemetry__signal-index" aria-hidden="true">0{index + 1}</span>
+        {signals.map((signal) => (
+          <li key={signal.label}>
+            <Glyph name={signal.glyph} className="h-4 w-4" />
+            <span><strong>{signal.label}</strong><small>{signal.sub}</small></span>
           </li>
         ))}
       </ol>
+      <div className="orbital-telemetry__insight">
+        <span>{sc.insightTag}</span><p>{sc.insightText}</p>
+      </div>
     </div>
   );
 }

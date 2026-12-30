@@ -1,226 +1,77 @@
-# Skills used for the orbital website rebuild (2026-12-30)
+# LoBot website skills
 
-## `web-design-guidelines` (fetched from skills.sh and applied)
+Fetched and applied for the whole-site space UI rewrite on 2026-12-30. The implementation plan is `docs/plans/2026-12-30-space-ui-rewrite.md`; pinned source metadata is also in `skills-lock.json`.
 
-- Source: https://www.skills.sh/vercel-labs/agent-skills/web-design-guidelines
-- Repository: `vercel-labs/agent-skills`
-- Commit: `18e8440f8e9eebe072fe1617bf19af957e942a97`
-- Skill SHA-256: `360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070`
-- Local skill: `.github/skills/references/web-design-guidelines-SKILL.md`
-- Local rules snapshot: `.github/skills/references/web-interface-guidelines.md`
-- Rules SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
+## `threejs-web`
 
-### SKILL.md
+- Fetched from: https://www.skills.sh/cesartevisual/threejs-skills/threejs-web
+- Repository: `cesartevisual/threejs-skills`
+- Commit: `5cfa51613fe0182dcca3a9369eb87ea51c4918a0`
+- Skill SHA-256: `e74d5c44db9a3435dc41af7145e525c8caeeef5038b3d2a29a9232a5343e118b`
+- Skill path: `skills/threejs-web/SKILL.md`
 
-```md
----
-name: web-design-guidelines
-description: Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices".
-metadata:
-  author: vercel
-  version: "1.1.0"
-  argument-hint: <file-or-pattern>
----
+### Fetched guidance
 
-# Web Interface Guidelines
+Use the installed Three.js version and inspect the current canvas owner. Build a small responsive vertical slice with one subject, an interaction, and loading/error states before expanding. Keep core actions in semantic HTML. Define sizing, resource ownership, motion preferences, and fallback behavior. Verify rendering, resizing, and interaction in a browser and report fixture or device limits.
 
-Review files for compliance with Web Interface Guidelines.
+### How it was applied
 
-## How It Works
+`src/components/space/SpaceScene.tsx` is the single renderer owner. It uses the installed `three` package directly, owns resize and animation cleanup, and leaves all actions as semantic links and buttons. The CSS-space scene is rendered before WebGL and remains available on failure.
 
-1. Read the bundled guidelines at [references/command.md](references/command.md)
-2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the guidelines
-4. Output findings in the terse `file:line` format
+## `threejs-accessibility`
 
-## Guidelines Source
+- Fetched from: https://www.skills.sh/cesartevisual/threejs-skills/threejs-accessibility
+- Repository: `cesartevisual/threejs-skills`
+- Commit: `5cfa51613fe0182dcca3a9369eb87ea51c4918a0`
+- Skill SHA-256: `d4b7a54768b58ce7ec38ce17547a9be4bcbd84bb19f0ab740c55dd967449c5a3`
+- Skill path: `skills/threejs-accessibility/SKILL.md`
 
-The rules are bundled with this skill in the [references/command.md](references/command.md) file. Read that file before each review. Do not fetch rules from the network.
+### Fetched guidance
 
-The snapshot is pinned to a specific upstream commit:
+Identify what the view communicates, hide decorative scenes from assistive technology, and expose essential information in HTML. Use native controls and status text backed by the same state. Provide visible focus, logical tab order, keyboard alternatives, and an escape from captured interaction. Apply reduced motion at startup and when it changes; remove nonessential camera travel, parallax, auto-rotation, and flashing. Provide useful loading, failure, and unsupported-device HTML and test WebGL-unavailable states.
 
-Source: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
+### How it was applied
 
-SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
+The canvas and CSS-space drawing are decorative and `aria-hidden`. Forecast values, commodity signals, navigation, and all essential content remain semantic HTML. The renderer exposes a status element, handles context loss, and selects the complete CSS composition for missing or software WebGL contexts. Reduced-motion CSS keeps content visible and removes canvas animation.
 
-The file contains all the rules and output format instructions.
-Where it says `$ARGUMENTS`, use the files or pattern the user asked to review.
+## `gsap-core`
 
-## Updating the Guidelines
+- Fetched from: https://www.skills.sh/greensock/gsap-skills/gsap-core
+- Repository: `greensock/gsap-skills`
+- Commit: `aed9cfd3277740755f6bfc1155c7aa645403b760`
+- Skill SHA-256: `3887b47e050ab5afbe2a9a820f23d39fa02ab785e06a343be44c6f91d84d12b3`
+- Skill path: `skills/gsap-core/SKILL.md`
 
-To update the snapshot to a newer upstream version:
+### Fetched guidance
 
-1. Get the latest commit SHA: `gh api repos/vercel-labs/web-interface-guidelines/commits/main --jq .sha`
-2. Download it: `curl -fsSL https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/<SHA>/command.md -o references/command.md`
-3. Review the changes, then update the Source URL and SHA-256 above (`shasum -a 256 references/command.md`)
-4. Regenerate `skills/web-design-guidelines.zip` so it matches the updated folder
+Use GSAP core `to`, `from`, `fromTo`, and `set` with transform aliases and suitable eases. Use staggers for coordinated reveals and `gsap.matchMedia()` for responsive and reduced-motion behavior so animations revert automatically when conditions no longer match.
 
-## Usage
+### How it was applied
 
-When a user provides a file or pattern argument:
-1. Read [references/command.md](references/command.md)
-2. Read the specified files
-3. Apply all rules from the guidelines
-4. Output findings using the format specified in the guidelines
+`SpaceMotion` uses `gsap.matchMedia`, `fromTo`, ScrollTrigger, and cleanup on route changes. `SpaceScene` uses a separate matchMedia context for orbital rotation and satellite motion. Lenis is disabled when reduced motion is requested.
 
-If no files specified, ask the user which files to review.
-```
-
-### How it was applied in this rebuild
-
-- Added a localized, first-focusable skip link and a real focus target for every route.
-- Replaced `transition-all` with property-specific transitions and retained visible `:focus-visible` styles.
-- Made Lenis, CSS-3D parallax, the custom cursor, and the WebGL loop react to live reduced-motion changes.
-- Kept the orbital telemetry's commodity labels in semantic HTML; its SVG is decorative and has valid geometry.
-- Re-ran the rules against the changed shell, navigation, motion, and world files before final verification.
-
-## `frontend-design` (re-fetched and applied)
+## `frontend-design` (retained)
 
 - Source: https://www.skills.sh/anthropics/skills/frontend-design
 - Repository: `anthropics/skills`
 - Commit: `719bc4d770751e89b8937629f83a2f87bcdef070`
 - Skill SHA-256: `d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3`
-- Local skill: `.github/skills/references/frontend-design.md`
-- Applied as **LoBot Orbital Operations**: an asymmetric deep-space console grounded in LoBot's AI, logistics, open-source, and TecnoIndicator subjects; semantic content remains readable without the 3D layer.
+- Local reference: `.github/skills/references/frontend-design.md`
 
-# Skills used for the TecnoIndicator launch video + "LoBot 2026 Recap"
+Applied as **LoBot Mission / Deep Orbit**: dark mission-control surfaces, editorial display type, cyan/ion accents, orbital diagrams, and product-specific telemetry. The design is grounded in AI, logistics, productivity, open source, and TecnoIndicator rather than a generic dashboard. One orchestrated GSAP reveal is used instead of scattered decorative motion.
 
-Date: 2026-12-26
+## `web-design-guidelines` (retained)
 
-## `frontend-design` (fetched)
+- Source: https://www.skills.sh/vercel-labs/agent-skills/web-design-guidelines
+- Repository: `vercel-labs/agent-skills`
+- Commit: `18e8440f8e9eebe072fe1617bf19af957e942a97`
+- Skill SHA-256: `360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070`
+- Local references: `.github/skills/references/web-design-guidelines-SKILL.md` and `.github/skills/references/web-interface-guidelines.md`
 
-- Source: https://skills.sh/anthropics/skills/frontend-design
-- Repository: `anthropics/skills`
-- Path: `skills/frontend-design/SKILL.md`
-- Commit: `719bc4d770751e89b8937629f83a2f87bcdef070` (`git ls-remote https://github.com/anthropics/skills HEAD`)
-- SHA-256 of the fetched markdown: `d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3`
-- Lockfile: `skills-lock.json` → `skills.frontend-design`
+Applied through a localized skip link, a focusable main target, visible `:focus-visible` styles, native language/theme selects, semantic buttons and links, readable contrast surfaces, responsive layouts, and reactive reduced-motion behavior.
 
-### What it prescribes
+## Earlier project records retained
 
-- Design like a design lead at a studio: make deliberate, opinionated choices for
-  the specific brief instead of templated defaults. Ground the design in the
-  subject matter and its audience.
-- Treat typography as the personality of the page: one or two clearly distinct
-  families, a clear type scale, default line lengths under ~80 characters.
-  Avoid generic tells such as single-word accenting in headlines, all-caps
-  labels, and unneeded labels above content.
-- Visual structure is information: borders, outlines, numbering and dividers
-  must encode something real, not decorate.
-- Be restrained with non-user-triggered motion. One orchestrated reveal beats
-  scattered fade-and-slide entrances on every section.
-- Spend boldness in one place; keep everything around it quiet. Build to a
-  quality floor without announcing it: responsive down to mobile, visible
-  keyboard focus, reduced motion respected, accessible contrast.
-- Write copy from the end user's perspective, in plain language, with active
-  verbs and consistent action names.
-- Work in two passes: plan (colour, type, layout, principles), review the plan
-  against the brief, then build and self-critique with screenshots where
-  possible.
-
-### How it was applied here
-
-- **TecnoIndicator launch video section** (`src/components/pages/ProductContent.tsx`):
-  placed between the illustrative `ScenarioChart` dashboard (`</PageHero>`) and
-  the "Core problem" chapter. It reuses the existing `Section`, `SectionHead`
-  (`index="00"`) and `Reveal` components, the rounded
-  `aspect-video` frame with the product's teal-tinted edge
-  (`rounded-[1.8rem] border-teal-400/20 bg-black`), and the black video
-  canvas so the footage reads as the single focal element without competing
-  chrome.
-- **Blog video renderer** (`src/components/pages/BlogContent.tsx`): the
-  `__VIDEO__:` marker renders inside a `<figure className="my-10">` with a
-  `rounded-2xl border border-[var(--edge)] bg-black` frame and the same mono
-  uppercase caption style as `__IMAGE__:`, so it sits in the established
-  editorial rhythm of the article.
-- **Copy**: all video titles, descriptions and aria labels live in
-  `en.ts`, `es.ts` and `vi.ts` under `product.launchVideo` (and the blog body
-  in each locale), so no language falls back to English silently and every
-  label is written for the reader.
-- **Accessibility / quality floor**: `controls`, `playsInline`,
-  explicit `width={1280} height={720}`, `aria-label`, `preload="metadata"`,
-  and `loading="lazy"` on below-the-fold video.
-
-## Local skills used
-
-### `modern-web-guidance` (guide: `lazy-load-video-and-audio`)
-
-- Pair `loading="lazy"` with explicit integer `width` and `height` attributes to
-  reserve layout space and avoid layout shift.
-- Include `controls` so users keep full playback control, and
-  `preload="metadata"` so duration/poster metadata loads without downloading
-  the whole file.
-- Keep a progressive-enhancement fallback (`<source type="video/mp4">`) and
-  never autoplay video with sound.
-- Applied in both the ProductContent launch video and the BlogContent
-  `__VIDEO__:` renderer. `loading` is passed via
-  `{...({ loading: "lazy" } as Record<string, string>)}` because the installed
-  React `VideoHTMLAttributes` type does not declare `loading` on `<video>`;
-  the attribute still ships in SSR HTML.
-
-### `writing-plans`
-
-- Used to structure this work as the plan at
-  `docs/plans/2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md`:
-  exact files, interfaces, tests first, then implementation, followed by full
-  verification (`npm test`).
-
----
-
-# Skill used for the community stat logos (2026-12-28)
-
-## `icon-design` (fetched)
-
-- Source: https://www.skills.sh/arnavpuri/designskills/icon-design
-- Repository: `arnavpuri/designskills`
-- Path: `skills/icon-design/SKILL.md` (github.com/arnavpuri/designskills)
-- Fetched 2026-12-28 via skills.sh (full text cross-checked on the LobeHub
-  mirror); repo `HEAD` at fetch time:
-  `a2196abf00ec9a2ef149b745fb74025ddd64fc6e` (`git ls-remote`).
-- Not added to `skills-lock.json`: this notes file is the record the repo
-  already uses for fetched skills that guide a single change, and the icon
-  system itself lives in `src/components/Glyphs.tsx`, not in a dependency.
-
-### What it prescribes
-
-- Read the existing icon library first and match its grid/style instead of
-  mixing in a second style; prefer the library's icon over drawing a new one.
-- One style per set: `viewBox="0 0 24 24"`, `fill="none"`,
-  `stroke="currentColor"`, one consistent stroke width, round caps/joins,
-  a 20x20 live area inside the 24px trim, optical corrections for circles.
-- Semantic selection: the mark must say what the label says (person for a
-  user, branching nodes for a fork/PR), never a decorative stand-in.
-- Accessibility: icons next to a text label are decorative —
-  `aria-hidden="true"` (plus `focusable="false"` where legacy engines need
-  it); never rely on the icon alone for meaning; icon-only controls own
-  their accessible name on the control itself.
-
-### How it was applied here
-
-- **Matched, not mixed**: the six "LoBot's open-source community" stat
-  cards (About, chapter 06) previously had no logo at all. Each now leads
-  with the same emblem tile the Mission/Culture cards already use
-  (`h-11 w-11`, teal border/background) — no new chrome, no new dependency.
-- **Reused before drawing**: `code` (developers), `users` (human
-  contributors) and `bot` (AI Agents & Bots) already existed in
-  `src/components/Glyphs.tsx` and were reused as-is.
-- **Drew only the missing git marks**: `gitCommit`, `gitPullRequest` and
-  `gitFork` were added to the same `PATHS` table — single-path strokes on
-  the shared 24px grid, `currentColor`, round caps/joins, circles drawn
-  with the arc idiom the existing `target`/`globe` glyphs use. Their
-  geometry follows the canonical marks fetched before coding: GitHub
-  Primer Octicons (`git-pull-request`, `git-commit`, fork/people) and
-  Lucide's `git-commit-horizontal` / `git-pull-request` / `git-fork`
-  stroke geometry.
-- **Decorative, label-carried**: `Glyph` already renders
-  `aria-hidden="true"`, and the tile wrapper repeats it; the visible
-  (en/es/vi) label under each number is the accessible name, so no locale
-  copy changed. Cards are keyed by a stable slug (`developers`, `humans`,
-  `agents`, `contributions`, `pulls`, `forks`), never by translated text.
-- **Guarded**: `scripts/ui-regressions.test.mjs` §7 asserts the exact
-  key→icon mapping, that all six icons are distinct and exist in
-  `Glyphs.tsx`, and that the tile renders above the counter. Plan:
-  `docs/plans/2026-12-28-community-stat-logos.md`.
-- `frontend-design` (above, re-fetched from skills.sh for this task) was
-  applied alongside it: restraint — one teal tile vocabulary, no per-card
-  rainbow accents, boldness left to the numbers and the 3D world.
+- The TecnoIndicator launch-video and LoBot 2026 recap work used the same semantic video controls, explicit dimensions, lazy metadata loading, and localized captions. Those assets remain in `public/video/blog/` and are rendered by `ProductContent.tsx` and `BlogContent.tsx`.
+- The community-stat icon work remains represented by the shared `Glyph` set in `src/components/Glyphs.tsx`; the About page keeps the six statistic cards and their stable keys.
+- `canvas-design` was fetched during research but was not used: it targets markdown/PDF/PNG artwork rather than this website implementation.

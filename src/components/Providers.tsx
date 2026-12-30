@@ -29,7 +29,7 @@ function applyTheme(pref: ThemePref) {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
-  const [theme, setThemeState] = useState<ThemePref>("system");
+  const [theme, setThemeState] = useState<ThemePref>("dark");
 
   useEffect(() => {
     // Restore browser-only preferences after hydration so server and client markup match.

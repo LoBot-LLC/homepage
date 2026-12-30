@@ -7,6 +7,27 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "threejs-web": {
+      "commit": "5cfa51613fe0182dcca3a9369eb87ea51c4918a0",
+      "computedHash": "e74d5c44db9a3435dc41af7145e525c8caeeef5038b3d2a29a9232a5343e118b",
+      "skillPath": "skills/threejs-web/SKILL.md",
+      "source": "cesartevisual/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-accessibility": {
+      "commit": "5cfa51613fe0182dcca3a9369eb87ea51c4918a0",
+      "computedHash": "d4b7a54768b58ce7ec38ce17547a9be4bcbd84bb19f0ab740c55dd967449c5a3",
+      "skillPath": "skills/threejs-accessibility/SKILL.md",
+      "source": "cesartevisual/threejs-skills",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "3887b47e050ab5afbe2a9a820f23d39fa02ab785e06a343be44c6f91d84d12b3",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
     "web-design-guidelines": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070",
