@@ -218,4 +218,47 @@ Date: 2026-12-26
   both mind-map implementations remain intact.
 - Added a source regression guard for the cleaned Origin composition and ran
   the complete **117/117** test, typecheck, lint, production-build, and Chromium
-  WebGL/static verification passes. These follow-up edits remain uncommitted.
+  WebGL/static verification passes. The cleanup was committed and pushed as
+  `82c7cac`; the mission-console rewrite below remains uncommitted.
+
+---
+
+# Skill used for the live mission console (2026-12-31)
+
+## `threejs-interaction` (fetched from skills.sh)
+
+- Source: https://www.skills.sh/cesartevisual/threejs-skills/threejs-interaction
+- Repository: `cesartevisual/threejs-skills`
+- Path: `skills/threejs-interaction/SKILL.md`
+- Commit: `5cfa51613fe0182dcca3a9369eb87ea51c4918a0`
+- SHA-256 of the fetched markdown: `9147ab0433fa21f0e7d686264030a9b3b597143edb9147c23ef72ad5e0b002e6`
+- The complete skill was retrieved with `fetch_page`; the same commit was
+  cross-checked through a shallow GitHub clone.
+
+### What it prescribes
+
+- Pick with normalized coordinates derived from the actual canvas rectangle,
+  stable selection IDs, explicit hit targets, and descendants/instance handling.
+- Separate clicks from drags with a travel threshold and capture the pointer
+  beyond the canvas. Handle cancellation/lost capture and restore orbit control
+  on every exit path.
+- Throttle expensive hover work, dispose listeners, and route pointer, touch,
+  keyboard, and HTML actions through shared application state.
+
+### How it was applied here
+
+- `src/lib/mission.ts` owns the five stable mission IDs, layout, pointer-NDC
+  conversion, drag threshold, rotation/orbit math, and deterministic simulated
+  telemetry. The WebGL and CSS-3D stages consume the same model.
+- `src/components/mission/MissionScene.tsx` uses an explicit `THREE.Raycaster`
+  against named mission roots and transparent pick targets. Native pointer
+  capture, click-versus-drag detection, cancellation recovery, frame-throttled
+  hover picking, and listener cleanup are implemented in one gesture owner.
+- `MissionCssStage.tsx` provides equivalent real buttons, pointer capture,
+  CSS-3D rotation, and arrow-key controls when WebGL is unavailable. The HTML
+  object list, scan/reset buttons, fine-rotation controls, and live region stay
+  available in both modes.
+- `scripts/mission.test.mjs` covers the pure gesture/coordinate contracts,
+  locale shape, stable IDs, and source-level WebGL/fallback contracts. Browser
+  QA exercises actual raycast picking, dragging, scanning, reset, static mode,
+  reduced motion, and responsive layouts.

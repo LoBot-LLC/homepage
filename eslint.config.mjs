@@ -9,7 +9,7 @@ export default defineConfig([
     // and the shared scroll state are mutated every frame inside useFrame. That is
     // the documented react-three-fiber pattern, so the React-compiler immutability
     // heuristic does not apply to these modules.
-    files: ["src/components/world/**/*.tsx", "src/lib/world.ts"],
+    files: ["src/components/world/**/*.tsx", "src/components/mission/**/*.tsx", "src/lib/world.ts"],
     rules: {
       "react-hooks/immutability": "off",
     },

@@ -14,6 +14,13 @@
       "source": "mengto/skills",
       "sourceType": "github"
     },
+    "threejs-interaction": {
+      "commit": "5cfa51613fe0182dcca3a9369eb87ea51c4918a0",
+      "computedHash": "9147ab0433fa21f0e7d686264030a9b3b597143edb9147c23ef72ad5e0b002e6",
+      "skillPath": "skills/threejs-interaction/SKILL.md",
+      "source": "cesartevisual/threejs-skills",
+      "sourceType": "github"
+    },
     "next-dev-loop": {
       "commit": "bc742d672dece384d5b9dbbc00121f3c2b7b26e9",
       "computedHash": "6a6adc024e1ce774c17c01dfdf59a3495c52a30d46e8ce0e7d9a3e24ec1108bd",

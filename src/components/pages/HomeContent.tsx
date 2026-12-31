@@ -8,6 +8,7 @@ import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard }
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
 import { OrbitalScope } from "../space/OrbitalScope";
+import { MissionConsole } from "../mission/MissionConsole";
 
 const PROBLEM_GLYPHS = ["volatility", "lock", "layers", "columns"];
 const SOLUTION_GLYPHS = ["horizon", "brain", "target", "globe"];
@@ -182,16 +183,29 @@ export function HomeContent() {
             <span className="font-semibold text-[var(--ink)]">{sc.bannerLead}</span>
             <span className="text-[var(--ink-soft)]">{sc.bannerText}</span>
           </p>
-          <Link
-            href="/products/tecnoindicator"
-            className="group inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase"
-          >
-            {h.hero.primary}
-            <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="#mission-console"
+              className="group inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase"
+            >
+              {h.mission.eyebrow}
+              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href="/products/tecnoindicator"
+              className="group inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase"
+            >
+              {h.hero.primary}
+              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+            </Link>
+          </div>
         </Shell>
         <Marquee items={TECH} className="space-marquee" />
       </div>
+
+      <Section id="mission-console" className="mission-console-section">
+        <MissionConsole />
+      </Section>
 
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 01 — FRACTURE

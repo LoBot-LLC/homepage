@@ -43,7 +43,7 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 
 ## Four-workstream handoff / to-do list
 
-**Delegation status:** this session exposes no subagent-launch tool or agent CLI, so **0 subagents were launched** and the delegation requirement remains unfulfilled. The following is an accurate handoff manifest for a future launcher; at most two workstreams may run concurrently. The current artifact-cleanup follow-up is uncommitted; commit `f42c392` is the last pushed commit.
+**Historical delegation status:** this session exposes no subagent-launch tool or agent CLI, so **0 subagents were launched**. The following is the original cleanup handoff manifest; the cleanup was pushed as `82c7cac`. The subsequent direct-manipulation rewrite has a separate current to-do list and verification record in [`2026-12-31-live-mission-console.md`](./2026-12-31-live-mission-console.md); its delegation status is also **0 launched**, and its changes remain uncommitted.
 
 | # | Workstream | Depends on | Deliverable and acceptance gate | Status |
 |---|---|---|---|---|
