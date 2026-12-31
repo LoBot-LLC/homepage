@@ -184,30 +184,20 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
             </FloatPanel>
           ) : (
             <>
-              <div className="relative mb-8 hidden items-center gap-3 font-mono text-[9.5px] tracking-[0.26em] text-[var(--ink-mute)] uppercase lg:flex" aria-hidden="true">
-                <span className="hud-dot" />
-                transmission log · {String(posts.length).padStart(2, "0")} entries
-                <span className="hud-strip ml-3 flex-1 opacity-60" />
-              </div>
               {featured && featuredTr && (
                 <Reveal y={36}>
-                  <Parallax distance={26} className="relative lg:w-[96%]">
-                    <span
-                      className="pointer-events-none absolute -top-3 left-8 hidden h-px w-24 bg-gradient-to-r from-teal-400/50 to-transparent lg:block"
-                      aria-hidden="true"
-                    />
+                  <Parallax distance={20} className="relative">
                   <FloatPanel
                     max={4}
-                    lift={14}
+                    lift={12}
                     tether
-                    className="hud-frame relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md"
+                    className="relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md"
                   >
                   <Link
                     href={`/blog/${featured.slug}`}
                     data-testid="blog-card"
                     className="group relative grid h-full overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
                   >
-                    <span className="hud-strip pointer-events-none absolute inset-x-8 top-3 z-10 opacity-60" aria-hidden="true" />
                     <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
                       {featured.coverImage ? (
                         <Image
@@ -247,34 +237,24 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                 </Reveal>
               )}
 
-              <div className="relative mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
-                <span
-                  className="pointer-events-none absolute top-1/2 right-0 left-0 hidden h-px bg-gradient-to-r from-transparent via-teal-400/20 to-transparent lg:block"
-                  aria-hidden="true"
-                />
+              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {rest.map((post, index) => {
                   const tr = post.translations[lang] ?? post.translations.en;
                   return (
-                    <Reveal
-                      key={post.slug}
-                      delay={(index % 3) * 0.06}
-                      y={30}
-                      className={`relative ${["lg:mt-0", "lg:mt-12", "lg:mt-5"][index % 3] ?? ""}`}
-                    >
-                      <Parallax distance={[22, 44, 32][index % 3] ?? 28}>
+                    <Reveal key={post.slug} delay={(index % 3) * 0.06} y={30}>
+                      <Parallax distance={[16, 24, 20][index % 3] ?? 20}>
                       <FloatPanel
-                        max={6}
-                        lift={18}
+                        max={5}
+                        lift={14}
                         tether
                         wrapperClassName="h-full"
-                        className="h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] shadow-[0_28px_80px_-46px_rgba(0,0,0,0.72)] backdrop-blur-md"
+                        className="h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] shadow-[0_28px_80px_-46px_rgba(0,0,0,0.72)] backdrop-blur-md"
                       >
                       <Link
                         href={`/blog/${post.slug}`}
                         data-testid="blog-card"
-                        className="group transmission relative flex h-full flex-col overflow-hidden rounded-3xl"
+                        className="group relative flex h-full flex-col overflow-hidden rounded-3xl"
                       >
-                        <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 z-10 opacity-55" aria-hidden="true" />
                         <div className="relative h-44 overflow-hidden bg-[#04110f]">
                           {post.coverImage ? (
                             <Image
@@ -446,7 +426,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
           lift={10}
           tether
           wrapperClassName="mt-14"
-          className="transmission scroll-mt-24 rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+          className="scroll-mt-24 rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
           aria-labelledby="references-heading"
         >
           <h2 id="references-heading" className="flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] text-teal-300 uppercase">

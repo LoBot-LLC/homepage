@@ -2624,44 +2624,37 @@ html:not(.dark) .live-object__btn {
   top: 0;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   margin: 0;
   padding: 0;
   appearance: none;
-  border: 1px solid color-mix(in oklab, var(--lo-primary) 62%, transparent);
-  background: rgb(var(--page-rgb) / 0.64);
+  border: 1px solid color-mix(in oklab, var(--lo-primary) 42%, transparent);
+  border-radius: 999px;
+  background: rgb(var(--page-rgb) / 0.66);
   color: var(--ink-soft);
   cursor: pointer;
   pointer-events: auto;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lo-primary) 18%, transparent);
+  box-shadow: 0 0 0 3px rgb(var(--page-rgb) / 0.28);
   transform: translate(-50%, -50%) scale(var(--h-scale, 1));
 }
-.live-hotspot__marker::before,
-.live-hotspot__marker::after {
+/* Quiet halo ring on hover/focus/open instead of corner brackets. */
+.live-hotspot__marker::before {
   content: "";
   position: absolute;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--lo-glow);
+  inset: -5px;
+  border: 1px solid color-mix(in oklab, var(--lo-primary) 32%, transparent);
+  border-radius: 999px;
+  opacity: 0;
   pointer-events: none;
 }
-.live-hotspot__marker::before {
-  left: -1px;
-  top: -1px;
-  border-right: 0;
-  border-bottom: 0;
-}
 .live-hotspot__marker::after {
-  right: -1px;
-  bottom: -1px;
-  border-left: 0;
-  border-top: 0;
+  content: none;
 }
 html:not(.dark) .live-hotspot__marker {
-  border-color: rgb(13 148 136 / 0.55);
+  border-color: rgb(13 148 136 / 0.5);
   background: rgb(var(--page-rgb) / 0.78);
 }
 .live-hotspot__marker:hover,
@@ -2671,9 +2664,12 @@ html:not(.dark) .live-hotspot__marker {
   border-color: var(--lo-primary);
   color: var(--ink);
   background: rgb(var(--page-rgb) / 0.88);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--lo-primary) 38%, transparent),
-    0 0 18px color-mix(in oklab, var(--lo-primary) 28%, transparent);
+}
+.live-hotspot__marker:hover::before,
+.live-hotspot__marker:focus-visible::before,
+.live-hotspot[data-open="true"] .live-hotspot__marker::before,
+.live-hotspot[data-locked="true"] .live-hotspot__marker::before {
+  opacity: 1;
 }
 html:not(.dark) .live-hotspot__marker:hover,
 html:not(.dark) .live-hotspot__marker:focus-visible,
@@ -2694,10 +2690,19 @@ html:not(.dark) .live-hotspot[data-locked="true"] .live-hotspot__marker {
 }
 .live-hotspot__dot {
   position: absolute;
-  right: 4px;
-  top: 4px;
+  right: 2px;
+  top: 2px;
   width: 5px;
   height: 5px;
+  pointer-events: none;
+}
+.live-hotspot__dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--lo-primary);
+  opacity: 0;
   pointer-events: none;
 }
 .live-hotspot__leader {
@@ -3302,8 +3307,25 @@ html:not(.dark) .hero-reticle__dot {
 }
 .hero-horizon .live-object__canvas,
 .horizon-stage .live-object__canvas {
-  -webkit-mask-image: radial-gradient(ellipse 80% 88% at 56% 50%, #000 56%, transparent 100%);
-  mask-image: radial-gradient(ellipse 80% 88% at 56% 50%, #000 56%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 88% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 88% at 50% 50%, #000 58%, transparent 100%);
+}
+/* The hero already carries the 00/origin + live-core telemetry line, so the
+   stage's own status and drag hint step back; the orbit controls stay
+   keyboard-operable, docked quietly to the stage's bottom-right. */
+.hero-horizon .live-object__status,
+.hero-horizon .live-object__hint {
+  display: none;
+}
+.hero-horizon .live-object__controls {
+  top: auto;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  opacity: 0.72;
+}
+.hero-horizon .live-object__controls:hover,
+.hero-horizon .live-object__controls:focus-within {
+  opacity: 1;
 }
 @media (max-width: 1023px) {
   .hero-horizon .live-object__canvas {

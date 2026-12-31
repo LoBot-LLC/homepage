@@ -156,13 +156,11 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
           <ZoneCallSign zone={0} name="origin" />
           <FloatPanel
             max={4}
-            lift={14}
+            lift={12}
             tether
-            className="hud-frame relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-10"
+            className="relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-10"
           >
             <span className="archive-lattice" aria-hidden="true" />
-            <span className="hud-strip pointer-events-none absolute inset-x-7 top-3.5 sm:inset-x-10" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(45,212,191,0.14),transparent_70%)]" />
             <div className="relative flex flex-wrap items-end justify-between gap-6">
               <div className="max-w-xl">
                 <SectionHead index="01" title={a.anthem.title} subtitle={a.anthem.desc} />
@@ -201,23 +199,17 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
               className="pointer-events-none absolute top-2 bottom-2 left-4 hidden w-px bg-gradient-to-b from-teal-400/45 via-teal-400/15 to-transparent lg:block"
               aria-hidden="true"
             />
-            <div className="relative flex flex-col gap-5 lg:gap-3">
+            <div className="relative flex flex-col gap-4">
               {a.mission.items.map((mission, index) => {
-                const float = index % 2 === 0 ? "lg:w-[88%]" : "lg:ml-auto lg:w-[90%]";
                 return (
                   <Reveal key={mission.title} delay={index * 0.06} y={30}>
-                    <Parallax distance={index % 2 === 0 ? 22 : 38} className={`relative ${float}`}>
-                      <span
-                        className="pointer-events-none absolute top-10 -left-5 hidden h-px w-5 bg-gradient-to-r from-teal-400/0 to-teal-400/45 lg:block"
-                        aria-hidden="true"
-                      />
+                    <Parallax distance={index % 2 === 0 ? 16 : 26} className="relative">
                       <FloatPanel
-                        max={8}
-                        lift={20}
+                        max={5}
+                        lift={16}
                         tether
-                        className="transmission hud-frame relative overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md"
+                        className="relative overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md"
                       >
-                        <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
                         <div className="flex items-start gap-5">
                           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                             <Glyph name={MISSION_GLYPHS[index]} className="h-5 w-5" />
@@ -247,12 +239,13 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <Reveal>
               <FloatPanel
+                max={5}
+                lift={12}
                 tether
-                wrapperClassName="h-full lg:mr-3"
-                className="hud-frame relative h-full overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
+                wrapperClassName="h-full"
+                className="relative h-full overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
               >
                 <span className="archive-lattice" aria-hidden="true" />
-                <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-60" aria-hidden="true" />
                 <SectionHead align="left" index="03" title={a.deliver.title} />
                 <ul className="mt-8 space-y-4">
                   {a.deliver.items.map((item, index) => (
@@ -267,13 +260,14 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
               </FloatPanel>
             </Reveal>
             <Reveal delay={0.08}>
-              <Parallax distance={30}>
+              <Parallax distance={20}>
               <FloatPanel
+                max={5}
+                lift={12}
                 tether
-                wrapperClassName="h-full lg:mt-8 lg:ml-3"
-                className="hud-frame relative h-full overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
+                wrapperClassName="h-full"
+                className="relative h-full overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
               >
-                <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-60" aria-hidden="true" />
                 <SectionHead align="left" index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
                 <div className="mt-8 flex flex-wrap gap-2">
                   {STACK.map((tech) => (
@@ -314,13 +308,13 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   aria-hidden="true"
                 />
                 <Reveal y={22}>
-                  <Parallax distance={index % 2 === 0 ? 16 : 28} className={index % 2 === 0 ? "sm:mr-10" : "sm:ml-10"}>
+                  <Parallax distance={index % 2 === 0 ? 14 : 22}>
                     <FloatPanel
-                      lift={14}
+                      max={5}
+                      lift={12}
                       tether
-                      className="transmission hud-frame relative overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                      className="relative overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
                     >
-                      <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
                       <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">{milestone.date}</p>
                       <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{milestone.title}</h3>
                       <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{milestone.desc}</p>
@@ -339,17 +333,16 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         <Section>
           <ZoneCallSign zone={3} name="monolith" />
           <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {statCards.map((stat, index) => (
-              <Reveal key={stat.label} delay={index * 0.04} className={index % 3 === 1 ? "lg:mt-8" : index % 3 === 2 ? "lg:mt-3" : ""}>
+              <Reveal key={stat.label} delay={index * 0.04}>
                 <FloatPanel
-                  lift={18}
+                  max={5}
+                  lift={14}
                   tether
                   wrapperClassName="h-full"
-                  className="hud-frame relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                  className="relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
                 >
-                  <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-55" aria-hidden="true" />
-                  <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
                   {/* Respective logo for this stat. Decorative: the visible
                       label under the number already names the stat in every
                       locale, so the tile is hidden from assistive tech. */}
@@ -371,13 +364,14 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
             ))}
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2 md:items-start">
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
             <Reveal>
               <FloatPanel
-                lift={14}
+                max={4}
+                lift={12}
                 tether
-                wrapperClassName="h-full md:mr-3"
-                className="hud-frame flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                wrapperClassName="h-full"
+                className="flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                   <GithubIcon className="h-5 w-5" />
@@ -416,12 +410,13 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
             </Reveal>
 
             <Reveal delay={0.06}>
-              <Parallax distance={26}>
+              <Parallax distance={18}>
               <FloatPanel
-                lift={14}
+                max={4}
+                lift={12}
                 tether
-                wrapperClassName="h-full md:mt-6 md:ml-3"
-                className="hud-frame flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                wrapperClassName="h-full"
+                className="flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
               >
                 <Image
                   src="/images/badge/lobotmostactiveproject.png"
@@ -470,22 +465,17 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         <Section className="pt-0">
           <ZoneCallSign zone={5} name="portal" />
           <SectionHead index="07" title={a.culture.title} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {a.culture.items.map((culture, index) => (
-              <Reveal
-                key={culture.title}
-                delay={index * 0.05}
-                className={["lg:mt-0", "lg:mt-10", "lg:mt-4", "lg:mt-14"][index % 4] ?? ""}
-              >
-                <Parallax distance={[22, 44, 32, 54][index % 4] ?? 30}>
+              <Reveal key={culture.title} delay={index * 0.05}>
+                <Parallax distance={[16, 24, 20, 26][index % 4] ?? 20}>
                   <FloatPanel
-                    max={7}
-                    lift={18}
+                    max={5}
+                    lift={14}
                     tether
                     wrapperClassName="h-full"
-                    className="transmission h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                    className="h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
                   >
-                    <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-55" aria-hidden="true" />
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                       <Glyph name={CULTURE_GLYPHS[index] ?? "spark"} className="h-4.5 w-4.5" />
                     </span>

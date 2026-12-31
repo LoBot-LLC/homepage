@@ -927,3 +927,132 @@ test("home needs no registration and ScrollRail carries the tether dot on the ac
   assert.match(rail, /paired === item\.index && active === item\.index/);
   assert.match(rail, /bg-teal-300 shadow-\[0_0_8px_rgba\(45,212,191,0\.9\)\]/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  11. Spatial harmony / declutter pass (2026-12-31, guided by
+ *     fetched `prism`, `hierarchy`, `user-interface` + spatial-UI
+ *     notes): composed split stages, quiet collision-aware
+ *     instruments, page-wide declutter
+ * ---------------------------------------------------------------- */
+
+test("home hero is a composed split-stage flight deck with an in-flow compact terminal", () => {
+  // composed grid: reading plate left, observation deck right
+  assert.match(home, /lg:grid-cols-\[minmax\(0,46%\)_minmax\(0,1fr\)\]/);
+  assert.match(home, /wrapperClassName="pointer-events-auto w-full max-w-2xl lg:max-w-\[36rem\]"/);
+  // unboxed stage is an in-flow column block, not the old full-bleed absolute edge overlay
+  assert.doesNotMatch(home, /hero-horizon absolute inset-0/);
+  assert.match(home, /hero-horizon relative h-\[44vh\] min-h-\[260px\] w-full lg:h-auto lg:min-h-0 lg:flex-1/);
+  // terminal is docked in-flow under the stage, lg-only, compact variant
+  assert.match(home, /className="pointer-events-auto mt-3 hidden shrink-0 lg:block"/);
+  assert.match(home, /<ForecastTerminal compact \/>/);
+  // the old absolute right-bottom terminal overlay is gone
+  assert.doesNotMatch(home, /absolute right-6 bottom-14/);
+});
+
+test("product Signal Horizon is a split stage with a reading plate, never copy over the 3D nodes", () => {
+  assert.match(read("src/components/pages/ProductContent.tsx"), /lg:grid-cols-\[minmax\(0,0\.8fr\)_minmax\(0,1\.2fr\)\]/);
+  const product = read("src/components/pages/ProductContent.tsx");
+  // the old transmission overlay over the horizon is gone
+  assert.doesNotMatch(product, /transmission pointer-events-none absolute top-1\/2/);
+  assert.doesNotMatch(product, /className="transmission/);
+  // exact pinned stage markup; no hud-frame between the stage opening and LiveObject
+  assert.match(product, /horizon-stage relative h-\[70vh\] min-h-\[520px\] w-full/);
+  const stageStart = product.indexOf("horizon-stage relative h-[70vh] min-h-[520px] w-full");
+  const stageEnd = product.indexOf("<LiveObject", stageStart);
+  assert.ok(stageStart > -1 && stageEnd > stageStart, "product horizon stage missing");
+  const stage = product.slice(stageStart, stageEnd);
+  assert.match(stage, /absolute inset-0/);
+  assert.doesNotMatch(stage, /hud-frame/);
+  // the reading plate carries the relocated hud-strip + "04 / live core" literals
+  const plate = product.slice(product.indexOf("lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"), stageStart);
+  assert.match(plate, /hud-strip pointer-events-none absolute/);
+  assert.match(plate, /04 \/ live core/);
+  assert.match(plate, /<FloatPanel/);
+});
+
+test("ZoneInstruments markers are quiet, collision-aware and never cover reading surfaces", () => {
+  const instruments = read("src/components/world/ZoneInstruments.tsx");
+  // protected surfaces: reading panels, hero stage, horizon stage, hotspot layer
+  assert.match(
+    instruments,
+    /"\[data-fp-panel\], \.hero-horizon, \.horizon-stage, \.live-object__hotspots"/,
+  );
+  assert.match(instruments, /PROTECTED_SELECTOR/);
+  assert.match(instruments, /if \(frame % 8 === 0\) refreshProtected\(\)/);
+  assert.match(instruments, /data-occluded/);
+  assert.match(instruments, /button\.tabIndex = visible \? 0 : -1/);
+  // compact pill with dot + Z-0x; label expands only on hover/focus/active/paired
+  assert.match(instruments, /min-h-\[28px\]/);
+  assert.match(instruments, /max-w-0 overflow-hidden/);
+  assert.match(instruments, /group-hover:max-w-\[13rem\]/);
+  assert.match(instruments, /active \|\| pairedActive/);
+  // no glow shadows or old long-pill/tether chrome
+  assert.doesNotMatch(instruments, /shadow-\[0_0_22px/);
+  assert.doesNotMatch(instruments, /h-px w-6/);
+  // ZoneTag is a single quiet locator button (no decorative hairline/glow dot)
+  const tag = instruments.slice(instruments.indexOf("export function ZoneTag"));
+  assert.doesNotMatch(tag, /h-px w-6/);
+  assert.doesNotMatch(tag, /shadow-\[0_0_10px/);
+  assert.match(tag, /aria-pressed=\{pressed\}/);
+});
+
+test("calm circular hotspot markers and hero chrome step back", () => {
+  const markerStart = css.indexOf("\n.live-hotspot__marker {");
+  assert.ok(markerStart > -1, ".live-hotspot__marker rule missing");
+  const marker = css.slice(markerStart, css.indexOf("\n}", markerStart));
+  assert.match(marker, /width:\s*26px/);
+  assert.match(marker, /border-radius:\s*999px/);
+  assert.match(css, /\.live-hotspot__marker::after\s*\{\s*content:\s*none;\s*\}/);
+  // hero canvas mask is centred
+  assert.match(css, /radial-gradient\(ellipse 80% 88% at 50% 50%, #000 58%, transparent 100%\)/);
+  // hero hides duplicate stage status/hint and docks controls bottom-right
+  assert.match(
+    css,
+    /\.hero-horizon \.live-object__status,\s*\.hero-horizon \.live-object__hint\s*\{\s*display:\s*none;\s*\}/,
+  );
+  assert.match(css, /\.hero-horizon \.live-object__controls\s*\{[^}]*bottom:\s*0\.35rem/);
+});
+
+test("page-wide declutter: Home chapters 01–05 and sub-pages keep one quiet surface", () => {
+  const chapters = home.slice(home.indexOf('id="problem"'));
+  // chapters 01–05 keep no hud-frame; the single quiet AI-flow hud-strip remains
+  assert.doesNotMatch(chapters, /hud-frame/);
+  assert.equal([...(chapters.match(/hud-strip/g) ?? [])].length, 1);
+  assert.doesNotMatch(chapters, /className="[^"]*transmission/);
+  // one locator vocabulary (3 ZoneTags: fracture, monolith, neural) and tether rail + Parallax
+  assert.equal([...(chapters.match(/<ZoneTag/g) ?? [])].length, 3);
+  assert.match(chapters, /tether rail/);
+  assert.ok((chapters.match(/<Parallax/g) ?? []).length >= 5);
+
+  // sub-pages: stacked chrome gone, pinned strings survive
+  const careers = read("src/components/pages/CareersContent.tsx");
+  const policy = read("src/components/pages/PolicyContent.tsx");
+  for (const [name, src] of [
+    ["CareersContent", careers],
+    ["PolicyContent", policy],
+  ]) {
+    assert.doesNotMatch(src, /hud-frame|hud-strip|transmission/, `${name} still carries stacked HUD chrome`);
+  }
+  const about = read("src/components/pages/AboutContent.tsx");
+  const blog = read("src/components/pages/BlogContent.tsx");
+  assert.doesNotMatch(about, /hud-frame|hud-strip/);
+  assert.doesNotMatch(blog, /hud-frame|hud-strip/);
+  // pinned strings stay pinned
+  assert.match(about, /archive-lattice/);
+  assert.match(about, /archive tether/);
+  assert.match(careers, /portal-rings/);
+});
+
+test("spatial harmony motion/layout contract: sticky only lg, in-flow terminal, no new reduce block", () => {
+  assert.match(home, /className="relative flex min-h-screen items-center lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden"/);
+  // old always-sticky full-height hero wrapper is gone
+  assert.doesNotMatch(home, /sticky top-0 flex h-screen items-center overflow-hidden/);
+  // mobile stack: copy first, then a capped-height horizon stage
+  assert.match(home, /lg:grid-cols-\[minmax\(0,46%\)_minmax\(0,1fr\)\]/);
+  assert.match(home, /hero-horizon relative h-\[44vh\] min-h-\[260px\]/);
+  // the compact terminal only appears in-flow at lg+
+  assert.match(home, /hidden shrink-0 lg:block/);
+  // no newly added reduce block after the DomWorld one (existing root audit also covers this)
+  const appended = css.slice(css.indexOf("space UI — home rewrite"));
+  assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
+});

@@ -735,3 +735,142 @@ layer ("exploring the universe" instead of watching one):
   contract, the cosmetic `zoneHighlight` boosts (never `zoneFocus`), the
   per-page registrations with id spot-checks, and the unregistered home +
   ScrollRail tether dot.
+
+---
+
+# Skill used for the spatial harmony / declutter pass (2026-12-31)
+
+User issue: the interface between the 3D live components and the text boxes
+was too cluttered; the live objects and the text boxes had to read cohesively
+together, in harmony. The pass lowered interface density and separated the
+reading plates from the live stages instead of stacking HUD chrome over both.
+
+## `prism` (fetched)
+
+- Source: https://skills.sh/goodman-pro/prism/prism
+- Repository: `goodman-pro/prism`, raw `SKILL.md` at
+  https://raw.githubusercontent.com/goodman-pro/prism/main/SKILL.md
+- Install command (recorded, not executed — fetched via skills.sh):
+  `npx skills add https://github.com/goodman-pro/prism --skill prism`
+- Fetched 2026-12-31 via skills.sh.
+- Not added to `skills-lock.json`: this notes file is the record for a fetched
+  skill that guided a single change, consistent with the earlier entries.
+
+### What it prescribes
+
+- **Score the design on two axes**: Awwwards Design 40 + Usability 30 = a 70%
+  emphasis on craft and usability over spectacle. Spectacle is a multiplier on
+  a sound interface, never a substitute for one.
+- **DENSITY baseline 4, not cockpit.** Set the density dial deliberately; an
+  airy interface with a clear dominant focal element beats packed instrument
+  chrome.
+- **One dominant focal element per view.** Everything else supports it;
+  competing focal points cancel each other out.
+- **Reduced-motion/static still must read** as the intended composition.
+- **Verify pixels and real passes** rather than trusting the code alone.
+
+### How it was applied here
+
+- **DENSITY dropped toward airy (~3–4).** Home chapters 01–05 and the sub-pages
+  lost the stacked `hud-frame`/`hud-strip`/`transmission` chrome, per-card
+  hairlines, glow dots, decoy SVG, central orbit rings, drifting chips and
+  duplicate counters; each section keeps one quiet `FloatPanel` surface and an
+  aligned grid.
+- **Split stage: one dominant reading plate + one dominant live 3D object.**
+  The home hero became a `lg:grid-cols-[minmax(0,46%)_minmax(0,1fr)]` flight
+  deck (reading plate left, unboxed `.hero-horizon` stage right, compact
+  `ForecastTerminal` docked in-flow beneath the stage) and Product's Signal
+  Horizon became a
+  `lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]` split stage with a reading
+  plate (title/tagline/3 chips + `hud-strip` + `04 / live core`) and the
+  unboxed `.horizon-stage` beside it. The old right-bottom terminal overlay and
+  the Product `transmission` copy overlay over the 3D nodes are gone.
+- **Reserved lanes so text never sits on the 3D object.** The split stages give
+  each column its own lane; below `lg` both stack copy-first above the stage
+  (`h-[44vh] min-h-[260px]`).
+- **Calm chrome steps back.** Hero hides the duplicate stage status/hint and
+  docks controls quietly bottom-right; hotspot markers became calm 26px circles
+  with a hover/focus halo ring (no bracketed corners); `ZoneTag` lost its
+  decorative hairline/glow dot.
+
+## `hierarchy` (fetched)
+
+- Source: https://skills.sh/aladicf/better-web-ui/hierarchy
+- Repository: `aladicf/better-web-ui`
+- Install command (recorded, not executed — fetched via skills.sh):
+  `npx skills add https://github.com/aladicf/better-web-ui --skill hierarchy`
+- Fetched 2026-12-31 via skills.sh.
+- Not added to `skills-lock.json`.
+
+### What it prescribes
+
+- **Grayscale test**: squint/desaturate the page — primary, secondary and
+  tertiary content must still be identifiable by scale, weight, contrast and
+  spacing alone, not colour decoration.
+- **Two-second scan**: the viewer should identify the primary action/heading
+  within about two seconds.
+- **Priority and emphasis**: spend contrast/weight on what matters; de-emphasise
+  support chrome.
+
+### How it was applied here
+
+- **One dominant reading plate per section** (left hero plate, Product left
+  reading plate) and one dominant live 3D object per section; micro HUD labels
+  and secondary hints sit at low emphasis (`--ink-mute`, 9–10 px mono).
+- **Single locator per section**: one `ZoneTag` or `ZoneCallSign` per section,
+  no duplicate counters/dots/hairlines competing with the heading.
+- **Grayscale/2-second hierarchy check**: headings and primary CTAs carry the
+  largest scale/contrast; section chrome is thin borders and quiet type, so the
+  structure survives desaturation and reads in a quick scan.
+
+## `user-interface` (fetched)
+
+- Source: https://skills.sh/drawcall-ai/game-skills/user-interface
+- Repository: `drawcall-ai/game-skills`
+- Install command (recorded, not executed — fetched via skills.sh):
+  `npx skills add https://github.com/drawcall-ai/game-skills --skill user-interface`
+- Fetched 2026-12-31 via skills.sh.
+- Not added to `skills-lock.json`.
+
+### What it prescribes
+
+- **Decide where the UI lives**: spatial (world-locked/anchored in the 3D
+  space) vs screen-space (flat HUD/menu over the canvas).
+- On a non-XR canvas, flat HUD/menu chrome is plain HTML/CSS; keep it minimal
+  and don't fake 3D chrome where a screen-space control is clearer.
+- **Panel placement**: anchor primary content in a stable lane; world-locked
+  markers stay minimal and step back when they overlap reading surfaces.
+
+### How it was applied here
+
+- **Screen-space reading plates vs spatial markers.** Text panels stay plain
+  HTML/CSS `FloatPanel` plates in their own grid lanes; the 3D-anchored markers
+  are the only spatial controls.
+- **Collision-aware quiet zone markers**: `ZoneInstruments` caches protected
+  rects for `[data-fp-panel], .hero-horizon, .horizon-stage,
+  .live-object__hotspots` (refreshed on resize and every 8th frame) and hides
+  any projected marker over those surfaces (`data-visible="false"`,
+  `data-occluded="true"`, `visibility: hidden`, `tabIndex = -1`,
+  `pointer-events: none`) unless hovered/focused.
+- **One marker vocabulary**: compact `min-h-[28px]` pill with dot + `Z-0x`;
+  label expands only on hover/focus-visible or `active || pairedActive`; all
+  focus-toggle and navigate pairing semantics preserved; `ZoneTag` simplified
+  to a single quiet locator button.
+
+## Spatial UI design notes (research, not a skill package)
+
+- Source: https://sungjin9288.github.io/design-ai/knowledge/spatial/spatial-ui-elements
+- Fetched 2026-12-31.
+- **Panel anchoring table**: world-locked is the default for primary content;
+  minimal spatial HUD. Applied as reserved reading lanes (primary content on
+  stable screen-space plates) with minimal 3D-anchored markers, rather than
+  HUD chrome floating over the live object.
+
+### Guarded
+
+`scripts/immersive-upgrade.test.mjs` §11 adds six source guards: the home
+hero split-stage flight deck + in-flow compact terminal, the Product split
+stage with no copy overlay, the quiet/collision-aware `ZoneInstruments` +
+simplified `ZoneTag`, the calm circular hotspot markers + hidden hero duplicate
+chrome, page-wide Home 01–05/sub-page declutter, and the sticky-lg / in-flow
+motion-layout contract.

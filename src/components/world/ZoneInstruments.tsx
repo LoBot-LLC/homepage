@@ -59,6 +59,7 @@ export function ZoneInstruments({
   const { t } = useApp();
   const layerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const resetRef = useRef<HTMLButtonElement>(null);
   const focusSeen = useRef<number>(-1);
   const [focused, setFocused] = useState<number | null>(null);
@@ -118,29 +119,70 @@ export function ZoneInstruments({
     if (!layerEl) return;
     let width = layerEl.clientWidth;
     let height = layerEl.clientHeight;
+    // Protected reading surfaces / live 3D stages: markers step back so they
+    // never cover copy or the hero's live object. Rects are cached and only
+    // re-measured on resize and every few frames (cheap, no per-frame layout).
+    const PROTECTED_SELECTOR =
+      "[data-fp-panel], .hero-horizon, .horizon-stage, .live-object__hotspots";
+    let protectedRects: DOMRect[] = [];
+    let frame = 0;
+    const refreshProtected = () => {
+      const nodes = document.querySelectorAll<HTMLElement>(PROTECTED_SELECTOR);
+      protectedRects = [];
+      nodes.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) protectedRects.push(rect);
+      });
+    };
     const measure = () => {
       width = layerEl.clientWidth;
       height = layerEl.clientHeight;
+      refreshProtected();
     };
+    refreshProtected();
     window.addEventListener("resize", measure);
+
+    const isProtectedPoint = (x: number, y: number) => {
+      for (let p = 0; p < protectedRects.length; p += 1) {
+        const rect = protectedRects[p];
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          return true;
+        }
+      }
+      return false;
+    };
 
     let raf = 0;
     const tick = () => {
       const reduced = world.reduced;
+      if (frame % 8 === 0) refreshProtected();
+      frame += 1;
       for (let i = 0; i < indices.length; i += 1) {
         const el = itemRefs.current[i];
         if (!el) continue;
+        const button = buttonRefs.current[i];
         const label = labels.find((entry) => zoneIndex(entry.zone) === indices[i]);
         const anchor = label ? getWorldZoneAnchor(indices[i]) : undefined;
         if (!anchor) continue;
         const px = (pct(anchor.x) / 100) * width;
         const py = (pct(anchor.y) / 100) * height;
-        const visible = anchor.visible && anchor.opacity > 0.02;
+        const anchorVisible = anchor.visible && anchor.opacity > 0.02;
+        const engaged =
+          button !== null &&
+          (document.activeElement === button || button.matches(":hover"));
+        const occluded = anchorVisible && isProtectedPoint(px, py);
+        const visible = anchorVisible && (!occluded || engaged);
         el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${(reduced ? 1 : anchor.scale).toFixed(3)})`;
         el.style.opacity = anchor.opacity.toFixed(3);
         el.style.visibility = visible ? "visible" : "hidden";
         const state = visible ? "true" : "false";
         if (el.dataset.visible !== state) el.dataset.visible = state;
+        const occludedState = occluded && !engaged ? "true" : "false";
+        if (el.dataset.occluded !== occludedState) el.dataset.occluded = occludedState;
+        if (button) {
+          button.tabIndex = visible ? 0 : -1;
+          button.style.pointerEvents = visible ? "auto" : "none";
+        }
       }
       const resetEl = resetRef.current;
       if (resetEl) {
@@ -190,41 +232,47 @@ export function ZoneInstruments({
             className="absolute top-0 left-0 will-change-transform"
             data-zone={zone}
             data-visible="false"
+            data-occluded="false"
             style={{ opacity: 0, visibility: "hidden" }}
           >
             <div className="-translate-x-1/2 -translate-y-1/2">
               <button
+                ref={(el) => {
+                  buttonRefs.current[i] = el;
+                }}
                 type="button"
+                tabIndex={-1}
                 aria-pressed={active}
                 aria-label={label.hint ? `${label.label} — ${label.hint}` : label.label}
                 data-zone-focus={active ? "true" : "false"}
                 data-paired-active={pairedActive ? "true" : "false"}
                 onClick={() => toggleZone(index)}
-                className={`pointer-events-auto group flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-[color-mix(in_oklab,var(--page)_72%,transparent)] px-2.5 py-1 font-mono text-[9.5px] tracking-[0.18em] text-[var(--ink-soft)] uppercase backdrop-blur-md transition duration-200 hover:scale-[1.06] hover:border-teal-300/70 hover:text-[var(--ink)] hover:shadow-[0_0_18px_rgba(45,212,191,0.25)] ${
-                  pairedActive
-                    ? "border-teal-200/80 text-[var(--ink)] shadow-[0_0_22px_rgba(45,212,191,0.35)]"
-                    : ""
+                className={`pointer-events-auto group flex min-h-[28px] items-center gap-1 rounded-full border bg-[color-mix(in_oklab,var(--page)_78%,transparent)] px-2 py-1 font-mono text-[9.5px] leading-none tracking-[0.18em] text-[var(--ink-soft)] uppercase backdrop-blur-md transition-[border-color,color] duration-200 hover:border-teal-300/60 hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300/70 ${
+                  active || pairedActive
+                    ? "border-teal-300/60 text-[var(--ink)]"
+                    : "border-teal-400/25"
                 }`}
               >
-                {/* reticle square + mono zone index: pure chrome */}
-                <span aria-hidden="true" className="relative flex h-2.5 w-2.5 items-center justify-center">
-                  <span
-                    className={`absolute inset-0 rounded-[3px] border border-teal-300/60 transition group-hover:border-teal-200 ${
-                      pairedActive ? "border-teal-200" : ""
-                    }`}
-                  />
-                  <span className="hud-dot" />
-                </span>
+                {/* small dot + mono zone index: quiet reticle */}
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
+                    active || pairedActive
+                      ? "bg-teal-200"
+                      : "bg-teal-300/70 group-hover:bg-teal-200"
+                  }`}
+                />
                 <span aria-hidden="true" className="text-teal-300/90">
                   Z-0{index}
                 </span>
-                <span className="max-w-[13rem] truncate">{label.label}</span>
+                <span
+                  className={`max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity] duration-200 group-hover:max-w-[13rem] group-hover:opacity-100 group-focus-visible:max-w-[13rem] group-focus-visible:opacity-100 ${
+                    active || pairedActive ? "max-w-[13rem] opacity-100" : ""
+                  }`}
+                >
+                  {label.label}
+                </span>
               </button>
-              {/* short tether hairline under the instrument */}
-              <span
-                aria-hidden="true"
-                className="mx-auto mt-1 block h-2 w-px bg-gradient-to-b from-teal-300/60 to-transparent"
-              />
             </div>
           </div>
         );
@@ -235,7 +283,7 @@ export function ZoneInstruments({
         ref={resetRef}
         type="button"
         onClick={() => resetOrbit()}
-        className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-teal-400/35 bg-[color-mix(in_oklab,var(--page)_72%,transparent)] px-3 py-1.5 font-mono text-[9.5px] tracking-[0.2em] text-teal-200/90 uppercase backdrop-blur-md transition duration-300 hover:border-teal-300/70 hover:text-[var(--ink)]"
+        className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-teal-400/25 bg-[color-mix(in_oklab,var(--page)_76%,transparent)] px-2.5 py-1 font-mono text-[9px] leading-none tracking-[0.18em] text-teal-200/80 uppercase backdrop-blur-md transition-[border-color,color] duration-300 hover:border-teal-300/55 hover:text-[var(--ink)]"
         style={{ opacity: 0, visibility: "hidden" }}
       >
         {resetLabel}
@@ -279,30 +327,26 @@ export function ZoneTag({
 
   const toneCls =
     tone === "rose"
-      ? "border-rose-400/30 text-rose-200/90 hover:border-rose-300/60"
-      : "border-teal-400/30 text-teal-200/90 hover:border-teal-300/60";
+      ? "border-rose-400/25 text-rose-200/85 hover:border-rose-300/55"
+      : "border-teal-400/25 text-teal-200/85 hover:border-teal-300/55";
 
   return (
     <span
-      className={`inline-flex items-center gap-2 font-mono text-[9.5px] tracking-[0.22em] uppercase ${className}`}
+      className={`inline-flex items-center font-mono text-[9.5px] tracking-[0.22em] uppercase ${className}`}
       data-zone-tag={zone}
     >
-      <span
-        aria-hidden="true"
-        className={`h-px w-6 ${tone === "rose" ? "bg-gradient-to-r from-rose-400/0 to-rose-400/60" : "bg-gradient-to-r from-teal-400/0 to-teal-400/60"}`}
-      />
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${tone === "rose" ? "bg-rose-400/80 shadow-[0_0_10px_2px_rgba(251,113,133,0.4)]" : "bg-teal-300 shadow-[0_0_10px_2px_rgba(45,212,191,0.4)]"}`}
-      />
       <button
         type="button"
         aria-pressed={pressed}
         aria-label={hint ? `${label} — ${hint}` : label}
         onClick={toggle}
-        className={`inline-flex items-center gap-1.5 rounded-full border bg-[color-mix(in_oklab,var(--page)_60%,transparent)] px-2.5 py-1 backdrop-blur-md transition duration-200 hover:text-[var(--ink)] ${toneCls}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border bg-[color-mix(in_oklab,var(--page)_64%,transparent)] px-2 py-0.5 backdrop-blur-md transition-[border-color,color] duration-200 hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          tone === "rose"
+            ? "focus-visible:outline-rose-300/70"
+            : "focus-visible:outline-teal-300/70"
+        } ${toneCls} ${pressed ? "text-[var(--ink)]" : ""}`}
       >
-        <span aria-hidden="true" className={tone === "rose" ? "text-rose-300/80" : "text-teal-300/80"}>
+        <span aria-hidden="true" className={tone === "rose" ? "text-rose-300/75" : "text-teal-300/75"}>
           Z-0{index}
         </span>
         <span className="max-w-[12rem] truncate">{label}</span>

@@ -55,11 +55,11 @@ function RoleCard({ role, copy }: { role: RoleItem; copy: RoleCopy }) {
 
   return (
     <FloatPanel
-      lift={16}
+      max={5}
+      lift={12}
       tether
-      className="hud-frame relative overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-5 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md transition duration-500 hover:border-teal-400/35 sm:p-6"
+      className="relative overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-5 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md transition duration-500 hover:border-teal-400/35 sm:p-6"
     >
-      <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-400/50 to-transparent opacity-0 transition group-hover:opacity-100" />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <span className="inline-flex rounded-full border border-[var(--edge)] px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
@@ -177,27 +177,17 @@ export function CareersContent() {
         <Section className="pt-4">
           <ZoneCallSign zone={0} name="origin" />
           <SectionHead index="01" title={c.believe.title} />
-          <div className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
-            <span
-              className="pointer-events-none absolute top-1/2 right-0 left-0 hidden h-px bg-gradient-to-r from-transparent via-teal-400/20 to-transparent lg:block"
-              aria-hidden="true"
-            />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {c.believe.items.map((belief, index) => (
-              <Reveal
-                key={belief.title}
-                delay={index * 0.05}
-                y={28}
-                className={`relative ${["lg:mt-0", "lg:mt-10", "lg:mt-4"][index % 3] ?? ""}`}
-              >
-                <Parallax distance={[22, 42, 30][index % 3] ?? 28}>
+              <Reveal key={belief.title} delay={index * 0.05} y={28}>
+                <Parallax distance={[16, 24, 20][index % 3] ?? 20}>
                   <FloatPanel
-                    max={7}
-                    lift={18}
+                    max={5}
+                    lift={14}
                     tether
                     wrapperClassName="h-full"
-                    className="transmission hud-frame relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                    className="relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
                   >
-                    <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                       <Glyph name={BELIEVE_GLYPHS[index]} className="h-4.5 w-4.5" />
                     </span>
@@ -215,22 +205,17 @@ export function CareersContent() {
         <Section>
           <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="02" title={c.operate.title} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-start">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {c.operate.items.map((item, index) => (
-              <Reveal
-                key={item.title}
-                delay={index * 0.05}
-                className={["lg:mt-0", "lg:mt-8", "lg:mt-2", "lg:mt-10", "lg:mt-4"][index % 5] ?? ""}
-              >
-                <Parallax distance={[18, 34, 24, 40, 28][index % 5] ?? 24}>
+              <Reveal key={item.title} delay={index * 0.05}>
+                <Parallax distance={[14, 22, 18, 24, 20][index % 5] ?? 20}>
                   <FloatPanel
-                    max={7}
-                    lift={16}
+                    max={5}
+                    lift={12}
                     tether
                     wrapperClassName="h-full"
-                    className="transmission relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-5 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                    className="relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-5 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.7)] backdrop-blur-md"
                   >
-                    <span className="hud-strip pointer-events-none absolute inset-x-5 top-2.5 opacity-55" aria-hidden="true" />
                     <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-400/25 bg-teal-400/10 text-teal-300">
                       <Glyph name={OPERATE_GLYPHS[index]} className="h-4 w-4" />
                     </span>
@@ -269,13 +254,8 @@ export function CareersContent() {
                   </div>
                   <div className="relative space-y-4">
                     {roles.map((role, index) => (
-                      <Reveal
-                        key={role.title}
-                        delay={index * 0.04}
-                        y={22}
-                        className={index % 2 === 1 ? "lg:ml-8" : "lg:mr-10"}
-                      >
-                        <Parallax distance={index % 2 === 0 ? 14 : 22}>
+                      <Reveal key={role.title} delay={index * 0.04} y={22}>
+                        <Parallax distance={index % 2 === 0 ? 12 : 18}>
                           <RoleCard role={role} copy={c.roles} />
                         </Parallax>
                       </Reveal>
@@ -292,21 +272,17 @@ export function CareersContent() {
         <Section>
           <ZoneCallSign zone={3} name="monolith" />
           <SectionHead index="04" title={c.hiring.title} />
-          <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2 md:items-start">
+          <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2">
             {c.hiring.steps.map((step, index) => (
-              <Reveal
-                key={step.title}
-                delay={index * 0.08}
-                className={index % 2 === 1 ? "md:mt-10" : "md:mr-4"}
-              >
-                <Parallax distance={index % 2 === 0 ? 20 : 34}>
+              <Reveal key={step.title} delay={index * 0.08}>
+                <Parallax distance={index % 2 === 0 ? 14 : 22}>
                   <FloatPanel
-                    lift={16}
+                    max={5}
+                    lift={12}
                     tether
                     wrapperClassName="h-full"
-                    className="transmission hud-frame relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                    className="relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
                   >
-                    <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-55" aria-hidden="true" />
                     <NumberBadge n={index + 1} />
                     <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">{step.title}</h3>
                     <p className="mt-2 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{step.desc}</p>
@@ -330,20 +306,7 @@ export function CareersContent() {
               <span className="portal-rings__ring portal-rings__ring--a" />
               <span className="portal-rings__ring portal-rings__ring--b" />
             </div>
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
-            <span className="hud-strip pointer-events-none absolute inset-x-10 top-5 opacity-55" aria-hidden="true" />
-            <span className="hud-strip pointer-events-none absolute inset-x-10 bottom-5 opacity-35" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
-              <span className="absolute top-[20%] left-[8%] -rotate-3 rounded-full border border-teal-300/25 bg-teal-400/[0.06] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/70 uppercase">
-                channel · open
-              </span>
-              <span className="absolute right-[8%] bottom-[20%] rotate-2 rounded-full border border-teal-300/20 bg-teal-400/[0.05] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/60 uppercase">
-                05 / apply
-              </span>
-              <span className="absolute top-1/2 left-[4%] h-px w-14 -translate-y-1/2 bg-gradient-to-r from-transparent to-teal-300/40" />
-              <span className="absolute top-1/2 right-[4%] h-px w-14 -translate-y-1/2 bg-gradient-to-l from-transparent to-teal-300/40" />
-            </div>
-            <span className="hud-dot relative mb-8 inline-block" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.24),transparent_70%)]" />
             <p className="relative mb-4 flex items-center justify-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-teal-200/70 uppercase" aria-hidden="true">
               Z-05 · portal
             </p>

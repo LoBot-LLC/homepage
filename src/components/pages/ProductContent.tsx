@@ -231,64 +231,62 @@ export function ProductContent() {
         </Reveal>
       </Section>
 
-      {/* Live Signal Horizon — unboxed. The stage bleeds across the shell
-          width with no card or frame around it, and the mission-control
-          chrome floats at its edges instead: a tick hairline on top, the
-          chapter call-sign top-left, the localized drag hint bottom-centre,
-          and the copy composed over the object with a reading-text halo so
-          it stays legible in front of the moving horizon. The floating HUD
-          chrome is pointer-transparent so the 3D nodes and their hotspot
-          markers keep every click. */}
-      <Section className="pt-0 min-h-[560px] sm:min-h-[640px]">
+      {/* Live Signal Horizon — split stage. The copy gets its own calm reading
+          plate on the left; the live horizon stays unboxed in its own column
+          on the right, never underneath the text. Below lg the copy stacks
+          above the stage so nothing is ever overlaid on the 3D nodes. */}
+      <Section className="pt-0">
         <Reveal y={30}>
-          <div className="horizon-stage relative h-[70vh] min-h-[520px] w-full">
-            <div className="absolute inset-0">
-              <LiveObject
-                variant="horizon"
-                hotspots={[
-                  { id: "product-oil", piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, value: "10Y" },
-                  { id: "product-power", piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, value: "kWh" },
-                  { id: "product-water", piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, value: "m³" },
-                  { id: "product-ai", piece: 5, label: sc.nodeAi, sub: sc.nodeAiSub, value: "8×" },
-                ]}
-                labels={{
-                  pulse: p.problem.mapDrag,
-                  reset: p.problem.mapReset,
-                  hint: p.problem.mapHint,
-                }}
-              />
+          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
+            <div className="relative min-w-0">
+              <FloatPanel
+                max={5}
+                lift={12}
+                tether
+                className="rounded-[1.8rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-7"
+              >
+                <span className="hud-strip pointer-events-none absolute inset-x-6 top-3 opacity-50" aria-hidden="true" />
+                <p
+                  className="flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-teal-300 uppercase"
+                  aria-hidden="true"
+                >
+                  <span className="hud-dot" aria-hidden="true" />
+                  04 / live core
+                </p>
+                <h2 className="display-md mt-4 text-[var(--ink)]">{p.features.title}</h2>
+                <p className="mt-4 text-[0.96rem] leading-relaxed text-[var(--ink-soft)]">{p.tagline}</p>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {p.features.items.slice(0, 3).map((feature) => (
+                    <li
+                      key={feature.title}
+                      className="rounded-full border border-teal-400/25 bg-[var(--page)]/55 px-3 py-1.5 font-mono text-[9.5px] tracking-[0.1em] text-[var(--ink-soft)] uppercase backdrop-blur-sm"
+                    >
+                      {feature.title}
+                    </li>
+                  ))}
+                </ul>
+              </FloatPanel>
             </div>
 
-            {/* floating HUD chrome at the edges of the stage (never a frame) */}
-            <span className="hud-strip pointer-events-none absolute inset-x-5 top-4 sm:inset-x-9" aria-hidden="true" />
-            <p
-              className="pointer-events-none absolute top-12 left-5 flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-teal-300 uppercase sm:left-9"
-              aria-hidden="true"
-            >
-              <span className="hud-dot" aria-hidden="true" />
-              04 / live core
-            </p>
-            <p
-              className="reading-text pointer-events-none absolute bottom-14 left-1/2 w-full max-w-md -translate-x-1/2 text-center font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase"
-              aria-hidden="true"
-            >
-              {p.problem.mapHint}
-            </p>
-
-            {/* copy composed over the live object, haloed for contrast */}
-            <div className="transmission pointer-events-none absolute top-1/2 left-5 max-w-md -translate-y-1/2 pl-5 sm:left-9">
-              <h2 className="reading-text display-md text-[var(--ink)]">{p.features.title}</h2>
-              <p className="reading-text mt-4 text-[0.96rem] leading-relaxed text-[var(--ink-soft)]">{p.tagline}</p>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {p.features.items.slice(0, 3).map((feature) => (
-                  <li
-                    key={feature.title}
-                    className="rounded-full border border-teal-400/25 bg-[var(--page)]/55 px-3 py-1.5 font-mono text-[9.5px] tracking-[0.1em] text-[var(--ink-soft)] uppercase backdrop-blur-sm"
-                  >
-                    {feature.title}
-                  </li>
-                ))}
-              </ul>
+            <div className="min-w-0">
+              <div className="horizon-stage relative h-[70vh] min-h-[520px] w-full">
+                <div className="absolute inset-0">
+                  <LiveObject
+                    variant="horizon"
+                    hotspots={[
+                      { id: "product-oil", piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, value: "10Y" },
+                      { id: "product-power", piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, value: "kWh" },
+                      { id: "product-water", piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, value: "m³" },
+                      { id: "product-ai", piece: 5, label: sc.nodeAi, sub: sc.nodeAiSub, value: "8×" },
+                    ]}
+                    labels={{
+                      pulse: p.problem.mapDrag,
+                      reset: p.problem.mapReset,
+                      hint: p.problem.mapHint,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </Reveal>
