@@ -193,3 +193,17 @@ Date: 2026-12-26
   WebGL core-problem map, verified the static CSS/SVG alternatives, checked
   Contact navigation and mind-map focus/reset, and found no unexpected browser
   errors or horizontal overflow.
+
+## Required typography correction (2026-12-31)
+
+- The required pairing is **Bricolage Grotesque Variable** (display, weight
+  200–800 plus optical size), **Geist Variable** (text/UI, 100–900),
+  **Geist Mono Variable** (labels/figures, 100–900), and **Instrument Serif**
+  (400 roman + italic accent).
+- `src/app/fonts.css` imports the Fontsource variable files, including
+  Bricolage's `opsz.css`; `src/app/globals.css` maps those exact family names
+  to the display, body, mono, and serif tokens.
+- `scripts/experience.test.mjs` guards the font imports/dependencies, display
+  classes, persistent space chapters, CSS fallback, and both mind-map layers.
+  The existing `frontend-design` and `build-threejs-scroll-worlds` skill records
+  above remain the design and interaction references for this correction.

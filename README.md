@@ -48,12 +48,12 @@ The typography was researched against award-gallery patterns and open font speci
 
 | Role | Family | Use |
 |---|---|---|
-| Display | **Space Grotesk Variable** (`@fontsource-variable/space-grotesk`) | Large headlines, product names, editorial numerals |
-| Text / UI | **Geist Variable** (`@fontsource-variable/geist`) | Body copy, navigation, cards, forms |
-| Instrument labels | **IBM Plex Mono** (`@fontsource/ibm-plex-mono`) | Coordinates, forecast labels, HUD readouts |
-| Accent | **Instrument Serif** (`@fontsource/instrument-serif`) | Restrained italic final words in display headings |
+| Display | **Bricolage Grotesque Variable** (`@fontsource-variable/bricolage-grotesque`) — weight 200–800 + optical size | `.display-xl`, `.display-lg`, `.display-md`, and `.font-display` |
+| Text / UI | **Geist Variable** (`@fontsource-variable/geist`) — weight 100–900 | Body copy, navigation, cards, and forms |
+| Labels + figures | **Geist Mono Variable** (`@fontsource-variable/geist-mono`) — weight 100–900 | Eyebrows, HUD numerals, chart axes, and chips |
+| Accent | **Instrument Serif** (`@fontsource/instrument-serif`) — 400 roman + italic | One italic word in page headlines |
 
-Research references: [skills.sh — Build Three.js Scroll Worlds](https://www.skills.sh/mengto/skills/build-threejs-scroll-worlds), [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/), [Three.js documentation](https://threejs.org/docs/), [award-winning website typography reference](https://github.com/coroboros/research/blob/main/articles/award-winning-websites-2025-2030/award-winning-websites-2025-2030.md), [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
+Research references: [skills.sh — Build Three.js Scroll Worlds](https://www.skills.sh/mengto/skills/build-threejs-scroll-worlds), [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/), [Three.js documentation](https://threejs.org/docs/), [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque), and [Geist Mono](https://fonts.google.com/specimen/Geist+Mono).
 
 The dark-first space palette uses ink `#050816`, cyan `#67e8f9`, violet `#c4b5fd`, and ember `#fb7185`. Light mode remains available through the existing theme control; the reading-layer contrast guards cover both themes.
 
@@ -65,9 +65,9 @@ The dark-first space palette uses ink `#050816`, cyan `#67e8f9`, violet `#c4b5fd
 | UI | React / React DOM | `19.2.6` |
 | Language | TypeScript | `^5.9.3` |
 | Styling | Tailwind CSS, `@tailwindcss/postcss`, PostCSS, custom CSS layers | `4.1.17` / `8.5.8` |
-| Display font | `@fontsource-variable/space-grotesk` | `^6.0.2` |
+| Display font | `@fontsource-variable/bricolage-grotesque` | `^5.3.2` |
 | Text font | `@fontsource-variable/geist` | `^5.3.1` |
-| Mono font | `@fontsource/ibm-plex-mono` | `^6.0.2` |
+| Mono font | `@fontsource-variable/geist-mono` | `^5.3.1` |
 | Accent font | `@fontsource/instrument-serif` | `^5.3.1` |
 | 3D | `three`, `@react-three/fiber`, `@react-three/drei` | `^0.187.0` / `^9.8.2` / `^10.7.9` |
 | Post-processing | `@react-three/postprocessing`, `postprocessing` | `^3.2.2` / `^6.39.6` |
@@ -160,6 +160,7 @@ public/
 scripts/
   contact-nav.test.mjs
   coremap.test.mjs
+  experience.test.mjs
   forecast.test.mjs
   i18n-policy.test.mjs
   readability.test.mjs
@@ -279,6 +280,7 @@ skills-lock.json
 tsconfig.json
 ```
 
+
 ## Routes and APIs
 
 | Route | Purpose |
@@ -333,12 +335,13 @@ http://localhost:3000/?world=full
 
 Final verification on **2026-12-31** succeeded:
 
-- `npm test` — **112/112 tests passed**, covering world-mode resolution, GPU-off boot behavior, render lifecycle, i18n policy, forecast geometry, UI regressions, readability/contrast, mind-map geometry, contact navigation, responsive/reduced-motion guards, and media regressions.
+- `npm test` — **116/116 tests passed**, covering world-mode resolution, GPU-off boot behavior, render lifecycle, i18n policy, forecast geometry, UI regressions, readability/contrast, mind-map geometry, contact navigation, responsive/reduced-motion guards, media regressions, required typography, and space/mind-map preservation contracts.
 - `npm run typecheck` — Next route types and strict TypeScript passed.
 - `npm run lint` — ESLint passed across the repository.
 - `npm run build` — optimized production compilation and all eight static pages generated successfully.
 - Production route smoke tests: `/`, `/about`, `/blog`, `/careers`, `/policy`, `/products/tecnoindicator`, `/blog/lobot-2026-recap`, `/?world=static`, and `/api/blog` returned `200`; `/products` returned its expected `307`; an unknown route returned the immersive `404`. `/api/health` returned `500` because this sandbox has no PostgreSQL instance, while `/api/blog` correctly served seed content.
 - Real Chromium QA at 1440px, 1280px, 1024px, 834px, and 390px: the WebGL world rendered in software `lite` mode, all six chapter anchors worked in forward and reverse order, cross-route and mobile-menu Contact actions reached `#contact`, and no unexpected browser errors or horizontal overflow were found.
+- The corrected typography was verified in the browser: computed styles and `document.fonts` confirmed Bricolage Grotesque Variable, Geist Variable, and Geist Mono Variable loaded on desktop and mobile; the WebGL world and static fallback both rendered successfully.
 - Fallback and interaction QA: forced-static mode mounted no canvas and retained the composed CSS world; reduced-motion mode kept the mobile menu readable and scrolled instantly; both the real WebGL mind map and its static CSS/SVG fallback rendered four semantic cards and supported focus and Escape/reset behavior.
 
 Local self-hosted production runs may log 404s for Vercel Analytics and Speed Insights because their `/_vercel/*` scripts are supplied by Vercel rather than the Next.js server. They are excluded from the application-error count above.

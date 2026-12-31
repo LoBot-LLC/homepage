@@ -11,7 +11,7 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 - [Build Three.js Scroll Worlds](https://www.skills.sh/mengto/skills/build-threejs-scroll-worlds), fetched from skills.sh and cross-checked against `mengto/skills` at commit `e822e1e038c94172ed35ecf986c81249795bb7a8`.
 - [Three.js documentation](https://threejs.org/docs/) for renderer, geometry, color, and disposal APIs.
 - [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) for scrubbed, reversible, native-scroll choreography.
-- [Award-winning website typography reference](https://github.com/coroboros/research/blob/main/articles/award-winning-websites-2025-2030/award-winning-websites-2025-2030.md) and [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) / [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
+- [Award-winning website typography reference](https://github.com/coroboros/research/blob/main/articles/award-winning-websites-2025-2030/award-winning-websites-2025-2030.md), [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque), and [Geist Mono](https://fonts.google.com/specimen/Geist+Mono). The required pairing is Bricolage Grotesque Variable (200–800 + optical size), Geist Variable (100–900), Geist Mono Variable (100–900), and Instrument Serif (400 roman + italic).
 - Performance guidance: keep semantic HTML above the canvas, lazy-load the renderer, cap DPR, pause off-screen work, and provide a composed fallback rather than an error state.
 
 ## World bible
@@ -22,9 +22,9 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 | Topology | One persistent connected journey, not six independent canvases |
 | Dark palette | Ink `#050816`, ice `#eaf7f5`, cyan `#67e8f9`, violet `#c4b5fd`, ember `#fb7185` |
 | Light palette | Mist `#f4faf9`, teal `#0f766e`, cyan `#0e7490`, ember `#be123c` |
-| Display type | Space Grotesk Variable, 300–700, tight optical tracking |
-| Body type | Geist Variable, readable at 16px+ |
-| Instrument type | IBM Plex Mono, 400–700, for coordinates and data readouts |
+| Display type | Bricolage Grotesque Variable, 200–800 + optical size, tight optical tracking |
+| Body type | Geist Variable, 100–900, readable at 16px+ |
+| Instrument type | Geist Mono Variable, 100–900, for coordinates and data readouts |
 | Editorial accent | Instrument Serif italic, used sparingly for a final headline word |
 | Lens | 44° base FOV, damped Catmull–Rom camera path, clamped pointer parallax |
 | Motion | Transform/opacity first; one orchestrated reveal per chapter; no scroll hijacking |
@@ -41,41 +41,16 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 | Neural | `#ai-core` | Reasoning graph and travelling signals | AI pipeline and technology |
 | Portal | `#contact` | Event-horizon rings and inward spiral | Contact/copy-email portal |
 
-## Four-agent execution manifest
+## Four-workstream handoff / to-do list
 
-Four workstreams were planned for delegation, with at most two active concurrently and a concrete output and acceptance gate for each. **Execution note:** this session exposed no subagent-launch tool or agent CLI, so the main agent completed the work and **0 subagents were launched**. The delegation requirement remains unfulfilled; no workstream created a local commit.
+**Delegation status:** this session exposes no subagent-launch tool or agent CLI, so **0 subagents were launched** and the delegation requirement remains unfulfilled. The following is an accurate handoff manifest for a future launcher; at most two workstreams may run concurrently. The follow-up correction is uncommitted, while earlier commit `9c92a12` remains the last pushed commit.
 
-### Agent 01 — Discovery, research, and world bible
-
-- **Depends on:** repository access only.
-- **Owns:** route/content audit, research notes, this world bible, preservation list.
-- **Deliverable:** confirmed six chapter anchors, i18n dictionaries, existing core components, and the constraints above.
-- **Acceptance:** every existing route and the `#contact` contract are accounted for; no core component is deleted.
-- **Status:** complete in the main session.
-
-### Agent 02 — Semantic UI and typography
-
-- **Depends on:** Agent 01.
-- **Owns:** `HomeContent.tsx`, shared UI/CSS presentation, self-hosted Space Grotesk / Geist / IBM Plex Mono / Instrument Serif, responsive layouts.
-- **Deliverable:** deep-space editorial home and a consistent visual system across all existing routes.
-- **Acceptance:** required reading-layer class hooks and all existing test IDs remain; mobile and reduced-motion layouts remain readable.
-- **Status:** implementation complete in the main session; not delegated. Desktop, tablet, phone, and reduced-motion browser review passed.
-
-### Agent 03 — Three.js, GSAP, and resilient rendering
-
-- **Depends on:** Agent 01; may run concurrently with Agent 02 (maximum two active workstreams).
-- **Owns:** `Scene.tsx`, world palette/zones, `DomWorld.tsx`, render lifecycle, and preservation of `CoreProblemMap.tsx` / `CoreProblemScene.tsx`.
-- **Deliverable:** full WebGL, lightweight software-WebGL, and CSS-3D paths; pause off-screen/hidden/reduced-motion rendering; richer orbital and starfield detail.
-- **Acceptance:** no WebGL context is required for content or navigation; the mind map retains orbit, hover, focus, reset, Escape, and lazy mounting behavior.
-- **Status:** implementation complete in the main session; not delegated. WebGL, software-WebGL, CSS fallback, and both mind-map paths passed browser checks.
-
-### Agent 04 — Verification, documentation, and skill handoff
-
-- **Depends on:** Agents 02 and 03.
-- **Owns:** regression tests, full test/typecheck/lint/build pass, README stack and project tree, `.github/skills/SKILL.md`, and `skills-lock.json`.
-- **Deliverable:** reproducible verification evidence and an accurate future-agent handoff.
-- **Acceptance:** all tests and static checks pass; production build succeeds; README names the new files and dependencies; no local commit is made.
-- **Status:** complete in the main session; not delegated. README, skill handoff, tests, production build, route smoke tests, and Chromium QA are finished.
+| # | Workstream | Depends on | Deliverable and acceptance gate | Status |
+|---|---|---|---|---|
+| 01 | Discovery, research, and world bible | Repository access and fetched skills | Confirm all routes, six chapter anchors, locale dictionaries, core components, and the required font table. | Complete in the main session. |
+| 02 | Semantic UI and required typography | 01 | Retain the deep-space editorial UI while self-hosting Bricolage Grotesque Variable, Geist Variable, Geist Mono Variable, and Instrument Serif; preserve test IDs and responsive/reduced-motion readability. | Font correction applied in the main session. |
+| 03 | Three.js, GSAP, fallbacks, and mind maps | 01; may run with 02 | Preserve the persistent world, company-specific zones, CSS fallback, and `CoreProblemMap` / `CoreProblemScene` interactions without requiring WebGL. | Preserved; the new architecture regression guards pass. |
+| 04 | Verification, documentation, and skill handoff | 02 and 03 | Run the complete test/typecheck/lint/build suite, update README and the project manifest, and record the skill handoff without committing locally. | Complete in the main session. |
 
 ## Implementation file map
 
@@ -86,20 +61,21 @@ Four workstreams were planned for delegation, with at most two active concurrent
 - `src/components/world/DomWorld.tsx`, `src/lib/render-lifecycle.ts` — no-WebGL stars and testable render gating.
 - `src/components/Providers.tsx`, `src/app/layout.tsx` — dark-first space default with existing theme override.
 - `src/components/Navbar.tsx`, `src/lib/scroll.ts` — responsive CTA cascade, reduced-motion menu reveals, and instant reduced-motion anchor scrolling.
-- `scripts/render-lifecycle.test.mjs`, `scripts/contact-nav.test.mjs`, `package.json` — repeatable lifecycle and navigation/accessibility coverage.
+- `scripts/render-lifecycle.test.mjs`, `scripts/contact-nav.test.mjs`, `scripts/experience.test.mjs`, `package.json` — repeatable lifecycle, navigation, typography, and space/mind-map coverage.
 - `README.md`, `.github/skills/SKILL.md`, `skills-lock.json` — final documentation and reusable skill record.
 
 ## Verification record — 2026-12-31
 
-- [x] `npm test` — **112/112 passed**, including the new render-lifecycle suite and the responsive/reduced-motion navigation guards.
+- [x] `npm test` — **116/116 passed**, including the render-lifecycle, responsive/reduced-motion navigation, required-typography, and space/mind-map preservation suites.
 - [x] `npm run typecheck` — strict TypeScript and Next route types passed.
 - [x] `npm run lint` — ESLint passed across source, scripts, and configuration.
 - [x] `npm run build` — production compilation and eight static pages passed.
 - [x] Production route smoke tests — all expected page/API statuses verified. `/products` returned 307, unknown routes returned the immersive 404, `/api/blog` served seed posts, and `/api/health` returned 500 only because no PostgreSQL instance is attached.
 - [x] Real Chromium journey — desktop WebGL `lite`, all six anchors, reverse scrolling, cross-route Contact, static mode, reduced motion, mobile-menu Contact, and both WebGL/static mind maps passed without unexpected browser errors.
+- [x] Chromium typography smoke test — computed styles and `document.fonts` confirmed Bricolage Grotesque Variable, Geist Variable, and Geist Mono Variable loaded on desktop and mobile; the corrected fonts did not introduce overflow or fallback regressions.
 - [x] Responsive visual review — 1440px, 1280px, 1024px, 834px, and 390px Chromium viewports; no horizontal overflow. Desktop, tablet, phone, static, reduced-motion, and mind-map screenshots were inspected.
-- [x] README updated with the current dependencies and a generated 135-file project manifest after implementation and checks.
-- [x] Changes left uncommitted, as requested.
+- [x] README updated with the current dependencies and a generated 136-file project manifest after implementation and checks.
+- [x] Follow-up changes left uncommitted, as requested.
 
 ### Remaining handoff items
 
