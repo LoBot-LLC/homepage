@@ -18,6 +18,7 @@ const worldCanvas = read("src/components/world/WorldCanvas.tsx");
 const domWorld = read("src/components/world/DomWorld.tsx");
 const coreMap = read("src/components/product/CoreProblemMap.tsx");
 const coreScene = read("src/components/product/CoreProblemScene.tsx");
+const origin = read("src/components/world/zones/Origin.tsx");
 
 test("the required variable fonts are self-hosted and obsolete pairs are removed", () => {
   for (const dependency of [
@@ -67,6 +68,13 @@ test("the persistent space world keeps its company-specific chapters and GSAP ch
   const motion = read("src/components/fx/motion.tsx");
   assert.match(motion, /ScrollTrigger/);
   assert.match(motion, /chapterProgress/);
+});
+
+test("the origin keeps its core geometry without the stray celestial companion", () => {
+  assert.doesNotMatch(origin, /celestial companion|planetRing|ref=\{planet\}/);
+  assert.match(origin, /<icosahedronGeometry/);
+  assert.match(origin, /<torusGeometry/);
+  assert.match(origin, /<group ref=\{satellites\}>/);
 });
 
 test("the CSS world and the interactive 3D mind map remain available", () => {

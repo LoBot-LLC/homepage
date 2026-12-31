@@ -34,7 +34,7 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 
 | Chapter | Existing anchor | Spatial beat | DOM beat |
 |---|---|---|---|
-| Origin | `#origin` | Living icosahedral decision core, orbital rings, celestial body | Hero, forecast instrument, CTAs |
+| Origin | `#origin` | Living icosahedral decision core, orbital rings, satellite nodes | Hero, forecast instrument, CTAs |
 | Fracture | `#problem` | Instanced market shards and ember light | Four volatile-business problems |
 | Lattice | `#solution` | Geodesic lattice and calm signal nodes | Forecasting, explainability, access |
 | Monolith | `#ecosystem` | Holographic forecast slab and commodity orbs | TecnoIndicator product story |
@@ -43,21 +43,21 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 
 ## Four-workstream handoff / to-do list
 
-**Delegation status:** this session exposes no subagent-launch tool or agent CLI, so **0 subagents were launched** and the delegation requirement remains unfulfilled. The following is an accurate handoff manifest for a future launcher; at most two workstreams may run concurrently. The follow-up correction is uncommitted, while earlier commit `9c92a12` remains the last pushed commit.
+**Delegation status:** this session exposes no subagent-launch tool or agent CLI, so **0 subagents were launched** and the delegation requirement remains unfulfilled. The following is an accurate handoff manifest for a future launcher; at most two workstreams may run concurrently. The current artifact-cleanup follow-up is uncommitted; commit `f42c392` is the last pushed commit.
 
 | # | Workstream | Depends on | Deliverable and acceptance gate | Status |
 |---|---|---|---|---|
 | 01 | Discovery, research, and world bible | Repository access and fetched skills | Confirm all routes, six chapter anchors, locale dictionaries, core components, and the required font table. | Complete in the main session. |
-| 02 | Semantic UI and required typography | 01 | Retain the deep-space editorial UI while self-hosting Bricolage Grotesque Variable, Geist Variable, Geist Mono Variable, and Instrument Serif; preserve test IDs and responsive/reduced-motion readability. | Font correction applied in the main session. |
-| 03 | Three.js, GSAP, fallbacks, and mind maps | 01; may run with 02 | Preserve the persistent world, company-specific zones, CSS fallback, and `CoreProblemMap` / `CoreProblemScene` interactions without requiring WebGL. | Preserved; the new architecture regression guards pass. |
-| 04 | Verification, documentation, and skill handoff | 02 and 03 | Run the complete test/typecheck/lint/build suite, update README and the project manifest, and record the skill handoff without committing locally. | Complete in the main session. |
+| 02 | Semantic UI and required typography | 01 | Retain the deep-space editorial UI while self-hosting Bricolage Grotesque Variable, Geist Variable, Geist Mono Variable, and Instrument Serif; preserve test IDs and responsive/reduced-motion readability. | Complete in the main session; previous correction is in `f42c392`. |
+| 03 | Three.js, GSAP, fallbacks, and mind maps | 01; may run with 02 | Preserve the persistent world, company-specific zones, CSS fallback, and `CoreProblemMap` / `CoreProblemScene` interactions without requiring WebGL; remove the stray Origin celestial companion without removing intentional geometry. | Cleanup and regression guard applied in the main session. |
+| 04 | Verification, documentation, and skill handoff | 02 and 03 | Run the complete test/typecheck/lint/build suite, update README and the project manifest, and record the skill handoff without committing locally. | Complete in the main session; final Chromium QA passed. |
 
 ## Implementation file map
 
 - `src/components/pages/HomeContent.tsx` — rebuilt home presentation while retaining chapter IDs and product/test hooks.
 - `src/components/space/OrbitalScope.tsx` — decorative orbital forecast instrument; no copy ownership.
 - `src/app/fonts.css`, `src/app/globals.css` — self-hosted type system and deep-space surface layer.
-- `src/components/world/Scene.tsx`, `layout.ts`, `zones/Origin.tsx` — lifecycle and celestial detail.
+- `src/components/world/Scene.tsx`, `layout.ts`, `zones/Origin.tsx` — lifecycle and the cleaned core/ring/satellite composition without the stray celestial companion.
 - `src/components/world/DomWorld.tsx`, `src/lib/render-lifecycle.ts` — no-WebGL stars and testable render gating.
 - `src/components/Providers.tsx`, `src/app/layout.tsx` — dark-first space default with existing theme override.
 - `src/components/Navbar.tsx`, `src/lib/scroll.ts` — responsive CTA cascade, reduced-motion menu reveals, and instant reduced-motion anchor scrolling.
@@ -66,13 +66,14 @@ Interaction contract: native scroll and Lenis own the journey. Pointer, touch, a
 
 ## Verification record — 2026-12-31
 
-- [x] `npm test` — **116/116 passed**, including the render-lifecycle, responsive/reduced-motion navigation, required-typography, and space/mind-map preservation suites.
+- [x] `npm test` — **117/117 passed**, including the render-lifecycle, responsive/reduced-motion navigation, required-typography, origin artifact-cleanup, and space/mind-map preservation suites.
 - [x] `npm run typecheck` — strict TypeScript and Next route types passed.
 - [x] `npm run lint` — ESLint passed across source, scripts, and configuration.
 - [x] `npm run build` — production compilation and eight static pages passed.
 - [x] Production route smoke tests — all expected page/API statuses verified. `/products` returned 307, unknown routes returned the immersive 404, `/api/blog` served seed posts, and `/api/health` returned 500 only because no PostgreSQL instance is attached.
 - [x] Real Chromium journey — desktop WebGL `lite`, all six anchors, reverse scrolling, cross-route Contact, static mode, reduced motion, mobile-menu Contact, and both WebGL/static mind maps passed without unexpected browser errors.
 - [x] Chromium typography smoke test — computed styles and `document.fonts` confirmed Bricolage Grotesque Variable, Geist Variable, and Geist Mono Variable loaded on desktop and mobile; the corrected fonts did not introduce overflow or fallback regressions.
+- [x] Post-fix visual and interaction QA — the extra Origin celestial companion was removed from the rendered scene; the intentional orbital instrument, core rings, satellite nodes, desktop WebGL world, mobile static world, reduced-motion fallback, chapter anchors, and both mind-map modes passed without unexpected browser errors or horizontal overflow.
 - [x] Responsive visual review — 1440px, 1280px, 1024px, 834px, and 390px Chromium viewports; no horizontal overflow. Desktop, tablet, phone, static, reduced-motion, and mind-map screenshots were inspected.
 - [x] README updated with the current dependencies and a generated 136-file project manifest after implementation and checks.
 - [x] Follow-up changes left uncommitted, as requested.

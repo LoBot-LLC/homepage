@@ -18,8 +18,6 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
   const ringB = useRef<THREE.Mesh>(null);
   const ringC = useRef<THREE.Mesh>(null);
   const satellites = useRef<THREE.Group>(null);
-  const planet = useRef<THREE.Mesh>(null);
-  const planetRing = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
 
   const uniforms = useMemo(
@@ -74,13 +72,6 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
       satellites.current.rotation.y = t * 0.5;
       satellites.current.rotation.x = Math.sin(t * 0.24) * 0.35;
     }
-    if (planet.current && !world.reduced) {
-      planet.current.rotation.y = t * 0.08;
-      planet.current.rotation.z = Math.sin(t * 0.2) * 0.08;
-    }
-    if (planetRing.current && !world.reduced) {
-      planetRing.current.rotation.z = t * 0.12;
-    }
     if (group.current) {
       group.current.position.y = Math.sin(t * 0.5) * 0.08;
       group.current.rotation.y = damp(group.current.rotation.y, world.sx * 0.28, 4, delta);
@@ -132,24 +123,6 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
             </mesh>
           );
         })}
-      </group>
-
-      {/* A small celestial companion gives the data-heart a real sense of place. */}
-      <group position={[3.35, 1.65, -3.1]} rotation={[0.42, -0.3, -0.18]}>
-        <mesh ref={planet}>
-          <sphereGeometry args={[0.72, 32, 32]} />
-          <meshStandardMaterial
-            color={theme === "dark" ? "#172554" : "#c7d2fe"}
-            emissive={palette.accentAlt}
-            emissiveIntensity={theme === "dark" ? 0.16 : 0.08}
-            metalness={0.18}
-            roughness={0.62}
-          />
-        </mesh>
-        <mesh ref={planetRing} rotation={[Math.PI / 2.4, 0.2, 0]}>
-          <torusGeometry args={[1.08, 0.009, 8, 128]} />
-          <meshBasicMaterial color={palette.accentAlt} transparent opacity={0.55} depthWrite={false} />
-        </mesh>
       </group>
 
     </group>

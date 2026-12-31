@@ -10,14 +10,14 @@ One fixed world stage lives behind the application. The home page travels throug
 
 | Chapter | Anchor | Spatial idea | Company subject |
 |---|---|---|---|
-| 00 · Origin | `#origin` | Living icosahedral data-core, orbital rings, celestial companion | AI-native decision making |
+| 00 · Origin | `#origin` | Living icosahedral data-core, orbital rings, satellite nodes | AI-native decision making |
 | 01 · Fracture | `#problem` | Instanced market shards and ember light | Price volatility and fragmented data |
 | 02 · Lattice | `#solution` | Geodesic lattice and calm signal nodes | Explainable, accessible forecasting |
 | 03 · Monolith | `#ecosystem` | Holographic forecast slab and commodity orbs | TecnoIndicator |
 | 04 · Neural | `#ai-core` | Reasoning graph with travelling signals | AI evidence gathering and recommendations |
 | 05 · Portal | `#contact` | Event-horizon rings and inward spiral | Contact and next steps |
 
-The home presentation includes an orbital forecast instrument (`src/components/space/OrbitalScope.tsx`), a forecast terminal, mission-style surfaces, editorial display type, and the existing technology marquee. The original chapter IDs, contact anchor, product test hooks, and core components remain intact.
+The home presentation includes an orbital forecast instrument (`src/components/space/OrbitalScope.tsx`), a forecast terminal, mission-style surfaces, editorial display type, and the existing technology marquee. The Origin scene keeps only the data core, orbital rings, and satellite nodes; the extra celestial companion that could read as a stray quarter-circle was removed. The intentional orbital forecast instrument remains. The original chapter IDs, contact anchor, product test hooks, and core components remain intact.
 
 ### Rendering modes
 
@@ -84,7 +84,7 @@ The About page also lists the wider LoBot ecosystem, including Supabase, Upstash
 
 ## Project structure
 
-The following manifest is generated from `git ls-files -co --exclude-standard` on **2026-12-31**. It includes tracked files and the new untracked implementation files, while excluding `.git`, `node_modules`, `.next`, and other ignored/generated output.
+The following manifest is generated from `git ls-files -co --exclude-standard` on **2026-12-31**. It contains **136 files**, including tracked files and any untracked implementation files, while excluding `.git`, `node_modules`, `.next`, and other ignored/generated output.
 
 ### Key directories
 
@@ -335,7 +335,7 @@ http://localhost:3000/?world=full
 
 Final verification on **2026-12-31** succeeded:
 
-- `npm test` — **116/116 tests passed**, covering world-mode resolution, GPU-off boot behavior, render lifecycle, i18n policy, forecast geometry, UI regressions, readability/contrast, mind-map geometry, contact navigation, responsive/reduced-motion guards, media regressions, required typography, and space/mind-map preservation contracts.
+- `npm test` — **117/117 tests passed**, covering world-mode resolution, GPU-off boot behavior, render lifecycle, i18n policy, forecast geometry, UI regressions, readability/contrast, mind-map geometry, contact navigation, responsive/reduced-motion guards, media regressions, required typography, origin artifact cleanup, and space/mind-map preservation contracts.
 - `npm run typecheck` — Next route types and strict TypeScript passed.
 - `npm run lint` — ESLint passed across the repository.
 - `npm run build` — optimized production compilation and all eight static pages generated successfully.
@@ -343,6 +343,7 @@ Final verification on **2026-12-31** succeeded:
 - Real Chromium QA at 1440px, 1280px, 1024px, 834px, and 390px: the WebGL world rendered in software `lite` mode, all six chapter anchors worked in forward and reverse order, cross-route and mobile-menu Contact actions reached `#contact`, and no unexpected browser errors or horizontal overflow were found.
 - The corrected typography was verified in the browser: computed styles and `document.fonts` confirmed Bricolage Grotesque Variable, Geist Variable, and Geist Mono Variable loaded on desktop and mobile; the WebGL world and static fallback both rendered successfully.
 - Fallback and interaction QA: forced-static mode mounted no canvas and retained the composed CSS world; reduced-motion mode kept the mobile menu readable and scrolled instantly; both the real WebGL mind map and its static CSS/SVG fallback rendered four semantic cards and supported focus and Escape/reset behavior.
+- Final post-fix Chromium pass: the extra Origin celestial companion was absent from the rendered scene, the intentional orbital instrument remained, and desktop WebGL, 390px static, reduced-motion static, forward/reverse anchors, WebGL mind-map focus/Escape, and static SVG tethers all passed without horizontal overflow or unexpected browser errors.
 
 Local self-hosted production runs may log 404s for Vercel Analytics and Speed Insights because their `/_vercel/*` scripts are supplied by Vercel rather than the Next.js server. They are excluded from the application-error count above.
 

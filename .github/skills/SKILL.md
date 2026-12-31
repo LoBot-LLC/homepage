@@ -207,3 +207,15 @@ Date: 2026-12-26
   classes, persistent space chapters, CSS fallback, and both mind-map layers.
   The existing `frontend-design` and `build-threejs-scroll-worlds` skill records
   above remain the design and interaction references for this correction.
+
+### Stray-geometry cleanup follow-up (2026-12-31)
+
+- Applied the fetched `build-threejs-scroll-worlds` scene-ledger and fallback
+  guidance to the final visual pass instead of adding another decorative object.
+- Removed the extra celestial companion from `src/components/world/zones/Origin.tsx`
+  because it could read as the reported stray quarter-circle. The data core,
+  orbital rings, satellite nodes, intentional `OrbitalScope` instrument, and
+  both mind-map implementations remain intact.
+- Added a source regression guard for the cleaned Origin composition and ran
+  the complete **117/117** test, typecheck, lint, production-build, and Chromium
+  WebGL/static verification passes. These follow-up edits remain uncommitted.
