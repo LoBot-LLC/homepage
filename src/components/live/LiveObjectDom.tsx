@@ -81,6 +81,17 @@ export function LiveObjectDom({ variant = "core" }: { variant?: LiveVariant }) {
     let raf = 0;
     let last = performance.now();
 
+    // The product nebula stage runs ~70vh, far larger than the boxed widget
+    // this fallback was built for: scale the pulse amplitude with the stage
+    // (clamped) so the burst reads at full-bleed size, and keep small stages
+    // at unity. Measured on resize only — never per frame.
+    let amp = 1;
+    const measure = () => {
+      amp = Math.min(1.5, Math.max(1, el.clientHeight / 560));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -89,9 +100,13 @@ export function LiveObjectDom({ variant = "core" }: { variant?: LiveVariant }) {
       const s = liveObject;
 
       // Rotation + pulse are expressed as CSS variables the stylesheet reads.
-      rig.style.setProperty("--rx", `${(-s.rotX * 26).toFixed(2)}deg`);
-      rig.style.setProperty("--ry", `${(s.rotY * 38).toFixed(2)}deg`);
-      el.style.setProperty("--pulse", (reduced ? s.pulse * 0.3 : s.pulse).toFixed(3));
+      // The deg-per-radian multipliers are tuned toward the WebGL scene's
+      // rotation ranges (rotX·0.72rad ≈ 41°, rotY in radians) so both tiers
+      // orbit through a comparable arc; the DOM rig keeps a little less yaw
+      // so its wide rings never clip the stage edges.
+      rig.style.setProperty("--rx", `${(-s.rotX * 30).toFixed(2)}deg`);
+      rig.style.setProperty("--ry", `${(s.rotY * 44).toFixed(2)}deg`);
+      el.style.setProperty("--pulse", ((reduced ? s.pulse * 0.3 : s.pulse) * amp).toFixed(3));
       el.style.setProperty("--hover", (reduced ? (s.hovered !== 0 ? 1 : 0) : s.hover).toFixed(3));
 
       if (lastHovered !== s.hovered) {
@@ -112,7 +127,10 @@ export function LiveObjectDom({ variant = "core" }: { variant?: LiveVariant }) {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
   }, [variant]);
 
   return (

@@ -91,10 +91,45 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
     let rotX = 0;
     let rotY = 0;
     let hovered = false;
+    // Release inertia: while dragging we track the smoothed angular velocity
+    // (deg/s) and let a decaying ticker keep the rig spinning after the
+    // pointer lifts — the same feel as the WebGL live object's `liveObject`
+    // inertia (stepLiveObject), so both tiers read as the same world.
+    let velX = 0;
+    let velY = 0;
+    let lastT = 0;
+    let inertiaActive = false;
 
     const rotXTo = gsap.quickTo(dragEl, "rotationX", { duration: 0.55, ease: "power3.out" });
     const rotYTo = gsap.quickTo(dragEl, "rotationY", { duration: 0.55, ease: "power3.out" });
     const scaleTo = gsap.quickTo(dragEl, "scale", { duration: 0.6, ease: "power2.out" });
+
+    const inertiaStep = (_time: number, deltaMs: number) => {
+      const dt = Math.min(deltaMs / 1000, 0.05);
+      rotY += velX * dt;
+      rotX = Math.max(-40, Math.min(40, rotX + velY * dt));
+      world.dragSpinX = rotY;
+      world.dragSpinY = rotX;
+      rotYTo(rotY);
+      rotXTo(rotX);
+      // Exponential decay matches stepLiveObject's post-release damping.
+      const decay = Math.exp(-2.6 * dt);
+      velX *= decay;
+      velY *= decay;
+      if (Math.abs(velX) < 4 && Math.abs(velY) < 4) stopInertia();
+    };
+    const startInertia = () => {
+      if (inertiaActive) return;
+      inertiaActive = true;
+      gsap.ticker.add(inertiaStep);
+    };
+    const stopInertia = () => {
+      if (!inertiaActive) return;
+      inertiaActive = false;
+      gsap.ticker.remove(inertiaStep);
+      velX = 0;
+      velY = 0;
+    };
 
     const chargeState = { value: 0 };
     let chargeTween: gsap.core.Tween | null = null;
@@ -180,6 +215,15 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
         world.dragSpinY = rotX;
         rotYTo(rotY);
         rotXTo(rotX);
+        // Track angular velocity for release inertia (smoothed so a single
+        // stuttering move event cannot throw the rig).
+        const now = event.timeStamp;
+        const dt = lastT > 0 ? Math.min(Math.max((now - lastT) / 1000, 0.008), 0.05) : 0.016;
+        lastT = now;
+        const instVx = Math.max(-260, Math.min(260, (dx * 0.35) / dt));
+        const instVy = Math.max(-200, Math.min(200, (-dy * 0.25) / dt));
+        velX += (instVx - velX) * 0.5;
+        velY += (instVy - velY) * 0.5;
         return;
       }
 
@@ -194,6 +238,9 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
         event.clientY <= rect.bottom + pad;
       if (overRig !== hovered) {
         hovered = overRig;
+        // Mirror the WebGL interaction rig: the store records which object is
+        // under the pointer so HUD/teal consumers see the same signal.
+        world.interactTarget = overRig ? "dom-rig" : null;
         setCharge(overRig ? 1 : 0);
         scaleTo(overRig ? 1.045 : 1);
       }
@@ -202,6 +249,8 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || world.reduced || !motionQuery.matches) return;
       if (isUiTarget(event.target)) return;
+      stopInertia();
+      lastT = 0;
       dragging = true;
       activePointer = event.pointerId;
       lastX = downX = event.clientX;
@@ -213,6 +262,9 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       if (!dragging || event.pointerId !== activePointer) return;
       dragging = false;
       activePointer = -1;
+      // Hand the last drag velocity to the decaying inertia ticker so the rig
+      // coasts to a stop instead of freezing mid-rotation.
+      if (Math.abs(velX) > 12 || Math.abs(velY) > 12) startInertia();
     };
 
     const onUp = (event: PointerEvent) => {
@@ -233,11 +285,13 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       dragging = false;
       activePointer = -1;
       hovered = false;
+      stopInertia();
       rotX = 0;
       rotY = 0;
       world.dragSpinX = 0;
       world.dragSpinY = 0;
       world.hover = 0;
+      world.interactTarget = null;
       world.pulse = 0;
       chargeTween?.kill();
       pulseTween?.kill();
@@ -266,6 +320,7 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
       reducedQuery.removeEventListener("change", onReducedChange);
+      stopInertia();
       chargeTween?.kill();
       pulseTween?.kill();
       pulseTimeline?.kill();
@@ -277,6 +332,7 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       gsap.set(pulseEl, { clearProps: "transform" });
       world.hover = 0;
       world.pulse = 0;
+      world.interactTarget = null;
       world.dragSpinX = 0;
       world.dragSpinY = 0;
     };

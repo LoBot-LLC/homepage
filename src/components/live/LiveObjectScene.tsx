@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
 import { liveObject, setHover, stepLiveObject, type LiveVariant } from "@/lib/live-object";
@@ -9,15 +9,18 @@ import { world } from "@/lib/world";
 
 /* ------------------------------------------------------------------ *
  *  Palette — same teal/cyan family as the rest of the site, with a
- *  slightly different centre of gravity per variant.
+ *  slightly different centre of gravity per variant. These values must
+ *  stay in lockstep with the `--lo-*` custom properties in globals.css
+ *  ("space UI — live object") so the WebGL scene and the CSS-3D
+ *  fallback share one visual language.
  * ------------------------------------------------------------------ */
 const PALETTES: Record<
   LiveVariant,
   { primary: string; glow: string; accent: string; dark: string }
 > = {
-  core: { primary: "#2dd4bf", glow: "#5eead4", accent: "#99f6e4", dark: "#0f766e" },
-  portal: { primary: "#22d3ee", glow: "#67e8f9", accent: "#a5f3fc", dark: "#0e7490" },
-  nebula: { primary: "#34d399", glow: "#6ee7b7", accent: "#a7f3d0", dark: "#047857" },
+  core: { primary: "#2dd4bf", glow: "#99f6e4", accent: "#5eead4", dark: "#0f766e" },
+  portal: { primary: "#22d3ee", glow: "#a5f3fc", accent: "#67e8f9", dark: "#0e7490" },
+  nebula: { primary: "#34d399", glow: "#a7f3d0", accent: "#6ee7b7", dark: "#047857" },
 };
 
 const SAT_ORBITS = [
@@ -43,6 +46,24 @@ function satelliteCount(variant: LiveVariant) {
   return 5;
 }
 
+/**
+ * Track the page theme (html.dark) so the object stays legible on a light
+ * background too: additive glow particles and faint wireframes vanish on
+ * white, so light mode swaps them for darker, normal-blended equivalents.
+ */
+function useLightTheme() {
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setLight(!root.classList.contains("dark"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+  return light;
+}
+
 function makeParticleGeometry(count: number) {
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(count * 3);
@@ -63,7 +84,15 @@ function makeParticleGeometry(count: number) {
   return geometry;
 }
 
-function OrbitalCore({ variant, lite }: { variant: LiveVariant; lite: boolean }) {
+function OrbitalCore({
+  variant,
+  lite,
+  light,
+}: {
+  variant: LiveVariant;
+  lite: boolean;
+  light: boolean;
+}) {
   const palette = PALETTES[variant];
   const satCount = satelliteCount(variant);
 
@@ -189,7 +218,8 @@ function OrbitalCore({ variant, lite }: { variant: LiveVariant; lite: boolean })
       points.current.scale.setScalar(1 + s.pulse * 0.42);
     }
     if (pointsMat.current) {
-      pointsMat.current.opacity = 0.5 + s.pulse * 0.35 + (s.hovered !== 0 ? s.hover * 0.12 : 0);
+      const dustBase = light ? 0.4 : 0.5;
+      pointsMat.current.opacity = dustBase + s.pulse * 0.35 + (s.hovered !== 0 ? s.hover * 0.12 : 0);
     }
   });
 
@@ -231,7 +261,14 @@ function OrbitalCore({ variant, lite }: { variant: LiveVariant; lite: boolean })
         />
       </mesh>
       <mesh geometry={coreGeo} scale={1.08}>
-        <meshBasicMaterial wireframe transparent opacity={0.32} color={palette.glow} toneMapped={false} />
+        {/* on a light page the faint glow wireframe disappears — darken it */}
+        <meshBasicMaterial
+          wireframe
+          transparent
+          opacity={light ? 0.5 : 0.32}
+          color={light ? palette.dark : palette.glow}
+          toneMapped={false}
+        />
       </mesh>
 
       {/* Portal variant gets a broad torus frame around the core. */}
@@ -308,13 +345,14 @@ function OrbitalCore({ variant, lite }: { variant: LiveVariant; lite: boolean })
       <points ref={points} geometry={particleGeo}>
         <pointsMaterial
           ref={pointsMat}
-          color={palette.glow}
+          color={light ? palette.dark : palette.glow}
           size={lite ? 0.055 : 0.045}
           sizeAttenuation
           transparent
-          opacity={0.55}
+          opacity={light ? 0.4 : 0.55}
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          /* additive dust is invisible on white — use normal blending there */
+          blending={light ? THREE.NormalBlending : THREE.AdditiveBlending}
           toneMapped={false}
         />
       </points>
@@ -329,6 +367,7 @@ export default function LiveObjectScene({
   variant?: LiveVariant;
   lite?: boolean;
 }) {
+  const light = useLightTheme();
   return (
     <Canvas
       aria-hidden="true"
@@ -352,7 +391,7 @@ export default function LiveObjectScene({
         background: "transparent",
       }}
     >
-      <OrbitalCore variant={variant} lite={lite} />
+      <OrbitalCore variant={variant} lite={lite} light={light} />
     </Canvas>
   );
 }

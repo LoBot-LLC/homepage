@@ -208,6 +208,56 @@ Date: 2026-12-26
   contract, the Bloom bounds, the skip link, native cursor, and preloader
   skip/timing.
 
+### Casebook applied (2026-12-31): "the world is the hero"
+
+The skill's `references/casebook.md` (51 Awwwards teardowns) was fetched and
+applied this pass to the live-3D interaction work. The law it states —
+*the world is the hero* — appears throughout the casebook:
+
+- **Lando Norris** — the WebGL scene *is* the hero composite; the interface
+  composes around it instead of boxing it into a card.
+- **Messenger's planet title screen** — one full-bleed live planet with the
+  words floating over it.
+- **Igloo Inc** — a single realtime world carries the whole site.
+- **Active Theory V6** — stacked realtime scenes behind real DOM content.
+
+Applied concretely:
+
+- **Live 3D objects are unboxed and integrated with the fixed scene.** The
+  home hero no longer renders a `<LiveObject>` widget at all: it composes a
+  `hero-reticle` (pointer-events-none dashed instrument ring + crosshair over
+  the world core's offset position, `lg+`, `aria-hidden`) and a
+  `hero-livecore` telemetry strip (mono "LIVE CORE" + hint reusing
+  `t.product.problem.mapDrag`) over the interactive Origin core that the fixed
+  WebGL world already draws there. The TecnoIndicator page got the inverse
+  treatment for its standalone object: a full-bleed unboxed stage —
+  `h-[70vh] min-h-[520px] w-full` — with `variant="nebula"` filling the
+  section and `pointer-events-none` floating HUD chrome at the edges
+  (`.hud-strip` hairline, "04 / live core" call-sign, localized hint,
+  `transmission` block composed over the object), not a framed card.
+- **DOM HUD composes around/over the object; never small framed widgets.**
+  The anti-pattern this corrected was the previous pass's "unwanted map
+  part": the hero boxed the live object into a `.hud-frame` card widget with
+  its own IDLE/PULSE ORBIT/RESET HUD (`.live-object--hero`), which rendered
+  as a thin invisible line in light mode. The widget, its sizing helper and
+  its CSS were deleted; `scripts/immersive-upgrade.test.mjs` now asserts the
+  hero contains *no* `<LiveObject` and that the reticle/telemetry chrome
+  exists instead.
+- **Pointer/raycast interaction is the main theme.** Drag (with release
+  inertia), raycast hover and the tap pulse are the headline gestures of both
+  tiers — `DomWorld` now publishes `world.interactTarget` (`"dom-rig"`) and
+  decays drag velocity with the same `Math.exp` curve as the WebGL store, so
+  the CSS-3D no-acceleration world honours the same interaction contract.
+- **Content stays real DOM text over the world.** Every word over the stages
+  remains i18n dictionary copy (`p.problem.mapHint`, `p.features.title`,
+  `p.tagline`) inside real DOM elements — the world never encodes copy.
+
+Guarded: `scripts/immersive-upgrade.test.mjs` §6 — hero composition (no
+boxed widget, reticle + telemetry present), the product full-bleed nebula
+stage, the DomWorld `interactTarget`/inertia parity, and the light-mode CSS
+fixes (`--lo-*` deep-teal overrides, `cursor: grab`, stage-proportional
+pulse, `.live-object` self-sufficient backdrop, no `.live-object--hero`).
+
 ---
 
 # Skill used for the space-UI rewrite (2026-12-31)

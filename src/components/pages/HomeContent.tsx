@@ -7,7 +7,6 @@ import { EmailCopyChip } from "../CopyEmail";
 import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
-import { LiveObject } from "../live/LiveObject";
 
 /* ------------------------------------------------------------------ *
  *  The home page is a mission log. The 3D world already travels a
@@ -152,6 +151,14 @@ export function HomeContent() {
        * ---------------------------------------------------------------- */}
       <Chapter index={0} id="origin" label="Origin" className="h-[175vh]" start="top top" end="bottom bottom">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+          {/* the world's live core, reticled: a decorative instrument ring
+              parked over the point where the fixed WebGL/DOM Origin core sits
+              (the rig is offset right on lg screens). It never blocks input —
+              the interaction rig listens on the window. */}
+          <div className="hero-reticle" aria-hidden="true">
+            <span className="hero-reticle__ring" />
+            <span className="hero-reticle__dot" />
+          </div>
           <Shell className="w-full">
             <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
               <div>
@@ -164,6 +171,25 @@ export function HomeContent() {
                     </span>
                     <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
                     <span className="text-teal-300">{h.hero.badge}</span>
+                  </div>
+                </Reveal>
+
+                {/* live-core telemetry strip: decorative HUD chrome composed
+                    around the world's own Origin core (the interactive object
+                    is the fixed WebGL/DOM rig behind the hero, not a widget).
+                    The hint reuses the existing "drag to orbit" dictionary
+                    key so no copy is hardcoded. */}
+                <Reveal delay={1.12}>
+                  <div
+                    className="hero-livecore mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.18em]"
+                    aria-hidden="true"
+                  >
+                    <span className="flex items-center gap-2 text-teal-300">
+                      <span className="hud-dot" />
+                      live core
+                    </span>
+                    <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
+                    <span className="text-[var(--ink-mute)]">{t.product.problem.mapDrag}</span>
                   </div>
                 </Reveal>
 
@@ -211,9 +237,6 @@ export function HomeContent() {
                     <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
                     <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
                     <span className="orbit-arm orbit-arm--b" aria-hidden="true" />
-                    <div className="hud-frame glass relative mb-4 overflow-hidden rounded-[1.6rem] xl:mb-5">
-                      <LiveObject variant="core" className="live-object--hero" />
-                    </div>
                     <ForecastTerminal />
                     <p className="reading-text pointer-events-none absolute -top-7 right-1 font-mono text-[9px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
                       T+10Y

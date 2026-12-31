@@ -2385,6 +2385,14 @@ html:not(.dark) .hud-strip {
   width: 100%;
   min-height: 200px;
   overflow: hidden;
+  /* Self-sufficient instrument surface: a whisper of teal backdrop so the
+     object reads as an instrument even without a parent glass card. */
+  background: radial-gradient(
+    90% 78% at 50% 44%,
+    color-mix(in oklab, var(--lo-primary) 7%, transparent),
+    transparent 72%
+  );
+  isolation: isolate;
 }
 .live-object[data-variant="portal"] {
   --lo-primary: #22d3ee;
@@ -2400,26 +2408,30 @@ html:not(.dark) .hud-strip {
   --lo-core: #047857;
   --lo-core-hi: #059669;
 }
+/* Light mode: the old palette inverted to pale tints that dissolved into a
+   white page (the object read as a thin line — only the edge-on dashed ring
+   survived). Keep deep teals instead so every surface holds contrast on
+   light backgrounds; the backdrop above stays subtle in both themes. */
 html:not(.dark) .live-object {
   --lo-primary: #0d9488;
-  --lo-glow: #14b8a6;
+  --lo-glow: #2dd4bf;
   --lo-accent: #0f766e;
-  --lo-core: #99f6e4;
-  --lo-core-hi: #5eead4;
+  --lo-core: #115e59;
+  --lo-core-hi: #0f766e;
 }
 html:not(.dark) .live-object[data-variant="portal"] {
   --lo-primary: #0891b2;
-  --lo-glow: #0e7490;
-  --lo-accent: #155e75;
-  --lo-core: #a5f3fc;
-  --lo-core-hi: #67e8f9;
+  --lo-glow: #22d3ee;
+  --lo-accent: #0e7490;
+  --lo-core: #155e75;
+  --lo-core-hi: #0e7490;
 }
 html:not(.dark) .live-object[data-variant="nebula"] {
   --lo-primary: #059669;
-  --lo-glow: #047857;
-  --lo-accent: #065f46;
-  --lo-core: #a7f3d0;
-  --lo-core-hi: #6ee7b7;
+  --lo-glow: #34d399;
+  --lo-accent: #047857;
+  --lo-core: #065f46;
+  --lo-core-hi: #047857;
 }
 
 .live-object__stage {
@@ -2428,6 +2440,11 @@ html:not(.dark) .live-object[data-variant="nebula"] {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  /* The stage is a live instrument: hint that it takes a drag. */
+  cursor: grab;
+}
+.live-object__stage:active {
+  cursor: grabbing;
 }
 .live-object__stage:focus-visible {
   outline: 2px solid var(--color-brand-400);
@@ -2563,7 +2580,10 @@ html:not(.dark) .live-object__btn {
   --rx: 0deg;
   --ry: 0deg;
   position: relative;
-  height: min(72%, 260px);
+  /* Rig diameter ~min(62%, 340px): sized relative to the stage so the
+     full-bleed nebula (~70vh) fills its frame, while the cap keeps small
+     stages from colliding with the HUD chrome. */
+  height: min(62%, 340px);
   max-width: 80%;
   aspect-ratio: 1;
   transform-style: preserve-3d;
@@ -2571,7 +2591,9 @@ html:not(.dark) .live-object__btn {
   will-change: transform;
 }
 
-/* Core — layered glassy disc with three crossed wire faces. */
+/* Core — layered glassy disc with three crossed translucent faces. The
+   faces carry real teal surfaces with visible edges so the 3D rig reads as
+   a solid instrument (not a wireframe ghost) in both themes. */
 .live-object__core {
   position: absolute;
   left: 50%;
@@ -2579,13 +2601,13 @@ html:not(.dark) .live-object__btn {
   width: 46%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid var(--lo-glow);
+  border: 1px solid color-mix(in oklab, var(--lo-glow) 70%, transparent);
   background:
-    radial-gradient(circle at 34% 28%, var(--lo-glow) 0%, var(--lo-primary) 38%, var(--lo-core) 100%);
+    radial-gradient(circle at 34% 28%, var(--lo-glow) 0%, var(--lo-primary) 42%, var(--lo-core) 100%);
   box-shadow:
-    0 0 calc(18px + var(--hover, 0) * 26px) rgb(45 212 191 / 0.32),
-    inset 0 0 18px rgb(153 246 228 / 0.35);
-  opacity: 0.9;
+    0 0 calc(18px + var(--hover, 0) * 26px) color-mix(in oklab, var(--lo-primary) 32%, transparent),
+    inset 0 0 18px color-mix(in oklab, var(--lo-glow) 35%, transparent);
+  opacity: 0.94;
   transform-style: preserve-3d;
   transform:
     translate(-50%, -50%)
@@ -2595,8 +2617,8 @@ html:not(.dark) .live-object__btn {
   position: absolute;
   inset: 6%;
   border-radius: 50%;
-  border: 1px dashed rgb(153 246 228 / 0.45);
-  background: rgb(45 212 191 / 0.06);
+  border: 1px solid color-mix(in oklab, var(--lo-primary) 55%, transparent);
+  background: color-mix(in oklab, var(--lo-primary) 16%, transparent);
   pointer-events: none;
 }
 .live-object__face--a {
@@ -2670,6 +2692,16 @@ html:not(.dark) .live-object__btn {
     rotateY(28deg)
     scale(calc(1 + var(--pulse, 0) * 0.38));
 }
+/* Light mode: deep-teal orbits so the rings keep their edges on white. */
+html:not(.dark) .live-object__ring {
+  border-color: rgb(13 148 136 / 0.55);
+}
+html:not(.dark) .live-object__ring--b {
+  border-color: rgb(15 118 110 / 0.5);
+}
+html:not(.dark) .live-object__ring--c {
+  border-color: rgb(15 118 110 / 0.35);
+}
 .live-object__portal {
   position: absolute;
   left: 50%;
@@ -2729,22 +2761,187 @@ html:not(.dark) .live-object__btn {
 .live-object__dom[data-variant="nebula"] .live-object__ring {
   border-color: rgb(52 211 153 / 0.3);
 }
+html:not(.dark) .live-object__dom[data-variant="nebula"] .live-object__ring {
+  border-color: rgb(5 150 105 / 0.5);
+}
+/* Full-bleed nebula stage: let the rig run a touch larger and lift the HUD
+   labels so the instrument stays readable at ~70vh reading distance. */
+.live-object__dom[data-variant="nebula"] .live-object__rig {
+  height: min(66%, 430px);
+}
+.live-object[data-variant="nebula"] .live-object__status,
+.live-object[data-variant="nebula"] .live-object__hint {
+  font-size: 0.6875rem;
+}
+
+/* Dust — the WebGL scene carries a burst particle field around the core;
+   the DOM tier mirrors it with a static speck layer that swells and
+   brightens on pulse. The transform/opacity are driven by the shared
+   store's --pulse variable (the JS render loop), so there is no CSS
+   motion here at all: reduced motion sees the same static dust. */
+.live-object__dom::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in oklab, var(--lo-glow) 55%, transparent) 0 1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in oklab, var(--lo-primary) 45%, transparent) 0 1px,
+      transparent 1.6px
+    );
+  background-size: 96px 82px, 141px 117px;
+  background-position: 12px 18px, 60px 44px;
+  opacity: calc(0.3 + var(--pulse, 0) * 0.45);
+  transform: scale(calc(1 + var(--pulse, 0) * 0.16));
+  transform-origin: 50% 50%;
+}
 
 /* ================================================================== *
  *  space UI — live integration
  *
- *  Sizing helpers for the live interactive object placed on the home
- *  hero and the product mission-control section. Layout only: no
- *  motion declarations and no reduced-motion block (motion stays in the
- *  shared live-object loop).
+ *  Hero composition for the "world is the hero" pattern: the live 3D
+ *  object is the fixed WebGL/DOM rig itself, so the DOM side only adds
+ *  composition layers around it — a decorative reticle parked over the
+ *  core and a compact telemetry strip in the hero copy column. No boxed
+ *  widget: every layer is aria-hidden, pointer-events-free decoration.
+ *  Motion is opt-in (inside the no-preference block below).
  * ================================================================== */
-.live-object--hero {
-  height: 180px;
-  min-height: 0;
+.hero-reticle {
+  position: absolute;
+  top: 50%;
+  right: 9%;
+  z-index: 0;
+  width: 320px;
+  height: 320px;
+  display: none;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.55;
+}
+@media (min-width: 1024px) {
+  .hero-reticle {
+    display: block;
+  }
+}
+@media (min-width: 1280px) {
+  .hero-reticle {
+    right: 12%;
+    width: 400px;
+    height: 400px;
+  }
+}
+/* crosshair hairlines through the reticle centre */
+.hero-reticle::before,
+.hero-reticle::after {
+  content: "";
+  position: absolute;
+  background: color-mix(in oklab, var(--ink-mute) 45%, transparent);
+}
+.hero-reticle::before {
+  left: 50%;
+  top: -7%;
+  width: 1px;
+  height: 114%;
+}
+.hero-reticle::after {
+  top: 50%;
+  left: -7%;
+  height: 1px;
+  width: 114%;
+}
+.hero-reticle__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in oklab, var(--ink-mute) 55%, transparent);
+}
+/* tick marks at the cardinal points of the ring */
+.hero-reticle__ring::before,
+.hero-reticle__ring::after {
+  content: "";
+  position: absolute;
+  background: color-mix(in oklab, var(--ink-mute) 60%, transparent);
+}
+.hero-reticle__ring::before {
+  left: 50%;
+  top: -4px;
+  width: 1px;
+  height: 9px;
+}
+.hero-reticle__ring::after {
+  top: 50%;
+  left: -4px;
+  height: 1px;
+  width: 9px;
+}
+.hero-reticle__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-brand-400, #2dd4bf);
+  box-shadow: 0 0 14px rgb(45 212 191 / 0.55);
+  transform: translate(-50%, -50%);
+}
+html:not(.dark) .hero-reticle__ring {
+  border-color: rgb(13 148 136 / 0.45);
+}
+html:not(.dark) .hero-reticle__dot {
+  background: #0d9488;
+  box-shadow: 0 0 14px rgb(13 148 136 / 0.4);
 }
 
-@media (min-width: 1280px) {
-  .live-object--hero {
-    height: 230px;
+/* hero telemetry strip: hud-dot + live-core label + drag hint, composed
+   around the world object (markup lives in HomeContent's hero column). */
+.hero-livecore {
+  color: var(--ink-mute);
+}
+
+/* Slow instrument sweep for the reticle ring. Static base pose above is
+   the reduced-motion answer; this block is the only motion here. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-reticle__ring {
+    animation: hero-reticle-spin 46s linear infinite;
   }
+  .hero-reticle__dot {
+    animation: hero-reticle-breathe 3.6s ease-in-out infinite;
+  }
+}
+@keyframes hero-reticle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hero-reticle-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ================================================================== *
+ *  space UI — live interaction coherence
+ *
+ *  Discoverability for the no-acceleration tier: the DomWorld CSS-3D
+ *  rig is draggable (window-level pointer handlers in DomWorld.tsx),
+ *  so it advertises the affordance the same way the LiveObject stage
+ *  does. Cursor hints only — no motion declarations in this section,
+ *  and no reduced-motion block: the static base pose is the answer.
+ * ================================================================== */
+.dom-rig {
+  cursor: grab;
+}
+.dom-rig:active {
+  cursor: grabbing;
 }

@@ -177,44 +177,56 @@ export function ProductContent() {
         </Reveal>
       </Section>
 
-      <Section className="pt-0">
+      {/* Live nebula moment — unboxed. The stage bleeds across the shell
+          width with no card or frame around it, and the mission-control
+          chrome floats at its edges instead: a tick hairline on top, the
+          chapter call-sign top-left, the localized drag hint bottom-centre,
+          and the copy composed over the object with a reading-text halo so
+          it stays legible in front of the moving nebula. */}
+      <Section className="pt-0 min-h-[560px] sm:min-h-[640px]">
         <Reveal y={30}>
-          <div className="hud-frame glass relative overflow-hidden rounded-[2rem] p-6 sm:p-9 lg:p-11">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_80%_10%,rgba(45,212,191,0.14),transparent_70%)]"
+          <div className="relative h-[70vh] min-h-[520px] w-full">
+            <div className="absolute inset-0">
+              <LiveObject
+                variant="nebula"
+                labels={{
+                  pulse: p.problem.mapDrag,
+                  reset: p.problem.mapReset,
+                  hint: p.problem.mapHint,
+                }}
+              />
+            </div>
+
+            {/* floating HUD chrome at the edges of the stage (never a frame) */}
+            <span className="hud-strip pointer-events-none absolute inset-x-5 top-4 sm:inset-x-9" aria-hidden="true" />
+            <p
+              className="pointer-events-none absolute top-12 left-5 flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-teal-300 uppercase sm:left-9"
               aria-hidden="true"
-            />
-            <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-              <div className="transmission pl-5">
-                <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-teal-300 uppercase">
-                  <span className="hud-dot" aria-hidden="true" />
-                  <span aria-hidden="true">04 / live core</span>
-                </span>
-                <h2 className="reading-text display-md mt-5 text-[var(--ink)]">{p.features.title}</h2>
-                <p className="reading-text mt-4 max-w-md text-[0.96rem] leading-relaxed text-[var(--ink-soft)]">
-                  {p.tagline}
-                </p>
-                <ul className="mt-6 flex flex-wrap gap-2">
-                  {p.features.items.slice(0, 3).map((feature) => (
-                    <li
-                      key={feature.title}
-                      className="rounded-full border border-teal-400/25 bg-teal-400/[0.06] px-3 py-1.5 font-mono text-[9.5px] tracking-[0.1em] text-[var(--ink-soft)] uppercase"
-                    >
-                      {feature.title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="relative h-[320px] sm:h-[380px] lg:h-[420px]">
-                <LiveObject
-                  variant="nebula"
-                  labels={{
-                    pulse: p.problem.mapDrag,
-                    reset: p.problem.mapReset,
-                    hint: p.problem.mapHint,
-                  }}
-                />
-              </div>
+            >
+              <span className="hud-dot" aria-hidden="true" />
+              04 / live core
+            </p>
+            <p
+              className="reading-text pointer-events-none absolute bottom-14 left-1/2 w-full max-w-md -translate-x-1/2 text-center font-mono text-[10px] tracking-[0.14em] text-[var(--ink-mute)] uppercase"
+              aria-hidden="true"
+            >
+              {p.problem.mapHint}
+            </p>
+
+            {/* copy composed over the live object, haloed for contrast */}
+            <div className="transmission pointer-events-none absolute top-1/2 left-5 max-w-md -translate-y-1/2 pl-5 sm:left-9">
+              <h2 className="reading-text display-md text-[var(--ink)]">{p.features.title}</h2>
+              <p className="reading-text mt-4 text-[0.96rem] leading-relaxed text-[var(--ink-soft)]">{p.tagline}</p>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {p.features.items.slice(0, 3).map((feature) => (
+                  <li
+                    key={feature.title}
+                    className="rounded-full border border-teal-400/25 bg-[var(--page)]/55 px-3 py-1.5 font-mono text-[9.5px] tracking-[0.1em] text-[var(--ink-soft)] uppercase backdrop-blur-sm"
+                  >
+                    {feature.title}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </Reveal>

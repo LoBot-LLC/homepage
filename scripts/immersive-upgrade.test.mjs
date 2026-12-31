@@ -332,11 +332,58 @@ test("world store and main-world scene expose interactive raycast hover + pulse"
   assert.match(domWorld, /world\.dragSpinX/);
 });
 
-test("LiveObject placements: home hero above the forecast terminal, product mission-control panel", () => {
+test("DomWorld publishes interactTarget and decays drag inertia like the store", () => {
+  // the CSS-3D no-acceleration world honours the same interaction contract
+  // as the WebGL tier: an interact target for the hover/hover-charge machinery
+  assert.match(domWorld, /world\.interactTarget = overRig \? "dom-rig" : null/);
+  assert.match(domWorld, /world\.interactTarget = null/);
+  // and the same release-inertia curve as stepLiveObject (exponential decay)
+  assert.match(domWorld, /Math\.exp\(-2\.6 \* dt\)/);
+  assert.match(domWorld, /const decay = Math\.exp/);
+  // grab/grabbing cursor affordance in the live CSS sections
+  assert.match(css, /\.live-object[^\{]*\{[^}]*cursor:\s*grab/);
+  assert.match(css, /cursor:\s*grabbing/);
+});
+
+test("the product live stage is full-bleed, not a boxed mission-control card", () => {
   const product = read("src/components/pages/ProductContent.tsx");
-  assert.match(home, /import \{ LiveObject \} from "\.\.\/live\/LiveObject"/);
-  assert.match(home, /<LiveObject variant="core"[^>]*\/>/);
+  // full-bleed stage markers around the nebula object
+  assert.match(product, /h-\[70vh\] min-h-\[520px\] w-full/);
+  assert.match(product, /<LiveObject[\s\S]{0,80}variant="nebula"/);
+  // floating HUD chrome composes over the object (never a frame around it)
+  assert.match(product, /hud-strip pointer-events-none absolute/);
+  assert.match(product, /04 \/ live core/);
+  // the live section itself is unboxed: between the stage opening and the
+  // object there is only the transparent positioning wrapper — no hud-frame
+  // card wraps the 70vh stage the way the old mission-control widget did
+  const stage = product.slice(product.indexOf("h-[70vh]"), product.indexOf("<LiveObject"));
+  assert.doesNotMatch(stage, /hud-frame/);
+  assert.match(stage, /absolute inset-0/);
+});
+
+test("light-mode live CSS ships deep-teal --lo-* overrides and a self-sufficient backdrop", () => {
+  // light mode overrides the pale default tints with deep teals so the
+  // object stays visible on a light page
+  assert.match(css, /--lo-primary:\s*#0d9488/);
+  assert.match(css, /--lo-glow:\s*#2dd4bf/);
+  assert.match(css, /--lo-core:\s*#115e59/);
+  assert.match(css, /--lo-core-hi:\s*#0f766e/);
+  // the object is self-sufficient: its own radial backdrop, not a hero sizing hack
+  assert.match(css, /\.live-object\s*\{[^}]*radial-gradient/);
+  // the deleted boxed-hero sizing helper stays deleted
+  assert.doesNotMatch(css, /\.live-object--hero/);
+});
+
+test("LiveObject placements: unboxed hero (world core + reticle), product mission-control panel", () => {
+  const product = read("src/components/pages/ProductContent.tsx");
   assert.match(home, /<ForecastTerminal \/>/);
+  // the hero no longer carries a boxed LiveObject widget — the world's own
+  // live core is the centerpiece, composed over with DOM-side HUD chrome
+  assert.doesNotMatch(home, /<LiveObject/);
+  assert.doesNotMatch(home, /import \{ LiveObject \}/);
+  assert.match(home, /hero-reticle/);
+  assert.match(home, /hero-livecore/);
+  // product keeps the interactive mission-control panel
   assert.match(product, /import \{ LiveObject \} from "\.\.\/live\/LiveObject"/);
   assert.match(product, /<LiveObject[\s\S]{0,120}variant="nebula"/);
   assert.match(product, /<CoreProblemMap/);
@@ -346,7 +393,13 @@ test("LiveObject placements: home hero above the forecast terminal, product miss
 test("appended live-object CSS sections are present and remain motion-opt-in", () => {
   assert.match(css, /space UI — live object/);
   assert.match(css, /space UI — live integration/);
-  assert.match(css, /\.live-object--hero\s*\{[\s\S]*?height:\s*180px/);
+  // the hero sizing helper is gone with the boxed widget; the live object is
+  // self-sufficient (own radial backdrop) and the hero is composed with the
+  // decorative reticle + telemetry strip instead
+  assert.doesNotMatch(css, /\.live-object--hero/);
+  assert.match(css, /\.live-object\s*\{[\s\S]{0,700}?radial-gradient/);
+  assert.match(css, /\.hero-reticle\s*\{/);
+  assert.match(css, /\.hero-livecore\s*\{/);
   // no new reduce block anywhere after the DomWorld one, and both new
   // sections declare no top-level animation (motion lives in the JS loop)
   const appended = css.slice(css.indexOf("space UI — home rewrite"));
