@@ -2,7 +2,8 @@
 
 import { useApp } from "../Providers";
 import { PageHero, Section, SectionHead } from "../ui";
-import { Chapter, Parallax, Reveal, TiltCard } from "../fx/motion";
+import { Chapter, Parallax, Reveal } from "../fx/motion";
+import { FloatPanel } from "../fx/FloatPanel";
 import { Glyph } from "../Glyphs";
 import { ZoneTag } from "../world/ZoneInstruments";
 import { ApplicantsExplorer } from "../policy/ApplicantsExplorer";
@@ -35,7 +36,13 @@ export function PolicyContent() {
                 className={`relative ${["lg:mt-0", "lg:mt-10", "lg:mt-4"][index % 3] ?? ""}`}
               >
                 <Parallax distance={[20, 38, 28][index % 3] ?? 26}>
-                  <TiltCard max={7} className="glass hud-frame transmission relative h-full overflow-hidden rounded-2xl p-6">
+                  <FloatPanel
+                    max={7}
+                    lift={18}
+                    tether
+                    wrapperClassName="h-full"
+                    className="hud-frame transmission relative h-full overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                  >
                     <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-55" aria-hidden="true" />
                     <div className="flex items-center justify-between">
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
@@ -49,7 +56,7 @@ export function PolicyContent() {
                       <span className="text-teal-300/70">{index + 1}.</span> {rule.title}
                     </h3>
                     <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{rule.desc}</p>
-                  </TiltCard>
+                  </FloatPanel>
                 </Parallax>
               </Reveal>
             ))}

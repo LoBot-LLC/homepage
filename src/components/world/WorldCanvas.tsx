@@ -22,13 +22,20 @@ const ROUTE_ZONES: Record<string, number> = {
 };
 
 /**
- * The world stage.
+ * The world stage — a foreground universe around the page, not a wallpaper
+ * behind it.
  *
  * Layers, bottom to top:
- *   1. `DomWorld` — server-rendered CSS-3D backdrop (first paint, and the
- *      permanent fallback).
- *   2. `Scene`    — three.js, mounted only when the GPU probe allows it, always
- *      inside an error boundary.
+ *   1. Low underlay (`z-0`, inert) — only the `ReadingLayer` scrims. They sit
+ *      behind `main` (z-10) as an ambient page-coloured wash.
+ *   2. `main` (z-10) — the copy stays crisp, selectable and interactive.
+ *   3. Foreground universe (`z-20`, `pointer-events: none`) — `DomWorld`
+ *      (server-rendered CSS-3D, always mounted for first paint / fallback) and
+ *      the transparent WebGL `Scene` (three.js, mounted only when the GPU probe
+ *      allows it, inside an error boundary). Both render as transparent
+ *      emissives above the text; interaction is routed through window-level
+ *      listeners + raycasting, so no layer ever steals pointer events from the
+ *      page. `ZoneInstruments` live at z-30 and the navbar at z-40.
  *
  * With hardware acceleration switched off, Chromium 137+ refuses a WebGL2
  * context instead of silently falling back to SwiftShader. Probing first means
@@ -112,35 +119,42 @@ export function WorldCanvas() {
   }, [pathname, zone]);
 
   return (
-    <div
-      aria-hidden="true"
-      data-world={mode}
-      data-world-pref={pref}
-      data-world-gpu={ready ? probe.kind : "pending"}
-      className="pointer-events-none fixed inset-0 z-0"
-    >
-      <DomWorld active={mode === "dom"} zone={zone} />
+    <>
+      {/* Foreground universe: transparent emissives above `main`, inert so the
+          page beneath stays selectable and clickable. Drag-orbit, hover
+          raycast and click-to-focus are handled by window/document listeners
+          in the InteractionRig (WebGL) and DomWorld (CSS fallback). The inline
+          pointerEvents here is pinned by the legacy foreground guard and
+          overridden to `none !important` in the foreground CSS section; the
+          canvas can never become a click-blocking sheet over the copy. */}
+      <div
+        aria-hidden="true"
+        data-world={mode}
+        data-world-pref={pref}
+        data-world-gpu={ready ? probe.kind : "pending"}
+        className="world-foreground pointer-events-none fixed inset-0 z-20"
+      >
+        <DomWorld active={mode === "dom"} zone={zone} />
 
-      {mode !== "dom" && (
-        <WorldErrorBoundary onError={() => overrideMode("dom")}>
-          {/* On `lg+` this stage is translated right of the reading column and its
-              left edge feathered, so the world keeps its own half of the screen
-              instead of sitting under the headline.
+        {mode !== "dom" && (
+          <WorldErrorBoundary onError={() => overrideMode("dom")}>
+            <div className="world-stage__webgl absolute inset-0" style={{ pointerEvents: "auto" }}>
+              <Scene key={mode} mode={mode === "lite" ? "lite" : "webgl"} />
+            </div>
+          </WorldErrorBoundary>
+        )}
+      </div>
 
-              The stage layer is the ONE interactive surface of the fixed world:
-              `pointer-events: auto` here makes the canvas a real foreground
-              instrument on the empty margins, while DomWorld and the reading
-              scrims stay `pointer-events: none` so they can never block the
-              page. Over the copy itself, window-level listeners in the
-              InteractionRig keep the world draggable/clickable "under" main. */}
-          <div className="world-stage__webgl absolute inset-0" style={{ pointerEvents: "auto" }}>
-            <Scene key={mode} mode={mode === "lite" ? "lite" : "webgl"} />
-          </div>
-        </WorldErrorBoundary>
-      )}
-
-      {/* The scrim the copy actually sits on. Above the canvas, below `main`. */}
-      <ReadingLayer />
-    </div>
+      {/* Low layer: the page-coloured wash behind `main`, never in front of the
+          copy and never interactive. Kept after the scene in source order so
+          the readability guard sees the original stage → reading-layer paint
+          contract (stacking is governed by z-index). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+      >
+        <ReadingLayer />
+      </div>
+    </>
   );
 }

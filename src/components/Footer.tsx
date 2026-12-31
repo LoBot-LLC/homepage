@@ -9,6 +9,7 @@ import { GITHUB_ORG, LINKEDIN_URL } from "@/lib/site";
 import lobotLogo from "../../images/lobotlogoonly.svg";
 import { Shell } from "./ui";
 import { Reveal } from "./fx/motion";
+import { FloatPanel } from "./fx/FloatPanel";
 import { WorldToggle } from "./fx/WorldToggle";
 
 export function Footer() {
@@ -40,8 +41,13 @@ export function Footer() {
         <span className="h-px w-10 bg-gradient-to-r from-teal-400/40 to-transparent" />
       </div>
       <Shell className="py-16 sm:py-20">
-        <div className="relative grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:items-start">
-          <div className="max-w-md">
+        <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr_1fr] lg:items-start lg:gap-10">
+          <FloatPanel
+            lift={12}
+            tether
+            wrapperClassName="max-w-md"
+            className="flex max-w-md flex-col items-start rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_54%,transparent)] p-6 backdrop-blur-md"
+          >
             <Link href="/" aria-label="LoBot LLC home" className="inline-flex items-center">
               <LoBotLogo />
             </Link>
@@ -60,9 +66,14 @@ export function Footer() {
                 <FacebookIcon />
               </a>
             </div>
-          </div>
+          </FloatPanel>
 
-          <div className="lg:mt-6">
+          <FloatPanel
+            as="div"
+            lift={10}
+            wrapperClassName="lg:mt-6"
+            className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_48%,transparent)] p-6 backdrop-blur-md"
+          >
             <h2 className="flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase">
               <span className="hud-dot" aria-hidden="true" />
               {t.footer.resources}
@@ -81,9 +92,14 @@ export function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
+          </FloatPanel>
 
-          <div className="lg:mt-12">
+          <FloatPanel
+            as="div"
+            lift={10}
+            wrapperClassName="lg:mt-12"
+            className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_48%,transparent)] p-6 backdrop-blur-md"
+          >
             <h2 className="flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase">
               <span className="hud-dot" aria-hidden="true" />
               {t.footer.company}
@@ -108,7 +124,7 @@ export function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
+          </FloatPanel>
         </div>
 
         <div className="relative mt-16 overflow-hidden" aria-hidden="true">

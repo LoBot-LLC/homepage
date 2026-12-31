@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MagneticButton } from "@/components/ui";
 import { Glyph } from "@/components/Glyphs";
 import { Parallax } from "@/components/fx/motion";
+import { FloatPanel } from "@/components/fx/FloatPanel";
 
 /**
  * 404 — "off the flight path". The world keeps running behind it, so the
@@ -45,28 +46,36 @@ export default function NotFound() {
         </div>
       </Parallax>
 
-      <p className="reading-text relative mt-8 flex items-center gap-2 font-mono text-[10px] tracking-[0.4em] text-teal-300/80 uppercase">
-        <span className="hud-dot" aria-hidden="true" />
-        Signal lost
-      </p>
-      <p className="display-xl relative mt-4 bg-gradient-to-b from-teal-200 to-teal-400/10 bg-clip-text text-transparent">404</p>
-      <h1 className="reading-text relative mt-4 text-2xl font-semibold text-[var(--ink)]">Off the charted route</h1>
-      <p className="reading-text relative mt-3 max-w-md text-[0.95rem] leading-relaxed text-[var(--ink-soft)]">
-        The page you are looking for doesn&apos;t exist or has drifted out of the map. Let&apos;s get you back to the
-        mission.
-      </p>
-      <span className="hud-strip pointer-events-none relative mt-8 w-48 opacity-60" aria-hidden="true" />
-      <div className="relative mt-9">
-        <MagneticButton href="/" className="!px-6 !py-3.5">
-          Back to home
-        </MagneticButton>
-      </div>
-      <Link
-        href="/blog"
-        className="link-underline reading-text relative mt-6 font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)] uppercase"
+      <FloatPanel
+        max={5}
+        lift={14}
+        tether
+        wrapperClassName="mt-8 flex flex-col items-center"
+        className="mt-8 rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] px-6 py-10 shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md sm:px-12"
       >
-        Or read the blog
-      </Link>
+        <p className="reading-text relative flex items-center gap-2 font-mono text-[10px] tracking-[0.4em] text-teal-300/80 uppercase">
+          <span className="hud-dot" aria-hidden="true" />
+          Signal lost
+        </p>
+        <p className="display-xl relative mt-4 bg-gradient-to-b from-teal-200 to-teal-400/10 bg-clip-text text-transparent">404</p>
+        <h1 className="reading-text relative mt-4 text-2xl font-semibold text-[var(--ink)]">Off the charted route</h1>
+        <p className="reading-text relative mt-3 max-w-md text-[0.95rem] leading-relaxed text-[var(--ink-soft)]">
+          The page you are looking for doesn&apos;t exist or has drifted out of the map. Let&apos;s get you back to the
+          mission.
+        </p>
+        <span className="hud-strip pointer-events-none relative mt-8 w-48 opacity-60" aria-hidden="true" />
+        <div className="relative mt-9">
+          <MagneticButton href="/" className="!px-6 !py-3.5">
+            Back to home
+          </MagneticButton>
+        </div>
+        <Link
+          href="/blog"
+          className="link-underline reading-text relative mt-6 font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)] uppercase"
+        >
+          Or read the blog
+        </Link>
+      </FloatPanel>
     </div>
   );
 }

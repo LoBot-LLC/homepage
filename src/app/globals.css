@@ -3391,3 +3391,165 @@ html.world-dragging body {
   opacity: 0;
   pointer-events: none;
 }
+
+/* ================================================================== *
+ *  world — foreground universe
+ *
+ *  The fixed world is no longer a background plate behind the copy. `main`
+ *  stays at z-10; the reading scrims drop to an inert z-0 underlay, and the
+ *  CSS-3D world + transparent WebGL canvas become a `pointer-events: none`
+ *  foreground layer at z-20, below the zone instruments (z-30) and navbar
+ *  (z-40). The canvas is fully transparent (alpha: true, clear alpha 0, no
+ *  scene background), so page text remains crisp beneath additive/emissive
+ *  3D objects and remains selectable/clickable because no wrapper captures
+ *  pointer events. Window-level rigs (InteractionRig / DomWorld) keep the
+ *  world draggable/raycast-driven. Motion stays in JS — no animations here.
+ * ================================================================== */
+
+/* Full-viewport stage: the old desktop right-shift and left feather are
+   cancelled so the world sits in the same space as the page. The foreground
+   canvas is inert — the pinned inline `pointer-events: auto` on the wrapper is
+   overridden here so it can never become a click-blocking sheet over main. */
+.world-foreground {
+  position: fixed;
+  inset: 0;
+  z-index: 20; /* above main (z-10), below zone instruments (z-30) + navbar (z-40) */
+  pointer-events: none !important;
+}
+.world-stage__webgl {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0.9;
+  will-change: auto;
+}
+.world-stage__webgl canvas {
+  pointer-events: none !important;
+  touch-action: pan-y;
+}
+/* On the light page the emissive layer above main is capped a touch lower so
+   additive glow never washes out dark ink; the universe stays clearly visible. */
+html:not(.dark) .world-stage__webgl {
+  opacity: 0.82;
+}
+
+/* CSS-3D foreground: same universe, transparent container, no opaque page
+   gradient behind the copy. Stars/orbs/planet/rig/meteors remain visible at a
+   tasteful foreground opacity on both themes (star variables already switch
+   to deep teals in light mode). */
+.dom-world {
+  background: transparent;
+  opacity: 0.9;
+  pointer-events: none;
+}
+html:not(.dark) .dom-world {
+  opacity: 0.82;
+}
+.dom-world[data-active="false"] {
+  opacity: 0.42;
+}
+.dom-world__sky {
+  background:
+    radial-gradient(58% 46% at 50% 34%, rgb(45 212 191 / 0.16), transparent 68%),
+    radial-gradient(40% 34% at 78% 18%, rgb(34 211 238 / 0.12), transparent 70%),
+    radial-gradient(46% 40% at 18% 72%, rgb(16 185 129 / 0.1), transparent 72%);
+}
+html:not(.dark) .dom-world__sky {
+  background:
+    radial-gradient(58% 46% at 50% 34%, rgb(13 148 136 / 0.14), transparent 68%),
+    radial-gradient(40% 34% at 78% 18%, rgb(34 211 238 / 0.1), transparent 70%),
+    radial-gradient(46% 40% at 18% 72%, rgb(16 185 129 / 0.08), transparent 72%);
+}
+.dom-world__scene {
+  transform: none;
+}
+.dom-world__orb {
+  opacity: 0.28;
+}
+.dom-world__grid {
+  opacity: 0.26;
+}
+.dom-world__scan {
+  opacity: 0.4;
+}
+.dom-world__planet {
+  opacity: 0.6;
+}
+@media (min-width: 1024px) {
+  .dom-world__scene {
+    transform: none;
+  }
+  .dom-world__orb {
+    opacity: 0.24;
+  }
+}
+
+/* Native hover hint when the WebGL raycast (or the DomWorld CSS rig) is over
+   an interactive zone/rig. The custom cursor layer remains an accompaniment;
+   the OS cursor is kept. */
+html[data-world-hover="1"] body {
+  cursor: crosshair;
+}
+
+/* ================================================================== *
+ *  world — foreground coherence
+ *
+ *  Combined-experience polish for the foreground universe + floating
+ *  panels pass. The universe (CSS-3D + transparent WebGL) and every
+ *  FloatPanel surface read as one interactive space:
+ *   - the foreground layer is guaranteed inert (pointer-events none on
+ *     the layer and every canvas/rig descendant), so main's FloatPanels,
+ *     LiveObject stages, hotspots, links and ZoneInstruments (z-30)
+ *     keep every pointer event even though the universe paints above
+ *     main (z-20);
+ *   - FloatPanels stay real selectable text (root carries
+ *     data-no-world-drag) and gain a supported backdrop-filter plus a
+ *     restrained hover/focus-within edge highlight. SA2's inline
+ *     --fp-z / --fp-rx / --fp-ry transform is never overridden here;
+ *   - no new animation or reduced-motion block: motion remains owned by
+ *     the JS rigs/GSAP loops and the existing DomWorld reduce block.
+ * ================================================================== */
+
+/* Belt-and-braces inertness: pointer-events none on a parent does not stop a
+   child that opts back in (the legacy wrapper pins inline auto), so pin the
+   whole foreground subtree. This is what lets the universe sit at z-20 over
+   main while every text box / hotspot / control beneath stays clickable. */
+.world-foreground .dom-world,
+.world-foreground .dom-world *,
+.world-foreground .world-stage__webgl,
+.world-foreground .world-stage__webgl * {
+  pointer-events: none !important;
+}
+
+/* FloatPanel support. The panel root is a CSS-3D plate floating in the same
+   space as the universe; its inner surface keeps the inline transform driven
+   by GSAP quickTo. Backdrop blur (with the -webkit- prefix for older Safari)
+   keeps copy crisp when glow passes behind the translucent surface. */
+[data-fp-panel] {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-fp-surface] {
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+[data-fp-panel]:hover [data-fp-surface],
+[data-fp-panel]:focus-within [data-fp-surface] {
+  border-color: color-mix(in oklab, var(--color-brand-400) 36%, var(--edge));
+  box-shadow:
+    0 30px 90px -48px color-mix(in oklab, var(--color-brand-500) 55%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--color-brand-400) 18%, transparent);
+}
+
+/* Browsers that cannot composite backdrop filters still get a legible plate:
+   fall back to a near-solid page-coloured surface rather than raw text over
+   moving glow. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-fp-surface] {
+    background-color: color-mix(in oklab, var(--page) 88%, transparent);
+  }
+}

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useApp } from "../Providers";
 import { ArrowRight, LoBotMark, TecnoLogo } from "../Icons";
 import { EmailCopyChip } from "../CopyEmail";
-import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
+import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText } from "../fx/motion";
+import { FloatPanel } from "../fx/FloatPanel";
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
 import { LiveObject } from "../live/LiveObject";
@@ -194,7 +195,13 @@ export function HomeContent() {
               stage beneath it; only the CTA row opts back into pointer events. */}
           <Shell className="pointer-events-none relative z-10 flex h-full w-full flex-col">
             <ScrubFade trigger="#origin" className="flex min-h-0 flex-1 flex-col justify-center">
-              <div className="w-full max-w-2xl lg:max-w-[40rem]">
+              <FloatPanel
+                max={5}
+                lift={14}
+                tether
+                wrapperClassName="pointer-events-auto w-full max-w-2xl lg:max-w-[40rem]"
+                className="rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_54%,transparent)] p-6 shadow-[0_30px_90px_-50px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-8"
+              >
                 {/* mission log: one HUD status line instead of a stacked kicker */}
                 <Reveal y={10}>
                   <div className="reading-text flex flex-wrap items-center gap-x-3.5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em]">
@@ -257,7 +264,7 @@ export function HomeContent() {
                     <Stat key={value} value={value} label={label} />
                   ))}
                 </Reveal>
-              </div>
+              </FloatPanel>
             </ScrubFade>
           </Shell>
 
@@ -275,7 +282,9 @@ export function HomeContent() {
                 <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
                 <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
                 <span className="orbit-arm orbit-arm--b" aria-hidden="true" />
-                <ForecastTerminal />
+                <FloatPanel max={4} lift={10} wrapperClassName="pointer-events-auto" className="rounded-[1.6rem]">
+                  <ForecastTerminal />
+                </FloatPanel>
                 <p className="reading-text pointer-events-none absolute -top-7 right-1 font-mono text-[9px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
                   T+10Y
                 </p>
@@ -389,7 +398,11 @@ export function HomeContent() {
                           className="pointer-events-none absolute top-[2.65rem] -left-[41px] hidden h-1.5 w-1.5 rounded-full bg-rose-400/80 shadow-[0_0_10px_2px_rgba(251,113,133,0.45)] lg:block"
                           aria-hidden="true"
                         />
-                        <TiltCard className="hud-frame glass transmission relative overflow-hidden rounded-3xl p-6 sm:p-7">
+                        <FloatPanel
+                          tether
+                          tone="rose"
+                          className="hud-frame transmission relative overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_70%,transparent)] p-6 shadow-[0_30px_80px_-48px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-7"
+                        >
                           <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-70" aria-hidden="true" />
                           <div className="flex items-start gap-5">
                             <span className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
@@ -414,7 +427,7 @@ export function HomeContent() {
                               </div>
                             </div>
                           </div>
-                        </TiltCard>
+                        </FloatPanel>
                       </Parallax>
                     </Reveal>
                   );
@@ -464,7 +477,13 @@ export function HomeContent() {
                 return (
                   <Reveal key={item.title} delay={index * 0.07} y={34} className={`relative ${layout}`}>
                     <Parallax distance={depth}>
-                      <TiltCard max={6} className="glass transmission group relative h-full overflow-hidden rounded-3xl p-7 sm:p-9">
+                      <FloatPanel
+                        max={7}
+                        lift={22}
+                        tether
+                        wrapperClassName="h-full"
+                        className="transmission relative h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_70%,transparent)] p-7 shadow-[0_30px_80px_-48px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-9"
+                      >
                         <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-70" aria-hidden="true" />
                         <span className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
                         <div className="flex items-center justify-between">
@@ -484,7 +503,7 @@ export function HomeContent() {
                             link 0{index + 1}
                           </span>
                         </div>
-                      </TiltCard>
+                      </FloatPanel>
                     </Parallax>
                   </Reveal>
                 );
@@ -505,7 +524,11 @@ export function HomeContent() {
                 className={index === 1 ? "sm:mt-10" : index === 2 ? "sm:mt-4" : ""}
               >
                 <Reveal delay={index * 0.08}>
-                  <div className="transmission glass hud-frame relative overflow-hidden rounded-2xl p-5">
+                  <FloatPanel
+                    lift={14}
+                    tether
+                    className="transmission hud-frame relative overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-5 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                  >
                     <span className="hud-strip pointer-events-none absolute inset-x-5 top-2.5 opacity-60" aria-hidden="true" />
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">
@@ -521,7 +544,7 @@ export function HomeContent() {
                     <div className="mt-3 text-teal-300/60">
                       <Sparkline seed={index * 2.3} />
                     </div>
-                  </div>
+                  </FloatPanel>
                 </Reveal>
               </Parallax>
             ))}
@@ -537,9 +560,12 @@ export function HomeContent() {
           <SectionHead index="03" eyebrow={h.ecosystem.eyebrow} title={h.ecosystem.title} subtitle={h.ecosystem.subtitle} />
 
           <Reveal y={40} className="mt-14">
-            <div
+            <FloatPanel
               data-testid="ecosystem-tecnoindicator"
-              className="hud-frame glass relative overflow-hidden rounded-[2.2rem] p-6 sm:p-10 lg:p-12"
+              max={5}
+              lift={20}
+              tether
+              className="hud-frame relative overflow-hidden rounded-[2.2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_36px_100px_-52px_rgba(0,0,0,0.78)] backdrop-blur-md sm:p-10 lg:p-12"
             >
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_10%,rgba(45,212,191,0.16),transparent_70%)]" />
               <span className="hud-strip pointer-events-none absolute inset-x-8 top-4 opacity-70" aria-hidden="true" />
@@ -627,7 +653,9 @@ export function HomeContent() {
                   />
                   <Parallax distance={36}>
                     <div className="relative">
-                      <ForecastTerminal />
+                      <FloatPanel max={4} lift={10} className="rounded-[1.6rem]">
+                        <ForecastTerminal />
+                      </FloatPanel>
                       <p
                         className="pointer-events-none absolute -top-4 right-3 font-mono text-[9px] tracking-[0.26em] text-[var(--ink-mute)] uppercase"
                         aria-hidden="true"
@@ -637,14 +665,22 @@ export function HomeContent() {
                     </div>
                   </Parallax>
                   <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="-translate-y-0.5 rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+                    <FloatPanel
+                      lift={10}
+                      wrapperClassName="-translate-y-0.5"
+                      className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_62%,transparent)] p-3 backdrop-blur-md"
+                    >
                       <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row1Title}</p>
                       <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row1Desc}</p>
-                    </div>
-                    <div className="translate-y-1 rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+                    </FloatPanel>
+                    <FloatPanel
+                      lift={10}
+                      wrapperClassName="translate-y-1"
+                      className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_62%,transparent)] p-3 backdrop-blur-md"
+                    >
                       <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row2Title}</p>
                       <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row2Desc}</p>
-                    </div>
+                    </FloatPanel>
                   </div>
                 </div>
               </div>
@@ -679,7 +715,7 @@ export function HomeContent() {
                   ))}
                 </div>
               </div>
-            </div>
+            </FloatPanel>
           </Reveal>
         </Section>
       </Chapter>
@@ -702,9 +738,15 @@ export function HomeContent() {
               return (
                 <Reveal key={feature.title} delay={index * 0.06} y={28} className={`relative ${elevation}`}>
                   <Parallax distance={depth}>
-                    <TiltCard max={8} className="glass transmission h-full overflow-hidden rounded-3xl p-6">
+                    <FloatPanel
+                      max={8}
+                      lift={20}
+                      tether
+                      wrapperClassName="h-full"
+                      className="transmission h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_28px_80px_-46px_rgba(0,0,0,0.75)] backdrop-blur-md"
+                    >
                       <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
-                      <div className="tilt-inner">
+                      <div>
                         <div className="flex items-center justify-between">
                           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                             <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
@@ -717,7 +759,7 @@ export function HomeContent() {
                         <h3 className="mt-6 text-[1.05rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
                         <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
                       </div>
-                    </TiltCard>
+                    </FloatPanel>
                   </Parallax>
                 </Reveal>
               );
@@ -725,7 +767,12 @@ export function HomeContent() {
           </div>
 
           <Reveal y={36} className="mt-10">
-            <div className="hud-frame relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
+            <FloatPanel
+              max={4}
+              lift={14}
+              tether
+              className="hud-frame relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/75 p-7 shadow-[0_34px_100px_-52px_rgba(13,148,136,0.75)] backdrop-blur-md sm:p-10"
+            >
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(45,212,191,0.16),transparent_70%)]" />
               <span className="hud-strip pointer-events-none absolute inset-x-8 top-4 opacity-60" aria-hidden="true" />
               <div className="relative flex items-center justify-between gap-3">
@@ -783,7 +830,7 @@ export function HomeContent() {
                   ))}
                 </ul>
               </div>
-            </div>
+            </FloatPanel>
           </Reveal>
         </Section>
       </Chapter>
@@ -793,7 +840,12 @@ export function HomeContent() {
        * ---------------------------------------------------------------- */}
       <Chapter index={5} id="contact" label="Contact">
         <Section className="pt-8 sm:pt-10">
-          <div className="relative overflow-hidden rounded-[2.4rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.28),rgba(4,17,15,0.9)_45%,rgba(7,26,31,0.95))] px-6 py-16 text-center sm:px-14 sm:py-24">
+          <FloatPanel
+            max={4}
+            lift={16}
+            tether
+            className="relative overflow-hidden rounded-[2.4rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.78)_45%,rgba(7,26,31,0.84))] px-6 py-16 text-center shadow-[0_40px_120px_-55px_rgba(13,148,136,0.8)] backdrop-blur-md sm:px-14 sm:py-24"
+          >
             {/* the portal: slow orbital rings behind the call */}
             <div className="portal-rings" aria-hidden="true">
               <span className="portal-rings__ring portal-rings__ring--a" />
@@ -836,7 +888,7 @@ export function HomeContent() {
               </div>
               <p className="text-xs text-white/45">{h.cta.hint}</p>
             </Reveal>
-          </div>
+          </FloatPanel>
         </Section>
       </Chapter>
     </div>

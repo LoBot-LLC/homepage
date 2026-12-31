@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useApp } from "../Providers";
 import { CheckIcon, CloseIcon, ExternalIcon, GithubIcon, TecnoLogo } from "../Icons";
 import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
-import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { Chapter, Reveal, SplitText } from "../fx/motion";
+import { FloatPanel } from "../fx/FloatPanel";
 import { CoreProblemMap } from "../product/CoreProblemMap";
 import { Glyph } from "../Glyphs";
 import { LiveObject } from "../live/LiveObject";
@@ -34,7 +35,12 @@ function ScenarioChart({
   ];
 
   return (
-    <div className="hud-frame relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white">
+    <FloatPanel
+      max={4}
+      lift={12}
+      tether
+      className="hud-frame relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/78 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] backdrop-blur-md"
+    >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
       <div className="relative flex items-center justify-between">
         <p className="font-mono text-[10px] tracking-[0.2em] text-teal-200/80 uppercase">1Y — 10Y horizon · USD</p>
@@ -108,7 +114,7 @@ function ScenarioChart({
         ))}
       </div>
       <p className="relative mt-2 font-mono text-[9px] tracking-[0.12em] text-white/35 uppercase">{hint}</p>
-    </div>
+    </FloatPanel>
   );
 }
 
@@ -144,7 +150,10 @@ export function ProductContent() {
     <div className="relative">
       <PageHero index="P1" eyebrow={`${t.nav.flagship} · LoBot LLC`} title="TecnoIndicator" subtitle={p.tagline}>
         <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
-          <div>
+          <FloatPanel
+            tether
+            className="rounded-[1.8rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-7"
+          >
             <div className="flex items-center gap-3">
               <TecnoLogo className="h-16 w-16" />
               <p className="reading-text max-w-xl text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{p.intro}</p>
@@ -152,7 +161,7 @@ export function ProductContent() {
             <div className="mt-7">
               <ActionButtons />
             </div>
-          </div>
+          </FloatPanel>
           <ScenarioChart labels={p.chart} hint={p.chart.hint} />
         </div>
       </PageHero>
@@ -245,7 +254,11 @@ export function ProductContent() {
       <Chapter index={1} id="problem" label="Problem">
         <Section>
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            <div className="self-start lg:sticky lg:top-28">
+            <FloatPanel
+              tether
+              wrapperClassName="self-start lg:sticky lg:top-28"
+              className="rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-8"
+            >
               <SectionHead index="01" title={p.problem.title} subtitle={p.problem.lead} />
               {/* tether the sticky brief to the monolith zone in the live world */}
               <ZoneTag
@@ -254,7 +267,7 @@ export function ProductContent() {
                 hint={p.problem.mapHint}
                 className="mt-5 hidden lg:inline-flex"
               />
-            </div>
+            </FloatPanel>
             <CoreProblemMap
               items={p.problem.items}
               tags={p.problem.tags}
@@ -274,15 +287,19 @@ export function ProductContent() {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {p.features.items.map((feature, index) => (
               <Reveal key={feature.title} delay={index * 0.05} y={30}>
-                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
-                  <div className="tilt-inner">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                      <Glyph name={FEATURE_GLYPHS[index]} className="h-4.5 w-4.5" />
-                    </span>
-                    <h3 className="mt-5 text-[0.98rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
-                    <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
-                  </div>
-                </TiltCard>
+                <FloatPanel
+                  max={8}
+                  lift={20}
+                  tether
+                  wrapperClassName="h-full"
+                  className="h-full rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_28px_80px_-46px_rgba(0,0,0,0.72)] backdrop-blur-md"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                    <Glyph name={FEATURE_GLYPHS[index]} className="h-4.5 w-4.5" />
+                  </span>
+                  <h3 className="mt-5 text-[0.98rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
+                  <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
+                </FloatPanel>
               </Reveal>
             ))}
           </div>
@@ -292,17 +309,23 @@ export function ProductContent() {
       <Chapter index={3} id="why" label="Comparison">
         <Section>
           <SectionHead index="03" title={p.better.title} subtitle={p.better.lead} />
-          <div className="mt-12 overflow-x-auto rounded-3xl border border-[var(--edge)]">
+          <FloatPanel
+            max={4}
+            lift={10}
+            tether
+            wrapperClassName="mt-12"
+            className="overflow-x-auto rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md"
+          >
             <div className="min-w-[680px]">
             <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-px bg-[var(--edge)] font-mono text-[10px] tracking-[0.16em] uppercase">
-              <div className="bg-[color-mix(in_oklab,var(--page)_88%,transparent)] px-4 py-3 text-[var(--ink-mute)] sm:px-6">
+              <div className="bg-[color-mix(in_oklab,var(--page)_72%,transparent)] px-4 py-3 text-[var(--ink-mute)] sm:px-6">
                 {p.better.headers.capability}
               </div>
               <div className="flex items-center gap-2 bg-teal-400/[0.12] px-4 py-3 text-teal-300 sm:px-6">
                 <TecnoLogo className="h-4 w-4" />
                 {p.better.headers.us}
               </div>
-              <div className="bg-[color-mix(in_oklab,var(--page)_88%,transparent)] px-4 py-3 text-[var(--ink-mute)] sm:px-6">
+              <div className="bg-[color-mix(in_oklab,var(--page)_72%,transparent)] px-4 py-3 text-[var(--ink-mute)] sm:px-6">
                 {p.better.headers.them}
               </div>
             </div>
@@ -310,14 +333,14 @@ export function ProductContent() {
               {p.better.rows.map((row, index) => (
                 <Reveal key={row.label} delay={index * 0.03} y={16}>
                   <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-px bg-[var(--edge)] text-[0.86rem]">
-                    <div className="bg-[color-mix(in_oklab,var(--page)_92%,transparent)] px-4 py-4 font-semibold text-[var(--ink)] sm:px-6">
+                    <div className="bg-[color-mix(in_oklab,var(--page)_76%,transparent)] px-4 py-4 font-semibold text-[var(--ink)] sm:px-6">
                       {row.label}
                     </div>
                     <div className="flex items-start gap-2 bg-teal-400/[0.06] px-4 py-4 text-[var(--ink)] sm:px-6">
                       <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                       {row.us}
                     </div>
-                    <div className="flex items-start gap-2 bg-[color-mix(in_oklab,var(--page)_92%,transparent)] px-4 py-4 text-[var(--ink-mute)] sm:px-6">
+                    <div className="flex items-start gap-2 bg-[color-mix(in_oklab,var(--page)_76%,transparent)] px-4 py-4 text-[var(--ink-mute)] sm:px-6">
                       <CloseIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-400/70" />
                       {row.them}
                     </div>
@@ -326,7 +349,7 @@ export function ProductContent() {
               ))}
             </div>
             </div>
-          </div>
+          </FloatPanel>
         </Section>
       </Chapter>
 
@@ -336,7 +359,11 @@ export function ProductContent() {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {p.audience.items.map((audience, index) => (
               <Reveal key={audience.title} delay={index * 0.05}>
-                <TiltCard max={6} className="glass flex h-full gap-4 rounded-2xl p-6">
+                <FloatPanel
+                  tether
+                  wrapperClassName="h-full"
+                  className="flex h-full gap-4 rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-6 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                     <Glyph name={AUDIENCE_GLYPHS[index]} className="h-5 w-5" />
                   </span>
@@ -344,7 +371,7 @@ export function ProductContent() {
                     <h3 className="font-semibold text-[var(--ink)]">{audience.title}</h3>
                     <p className="mt-1.5 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{audience.desc}</p>
                   </div>
-                </TiltCard>
+                </FloatPanel>
               </Reveal>
             ))}
           </div>
@@ -353,7 +380,12 @@ export function ProductContent() {
 
       <Chapter index={5} id="cta" label="Launch">
         <Section className="pt-0">
-          <div className="relative overflow-hidden rounded-[2.2rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.92)_50%,rgba(7,26,31,0.96))] px-6 py-16 text-center sm:px-12 sm:py-20">
+          <FloatPanel
+            max={4}
+            lift={16}
+            tether
+            className="relative overflow-hidden rounded-[2.2rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.78)_50%,rgba(7,26,31,0.84))] px-6 py-16 text-center shadow-[0_40px_120px_-55px_rgba(13,148,136,0.8)] backdrop-blur-md sm:px-12 sm:py-20"
+          >
             <div className="portal-rings" aria-hidden="true">
               <span className="portal-rings__ring portal-rings__ring--a" />
               <span className="portal-rings__ring portal-rings__ring--b" />
@@ -372,7 +404,7 @@ export function ProductContent() {
             <div className="relative mt-8 flex justify-center">
               <ActionButtons center />
             </div>
-          </div>
+          </FloatPanel>
         </Section>
       </Chapter>
     </div>

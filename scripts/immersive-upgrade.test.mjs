@@ -636,3 +636,137 @@ test("the interactive-foreground CSS section exists and the scrims stay lightene
   const appended = css.slice(css.indexOf("space UI — home rewrite"));
   assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  9. Foreground universe + interactive 3D text boxes
+ *     (2026-12-31, guided by the IGC "HTML and WebGL Integration"
+ *     research): both the transparent 3D universe and the DOM text
+ *     boxes sit in the foreground and both are interactive
+ * ---------------------------------------------------------------- */
+
+test("foreground universe: z-20 inert layer over main, ReadingLayer underlay, transparent canvas", () => {
+  const canvas = read("src/components/world/WorldCanvas.tsx");
+  // foreground universe layer above main, inert, with DomWorld + WebGL stage
+  assert.match(canvas, /className="world-foreground pointer-events-none fixed inset-0 z-20"/);
+  const fgStart = canvas.indexOf("world-foreground pointer-events-none");
+  const fgEnd = canvas.indexOf("Low layer", fgStart);
+  assert.ok(fgStart > -1 && fgEnd > fgStart, "foreground universe layer missing");
+  const fg = canvas.slice(fgStart, fgEnd);
+  assert.match(fg, /<DomWorld active=\{mode === "dom"\} zone=\{zone\} \/>/);
+  assert.match(fg, /<Scene key=\{mode\}/);
+  assert.doesNotMatch(fg, /<ReadingLayer/, "ReadingLayer must not live inside the foreground layer");
+  // the scrims are their own low z-0 underlay behind main
+  assert.match(canvas, /className="pointer-events-none fixed inset-0 z-0"/);
+  assert.match(canvas.slice(fgEnd), /<ReadingLayer \/>/);
+
+  // transparent WebGL canvas: alpha true, clear alpha 0, no scene background
+  assert.match(scene, /alpha:\s*true/);
+  assert.match(scene, /gl\.setClearColor\(0x000000,\s*0\)/);
+  // no scene-background element (comments explaining its removal are stripped first)
+  assert.doesNotMatch(scene.replace(/\/\*[\s\S]*?\*\//g, ""), /<color attach="background"/);
+  // canvas is pointer-transparent (window-level rigs handle input) and never hijacks scroll
+  assert.match(scene, /style=\{\{ touchAction: "pan-y", pointerEvents: "none" \}\}/);
+});
+
+test("FloatPanel: interactive CSS-3D text boxes with gating and page placements", () => {
+  assert.ok(existsSync(new URL("../src/components/fx/FloatPanel.tsx", import.meta.url)), "FloatPanel.tsx missing");
+  const fp = read("src/components/fx/FloatPanel.tsx");
+  // root opts out of world drag so text selection stays native; surface carries the transform hooks
+  assert.match(fp, /data-no-world-drag/);
+  assert.match(fp, /data-fp-panel="true"/);
+  assert.match(fp, /data-fp-surface="true"/);
+  // GSAP quickTo writes CSS custom properties straight to the surface (no per-move React state)
+  assert.match(fp, /gsap\.quickTo/);
+  assert.match(fp, /--fp-rx/);
+  assert.match(fp, /--fp-ry/);
+  assert.match(fp, /--fp-z/);
+  assert.match(fp, /--fp-mx/);
+  assert.match(fp, /--fp-my/);
+  // tilt is fine-pointer only and disabled under reduced motion / world.reduced
+  assert.match(fp, /\(hover: hover\) and \(pointer: fine\)/);
+  assert.match(fp, /\(prefers-reduced-motion: reduce\)/);
+  assert.match(fp, /!world\.reduced/);
+
+  // applied across the home hero/chapters and every sub-page surface
+  for (const file of [
+    "src/components/pages/HomeContent.tsx",
+    "src/components/pages/ProductContent.tsx",
+    "src/components/pages/AboutContent.tsx",
+    "src/components/pages/CareersContent.tsx",
+    "src/components/pages/PolicyContent.tsx",
+    "src/components/pages/BlogContent.tsx",
+    "src/components/Footer.tsx",
+    "src/app/not-found.tsx",
+  ]) {
+    const src = read(file);
+    assert.match(src, /import \{ FloatPanel \} from/, `${file} must import FloatPanel`);
+    assert.match(src, /<FloatPanel/, `${file} must render a FloatPanel`);
+  }
+  // hero copy is a real interactive panel (opts pointer events back in so text is selectable)
+  assert.match(home, /<FloatPanel[\s\S]{0,200}wrapperClassName="pointer-events-auto w-full max-w-2xl/);
+
+  // un-wrapped invariants: the product 70vh LiveObject stage stays unboxed,
+  // and the CoreProblemMap / ApplicantsExplorer internals are untouched
+  const product = read("src/components/pages/ProductContent.tsx");
+  const stageStart = product.indexOf("horizon-stage relative h-[70vh] min-h-[520px] w-full");
+  const stageEnd = product.indexOf("<LiveObject", stageStart);
+  assert.ok(stageStart > -1 && stageEnd > stageStart, "product 70vh horizon stage missing");
+  assert.doesNotMatch(product.slice(stageStart, stageEnd), /FloatPanel/);
+  for (const file of [
+    "src/components/product/CoreProblemMap.tsx",
+    "src/components/product/CoreProblemScene.tsx",
+    "src/components/policy/ApplicantsExplorer.tsx",
+    "src/components/policy/RoleMindMap.tsx",
+  ]) {
+    assert.doesNotMatch(read(file), /FloatPanel/, `${file} internals must stay un-wrapped`);
+  }
+  // flagship marquee strip left un-wrapped
+  assert.match(home, /<Marquee items=\{TECH\} \/>/);
+});
+
+test("foreground universe CSS: inert subtree, hover crosshair, panel surface, motion audit", () => {
+  assert.match(css, /world — foreground universe/);
+  assert.match(css, /world — foreground coherence/);
+  const fg = css.slice(css.indexOf("world — foreground universe"));
+  // stacking + inert contract
+  assert.match(fg, /\.world-foreground\s*\{[\s\S]{0,160}?z-index:\s*20/);
+  assert.match(fg, /\.world-foreground\s*\{[\s\S]{0,200}?pointer-events:\s*none !important/);
+  assert.match(fg, /\.world-foreground \.world-stage__webgl \*[\s\S]{0,80}pointer-events:\s*none !important/);
+  // old desktop right-shift/mask cancelled and opacity caps pinned
+  assert.match(fg, /\.world-stage__webgl\s*\{[\s\S]{0,260}?transform:\s*none/);
+  assert.match(fg, /\.world-stage__webgl\s*\{[\s\S]{0,320}?mask-image:\s*none/);
+  assert.match(fg, /\.world-stage__webgl\s*\{[\s\S]{0,420}?opacity:\s*0\.9/);
+  assert.match(fg, /html:not\(\.dark\) \.world-stage__webgl\s*\{[^}]*opacity:\s*0\.82/);
+  assert.match(fg, /\.dom-world\[data-active="false"\]\s*\{[^}]*opacity:\s*0\.42/);
+  // raycast/DomWorld hover hint
+  assert.match(fg, /html\[data-world-hover="1"\] body\s*\{[^}]*cursor:\s*crosshair/);
+  // FloatPanel surface support + fallback
+  assert.match(fg, /\[data-fp-surface\]\s*\{[\s\S]{0,120}?backdrop-filter:\s*blur\(14px\)/);
+  assert.match(fg, /@supports not \(\(backdrop-filter/);
+  // motion audit: no new reduce block and no top-level animations
+  assert.doesNotMatch(fg, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.doesNotMatch(fg, /animation:/);
+});
+
+test("DomWorld mirrors the raycast hover hint and ignores data-no-world-drag", () => {
+  assert.match(domWorld, /rootEl\.dataset\.worldHover = "1"/);
+  assert.match(domWorld, /delete rootEl\.dataset\.worldHover/);
+  assert.match(domWorld, /setHoverFlag\(overRig\)/);
+  assert.match(
+    domWorld,
+    /const uiSelector = "a,button,input,select,textarea,\[role='button'\],\[data-no-world-drag\]"/,
+  );
+});
+
+test("pointer store: window pointermove feeds world.px/py and UI_SELECTOR excludes panels", () => {
+  const canvas = read("src/components/world/WorldCanvas.tsx");
+  assert.match(canvas, /window\.addEventListener\("pointermove", onPointerMove, \{ passive: true \}\)/);
+  assert.match(canvas, /world\.px = \(event\.clientX \/ window\.innerWidth\) \* 2 - 1/);
+  assert.match(canvas, /world\.py = \(event\.clientY \/ window\.innerHeight\) \* 2 - 1/);
+  assert.match(
+    scene,
+    /const UI_SELECTOR = "a,button,input,select,textarea,\[role='button'\],\[data-no-world-drag\]"/,
+  );
+  assert.match(scene, /target\.closest\(UI_SELECTOR\) !== null/);
+  assert.match(scene, /syncWorldHover\(hovered\.current !== null\)/);
+});

@@ -230,7 +230,7 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
     const cages = Array.from(dragEl.querySelectorAll(".dom-cage"));
     const beams = Array.from(root.current?.querySelectorAll(".dom-world__beam") ?? []);
     const zoneNodes = Array.from(dragEl.querySelectorAll<HTMLElement>(".dom-node"));
-    const uiSelector = "a,button,input,select,textarea,[role='button']";
+    const uiSelector = "a,button,input,select,textarea,[role='button'],[data-no-world-drag]";
     const isUiTarget = (target: EventTarget | null) =>
       target instanceof Element && target.closest(uiSelector) !== null;
 
@@ -309,6 +309,15 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       ).toFixed(3)}))`;
     };
     applyCharge(0);
+
+    // Mirror the WebGL InteractionRig's `html[data-world-hover="1"]` signal so
+    // the CSS world (hardware acceleration off) advertises the same live,
+    // interactive affordance as the raycast tier.
+    const setHoverFlag = (active: boolean) => {
+      const rootEl = document.documentElement;
+      if (active) rootEl.dataset.worldHover = "1";
+      else delete rootEl.dataset.worldHover;
+    };
 
     const setCharge = (target: number) => {
       chargeTween?.kill();
@@ -432,6 +441,7 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
         // Mirror the WebGL interaction rig: the store records which object is
         // under the pointer so HUD/teal consumers see the same signal.
         world.interactTarget = overRig ? "dom-rig" : null;
+        setHoverFlag(overRig);
         setCharge(overRig ? 1 : 0);
         scaleTo(overRig ? 1.045 : 1);
       }
@@ -493,6 +503,7 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       steering = false;
       activePointer = -1;
       hovered = false;
+      setHoverFlag(false);
       stopInertia();
       resetOrbit();
       world.orbitHold = false;
@@ -545,6 +556,7 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       gsap.set(dragEl, { clearProps: "transform,filter" });
       gsap.set(pulseEl, { clearProps: "transform" });
       document.documentElement.classList.remove("world-dragging");
+      setHoverFlag(false);
       resetOrbit();
       world.orbitHold = false;
       world.dragSpinX = 0;

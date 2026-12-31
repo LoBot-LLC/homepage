@@ -6,7 +6,8 @@ import { Fragment } from "react";
 import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
 import { MagneticButton, PageHero, Section } from "../ui";
-import { Chapter, Parallax, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { Chapter, Parallax, Reveal, SplitText } from "../fx/motion";
+import { FloatPanel } from "../fx/FloatPanel";
 import { ZoneTag } from "../world/ZoneInstruments";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
@@ -138,7 +139,13 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
       <Chapter index={1} id="posts" label="Posts">
         <Section className="pt-4">
           {posts.length === 0 ? (
-            <p className="glass rounded-2xl p-8 text-center text-[var(--ink-soft)]">{t.blog.empty}</p>
+            <FloatPanel
+              lift={12}
+              tether
+              className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-8 text-center text-[var(--ink-soft)] backdrop-blur-md"
+            >
+              <p>{t.blog.empty}</p>
+            </FloatPanel>
           ) : (
             <>
               <div className="relative mb-8 hidden items-center gap-3 font-mono text-[9.5px] tracking-[0.26em] text-[var(--ink-mute)] uppercase lg:flex" aria-hidden="true">
@@ -153,10 +160,16 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                       className="pointer-events-none absolute -top-3 left-8 hidden h-px w-24 bg-gradient-to-r from-teal-400/50 to-transparent lg:block"
                       aria-hidden="true"
                     />
+                  <FloatPanel
+                    max={4}
+                    lift={14}
+                    tether
+                    className="hud-frame relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md"
+                  >
                   <Link
                     href={`/blog/${featured.slug}`}
                     data-testid="blog-card"
-                    className="group glass hud-frame relative grid overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
+                    className="group relative grid h-full overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
                   >
                     <span className="hud-strip pointer-events-none absolute inset-x-8 top-3 z-10 opacity-60" aria-hidden="true" />
                     <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
@@ -193,6 +206,7 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                       </span>
                     </div>
                   </Link>
+                  </FloatPanel>
                   </Parallax>
                 </Reveal>
               )}
@@ -212,11 +226,17 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                       className={`relative ${["lg:mt-0", "lg:mt-12", "lg:mt-5"][index % 3] ?? ""}`}
                     >
                       <Parallax distance={[22, 44, 32][index % 3] ?? 28}>
-                      <TiltCard max={6} className="h-full overflow-hidden rounded-3xl">
+                      <FloatPanel
+                        max={6}
+                        lift={18}
+                        tether
+                        wrapperClassName="h-full"
+                        className="h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] shadow-[0_28px_80px_-46px_rgba(0,0,0,0.72)] backdrop-blur-md"
+                      >
                       <Link
                         href={`/blog/${post.slug}`}
                         data-testid="blog-card"
-                        className="group glass transmission flex h-full flex-col overflow-hidden rounded-3xl"
+                        className="group transmission relative flex h-full flex-col overflow-hidden rounded-3xl"
                       >
                         <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 z-10 opacity-55" aria-hidden="true" />
                         <div className="relative h-44 overflow-hidden bg-[#04110f]">
@@ -252,7 +272,7 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                           </div>
                         </div>
                       </Link>
-                      </TiltCard>
+                      </FloatPanel>
                       </Parallax>
                     </Reveal>
                   );
@@ -363,7 +383,14 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       )}
 
       {tr.references && tr.references.length > 0 ? (
-        <section className="glass transmission mt-14 scroll-mt-24 rounded-2xl p-7" aria-labelledby="references-heading">
+        <FloatPanel
+          as="section"
+          lift={10}
+          tether
+          wrapperClassName="mt-14"
+          className="transmission scroll-mt-24 rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+          aria-labelledby="references-heading"
+        >
           <h2 id="references-heading" className="font-mono text-[11px] tracking-[0.24em] text-teal-300 uppercase">
             {t.blog.references}
           </h2>
@@ -376,7 +403,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
               </li>
             ))}
           </ol>
-        </section>
+        </FloatPanel>
       ) : null}
     </article>
   );

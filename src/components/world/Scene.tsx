@@ -61,6 +61,17 @@ function InteractionRig({ lite }: { lite: boolean }) {
   const pulseTween = useRef<gsap.core.Tween | null>(null);
   const down = useRef({ x: 0, y: 0, active: false, dragging: false, lastX: 0, lastY: 0, lastTime: 0 });
   const frame = useRef(0);
+  const hoverFlag = useRef(false);
+
+  // Reflect "the raycast is over an interactive zone mesh" on <html> so CSS
+  // can hint that the world is live. Writes only on state transitions.
+  const syncWorldHover = (active: boolean) => {
+    if (hoverFlag.current === active) return;
+    hoverFlag.current = active;
+    const root = document.documentElement;
+    if (active) root.dataset.worldHover = "1";
+    else delete root.dataset.worldHover;
+  };
 
   useEffect(() => {
     const collect = () => {
@@ -215,6 +226,8 @@ function InteractionRig({ lite }: { lite: boolean }) {
       world.hover = 0;
       world.interactTarget = null;
       clearWorldZoneFocus();
+      hoverFlag.current = false;
+      delete document.documentElement.dataset.worldHover;
     };
   }, [scene, camera]);
 
@@ -226,6 +239,7 @@ function InteractionRig({ lite }: { lite: boolean }) {
       world.pulse = 0;
       hovered.current = null;
       hoveredZone.current = null;
+      syncWorldHover(false);
       return;
     }
 
@@ -268,6 +282,7 @@ function InteractionRig({ lite }: { lite: boolean }) {
 
     world.interactTarget = hovered.current;
     world.hover = damp(world.hover, hovered.current ? 1 : 0, hovered.current ? 7 : 4, dt);
+    syncWorldHover(hovered.current !== null);
   });
 
   return null;
@@ -321,8 +336,11 @@ function Journey({ theme, lite }: { theme: ThemeName; lite: boolean }) {
       <CameraRig />
       <InteractionRig lite={lite} />
       <ZoneAnchorRig />
-      <color attach="background" args={[palette.background]} />
-      <fog attach="fog" args={[palette.fog, lite ? 20 : 14, lite ? 60 : 72]} />
+      {/* Transparent canvas: no <color attach="background">. The page shows
+          through between/additive over the zones. Fog stays, but pushed back
+          so it only softens the far journey without veiling foreground
+          objects on either page theme. */}
+      <fog attach="fog" args={[palette.fog, lite ? 26 : 20, lite ? 96 : 118]} />
 
       <ambientLight intensity={theme === "dark" ? 0.55 : 1.15} />
       <directionalLight position={[6, 9, 8]} intensity={theme === "dark" ? 1.1 : 1.8} color="#d8fff8" />
@@ -410,7 +428,7 @@ export default function Scene({
         performance={{ min: 0.4 }}
         gl={{
           antialias: false,
-          alpha: false,
+          alpha: true,
           stencil: false,
           depth: true,
           powerPreference: lite ? "low-power" : "high-performance",
@@ -421,7 +439,7 @@ export default function Scene({
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.05;
-          gl.setClearColor(new THREE.Color(PALETTES[theme].background), 1);
+          gl.setClearColor(0x000000, 0);
           // First frame will be drawn on the next rAF; fading in from here
           // avoids a flash of an empty (black) buffer over the CSS world.
           requestAnimationFrame(() => {
@@ -429,7 +447,7 @@ export default function Scene({
             onReady?.();
           });
         }}
-        style={{ touchAction: "pan-y" }}
+        style={{ touchAction: "pan-y", pointerEvents: "none" }}
       >
         <Suspense fallback={null}>
           <Journey theme={theme} lite={lite} />

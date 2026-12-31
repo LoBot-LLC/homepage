@@ -570,3 +570,97 @@ layer ("exploring the universe" instead of watching one):
   home hero/product horizon placements, the chapters/sub-pages
   floating/tethered rewrite, and the `space UI — horizon stage` CSS section +
   hotspot chrome).
+
+---
+
+# Research applied: HTML + WebGL integration (2026-12-31)
+
+## IGC — "HTML and WebGL Integration" (fetched)
+
+- Source: https://intelligentgraphicandcode.com/development/threejs-interfaces/html-integration
+  (Intelligent Graphic and Code, three.js interfaces series).
+- Fetched 2026-12-31 as research for the foreground-universe pass: the user
+  wanted to actually *explore* the 3D universe with the base text boxes, not
+  watch a background plate.
+- Not a skill package: recorded here alongside the `awwwards-web-design`
+  `webgl-3d.md` pass because both guided the same change.
+
+### What it prescribes
+
+- **HTML layer first.** Build the document/html composition first and let the
+  WebGL canvas layer over it. Transparent overlays are `pointer-events: none`;
+  individual interactive HTML children opt back in with `pointer-events: auto`,
+  so DOM text stays selectable/interactive while the scene paints above it.
+- **Transparent canvas layered above the text.** `alpha: true`, no opaque
+  scene background, clear colour alpha `0`; the canvas itself is
+  `pointer-events: none`. Input reaches the scene through **window/document
+  level** listeners (pointermove for the pointer store, pointerdown/up for
+  drag and click) plus raycasting against the camera.
+- **Target exclusion (`isOverUI`-style).** Window-level handlers ignore any
+  event whose target matches the UI selector (`a, button, input, select,
+  textarea, [role='button']`) and, in our pass, `[data-no-world-drag]` so
+  interactive panels and controls keep their native gestures.
+- **CSS3DRenderer-style "panels in 3D space".** HTML panels can be placed in
+  the same 3D space as the WebGL objects using CSS `perspective` +
+  `transform-style: preserve-3d` with `rotateX/rotateY/translateZ`
+  (CSS3DRenderer does this by projecting CSS matrices per element). Our
+  `FloatPanel` is the same idea in miniature: CSS 3D plates that share the
+  foreground universe.
+- **Depth / occlusion trade-off (explicit in the article's approach).**
+  CSS-3D HTML panels never participate in the WebGL depth buffer, so WebGL
+  geometry cannot truly occlude them (and vice versa); the article's
+  integration accepts compositing order over hard depth. In our version the
+  canvas is pointer-transparent and the panels sit above it in DOM order, so
+  the trade-off is deliberate: interaction and crisp text win over physical
+  occlusion.
+- **Foreground-canvas law.** For a canvas to read *over* text, keep
+  `alpha: true`, drop the scene background (`setClearColor(0, 0, 0, 0)`), and
+  calm fog so distance fades rather than veiling foreground objects; text
+  stays crisp real DOM beneath it.
+
+### How it was applied here
+
+- **HTML layer first + inert overlay.** `WorldCanvas.tsx` renders `main`
+  (z-10) as the base text layer; the `ReadingLayer` scrims move to a separate
+  low `z-0` underlay, and the foreground universe is a
+  `fixed inset-0 z-20 .world-foreground pointer-events-none` layer containing
+  `DomWorld` (always) and the WebGL `Scene` wrapper. Stacking is `main` z-10 →
+  foreground z-20 → `ZoneInstruments` z-30 → navbar z-40 → cursor z-70 →
+  preloader. Final CSS pins the whole foreground subtree to
+  `pointer-events: none !important` so the legacy inline wrapper can never
+  block copy. Interactive children opt back in: every `FloatPanel` root
+  carries `data-no-world-drag` and the hero panel wrapper sets
+  `pointer-events-auto`.
+- **Transparent canvas above text + window-level raycast/drag.**
+  `Scene.tsx` uses `gl={{ alpha: true }}`, removes `<color attach="background">`,
+  calls `gl.setClearColor(0x000000, 0)`, softens fog to lite 26–96 / full
+  20–118, and sets the canvas `pointerEvents: "none"` with
+  `touchAction: "pan-y"`. `InteractionRig` keeps `THREE.Raycaster` hover,
+  window/document drag-orbit, click pulse and zone focus; `WorldCanvas`
+  writes `world.px/py` on a window `pointermove`; both `UI_SELECTOR` (Scene)
+  and `DomWorld`'s `uiSelector` include `[data-no-world-drag]`.
+- **CSS3D-style panels in 3D space — `FloatPanel`.** New
+  `src/components/fx/FloatPanel.tsx`: wrapper `data-fp-panel` with
+  `perspective: 1400px` + `preserve-3d`; inner surface `data-fp-surface`
+  transformed inline by `--fp-z / --fp-rx / --fp-ry`, written by GSAP
+  `quickTo` on `pointermove` (fine pointer `(hover: hover) and (pointer: fine)`
+  and not `prefers-reduced-motion` / `world.reduced`), hover/focus-within
+  lift, optional `tether` streak (`tone="teal" | "rose"`), and CSS-only
+  lift fallback for touch/reduced motion. Applied to Home hero/chapters,
+  Product, About/Careers/Policy/Blog, Footer and 404; left un-wrapped:
+  flagship marquee, Product's 70vh LiveObject stage, CoreProblemMap /
+  ApplicantsExplorer internals, the footer wordmark, article body sheet and
+  small control rows.
+- **Foreground coherence CSS.** Appended `/* world — foreground universe */`
+  and `/* world — foreground coherence */`: cancels the old desktop
+  right-shift/mask, caps foreground opacity (WebGL/DomWorld 0.9 dark / 0.82
+  light; inactive DomWorld 0.42), gives `DomWorld` a transparent sky/scene
+  and `data-world-hover` parity with the WebGL raycast
+  (`html[data-world-hover="1"]` → native crosshair hint), and adds
+  `[data-fp-surface]` backdrop-filter + hover/focus-within edge highlight
+  with an `@supports` near-solid fallback.
+- **Guarded**: `scripts/immersive-upgrade.test.mjs` §9 — foreground z-20 inert
+  layer + separate ReadingLayer underlay + transparent canvas props,
+  FloatPanel API/gating/placements + un-wrapped invariants, foreground CSS
+  sections + motion audit, DomWorld hover parity + `[data-no-world-drag]`,
+  and the window pointer store (`world.px/py`) + `UI_SELECTOR` exclusion.
