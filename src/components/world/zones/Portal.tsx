@@ -17,6 +17,8 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
   const glow = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
   const flow = useRef(0);
+  /** Paired-section highlight (zone↔section engine), damped — never snaps. */
+  const paired = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const count = world.quality === "high" ? 260 : 72;
@@ -44,14 +46,19 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.2), 5, delta);
+    // Scrolling into the paired section softly lights this zone; under
+    // reduced motion the highlight applies instantly to the static pose.
+    const pairedTarget = world.zoneHighlight === index ? 1 : 0;
+    paired.current = world.reduced ? pairedTarget : damp(paired.current, pairedTarget, 6, delta);
     const f = focus.current;
+    const p = paired.current;
     const hover = world.reduced ? 0 : world.hover;
     const energy = world.reduced ? 0 : world.pulse;
     flow.current += delta * (1 + energy * 1.8);
 
     if (group.current) {
       group.current.rotation.z = t * (0.05 + energy * 0.2) + world.sx * 0.08;
-      group.current.scale.setScalar(0.9 + f * 0.28 + hover * 0.02 + energy * 0.05);
+      group.current.scale.setScalar(0.9 + f * 0.28 + hover * 0.02 + energy * 0.05 + p * 0.08);
     }
     if (rings.current) {
       rings.current.children.forEach((child, i) => {
@@ -59,9 +66,9 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
         child.rotation.z = t * (0.2 + energy * 1.1) * dir + i;
         child.rotation.x = Math.PI / 3 + Math.sin(t * 0.3 + i) * 0.18 + energy * 0.08;
         child.rotation.y = Math.sin(t * 0.22 + i) * 0.3;
-        child.scale.setScalar(1 + hover * 0.04 + energy * (0.14 + i * 0.035));
+        child.scale.setScalar(1 + hover * 0.04 + energy * (0.14 + i * 0.035) + p * 0.06);
         const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-        mat.opacity = clamp(0.65 - i * 0.11 + hover * 0.2 + energy * 0.25, 0, 1);
+        mat.opacity = clamp(0.65 - i * 0.11 + hover * 0.2 + energy * 0.25 + p * 0.2, 0, 1);
       });
     }
     if (spiral.current) {
@@ -81,7 +88,7 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
     if (glow.current) {
       glow.current.quaternion.copy(state.camera.quaternion);
       glow.current.scale.setScalar(6.5 + Math.sin(t * 1.2) * 0.35 + f * 1.5 + energy * 0.8);
-      glowUniforms.uIntensity.value = 0.3 + f * 0.45 + hover * 0.22 + energy * 0.4;
+      glowUniforms.uIntensity.value = 0.3 + f * 0.45 + hover * 0.22 + energy * 0.4 + p * 0.2;
     }
   });
 

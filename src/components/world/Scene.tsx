@@ -25,6 +25,7 @@ import {
   resetWorldZoneAnchors,
   writeWorldZoneAnchor,
 } from "@/lib/world-anchors";
+import { navigateToZoneSection } from "@/lib/zone-pairing";
 
 const ZONES = [Origin, Fracture, Lattice, Monolith, Neural, Portal];
 
@@ -180,17 +181,24 @@ function InteractionRig({ lite }: { lite: boolean }) {
         });
         const hits = raycaster.current.intersectObjects(clicked, false);
         const zone = hits.length > 0 ? hits[0].object.userData.zone : null;
-        if (typeof zone === "number") focusWorldZone(zone);
-        else clearWorldZoneFocus();
+        if (typeof zone === "number") {
+          focusWorldZone(zone);
+          // Same click contract as the markers: the click travels the page
+          // to the paired chapter section. Focus is already set above.
+          navigateToZoneSection(zone, { focus: false });
+        } else clearWorldZoneFocus();
         return;
       }
       if (hoveredZone.current !== null && hoveredZone.current >= 0) {
-        // Clicking a zone mesh focuses it (camera dolly + look-at lean) and
-        // fires the existing pulse; reduced motion snaps without the pulse.
+        // Clicking a zone mesh focuses it (camera dolly + look-at lean),
+        // fires the existing pulse and travels the page to the paired
+        // section (the zone↔chapter pairing engine). Reduced motion snaps
+        // without the pulse and scrolls natively.
         focusWorldZone(hoveredZone.current);
+        navigateToZoneSection(hoveredZone.current, { focus: false });
         firePulse();
       } else {
-        // Clicking empty space releases the focus.
+        // Clicking empty space releases the focus (never scrolls).
         clearWorldZoneFocus();
       }
     };

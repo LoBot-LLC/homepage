@@ -770,3 +770,160 @@ test("pointer store: window pointermove feeds world.px/py and UI_SELECTOR exclud
   assert.match(scene, /target\.closest\(UI_SELECTOR\) !== null/);
   assert.match(scene, /syncWorldHover\(hovered\.current !== null\)/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  10. Zone ↔ section pairing pass (2026-12-31, guided by the
+ *     fetched `scrollytelling-and-parallax-data-visualization`
+ *     skill): the pairing engine, the three navigation click
+ *     paths, the cosmetic reverse-direction highlight and the
+ *     per-page registrations
+ * ---------------------------------------------------------------- */
+
+test("zone-pairing engine exists with the full API and the zero-registration data-chapter fallback", () => {
+  assert.ok(
+    existsSync(new URL("../src/lib/zone-pairing.ts", import.meta.url)),
+    "src/lib/zone-pairing.ts missing",
+  );
+  const pairing = read("src/lib/zone-pairing.ts");
+  for (const api of [
+    "export function setZoneSectionPairings",
+    "export function navigateToZoneSection",
+    "export function activateZoneForSection",
+    "export function clearZonePairings",
+    "export function subscribeZonePairing",
+    "export function resolveZoneSection",
+    "export function refreshZonePairings",
+    "export function getActivePairedZone",
+  ]) {
+    assert.ok(pairing.includes(api), `zone-pairing.ts is missing "${api}"`);
+  }
+  // the fallback: with no registration, zone i pairs with the
+  // `[data-chapter={i}]` section — home needs zero setup
+  assert.match(pairing, /querySelector<HTMLElement>\(`\[data-chapter="\$\{index\}"\]`\)/);
+  // the engine observes the same visibility band ScrollRail uses
+  assert.match(pairing, /rootMargin: "-45% 0px -45% 0px"/);
+  // navigation is a smooth scroll via the shared Lenis handle, and
+  // reduced motion skips the tween for a native instant jump
+  assert.match(pairing, /scrollIntoView\(\{ block: "start" \}\)/);
+  assert.match(pairing, /scrollToId\(sectionId, \{ offset: -20 \}\)/);
+  // sections are rediscovered after route changes / late renders
+  assert.match(pairing, /new MutationObserver\(\(\) => scheduleScan\(\)\)/);
+});
+
+test("all three zone-click paths travel to the paired section; Escape and empty clicks never scroll", () => {
+  const instruments = read("src/components/world/ZoneInstruments.tsx");
+  // marker click: the focus toggle stays local, so navigation must not
+  // re-write it — and the reverse direction lights the paired marker
+  assert.match(instruments, /navigateToZoneSection\(index, \{ focus: false \}\)/);
+  assert.match(instruments, /data-paired-active=\{pairedActive \? "true" : "false"\}/);
+  assert.match(instruments, /subscribeZonePairing\(\(snapshot\) =>/);
+  // WebGL mesh click: the hover-raycast path and the reduced-motion
+  // one-off-raycast path both navigate after focusing
+  assert.match(
+    scene,
+    /focusWorldZone\(hoveredZone\.current\);\s*\n\s*navigateToZoneSection\(hoveredZone\.current, \{ focus: false \}\)/,
+  );
+  assert.match(
+    scene,
+    /focusWorldZone\(zone\);[\s\S]{0,200}navigateToZoneSection\(zone, \{ focus: false \}\)/,
+  );
+  // DOM-tier tap: the identical contract for the no-GPU world
+  assert.match(domWorld, /focusWorldZone\(zone\);\s*\n\s*navigateToZoneSection\(zone, \{ focus: false \}\)/);
+  // Escape (and, above, empty-space clicks) clear the camera focus only —
+  // no navigation call may share the escape path
+  assert.match(scene, /if \(event\.key === "Escape"\) clearWorldZoneFocus\(\);/);
+  assert.match(domWorld, /if \(event\.key === "Escape"\) clearWorldZoneFocus\(\);/);
+  assert.match(instruments, /if \(event\.key !== "Escape"\) return;\s*\n\s*clearWorldZoneFocus\(\);/);
+});
+
+test("every zone blends a cosmetic paired-active boost from world.zoneHighlight (never zoneFocus)", () => {
+  const worldSrc = read("src/lib/world.ts");
+  assert.match(worldSrc, /zoneHighlight: number/);
+  assert.match(worldSrc, /zoneHighlight: -1,/);
+
+  for (const zone of ["Origin", "Fracture", "Lattice", "Monolith", "Neural", "Portal"]) {
+    const src = read(`src/components/world/zones/${zone}.tsx`);
+    assert.match(src, /world\.zoneHighlight === index \? 1 : 0/, `${zone} does not read the pairing highlight`);
+    assert.match(
+      src,
+      /paired\.current = world\.reduced \? pairedTarget : damp\(paired\.current, pairedTarget, 6, delta\)/,
+      `${zone} must damp the paired boost (snap under reduced motion)`,
+    );
+  }
+  // the test-pinned interactive mesh tags survive the highlight work
+  // (Fracture carries none by design — see §6)
+  for (const zone of ["Origin", "Lattice", "Monolith", "Neural", "Portal"]) {
+    assert.match(
+      read(`src/components/world/zones/${zone}.tsx`),
+      /userData=\{\{ interactive: true/,
+      `${zone} lost its interactive mesh tag`,
+    );
+  }
+
+  // the engine writes only the cosmetic zoneHighlight from the observer
+  // path: world.zoneFocus is never assigned in the module, and the single
+  // focusWorldZone call lives inside the explicit navigateToZoneSection
+  const pairing = read("src/lib/zone-pairing.ts");
+  assert.doesNotMatch(pairing, /zoneFocus\s*=/);
+  assert.equal([...pairing.matchAll(/focusWorldZone\(/g)].length, 1);
+  assert.match(pairing, /world\.zoneHighlight = zone;/);
+});
+
+test("each sub-page registers its zone pairings with route cleanup, and every registered section id exists", () => {
+  const pages = [
+    ["PolicyContent.tsx", { 0: "policy-hero", 1: "employees", 2: "applicants" }],
+    ["ProductContent.tsx", { 0: "product-hero", 1: "audience", 2: "features", 3: "problem", 4: "why", 5: "cta" }],
+    ["AboutContent.tsx", { 0: "anthem", 1: "milestones", 2: "deliver", 3: "community", 4: "mission", 5: "culture" }],
+    ["CareersContent.tsx", { 0: "believe", 1: "operate", 2: "roles", 3: "hiring", 4: "careers-hero", 5: "apply" }],
+    ["BlogContent.tsx", { 0: "blog-hero", 2: "posts" }],
+  ];
+  for (const [file, pairs] of pages) {
+    const src = read(`src/components/pages/${file}`);
+    assert.match(
+      src,
+      /import \{ clearZonePairings, refreshZonePairings, setZoneSectionPairings \} from "@\/lib\/zone-pairing";/,
+      `${file} must import the pairing API`,
+    );
+    for (const [zone, sectionId] of Object.entries(pairs)) {
+      assert.match(
+        src,
+        new RegExp(`\\{ zone: ${zone}, sectionId: "${sectionId}" \\}`),
+        `${file} is missing the ${zone}→${sectionId} pairing`,
+      );
+      assert.ok(src.includes(`id="${sectionId}"`), `${file} registers ${sectionId} but never defines it`);
+    }
+  }
+  // the blog article view registers its own set
+  const blog = read("src/components/pages/BlogContent.tsx");
+  assert.match(blog, /\{ zone: 0, sectionId: "blog-article" \}/);
+  assert.match(blog, /\{ zone: 4, sectionId: "references" \}/);
+  assert.ok(blog.includes('id="blog-article"') && blog.includes('id="references"'));
+
+  // chapter index == zone index: unique data-chapter values per page
+  // (About's old duplicate data-chapter=5 collision stays fixed)
+  const about = read("src/components/pages/AboutContent.tsx");
+  const chapterIndexes = [...about.matchAll(/<Chapter index=\{(\d)\} id="([^"]+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(chapterIndexes.sort(), [0, 1, 2, 3, 4, 5]);
+  const careers = read("src/components/pages/CareersContent.tsx");
+  const careersChapters = [...careers.matchAll(/<Chapter index=\{(\d)\} id="([^"]+)"/g)].map((m) => [
+    Number(m[1]),
+    m[2],
+  ]);
+  assert.ok(
+    careersChapters.some(([i, id]) => i === 5 && id === "apply"),
+    "careers #apply must stay chapter/zone 5",
+  );
+});
+
+test("home needs no registration and ScrollRail carries the tether dot on the active paired chapter", () => {
+  // the fallback covers chapters 00–05, so HomeContent never registers
+  assert.doesNotMatch(home, /setZoneSectionPairings/, "home must pair via the data-chapter fallback, not registration");
+  // the rail subscribes per route (re-arming the engine's observers after
+  // a page teardown) and marks the active paired chapter with a dot
+  const rail = read("src/components/fx/ScrollRail.tsx");
+  assert.match(rail, /import \{ subscribeZonePairing \} from "@\/lib\/zone-pairing";/);
+  assert.match(rail, /subscribeZonePairing\(\(snapshot\) =>/);
+  assert.match(rail, /setPaired\(snapshot\.activeZone >= 0 \? snapshot\.activeZone : null\)/);
+  assert.match(rail, /paired === item\.index && active === item\.index/);
+  assert.match(rail, /bg-teal-300 shadow-\[0_0_8px_rgba\(45,212,191,0\.9\)\]/);
+});

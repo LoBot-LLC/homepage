@@ -68,6 +68,12 @@ type WorldState = {
   orbitHold: boolean;
   /** Focused zone index 0..5, or -1 when nothing is focused. */
   zoneFocus: number;
+  /**
+   * Soft-highlighted zone from the zone↔section pairing engine, or -1 when
+   * no section is current. Purely cosmetic (marker/mesh brightening) —
+   * unlike `zoneFocus` it never moves the camera.
+   */
+  zoneHighlight: number;
 };
 
 export const world: WorldState = {
@@ -102,6 +108,7 @@ export const world: WorldState = {
   orbitVY: 0,
   orbitHold: false,
   zoneFocus: -1,
+  zoneHighlight: -1,
 };
 
 if (typeof window !== "undefined") {

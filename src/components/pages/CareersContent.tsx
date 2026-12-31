@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useApp } from "../Providers";
 import { MailIcon } from "../Icons";
 import { CopyButton } from "../CopyEmail";
@@ -10,6 +11,7 @@ import { FloatPanel } from "../fx/FloatPanel";
 import { Glyph } from "../Glyphs";
 import { ZoneTag } from "../world/ZoneInstruments";
 import { COMPANY_EMAIL } from "@/lib/site";
+import { clearZonePairings, refreshZonePairings, setZoneSectionPairings } from "@/lib/zone-pairing";
 
 const BELIEVE_GLYPHS = ["handshake", "gem", "globe", "scale", "unlock", "bot"];
 const OPERATE_GLYPHS = ["clock", "eye", "bolt", "sun", "flag"];
@@ -109,28 +111,71 @@ function RoleCard({ role, copy }: { role: RoleItem; copy: RoleCopy }) {
   );
 }
 
+/** Mono zone call-sign for a paired section head (decorative, matches ZoneTag's Z-0x). */
+function ZoneCallSign({ zone, name }: { zone: number; name: string }) {
+  return (
+    <p
+      className="mb-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)] uppercase"
+      aria-hidden="true"
+    >
+      <span className="hud-dot" aria-hidden="true" />
+      Z-0{zone} · {name}
+    </p>
+  );
+}
+
 export function CareersContent() {
   const { t } = useApp();
   const c = t.careers;
+  const pathname = usePathname();
+
+  // Explicit zone ↔ section pairings for the 3D world: the founding beliefs
+  // are the origin (Z-00), the operating reality sits against the fracture
+  // (Z-01), the role constellation maps to the lattice (Z-02), the hiring
+  // process is the monolith (Z-03), the hero answers the neural net (Z-04,
+  // matching its ZoneTag), and the apply channel is the portal (Z-05).
+  // Cleared on unmount so the next route starts clean.
+  useEffect(() => {
+    setZoneSectionPairings([
+      { zone: 0, sectionId: "believe" },
+      { zone: 1, sectionId: "operate" },
+      { zone: 2, sectionId: "roles" },
+      { zone: 3, sectionId: "hiring" },
+      { zone: 4, sectionId: "careers-hero" },
+      { zone: 5, sectionId: "apply" },
+    ]);
+    refreshZonePairings();
+    return () => {
+      clearZonePairings();
+    };
+  }, [pathname]);
 
   return (
     <div className="relative">
-      <PageHero index="C1" eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
-        <div className="flex flex-wrap items-center gap-3">
-          <MagneticButton href="#apply" className="!px-6 !py-3.5">
-            {c.cta.title}
-          </MagneticButton>
-          <ZoneTag
-            zone="neural"
-            label={c.eyebrow}
-            hint={t.product.problem.mapHint}
-            className="ml-1"
-          />
-        </div>
-      </PageHero>
+      <div id="careers-hero" data-zone="neural">
+        <PageHero index="C1" eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
+          <div className="flex flex-wrap items-center gap-3">
+            <MagneticButton href="#apply" className="!px-6 !py-3.5">
+              {c.cta.title}
+            </MagneticButton>
+            <ZoneTag
+              zone="neural"
+              label={c.eyebrow}
+              hint={t.product.problem.mapHint}
+              className="ml-1"
+            />
+          </div>
+        </PageHero>
+      </div>
 
-      <Chapter index={1} id="believe" label="Beliefs">
+      {/* Chapter indices == zone indices (the engine resolves a chapter
+          element to its data-chapter number), so both directions of the
+          zone↔section pairing agree: believe=origin(0), operate=fracture(1),
+          roles=lattice(2), hiring=monolith(3), apply=portal(5); the hero
+          wrapper carries data-zone="neural" for zone 4. */}
+      <Chapter index={0} id="believe" label="Beliefs">
         <Section className="pt-4">
+          <ZoneCallSign zone={0} name="origin" />
           <SectionHead index="01" title={c.believe.title} />
           <div className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
             <span
@@ -166,8 +211,9 @@ export function CareersContent() {
         </Section>
       </Chapter>
 
-      <Chapter index={2} id="operate" label="Operating">
+      <Chapter index={1} id="operate" label="Operating">
         <Section>
+          <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="02" title={c.operate.title} />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-start">
             {c.operate.items.map((item, index) => (
@@ -198,8 +244,9 @@ export function CareersContent() {
         </Section>
       </Chapter>
 
-      <Chapter index={3} id="roles" label="Roles">
+      <Chapter index={2} id="roles" label="Roles">
         <Section>
+          <ZoneCallSign zone={2} name="lattice" />
           <SectionHead index="03" title={c.roles.title} subtitle={c.roles.subtitle} />
           <div className="relative mx-auto mt-14 max-w-4xl space-y-12">
             <span
@@ -241,8 +288,9 @@ export function CareersContent() {
         </Section>
       </Chapter>
 
-      <Chapter index={4} id="hiring" label="Hiring">
+      <Chapter index={3} id="hiring" label="Hiring">
         <Section>
+          <ZoneCallSign zone={3} name="monolith" />
           <SectionHead index="04" title={c.hiring.title} />
           <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2 md:items-start">
             {c.hiring.steps.map((step, index) => (
@@ -296,6 +344,9 @@ export function CareersContent() {
               <span className="absolute top-1/2 right-[4%] h-px w-14 -translate-y-1/2 bg-gradient-to-l from-transparent to-teal-300/40" />
             </div>
             <span className="hud-dot relative mb-8 inline-block" aria-hidden="true" />
+            <p className="relative mb-4 flex items-center justify-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-teal-200/70 uppercase" aria-hidden="true">
+              Z-05 · portal
+            </p>
             <h2 className="display-lg relative text-white">{c.cta.title}</h2>
             <p className="relative mx-auto mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-teal-50/70">{c.cta.subtitle}</p>
             <div className="relative mx-auto mt-9 flex max-w-xl flex-col items-stretch gap-2 rounded-2xl border border-white/12 bg-white/[0.06] p-2.5 sm:flex-row sm:items-center">

@@ -9,6 +9,7 @@ import {
   getWorldZoneAnchor,
   worldZoneFocus,
 } from "@/lib/world-anchors";
+import { navigateToZoneSection, subscribeZonePairing } from "@/lib/zone-pairing";
 
 /**
  * DOM instruments tethered to the living 3D world.
@@ -61,6 +62,7 @@ export function ZoneInstruments({
   const resetRef = useRef<HTMLButtonElement>(null);
   const focusSeen = useRef<number>(-1);
   const [focused, setFocused] = useState<number | null>(null);
+  const [paired, setPaired] = useState<number | null>(null);
 
   const indices = zones ?? CHAPTERS.map((_, index) => index);
   const resetLabel = t.product.problem.mapReset;
@@ -71,7 +73,24 @@ export function ZoneInstruments({
     else focusWorldZone(index);
     const next = worldZoneFocus();
     setFocused(next >= 0 ? next : null);
+    // Both directions at once: the marker keeps its focus-toggle semantics
+    // above and always travels the page to the paired section. Focus is
+    // already handled here, so the navigation itself must not re-write it
+    // (a second click would otherwise re-focus what the toggle released).
+    navigateToZoneSection(index, { focus: false });
   };
+
+  // Reverse pairing direction: when a paired section becomes current, the
+  // engine soft-highlights its zone. Transition-only notifications — the
+  // subscription never fires per frame. Subscribing also starts the
+  // engine's section observation, so the home journey pairs with zero
+  // registration (zone i ↔ the `[data-chapter={i}]` section).
+  useEffect(() => {
+    const unsubscribe = subscribeZonePairing((snapshot) => {
+      setPaired(snapshot.activeZone >= 0 ? snapshot.activeZone : null);
+    });
+    return unsubscribe;
+  }, []);
 
   // Escape releases a camera focus, matching the 3D interaction contract.
   useEffect(() => {
@@ -161,6 +180,7 @@ export function ZoneInstruments({
         if (!label) return null;
         const zone = label.zone;
         const active = focused === index;
+        const pairedActive = paired === index;
         return (
           <div
             key={zone}
@@ -178,12 +198,21 @@ export function ZoneInstruments({
                 aria-pressed={active}
                 aria-label={label.hint ? `${label.label} — ${label.hint}` : label.label}
                 data-zone-focus={active ? "true" : "false"}
+                data-paired-active={pairedActive ? "true" : "false"}
                 onClick={() => toggleZone(index)}
-                className="pointer-events-auto group flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-[color-mix(in_oklab,var(--page)_72%,transparent)] px-2.5 py-1 font-mono text-[9.5px] tracking-[0.18em] text-[var(--ink-soft)] uppercase backdrop-blur-md transition duration-200 hover:scale-[1.06] hover:border-teal-300/70 hover:text-[var(--ink)] hover:shadow-[0_0_18px_rgba(45,212,191,0.25)]"
+                className={`pointer-events-auto group flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-[color-mix(in_oklab,var(--page)_72%,transparent)] px-2.5 py-1 font-mono text-[9.5px] tracking-[0.18em] text-[var(--ink-soft)] uppercase backdrop-blur-md transition duration-200 hover:scale-[1.06] hover:border-teal-300/70 hover:text-[var(--ink)] hover:shadow-[0_0_18px_rgba(45,212,191,0.25)] ${
+                  pairedActive
+                    ? "border-teal-200/80 text-[var(--ink)] shadow-[0_0_22px_rgba(45,212,191,0.35)]"
+                    : ""
+                }`}
               >
                 {/* reticle square + mono zone index: pure chrome */}
                 <span aria-hidden="true" className="relative flex h-2.5 w-2.5 items-center justify-center">
-                  <span className="absolute inset-0 rounded-[3px] border border-teal-300/60 transition group-hover:border-teal-200" />
+                  <span
+                    className={`absolute inset-0 rounded-[3px] border border-teal-300/60 transition group-hover:border-teal-200 ${
+                      pairedActive ? "border-teal-200" : ""
+                    }`}
+                  />
                   <span className="hud-dot" />
                 </span>
                 <span aria-hidden="true" className="text-teal-300/90">

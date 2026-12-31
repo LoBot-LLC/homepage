@@ -23,6 +23,8 @@ export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
   const ringB = useRef<THREE.Mesh>(null);
   const glow = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
+  /** Paired-section highlight (zone↔section engine), damped — never snaps. */
+  const paired = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const nodeColor = useMemo(() => new THREE.Color(theme === "dark" ? "#ecfeff" : "#0f766e"), [theme]);
 
@@ -59,39 +61,44 @@ export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
+    // Scrolling into the paired section softly lights this zone; under
+    // reduced motion the highlight applies instantly to the static pose.
+    const pairedTarget = world.zoneHighlight === index ? 1 : 0;
+    paired.current = world.reduced ? pairedTarget : damp(paired.current, pairedTarget, 6, delta);
     const f = focus.current;
+    const p = paired.current;
     const hover = world.reduced ? 0 : world.hover;
     const pulse = world.reduced ? 0 : world.pulse;
 
     if (group.current) {
       group.current.rotation.y = t * 0.12 + world.sx * 0.24;
       group.current.rotation.x = world.sy * 0.14 + Math.sin(t * 0.25) * 0.05;
-      group.current.scale.setScalar(0.92 + f * 0.18 + hover * 0.02 + pulse * 0.04);
+      group.current.scale.setScalar(0.92 + f * 0.18 + hover * 0.02 + pulse * 0.04 + p * 0.06);
       group.current.position.y = Math.sin(t * 0.45) * 0.1;
     }
     if (cage.current) {
       cage.current.rotation.y = -t * (0.18 + pulse * 0.8);
       cage.current.rotation.z = t * (0.06 + pulse * 0.4);
-      cage.current.scale.setScalar(1 + hover * 0.02 + pulse * 0.06);
+      cage.current.scale.setScalar(1 + hover * 0.02 + pulse * 0.06 + p * 0.04);
       const mat = cage.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = clamp(0.22 + f * 0.2 + hover * 0.18 + pulse * 0.32, 0, 0.95);
+      mat.opacity = clamp(0.22 + f * 0.2 + hover * 0.18 + pulse * 0.32 + p * 0.18, 0, 0.95);
     }
     if (core.current) {
-      const s = (1.32 + Math.sin(t * 1.1) * 0.03) * (1 + hover * 0.06 + pulse * 0.22);
+      const s = (1.32 + Math.sin(t * 1.1) * 0.03) * (1 + hover * 0.06 + pulse * 0.22 + p * 0.12);
       core.current.scale.setScalar(s);
       core.current.rotation.y = t * (0.3 + pulse * 1.2);
       const coreMat = core.current.material as THREE.MeshStandardMaterial;
-      coreMat.emissiveIntensity = (theme === "dark" ? 0.55 : 0.25) + hover * 0.35 + pulse * 0.7;
+      coreMat.emissiveIntensity = (theme === "dark" ? 0.55 : 0.25) + hover * 0.35 + pulse * 0.7 + p * 0.18;
     }
     const inst = nodesMesh.current;
     if (inst) {
       const mat = inst.material as THREE.MeshBasicMaterial;
-      mat.color.copy(nodeColor).lerp(WHITE, clamp(hover * 0.45 + pulse * 0.75, 0, 1));
+      mat.color.copy(nodeColor).lerp(WHITE, clamp(hover * 0.45 + pulse * 0.75 + p * 0.35, 0, 1));
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         dummy.position.copy(n.dir).multiplyScalar(3.05 + Math.sin(t * 0.8 + n.phase) * 0.16 + pulse * 0.18);
         const flicker = 0.7 + Math.max(0, Math.sin(t * 1.4 + n.phase)) * 0.9;
-        dummy.scale.setScalar(n.size * flicker * (1 + hover * 0.25 + pulse * 0.55));
+        dummy.scale.setScalar(n.size * flicker * (1 + hover * 0.25 + pulse * 0.55 + p * 0.3));
         dummy.rotation.set(t * (0.6 + pulse * 0.8) + n.phase, t * 0.4, 0);
         dummy.updateMatrix();
         inst.setMatrixAt(i, dummy.matrix);
@@ -111,7 +118,7 @@ export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
     if (glow.current) {
       glow.current.quaternion.copy(state.camera.quaternion);
       glow.current.scale.setScalar(8 + Math.sin(t * 0.7) * 0.5 + pulse * 0.8);
-      glowUniforms.uIntensity.value = 0.18 + f * 0.22 + hover * 0.16 + pulse * 0.3;
+      glowUniforms.uIntensity.value = 0.18 + f * 0.22 + hover * 0.16 + pulse * 0.3 + p * 0.16;
     }
   });
 

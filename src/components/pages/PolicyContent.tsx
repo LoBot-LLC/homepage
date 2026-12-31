@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useApp } from "../Providers";
 import { PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Parallax, Reveal } from "../fx/motion";
@@ -7,21 +9,55 @@ import { FloatPanel } from "../fx/FloatPanel";
 import { Glyph } from "../Glyphs";
 import { ZoneTag } from "../world/ZoneInstruments";
 import { ApplicantsExplorer } from "../policy/ApplicantsExplorer";
+import { clearZonePairings, refreshZonePairings, setZoneSectionPairings } from "@/lib/zone-pairing";
 
 const RULE_GLYPHS = ["handshake", "check", "nosmoke", "shield", "lock", "whisper", "party"];
+
+/** Mono zone call-sign for a paired section head (decorative, matches ZoneTag's Z-0x). */
+function ZoneCallSign({ zone, name }: { zone: number; name: string }) {
+  return (
+    <p
+      className="mb-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)] uppercase"
+      aria-hidden="true"
+    >
+      <span className="hud-dot" aria-hidden="true" />
+      Z-0{zone} · {name}
+    </p>
+  );
+}
 
 export function PolicyContent() {
   const { t } = useApp();
   const p = t.policy;
+  const pathname = usePathname();
+
+  // Explicit zone ↔ section pairings for the 3D world: the policy document is
+  // the origin anchor (Z-00), the employee conduct rules live against the
+  // fracture hazards (Z-01), and the applicant constellation maps to the
+  // lattice (Z-02). Cleared on unmount so the next route starts clean.
+  useEffect(() => {
+    setZoneSectionPairings([
+      { zone: 0, sectionId: "policy-hero" },
+      { zone: 1, sectionId: "employees" },
+      { zone: 2, sectionId: "applicants" },
+    ]);
+    refreshZonePairings();
+    return () => {
+      clearZonePairings();
+    };
+  }, [pathname]);
 
   return (
     <div className="relative">
-      <PageHero index="P1" eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle}>
-        <ZoneTag zone="lattice" label={p.eyebrow} hint={t.product.problem.mapHint} />
-      </PageHero>
+      <div id="policy-hero" data-zone="origin">
+        <PageHero index="P1" eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle}>
+          <ZoneTag zone="origin" label={p.eyebrow} hint={t.product.problem.mapHint} />
+        </PageHero>
+      </div>
 
       <Chapter index={1} id="employees" label="Employees">
         <Section className="pt-4">
+          <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="01" title={p.employees.title} subtitle={p.employees.subtitle} />
           <div className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
             <span
@@ -66,6 +102,7 @@ export function PolicyContent() {
 
       <Chapter index={2} id="applicants" label="Applicants">
         <Section>
+          <ZoneCallSign zone={2} name="lattice" />
           <SectionHead index="02" title={p.applicants.title} subtitle={p.applicants.subtitle} />
           <ApplicantsExplorer />
         </Section>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useApp } from "../Providers";
 import { CheckIcon, CloseIcon, ExternalIcon, GithubIcon, TecnoLogo } from "../Icons";
 import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
@@ -12,6 +13,7 @@ import { LiveObject } from "../live/LiveObject";
 import { ZoneTag } from "../world/ZoneInstruments";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
 import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
+import { clearZonePairings, refreshZonePairings, setZoneSectionPairings } from "@/lib/zone-pairing";
 
 const FEATURE_GLYPHS = ["target", "columns", "globe", "sliders", "globe", "brain", "arrowUpRight", "unlock"];
 const AUDIENCE_GLYPHS = ["truck", "box", "briefcase", "factory", "chart", "rocket"];
@@ -141,30 +143,71 @@ function ActionButtons({ center = false }: { center?: boolean }) {
   );
 }
 
+/** Mono zone call-sign for a paired section head (decorative, matches ZoneTag's Z-0x). */
+function ZoneCallSign({ zone, name, center = false }: { zone: number; name: string; center?: boolean }) {
+  return (
+    <p
+      className={`mb-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)] uppercase ${
+        center ? "justify-center" : ""
+      }`}
+      aria-hidden="true"
+    >
+      <span className="hud-dot" aria-hidden="true" />
+      Z-0{zone} · {name}
+    </p>
+  );
+}
+
 export function ProductContent() {
   const { t } = useApp();
   const p = t.product;
   const sc = t.home.showcase;
+  const pathname = usePathname();
+
+  // Explicit zone ↔ section pairings for the 3D world: the product page opens
+  // at the origin (Z-00), the audience sectors sit against the fracture (Z-01),
+  // the feature grid maps to the lattice (Z-02), the problem brief is tethered
+  // to the monolith (Z-03, matching its ZoneTag), the comparison reads through
+  // the neural net (Z-04), and the launch CTA is the portal (Z-05). The launch
+  // video and the live horizon stage stay unpaired instruments. Cleared on
+  // unmount so the next route starts clean.
+  useEffect(() => {
+    setZoneSectionPairings([
+      { zone: 0, sectionId: "product-hero" },
+      { zone: 1, sectionId: "audience" },
+      { zone: 2, sectionId: "features" },
+      { zone: 3, sectionId: "problem" },
+      { zone: 4, sectionId: "why" },
+      { zone: 5, sectionId: "cta" },
+    ]);
+    refreshZonePairings();
+    return () => {
+      clearZonePairings();
+    };
+  }, [pathname]);
 
   return (
     <div className="relative">
-      <PageHero index="P1" eyebrow={`${t.nav.flagship} · LoBot LLC`} title="TecnoIndicator" subtitle={p.tagline}>
-        <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
-          <FloatPanel
-            tether
-            className="rounded-[1.8rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-7"
-          >
-            <div className="flex items-center gap-3">
-              <TecnoLogo className="h-16 w-16" />
-              <p className="reading-text max-w-xl text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{p.intro}</p>
-            </div>
-            <div className="mt-7">
-              <ActionButtons />
-            </div>
-          </FloatPanel>
-          <ScenarioChart labels={p.chart} hint={p.chart.hint} />
-        </div>
-      </PageHero>
+      <div id="product-hero" data-zone="origin">
+        <PageHero index="P1" eyebrow={`${t.nav.flagship} · LoBot LLC`} title="TecnoIndicator" subtitle={p.tagline}>
+          <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
+            <FloatPanel
+              tether
+              className="rounded-[1.8rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-7"
+            >
+              <ZoneCallSign zone={0} name="origin" />
+              <div className="flex items-center gap-3">
+                <TecnoLogo className="h-16 w-16" />
+                <p className="reading-text max-w-xl text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{p.intro}</p>
+              </div>
+              <div className="mt-7">
+                <ActionButtons />
+              </div>
+            </FloatPanel>
+            <ScenarioChart labels={p.chart} hint={p.chart.hint} />
+          </div>
+        </PageHero>
+      </div>
 
       <Section className="pt-10">
         <SectionHead index="00" title={p.launchVideo.title} subtitle={p.launchVideo.description} />
@@ -251,7 +294,11 @@ export function ProductContent() {
         </Reveal>
       </Section>
 
-      <Chapter index={1} id="problem" label="Problem">
+      {/* Chapter index 3 == zone 3 (monolith): the engine resolves a chapter
+          element to its `data-chapter` index, so the chapter number IS the
+          zone number — this keeps the scroll→zone highlight and the
+          zone→section navigation pointing at the same pairing. */}
+      <Chapter index={3} id="problem" label="Problem">
         <Section>
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             <FloatPanel
@@ -283,6 +330,7 @@ export function ProductContent() {
 
       <Chapter index={2} id="features" label="Features">
         <Section>
+          <ZoneCallSign zone={2} name="lattice" />
           <SectionHead index="02" title={p.features.title} />
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {p.features.items.map((feature, index) => (
@@ -306,8 +354,9 @@ export function ProductContent() {
         </Section>
       </Chapter>
 
-      <Chapter index={3} id="why" label="Comparison">
+      <Chapter index={4} id="why" label="Comparison">
         <Section>
+          <ZoneCallSign zone={4} name="neural" />
           <SectionHead index="03" title={p.better.title} subtitle={p.better.lead} />
           <FloatPanel
             max={4}
@@ -353,8 +402,9 @@ export function ProductContent() {
         </Section>
       </Chapter>
 
-      <Chapter index={4} id="audience" label="Audience">
+      <Chapter index={1} id="audience" label="Audience">
         <Section>
+          <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="04" title={p.audience.title} />
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {p.audience.items.map((audience, index) => (
@@ -391,7 +441,10 @@ export function ProductContent() {
               <span className="portal-rings__ring portal-rings__ring--b" />
             </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
-            <TecnoLogo className="relative mx-auto h-14 w-14" />
+            <p className="relative font-mono text-[9.5px] tracking-[0.24em] text-teal-200/70 uppercase" aria-hidden="true">
+              Z-05 · portal
+            </p>
+            <TecnoLogo className="relative mx-auto mt-4 h-14 w-14" />
             <SplitText as="h2" text={p.cta.title} className="display-lg relative mx-auto mt-6 max-w-3xl text-white" />
             <Reveal delay={0.1}>
               <p className="relative mx-auto mt-5 max-w-xl text-[0.98rem] leading-relaxed text-teal-50/70">{p.cta.subtitle}</p>

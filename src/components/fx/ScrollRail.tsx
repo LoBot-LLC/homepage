@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
+import { subscribeZonePairing } from "@/lib/zone-pairing";
 
 type Item = { label: string; index: number; target: string };
 
@@ -12,7 +13,23 @@ export function ScrollRail() {
   const pathname = usePathname();
   const [items, setItems] = useState<Item[]>([]);
   const [active, setActive] = useState(0);
+  /** Zone whose paired section is current (chapter index == zone index). */
+  const [paired, setPaired] = useState<number | null>(null);
   const line = useRef<HTMLDivElement>(null);
+
+  // Zone↔section pairing: when the current chapter's zone is the one the
+  // pairing engine highlights, the rail item carries a small tether dot.
+  // Transition-only notifications, and subscribing keeps the engine's
+  // section observation running even on pages without instruments.
+  // Re-subscribing per route re-arms the observer after a page's unmount
+  // teardown (`clearZonePairings`) dismantled it — the zero-registration
+  // home fallback keeps working across navigations.
+  useEffect(() => {
+    const unsubscribe = subscribeZonePairing((snapshot) => {
+      setPaired(snapshot.activeZone >= 0 ? snapshot.activeZone : null);
+    });
+    return unsubscribe;
+  }, [pathname]);
 
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-chapter]"));
@@ -81,6 +98,12 @@ export function ScrollRail() {
               active === item.index ? "w-8 bg-teal-300" : "w-4 bg-[var(--edge-strong)] group-hover:w-6"
             }`}
           />
+          {paired === item.index && active === item.index ? (
+            <span
+              aria-hidden="true"
+              className="ml-1.5 h-1 w-1 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(45,212,191,0.9)]"
+            />
+          ) : null}
         </button>
       ))}
     </div>

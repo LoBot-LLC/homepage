@@ -18,6 +18,8 @@ export function Monolith({ index, theme }: { index: number; theme: ThemeName }) 
   const bars = useRef<THREE.InstancedMesh>(null);
   const orbs = useRef<THREE.Group>(null);
   const focus = useRef(0);
+  /** Paired-section highlight (zone↔section engine), damped — never snaps. */
+  const paired = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const slabUniforms = useMemo(
@@ -43,7 +45,12 @@ export function Monolith({ index, theme }: { index: number; theme: ThemeName }) 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
+    // Scrolling into the paired section softly lights this zone; under
+    // reduced motion the highlight applies instantly to the static pose.
+    const pairedTarget = world.zoneHighlight === index ? 1 : 0;
+    paired.current = world.reduced ? pairedTarget : damp(paired.current, pairedTarget, 6, delta);
     const f = focus.current;
+    const p = paired.current;
     const hover = world.reduced ? 0 : world.hover;
     const pulse = world.reduced ? 0 : world.pulse;
     slabUniforms.uTime.value = t;
@@ -53,17 +60,19 @@ export function Monolith({ index, theme }: { index: number; theme: ThemeName }) 
       group.current.rotation.y = Math.sin(t * 0.28) * 0.12 + world.sx * 0.2;
       group.current.rotation.x = -0.02 + world.sy * 0.08;
       group.current.position.y = Math.sin(t * 0.5) * 0.1;
-      group.current.scale.setScalar(0.94 + f * 0.1 + pulse * 0.03);
+      group.current.scale.setScalar(0.94 + f * 0.1 + pulse * 0.03 + p * 0.05);
     }
     if (slab.current) {
       slab.current.rotation.z = Math.sin(t * 0.3) * 0.015;
     }
     const inst = bars.current;
     if (inst) {
+      const barsMat = inst.material as THREE.MeshBasicMaterial;
+      barsMat.opacity = 0.75 + p * 0.2;
       for (let i = 0; i < BARS; i++) {
         const local = i / (BARS - 1);
         const flow = Math.sin(t * 0.7 + i * 0.42) * 0.5 + 0.5;
-        const h = heights[i] * (0.45 + flow * 0.85) * (0.7 + f * 0.5) * (1 + pulse * 0.18);
+        const h = heights[i] * (0.45 + flow * 0.85) * (0.7 + f * 0.5) * (1 + pulse * 0.18) * (1 + p * 0.15);
         dummy.position.set(-3.2 + local * 6.4, -1.55 + h / 2, 0.42);
         dummy.scale.set(0.11, h, 0.11);
         dummy.rotation.set(0, 0, 0);
@@ -78,11 +87,11 @@ export function Monolith({ index, theme }: { index: number; theme: ThemeName }) 
         const phase = t * 1.2 + i * 2.1;
         child.position.y = Math.sin(phase) * 0.9 + pulse * (0.55 + i * 0.14);
         child.scale.setScalar(
-          0.85 + Math.sin(phase * 1.4) * 0.12 + f * 0.2 + hover * 0.14 + pulse * 0.38,
+          0.85 + Math.sin(phase * 1.4) * 0.12 + f * 0.2 + hover * 0.14 + pulse * 0.38 + p * 0.25,
         );
         const orb = child.children[0] as THREE.Mesh | undefined;
         const mat = orb?.material as THREE.MeshStandardMaterial | undefined;
-        if (mat) mat.emissiveIntensity = 1.4 + hover * 0.9 + pulse * 1.5;
+        if (mat) mat.emissiveIntensity = 1.4 + hover * 0.9 + pulse * 1.5 + p * 0.4;
       });
     }
   });

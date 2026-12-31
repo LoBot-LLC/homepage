@@ -23,6 +23,8 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
   const shellRef = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
   const flow = useRef(0);
+  /** Paired-section highlight (zone↔section engine), damped — never snaps. */
+  const paired = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const { positions, edges, linePositions } = useMemo(() => {
@@ -74,7 +76,12 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
+    // Scrolling into the paired section softly lights this zone; under
+    // reduced motion the highlight applies instantly to the static pose.
+    const pairedTarget = world.zoneHighlight === index ? 1 : 0;
+    paired.current = world.reduced ? pairedTarget : damp(paired.current, pairedTarget, 6, delta);
     const f = focus.current;
+    const p = paired.current;
     const hover = world.reduced ? 0 : world.hover;
     const energy = world.reduced ? 0 : world.pulse;
     flow.current += delta * (1 + energy * 2.4);
@@ -82,27 +89,27 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
     if (group.current) {
       group.current.rotation.y = t * 0.08 + world.sx * 0.3;
       group.current.rotation.x = world.sy * 0.18 + Math.sin(t * 0.2) * 0.04;
-      group.current.scale.setScalar(0.95 + f * 0.12 + energy * 0.03);
+      group.current.scale.setScalar(0.95 + f * 0.12 + energy * 0.03 + p * 0.06);
     }
 
     if (coreRef.current) {
-      coreRef.current.scale.setScalar(1 + hover * 0.22 + energy * 0.5);
+      coreRef.current.scale.setScalar(1 + hover * 0.22 + energy * 0.5 + p * 0.3);
       coreRef.current.rotation.y = t * (0.4 + energy * 1.6);
     }
     if (shellRef.current) {
-      shellRef.current.scale.setScalar(1 + hover * 0.18 + energy * 0.55);
+      shellRef.current.scale.setScalar(1 + hover * 0.18 + energy * 0.55 + p * 0.2);
       const shellMat = shellRef.current.material as THREE.MeshBasicMaterial;
-      shellMat.opacity = 0.08 + hover * 0.12 + energy * 0.2;
+      shellMat.opacity = 0.08 + hover * 0.12 + energy * 0.2 + p * 0.12;
     }
 
     const inst = nodesMesh.current;
     if (inst) {
       for (let i = 0; i < positions.length; i++) {
-        const p = positions[i];
+        const node = positions[i];
         const pulse = 0.6 + Math.max(0, Math.sin(t * 1.6 + i * 0.7)) * 0.8;
-        dummy.position.copy(p);
+        dummy.position.copy(node);
         dummy.position.y += Math.sin(t * 0.5 + i) * 0.06;
-        dummy.scale.setScalar(0.045 * pulse * (1 + f * 0.35 + hover * 0.25 + energy * 0.45));
+        dummy.scale.setScalar(0.045 * pulse * (1 + f * 0.35 + hover * 0.25 + energy * 0.45 + p * 0.3));
         dummy.rotation.set(t * (0.5 + energy * 0.8) + i, t * 0.3, 0);
         dummy.updateMatrix();
         inst.setMatrixAt(i, dummy.matrix);

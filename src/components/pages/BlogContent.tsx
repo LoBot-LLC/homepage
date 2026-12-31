@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
 import { MagneticButton, PageHero, Section } from "../ui";
@@ -11,6 +12,7 @@ import { FloatPanel } from "../fx/FloatPanel";
 import { ZoneTag } from "../world/ZoneInstruments";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
+import { clearZonePairings, refreshZonePairings, setZoneSectionPairings } from "@/lib/zone-pairing";
 
 function formatDate(iso: string, lang: Lang) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -125,19 +127,53 @@ function renderBodyBlock(block: string, index: number) {
   );
 }
 
+/** Mono zone call-sign for a paired section head (decorative, matches ZoneTag's Z-0x). */
+function ZoneCallSign({ zone, name }: { zone: number; name: string }) {
+  return (
+    <p
+      className="mb-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)] uppercase"
+      aria-hidden="true"
+    >
+      <span className="hud-dot" aria-hidden="true" />
+      Z-0{zone} · {name}
+    </p>
+  );
+}
+
 export function BlogList({ posts }: { posts: PublicPost[] }) {
   const { t, lang } = useApp();
+  const pathname = usePathname();
   const [featured, ...rest] = posts;
   const featuredTr = featured ? (featured.translations[lang] ?? featured.translations.en) : null;
 
+  // Explicit zone ↔ section pairings for the 3D world: the dispatch desk is
+  // the origin (Z-00) and the post constellation maps to the lattice (Z-02).
+  // Cleared on unmount so the next route starts clean.
+  useEffect(() => {
+    setZoneSectionPairings([
+      { zone: 0, sectionId: "blog-hero" },
+      { zone: 2, sectionId: "posts" },
+    ]);
+    refreshZonePairings();
+    return () => {
+      clearZonePairings();
+    };
+  }, [pathname]);
+
   return (
     <div className="relative">
-      <PageHero index="B1" eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle}>
-        <ZoneTag zone="lattice" label={t.blog.eyebrow} hint={t.product.problem.mapHint} />
-      </PageHero>
+      <div id="blog-hero" data-zone="origin">
+        <PageHero index="B1" eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle}>
+          <ZoneTag zone="origin" label={t.blog.eyebrow} hint={t.product.problem.mapHint} />
+        </PageHero>
+      </div>
 
-      <Chapter index={1} id="posts" label="Posts">
+      {/* Chapter index 2 == zone 2 (lattice): the engine resolves a chapter
+          element to its data-chapter index, so the post constellation pairs
+          with the lattice in both directions. */}
+      <Chapter index={2} id="posts" label="Posts">
         <Section className="pt-4">
+          <ZoneCallSign zone={2} name="lattice" />
           {posts.length === 0 ? (
             <FloatPanel
               lift={12}
@@ -288,14 +324,30 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
 
 export function BlogArticle({ post }: { post: PublicPost }) {
   const { t, lang } = useApp();
+  const pathname = usePathname();
   const tr = post.translations[lang] ?? post.translations.en;
   const hasCustomCta = tr.body.some((block) => block === "__CTA__");
   const hasCareersCta = tr.body.some((block) => block === "__CAREERS_CTA__");
   const hasLaunchCta = tr.body.some((block) => block === "__LAUNCH_CTA__");
   const isCathayCargoPost = post.slug === "how-cathay-cargo-terminal-powers-hkia-daily-logistics";
 
+  // Explicit zone ↔ section pairings for the 3D world on the article route:
+  // the transmission itself is the origin (Z-00) and the reference index
+  // reads through the neural net (Z-04). Cleared on unmount so the next
+  // route starts clean.
+  useEffect(() => {
+    setZoneSectionPairings([
+      { zone: 0, sectionId: "blog-article" },
+      { zone: 4, sectionId: "references" },
+    ]);
+    refreshZonePairings();
+    return () => {
+      clearZonePairings();
+    };
+  }, [pathname]);
+
   return (
-    <article className="relative mx-auto max-w-3xl px-5 pt-32 pb-16 sm:px-8 sm:pt-40">
+    <article id="blog-article" data-zone="origin" className="relative mx-auto max-w-3xl px-5 pt-32 pb-16 sm:px-8 sm:pt-40">
       <Link
         href="/blog"
         className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-4 py-1.5 font-mono text-[10px] tracking-[0.16em] text-teal-300 uppercase transition hover:border-teal-400/40"
@@ -315,6 +367,10 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
+        <span className="flex items-center gap-2 text-teal-300/80" aria-hidden="true">
+          <span className="hud-dot" /> Z-00 · origin
+        </span>
+        <span className="h-1 w-1 rounded-full bg-teal-400/60" aria-hidden="true" />
         <time dateTime={post.publishedAt} data-testid="post-date">
           {formatDate(post.publishedAt, lang)}
         </time>
@@ -385,14 +441,19 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       {tr.references && tr.references.length > 0 ? (
         <FloatPanel
           as="section"
+          id="references"
+          data-zone="neural"
           lift={10}
           tether
           wrapperClassName="mt-14"
           className="transmission scroll-mt-24 rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] p-7 shadow-[0_26px_76px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
           aria-labelledby="references-heading"
         >
-          <h2 id="references-heading" className="font-mono text-[11px] tracking-[0.24em] text-teal-300 uppercase">
+          <h2 id="references-heading" className="flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] text-teal-300 uppercase">
             {t.blog.references}
+            <span className="font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
+              Z-04 · neural
+            </span>
           </h2>
           <ol className="mt-5 list-decimal space-y-3 pl-6 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">
             {tr.references.map((ref, index) => (

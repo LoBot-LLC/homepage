@@ -403,6 +403,80 @@ exclusion, and CSS3DRenderer-style panels in 3D space.
 
 Guarded by `scripts/immersive-upgrade.test.mjs` (§9).
 
+### Zone ↔ section pairing — the world explains the copy, the copy names the world
+
+A 2026-12-31 pass (guided by the fetched
+`scrollytelling-and-parallax-data-visualization` skill — scrolling as part
+of the explanation, not navigation; recorded in
+[`.github/skills/SKILL.md`](.github/skills/SKILL.md)) made the six 3D zones
+and the page content a **bidirectional pair**: interacting with a zone
+travels the page to the section it explains, and reading a section softly
+lights the zone that explains it.
+
+**The engine** (`src/lib/zone-pairing.ts`):
+
+| Export | What it does |
+|---|---|
+| `setZoneSectionPairings(pairs)` | Per-page registration of `{ zone, sectionId }[]` (replaces any previous set). With **no** registration, zone `i` falls back to the section carrying `data-chapter={i}` — the home journey pairs itself with zero setup. |
+| `navigateToZoneSection(zone, { focus })` | Forward direction: resolves the paired section id and smooth-scrolls via the shared Lenis handle (`scrollToId` waits out the preloader scroll lock and late-mounted sections); `focus !== false` also dollies the camera (`focusWorldZone`). Reduced motion skips the tween and jumps natively (`scrollIntoView`). Called from explicit user actions only. |
+| `activateZoneForSection(idOrEl)` | Reverse direction: soft-highlights the zone paired with a section that became current — writes `world.zoneHighlight` and notifies subscribers on transitions only. It never touches `world.zoneFocus`, so the camera never dollies from a scroll the user owns. |
+| `subscribeZonePairing(listener)` | Transition-only subscription (the live-object store pattern). Subscribing starts the engine's section observation, so any mounted consumer is enough — home pairs with zero page registration. |
+| `resolveZoneSection` / `refreshZonePairings` / `getActivePairedZone` / `getZonePairingSnapshot` / `clearZonePairings` | Paired-id resolution (explicit pairing, else the `data-chapter` fallback), DOM rescan after late registrations, the active zone (-1 when none), a read-only snapshot, and route cleanup (drops the pairs, stops the observers, clears the highlight). |
+
+The engine owns an `IntersectionObserver` over the pairable sections
+(`[data-chapter], [data-zone]` — the same `-45% 0px -45% 0px` visibility
+band ScrollRail uses, so a section is current while it crosses the middle
+10% of the viewport), kept fresh by a `MutationObserver` with one coalesced
+rescan per frame. Instrument markers themselves are excluded from
+observation (they carry `data-zone`, but they are fixed chrome, not
+content).
+
+**The interaction contract** — all three click paths navigate *and* focus:
+
+| Path | Behaviour |
+|---|---|
+| `ZoneInstruments` marker click | Keeps the existing focus-toggle semantics (second click releases) and always travels via `navigateToZoneSection(zone, { focus: false })` so the toggle isn't undone. Enter/Space are native button clicks. |
+| WebGL zone-mesh click (`Scene.tsx` InteractionRig, < 6 px non-drag) | `focusWorldZone` + interaction pulse + `navigateToZoneSection`. The reduced-motion path resolves the zone with a one-off raycast at the click point (the hover raycaster is off) — the same contract, no motion. |
+| DOM-tier `.dom-node` tap (`DomWorld.tsx`) | `focusWorldZone` + `navigateToZoneSection` + pulse — the no-GPU tier gets the identical contract. |
+| `Escape` / empty-space click | Clear the camera focus **only** — never scroll. |
+
+**The reverse direction is cosmetic only.** When a paired section becomes
+current: the instrument marker renders `data-paired-active="true"` with a
+brighter border/text/shadow; every zone mesh
+(`Origin/Fracture/Lattice/Monolith/Neural/Portal.tsx`) blends a damped
++15–30% "paired-active" boost (emissive/opacity/scale per zone) from
+`world.zoneHighlight` (λ = 6, instant snap under reduced motion); and
+`ScrollRail` renders a small teal tether dot on the rail item whose
+chapter index equals the engine's active zone. ScrollRail also re-subscribes
+per route (`[pathname]` dep), which re-arms the engine's observers after a
+page's `clearZonePairings` teardown — the zero-registration home fallback
+survives navigation.
+
+**Per-page pairings** (zone index → section id). Sub-page `Chapter`
+indices were renumbered so **chapter index == zone index**, which also
+fixed a latent ScrollRail key collision (About's `community` and `culture`
+both carried `data-chapter=5`):
+
+| Page | 0 · Origin | 1 · Fracture | 2 · Lattice | 3 · Monolith | 4 · Neural | 5 · Portal |
+|---|---|---|---|---|---|---|
+| `/` (no registration — fallback) | `origin` | `problem` | `solution` | `ecosystem` | `ai-core` | `contact` |
+| `/policy` | `policy-hero` | `employees` | `applicants` | — | — | — |
+| `/products/tecnoindicator` | `product-hero` | `audience` | `features` | `problem` | `why` | `cta` |
+| `/about` | `anthem` | `milestones` | `deliver` | `community` | `mission` | `culture` |
+| `/careers` | `believe` | `operate` | `roles` | `hiring` | `careers-hero` | `apply` |
+| `/blog` (list view) | `blog-hero` | — | `posts` | — | — | — |
+| `/blog/[slug]` (article view) | `blog-article` | — | — | — | `references` | — |
+
+Every paired section head carries a mono `Z-0x · zonename` call-sign (or
+an existing `ZoneTag`); every existing anchor (`#apply`, `#problem`,
+`#contact`), testid and core component (`CoreProblemMap`,
+`ApplicantsExplorer`, `ScenarioChart`) is untouched.
+
+**Reduced motion:** navigation is an instant native `scrollIntoView` (no
+Lenis tween), the paired boost snaps instead of damping, and nothing about
+the pairing dollies the camera. Guarded by
+`scripts/immersive-upgrade.test.mjs` (§10).
+
 ### The scroll contract
 
 ```
@@ -914,6 +988,7 @@ npm run start
 | Interactive 3D panels | `src/components/fx/FloatPanel.tsx` — CSS perspective/preserve-3d plates above the page: GSAP `quickTo` writes `--fp-rx/--fp-ry/--fp-z` on fine-pointer pointermove, hover/focus-within lift, optional tether streak (`tone`), `data-no-world-drag` so text selection stays native, reduced-motion/touch CSS lift fallback, `[data-fp-surface]` backdrop-filter + edge highlight with `@supports` fallback | gsap 3.15 / CSS 3D |
 | Foreground universe | `WorldCanvas.tsx` z-20 `.world-foreground` inert layer (`DomWorld` + transparent WebGL `Scene`) over `main` z-10, separate z-0 `ReadingLayer` underlay; `Scene.tsx` `alpha: true`, `setClearColor(0x000000, 0)`, no scene background, calmed fog (26–96 lite / 20–118 full), canvas `pointerEvents: none` + `touchAction: pan-y`, desktop shift/mask cancelled in CSS, opacity caps 0.9/0.82 (inactive DomWorld 0.42), `html[data-world-hover="1"]` crosshair hint; window-level `world.px/py`, raycast/drag/click/zone-focus with `[data-no-world-drag]` exclusion | three 0.187 / R3F 9.8 |
 | Live interaction | Reusable `LiveObject` (`core`/`portal`/`nebula`/`horizon`; subject-derived Signal Horizon with four market-signal nodes/forecast ribbons; R3F pointer-event raycast hover + click focus on `userData.interactive` meshes, drag-inertia, GSAP click/tap pulse, keyboard arrows + Enter/Space/Escape; theme-aware scene palettes locked to the CSS `--lo-*` tokens; CSS-3D/SVG DOM fallback with stage-proportional pulse and `cursor: grab`; reduced-motion static pose) + **3D-anchored floating hotspots** (`src/lib/live-anchors.ts` shared anchor store; WebGL per-frame `Vector3.project(camera)` vs CSS-rig `projectRigPoint` fallback projection; ~30px marker buttons clip open into callouts via GSAP, two-way 3D↔DOM hover/focus/click sync, drag chrome step-back via `data-dragging`) + main-world `InteractionRig` (`THREE.Raycaster` over active-zone interactive meshes, damped `world.hover`, GSAP `world.pulse` decay, camera pulse kick) + `DomWorld` drag/hover/tap fallback with velocity-tracked release inertia (`Math.exp` decay) and `world.interactTarget = "dom-rig"` parity; stores in `src/lib/live-object.ts`, `src/lib/live-anchors.ts` and `src/lib/world.ts`; hero mounts an unboxed Signal Horizon in `.hero-horizon` with four hotspots, product uses a full-bleed 70vh horizon stage with hotspots; **interactive-foreground pass** — the fixed world is a foreground instrument: `.world-stage__webgl` stage layer takes pointer events (`touch-action: pan-y`, no scroll hijack; superseded to pointer-transparent in the foreground-universe pass below), window-level drag-orbit writes `world.orbitX/orbitY` consumed by `CameraRig` as a spherical offset around the spline look-at (inertia `exp(-2.6·dt)`, `MAX_ORBIT_PITCH`, `resetOrbit()` chip), zone anchors projected per frame into `src/lib/world-anchors.ts` (`ZoneAnchorRig` `Vector3.project` / DomWorld `.dom-node` rects) drive `ZoneInstruments` floating `<button>`s + `ZoneTag` tethered tags, clicking a zone focuses it (camera dolly + look-at lean, DomWorld spotlight), reading scrims lightened (base mid 0.18, column 0.5/0.14); **foreground-universe pass** — the world moves to an inert z-20 foreground layer over `main` (ReadingLayer drops to a z-0 underlay), the canvas turns transparent (`alpha`, clear 0) with no shift/mask, FloatPanels make the text boxes interactive CSS-3D plates, and DomWorld gains `data-world-hover` parity | three 0.187 / @react-three/fiber 9.8 / gsap 3.15 |
+| Zone ↔ section pairing | `src/lib/zone-pairing.ts` — bidirectional 3D-zone ↔ content-section engine: `setZoneSectionPairings` per-page registration (zero-registration fallback: zone `i` ↔ `[data-chapter={i}]`, home pairs itself), `navigateToZoneSection` (Lenis smooth scroll that waits out the preloader lock + optional `focusWorldZone` dolly; reduced motion = instant native `scrollIntoView`), an engine-owned IntersectionObserver over `[data-chapter], [data-zone]` (ScrollRail's `-45%/-45%` band, MutationObserver rescan) writing the cosmetic `world.zoneHighlight` — marker `data-paired-active` chip + damped +15–30% zone-mesh boosts + a ScrollRail tether dot; it never writes `zoneFocus`, so scrolling never fights the camera; marker/mesh/DOM-tap clicks all navigate + focus, Escape/empty-click clear focus only | — |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
 | Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor), **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos, **awwwards-web-design** from `owenisas/awwwards-web-design` (one owned idea, distinctive self-hosted display type, subject-led 3D with DOM-owned words, restrained bloom, accessibility/motion polish; its 51-teardown casebook's "the world is the hero" law drove the unboxed hero/product live-3D composition and its Vast/Haven-1 teardown drove the 3D-anchored hotspot layer), **design-taste-frontend** from `leonxlnx/taste-skill` (infer the aesthetic direction from the brief; design-variance/motion-intensity/visual-density dials; anti-templated-AI-aesthetic rules; 50+ pre-flight production gates) for the space-UI rewrite, **web-3d** from `kiln-skills/kiln` (3D as progressive enhancement on a working page; tool-selection table; GLB/texture asset budget; R3F raycast hover + one combined shared interaction value + eased damping) for the live-object pass, and **immersive-3d-web** from `flaeren/immersive-3d-web` (concept-to-form subject-derived hero form/motion — no generic faceted polyhedron, "calm at rest is not frozen"; hero-dressing stacking/pointer contract, gradient masks, ease-out-expo staggered entrances, reduced-motion gating, fluid `clamp()` type; GSAP ScrollTrigger progress applied in `useFrame`/`onUpdate`, `matchMedia`, precomputed buffers) for the Signal Horizon + floating hotspot pass — and the same `awwwards-web-design` skill's `references/webgl-3d.md` 3D/WebGL law (rule 14 crafted accessibility: every raycast target gets a DOM `<button>` from its projected anchor; DOM-synced surfaces; one canvas; `touch-action: pan-y`; no idle auto-rotate under copy; DOM copy paints first) for the interactive-foreground pass; notes in `.github/skills/SKILL.md` | — |
@@ -938,7 +1013,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-141 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+142 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
 .agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
@@ -985,7 +1060,7 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post + community stat logo guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
 ├── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
-└── immersive-upgrade.test.mjs     # mandated Fontsource type system (Bricolage/Geist/Geist Mono/Instrument Serif), DomWorld space fallback, Starfield, bloom tune, skip link/native cursor/preloader guards, space-UI rewrite guards, live-object interaction guards (footer, module, world raycast, placements, CSS opt-in), Signal Horizon/hotspot anchor + floating/tethered rewrite + horizon-stage CSS guards, interactive-foreground guards (pointer contract, drag-orbit store, zone anchors, ZoneInstruments, lightened scrims), foreground-universe + FloatPanel guards (z-20 inert layer, transparent canvas, panel API/gating/placements, unwrapped invariants, CSS coherence/motion audit, DomWorld hover parity, window pointer store)
+└── immersive-upgrade.test.mjs     # mandated Fontsource type system (Bricolage/Geist/Geist Mono/Instrument Serif), DomWorld space fallback, Starfield, bloom tune, skip link/native cursor/preloader guards, space-UI rewrite guards, live-object interaction guards (footer, module, world raycast, placements, CSS opt-in), Signal Horizon/hotspot anchor + floating/tethered rewrite + horizon-stage CSS guards, interactive-foreground guards (pointer contract, drag-orbit store, zone anchors, ZoneInstruments, lightened scrims), foreground-universe + FloatPanel guards (z-20 inert layer, transparent canvas, panel API/gating/placements, unwrapped invariants, CSS coherence/motion audit, DomWorld hover parity, window pointer store), zone↔section pairing guards (engine API + fallback, three navigation paths + Escape-never-scrolls, cosmetic zoneHighlight boosts, per-page registrations, unregistered home + ScrollRail tether dot)
 
 src/
 ├── app/
@@ -1010,17 +1085,17 @@ src/
 │   ├── world/                     # THE WORLD LAYER (WebGL + CSS-3D fallback)
 │   │   ├── WorldCanvas.tsx        # fixed foreground universe: boot probe, mode switch, window pointer/scroll input (`world.px/py`), `z-20` inert `.world-foreground` layer (DomWorld + WebGL Scene) over `main`, separate `z-0` ReadingLayer underlay
 │   │   ├── ReadingLayer.tsx       # low-page ambient wash (base, reading column, seam frame) in the `z-0` underlay behind `main`, never over the foreground emissives
-│   │   ├── DomWorld.tsx           # CSS-3D world — first paint and permanent WebGL fallback (CSS starfield, planet, meteors) + pointer drag/hover/tap routed through the shared `world.orbitX/orbitY` store, `data-world-hover` parity, per-frame zone anchors from the real `.dom-node--0..5` rects, tap zone focus + spotlight; `[data-no-world-drag]` excluded
+│   │   ├── DomWorld.tsx           # CSS-3D world — first paint and permanent WebGL fallback (CSS starfield, planet, meteors) + pointer drag/hover/tap routed through the shared `world.orbitX/orbitY` store, `data-world-hover` parity, per-frame zone anchors from the real `.dom-node--0..5` rects, tap zone focus + spotlight (a tap travels to the paired section via `navigateToZoneSection`); `[data-no-world-drag]` excluded
 │   │   ├── WorldErrorBoundary.tsx # last resort: any throw in the canvas drops to the CSS world
-│   │   ├── Scene.tsx              # transparent Canvas (`alpha: true`, clear alpha 0, no scene background, calmed fog), lights, Starfield, zones, InteractionRig (raycast hover → `data-world-hover`, GSAP pulse, window-level drag-orbit/zone-focus, `UI_SELECTOR` incl. `[data-no-world-drag]`), ZoneAnchorRig (`Vector3.project`), restrained Bloom + Vignette (`mode: webgl | lite`)
+│   │   ├── Scene.tsx              # transparent Canvas (`alpha: true`, clear alpha 0, no scene background, calmed fog), lights, Starfield, zones, InteractionRig (raycast hover → `data-world-hover`, GSAP pulse, window-level drag-orbit/zone-focus, `UI_SELECTOR` incl. `[data-no-world-drag]`, zone-mesh click → focus + pulse + `navigateToZoneSection` with a reduced-motion one-off raycast), ZoneAnchorRig (`Vector3.project`), restrained Bloom + Vignette (`mode: webgl | lite`)
 │   │   ├── Starfield.tsx          # one additive THREE.Points star cloud (300 lite / 840 full), seeded, no textures
 │   │   ├── CameraRig.tsx          # Catmull-Rom camera spline, parallax, FOV speed-kick + interaction pulse kick + drag-orbit composition around the look-at target (spherical offset, inertia decay, MAX_ORBIT_PITCH) + zone-focus dolly/lean
-│   │   ├── ZoneInstruments.tsx    # DOM instruments tethered to the world: floating zone `<button>`s positioned per frame from the projected anchors (rAF, ref writes) + the in-flow `ZoneTag` tethered tag
+│   │   ├── ZoneInstruments.tsx    # DOM instruments tethered to the world: floating zone `<button>`s positioned per frame from the projected anchors (rAF, ref writes) + the in-flow `ZoneTag` tethered tag; marker click keeps its focus toggle and travels via `navigateToZoneSection`, `subscribeZonePairing` lights the current section's marker (`data-paired-active`)
 │   │   ├── Dust.tsx               # 2,600-point shader dust field
 │   │   ├── layout.ts              # zone anchors, camera/target paths, per-theme palettes
 │   │   ├── shaders.ts             # GLSL: noise, core, slab, glow, dust
 │   │   ├── theme.ts               # ThemeName
-│   │   └── zones/                 # one file per chapter (see the table above)
+│   │   └── zones/                 # one file per chapter (see the table above); every zone blends a damped paired-active boost (+15–30% emissive/opacity/scale) from `world.zoneHighlight`
 │   │       ├── Origin.tsx
 │   │       ├── Fracture.tsx
 │   │       ├── Lattice.tsx
@@ -1035,7 +1110,7 @@ src/
 │   │   ├── SmoothScroll.tsx       # Lenis ↔ GSAP ticker ↔ ScrollTrigger, deep links (hash), anchors
 │   │   ├── Cursor.tsx             # custom cursor
 │   │   ├── Preloader.tsx          # curtain + percentage counter (JS timeout + CSS failsafe)
-│   │   ├── ScrollRail.tsx         # fixed chapter index + page progress line
+│   │   ├── ScrollRail.tsx         # fixed chapter index + page progress line; subscribes to `subscribeZonePairing` (re-arming the engine's observers per route) and marks the active paired chapter with a teal tether dot
 │   │   └── WorldToggle.tsx        # footer Auto / Full / Static renderer switch + live mode badge
 │   │
 │   ├── live/                      # REUSABLE LIVE OBJECT FEATURE
@@ -1053,11 +1128,11 @@ src/
 │   │
 │   ├── pages/                     # one client view per route
 │   │   ├── HomeContent.tsx        # mission-log journey: unboxed Signal Horizon hero in .hero-horizon (4 hotspots, pointer-events-none Shell with FloatPanel copy wrapper opting back in, hero-livecore telemetry, floating orbital-cradled ForecastTerminal in a FloatPanel), FloatPanel + Parallax chapters 01–05 (tether rails, asymmetric constellation, tether-wired flagship, floating neural cards + timeline, drift chips/portal CTA; tech marquee strip left un-wrapped) + the full-page `<ZoneInstruments>` floating zone-button layer (all six zones, `hidden sm:block`) and `ZoneTag` tethers (fracture/monolith/neural) — 6 chapters (#contact = 05)
-│   │   ├── ProductContent.tsx     # TecnoIndicator: mission-control chrome, FloatPanel ScenarioChart/intro/brief/features/comparison/audience/CTA, launch video, full-bleed unboxed 70vh horizon stage with 4 hotspots + floating pointer-events-none HUD chrome (deliberately not in FloatPanel), `ZoneTag` tether to the monolith zone on the core-problem column
-│   │   ├── AboutContent.tsx       # mission archive: archive-lattice/hud-strip chrome, archive tether rail, FloatPanel + Parallax anthem (AudioPlayer row inside)/mission/values/stack/milestones/community/culture panels, GitHub stats with per-stat logos
-│   │   ├── CareersContent.tsx     # crew recruitment: tether rail + FloatPanel/Parallax belief/operate/role/hiring cards (hud-frame/transmission chrome), role picker (mailto), FloatPanel portal-ring apply CTA (#apply)
-│   │   ├── PolicyContent.tsx      # station protocols: FloatPanel + Parallax hud-frame rule cards + untouched applicant explorer + two application rounds
-│   │   └── BlogContent.tsx        # transmission log: FloatPanel + Parallax featured card + FloatPanel/Parallax article grid + references FloatPanel + article renderer (reading-sheet body, citations, #apply CTAs)
+│   │   ├── ProductContent.tsx     # TecnoIndicator: mission-control chrome, FloatPanel ScenarioChart/intro/brief/features/comparison/audience/CTA, launch video, full-bleed unboxed 70vh horizon stage with 4 hotspots + floating pointer-events-none HUD chrome (deliberately not in FloatPanel), `ZoneTag` tether to the monolith zone on the core-problem column, registers zone pairings (product-hero/audience/features/problem/why/cta)
+│   │   ├── AboutContent.tsx       # mission archive: archive-lattice/hud-strip chrome, archive tether rail, FloatPanel + Parallax anthem (AudioPlayer row inside)/mission/values/stack/milestones/community/culture panels, GitHub stats with per-stat logos, registers zone pairings (anthem/milestones/deliver/community/mission/culture)
+│   │   ├── CareersContent.tsx     # crew recruitment: tether rail + FloatPanel/Parallax belief/operate/role/hiring cards (hud-frame/transmission chrome), role picker (mailto), FloatPanel portal-ring apply CTA (#apply), registers zone pairings (believe/operate/roles/hiring/careers-hero/apply)
+│   │   ├── PolicyContent.tsx      # station protocols: FloatPanel + Parallax hud-frame rule cards + untouched applicant explorer + two application rounds, registers zone pairings (policy-hero/employees/applicants)
+│   │   └── BlogContent.tsx        # transmission log: FloatPanel + Parallax featured card + FloatPanel/Parallax article grid + references FloatPanel + article renderer (reading-sheet body, citations, #apply CTAs); registers zone pairings (list: blog-hero/posts; article: blog-article/references)
 │   │
 │   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay, contact CTA
 │   ├── Footer.tsx                 # editorial footer, floating "end of transmission" instrument + hud-strip rail, giant wordmark strip (no hud-frame bracket), live date
@@ -1079,8 +1154,9 @@ src/
 │   └── vi.ts
 │
 └── lib/
-    ├── world.ts                   # shared mutable scroll/pointer/route state + interaction pulse/hover/target + drag-orbit slot (orbitX/Y/VX/VY/hold, MAX_ORBIT_PITCH, resetOrbit) + zoneFocus + math helpers
+    ├── world.ts                   # shared mutable scroll/pointer/route state + interaction pulse/hover/target + drag-orbit slot (orbitX/Y/VX/VY/hold, MAX_ORBIT_PITCH, resetOrbit) + zoneFocus + zoneHighlight (cosmetic pairing highlight) + math helpers
     ├── world-anchors.ts           # shared projected zone-anchor store (6 × {zone, x, y, scale, opacity, visible}) + focusWorldZone/clearWorldZoneFocus — written per frame by the WebGL scene or the DomWorld rect fallback, read by the zone instruments
+    ├── zone-pairing.ts            # zone ↔ section pairing engine: per-page `setZoneSectionPairings` (zero-registration `data-chapter` fallback), `navigateToZoneSection` (Lenis + optional camera dolly, instant under reduced motion), IntersectionObserver writing the cosmetic `world.zoneHighlight`, `subscribeZonePairing`/`clearZonePairings`
     ├── live-object.ts             # shared mutable live-object interaction store (drag/inertia/hover/focus/pulse/keyboard + subscribe)
     ├── live-anchors.ts            # shared projected-anchor store for 3D-anchored hotspots + CSS-rig projection math (projectRigPoint, writeStageAnchorFromPixels)
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
@@ -1208,7 +1284,7 @@ npm test            # renderer probe, boot path, locale shape, chart + mind-map 
                     # readability, cross-route navigation, videos + recap post + community stat logos,
                     # immersive upgrade guards for the mandated Fontsource type system / Starfield / bloom /
                     # accessibility / space-UI rewrite / live-object interaction / Signal Horizon + hotspots /
-                    # interactive foreground + foreground universe / FloatPanel (146)
+                    # interactive foreground + foreground universe / FloatPanel / zone↔section pairing (151)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -1219,8 +1295,8 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 146/146 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`; plus thirty-nine `scripts/immersive-upgrade.test.mjs` guards for the mandated Fontsource type system (Bricolage Grotesque Variable / Geist Variable / Geist Mono Variable / Instrument Serif imports in `fonts.css`, `--font-display`/`--font-serif` tokens, no Pally/Sentient/`/fonts/` references, no preload), the `DomWorld` CSS starfield/planet/meteors and reduced-motion freeze, the additive `THREE.Points` `Starfield` with no textures, the restrained Bloom threshold/intensity, the skip link + `#main` landmark, the kept native cursor, and the skippable ≤1.5 s preloader with its failsafes — plus five interactive-foreground guards (the one-surface pointer contract with `touch-action: pan-y` and the `world-dragging` selection lockout, the shared drag-orbit store composed by both rigs, the WebGL/DOM zone-anchor writers, the `ZoneInstruments` rAF/aria contract with the orbit-reset chip, and the lightened-scrim CSS section), plus five foreground-universe + FloatPanel guards (foreground z-20 inert layer + ReadingLayer underlay + transparent canvas; FloatPanel API/gating/placements + un-wrapped invariants; foreground CSS sections + motion audit; DomWorld hover parity; window pointer store + `UI_SELECTOR` exclusion).
-- `scripts/immersive-upgrade.test.mjs` — 39 guards (added with the immersive upgrade, extended with the
+- `npm test` — 151/151 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`; plus thirty-nine `scripts/immersive-upgrade.test.mjs` guards for the mandated Fontsource type system (Bricolage Grotesque Variable / Geist Variable / Geist Mono Variable / Instrument Serif imports in `fonts.css`, `--font-display`/`--font-serif` tokens, no Pally/Sentient/`/fonts/` references, no preload), the `DomWorld` CSS starfield/planet/meteors and reduced-motion freeze, the additive `THREE.Points` `Starfield` with no textures, the restrained Bloom threshold/intensity, the skip link + `#main` landmark, the kept native cursor, and the skippable ≤1.5 s preloader with its failsafes — plus five interactive-foreground guards (the one-surface pointer contract with `touch-action: pan-y` and the `world-dragging` selection lockout, the shared drag-orbit store composed by both rigs, the WebGL/DOM zone-anchor writers, the `ZoneInstruments` rAF/aria contract with the orbit-reset chip, and the lightened-scrim CSS section), plus five foreground-universe + FloatPanel guards (foreground z-20 inert layer + ReadingLayer underlay + transparent canvas; FloatPanel API/gating/placements + un-wrapped invariants; foreground CSS sections + motion audit; DomWorld hover parity; window pointer store + `UI_SELECTOR` exclusion).
+- `scripts/immersive-upgrade.test.mjs` — 44 guards (added with the immersive upgrade, extended with the
   space-UI rewrite, the live-object pass, the live-3D-first hero/product rewrite, the Signal Horizon
   + floating/tethered pass, the interactive-foreground pass and the foreground-universe + FloatPanel
   pass): the mandated four-family Fontsource type system in `fonts.css` (Bricolage Grotesque
@@ -1291,7 +1367,27 @@ Verified for this redesign:
   crosshair hint, `[data-fp-surface]` backdrop-filter + `@supports` fallback, no new reduce block or
   top-level animations); `DomWorld` sets/clears the `worldHover` dataset flag and excludes
   `[data-no-world-drag]`; and `WorldCanvas`'s window `pointermove` writes `world.px/py` while
-  `Scene`'s `UI_SELECTOR` includes `[data-no-world-drag]`.
+  `Scene`'s `UI_SELECTOR` includes `[data-no-world-drag]` — plus the zone↔section
+  pairing guards (§10, five tests): `zone-pairing.ts` exists with the full API
+  (`setZoneSectionPairings`/`navigateToZoneSection`/`activateZoneForSection`/
+  `clearZonePairings`/`subscribeZonePairing`/`resolveZoneSection`/`refreshZonePairings`/
+  `getActivePairedZone`) and the zero-registration `[data-chapter={i}]` fallback branch plus
+  the `-45%/-45%` observation band; all three click paths navigate
+  (`ZoneInstruments` `navigateToZoneSection(index, { focus: false })` + `data-paired-active`,
+  `Scene` mesh click and its reduced-motion one-off-raycast twin, `DomWorld` tap) while
+  `Escape`/empty-click handlers only ever `clearWorldZoneFocus` (never scroll); every one of
+  the six zone meshes reads `world.zoneHighlight` into a damped (reduced-motion-snapping)
+  paired boost, the test-pinned `interactive` tags survive, `world.ts` declares
+  `zoneHighlight` and the engine never assigns `world.zoneFocus` (`focusWorldZone` appears
+  exactly once, inside the explicit `navigateToZoneSection`); each sub-page registers its
+  exact pair table with a `clearZonePairings` cleanup and every registered `sectionId`
+  is defined in the same file (Policy `policy-hero`/`employees`/`applicants`, Product
+  `product-hero`/`audience`/`features`/`problem`/`why`/`cta`, About
+  `anthem`/`milestones`/`deliver`/`community`/`mission`/`culture`, Careers
+  `believe`/`operate`/`roles`/`hiring`/`careers-hero`/`apply`, Blog list
+  `blog-hero`/`posts` + article `blog-article`/`references`); and home stays
+  unregistered (`HomeContent` never calls `setZoneSectionPairings`) while `ScrollRail`
+  carries the tether dot on the active paired chapter.
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a

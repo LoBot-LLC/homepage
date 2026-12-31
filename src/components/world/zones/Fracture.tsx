@@ -55,28 +55,47 @@ export function Fracture({ index, theme }: { index: number; theme: ThemeName }) 
   const mesh = useRef<THREE.InstancedMesh>(null);
   const group = useRef<THREE.Group>(null);
   const floor = useRef<THREE.Group>(null);
+  const halo = useRef<THREE.Mesh>(null);
+  const light = useRef<THREE.PointLight>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const focus = useRef(0);
   const kick = useRef(0);
+  /** Paired-section highlight (zone↔section engine), damped — never snaps. */
+  const paired = useRef(0);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
     kick.current = damp(kick.current, Math.min(Math.abs(world.velocity) * 2.4, 1), 5, delta);
+    // Scrolling into the paired section softly lights this zone; under
+    // reduced motion the highlight applies instantly to the static pose.
+    const pairedTarget = world.zoneHighlight === index ? 1 : 0;
+    paired.current = world.reduced ? pairedTarget : damp(paired.current, pairedTarget, 6, delta);
     const f = focus.current;
+    const p = paired.current;
     const inst = mesh.current;
     if (inst) {
+      const mat = inst.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity =
+        (theme === "dark" ? 0.42 : 0.18) * (1 + p * 0.3);
       for (let i = 0; i < shards.length; i++) {
         const s = shards[i];
-        const drift = 1 + Math.sin(t * 0.42 + s.phase) * 0.06 + f * 0.12 + kick.current * 0.22;
+        const drift = 1 + Math.sin(t * 0.42 + s.phase) * 0.06 + f * 0.12 + kick.current * 0.22 + p * 0.08;
         dummy.position.copy(s.dir).multiplyScalar(s.radius * drift);
         dummy.position.y += Math.sin(t * 0.6 + s.phase) * 0.22;
         dummy.rotation.set(t * s.spin.x + s.phase, t * s.spin.y, t * s.spin.z);
-        dummy.scale.copy(s.scale);
+        dummy.scale.set(s.scale.x, s.scale.y, s.scale.z).multiplyScalar(1 + p * 0.15);
         dummy.updateMatrix();
         inst.setMatrixAt(i, dummy.matrix);
       }
       inst.instanceMatrix.needsUpdate = true;
+    }
+    if (halo.current) {
+      const haloMat = halo.current.material as THREE.MeshBasicMaterial;
+      haloMat.opacity = 0.06 + p * 0.05;
+    }
+    if (light.current) {
+      light.current.intensity = (theme === "dark" ? 26 : 10) * (1 + p * 0.25);
     }
     if (group.current) {
       group.current.rotation.y = t * 0.05 + world.sx * 0.16;
@@ -103,8 +122,8 @@ export function Fracture({ index, theme }: { index: number; theme: ThemeName }) 
         />
       </instancedMesh>
 
-      <pointLight color={palette.ember} intensity={theme === "dark" ? 26 : 10} distance={22} decay={2} position={[0, 1.5, 4]} />
-      <mesh position={[0, 0, -2]}>
+      <pointLight ref={light} color={palette.ember} intensity={theme === "dark" ? 26 : 10} distance={22} decay={2} position={[0, 1.5, 4]} />
+      <mesh ref={halo} position={[0, 0, -2]}>
         <sphereGeometry args={[1.05, 24, 24]} />
         <meshBasicMaterial color={palette.ember} transparent opacity={0.06} />
       </mesh>

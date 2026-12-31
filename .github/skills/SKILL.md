@@ -664,3 +664,74 @@ layer ("exploring the universe" instead of watching one):
   FloatPanel API/gating/placements + un-wrapped invariants, foreground CSS
   sections + motion audit, DomWorld hover parity + `[data-no-world-drag]`,
   and the window pointer store (`world.px/py`) + `UI_SELECTOR` exclusion.
+
+---
+
+# Skill used for the zone ↔ section pairing pass (2026-12-31)
+
+## `scrollytelling-and-parallax-data-visualization` (fetched)
+
+- Source: https://www.skills.sh/openai/plugins/scrollytelling-and-parallax-data-visualization
+- Repository: `openai/plugins` (install:
+  `npx skills add https://github.com/openai/plugins --skill scrollytelling-and-parallax-data-visualization`)
+- Fetched 2026-12-31 via skills.sh.
+- Not added to `skills-lock.json`: consistent with `icon-design`,
+  `awwwards-web-design`, `design-taste-frontend`, `web-3d` and
+  `immersive-3d-web` above — this notes file is the record for a fetched
+  skill that guided a single change.
+
+### What it prescribes
+
+- **Scrolling is part of the explanation, not just navigation.** The scroll
+  position should carry meaning: each stage of the journey answers a
+  question, and a reader who stops anywhere should still understand where
+  they are in the argument.
+- **Author-led narrative with staged reveals.** The author decides what is
+  revealed when; staged reveals connect foreground evidence to background
+  context instead of dumping everything at once.
+- **Preserve native scrolling.** Scrolljacking breaks the reader's mental
+  model (and the browser's accessibility affordances); the native scroll
+  gesture stays intact.
+- **Every scene must be meaningful as a still.** A paused or
+  reduced-motion frame is not a broken frame — it is the composition;
+  motion only amplifies a scene that already reads.
+- **Parallax/scrub only when it reduces interpretation cost.** Depth and
+  scrubbing are explanatory devices, not decoration: apply them when the
+  layering clarifies the subject, never as an ambient effect.
+
+### How it was applied here (the zone ↔ section pairing pass)
+
+- **The 3D zones are the narrative spine; the sections are the
+  explanation.** `src/lib/zone-pairing.ts` registers, per page, which
+  content section each of the six 3D zones explains
+  (`setZoneSectionPairings`). Interacting with a zone (instrument marker
+  click, WebGL zone-mesh click, DOM-tier node tap) travels the page to
+  its paired section (`navigateToZoneSection`), so the journey reads as a
+  two-way explanation rather than a scroll past decoration. With zero
+  registration, zone `i` pairs with the `[data-chapter={i}]` section — the
+  home mission log pairs itself.
+- **Native scroll preserved.** Navigation hands off to the existing Lenis
+  `scrollToId` (which waits out the preloader scroll lock), and the
+  reverse direction — a section becoming current — is read by the
+  engine's own `IntersectionObserver` over the same `-45%/-45%`
+  visibility band `ScrollRail` uses, so the pairing *observes* the native
+  scroll position instead of replacing it. Subscribers are notified on
+  transitions only, never per frame.
+- **The reverse direction is highlight-only.** Scrolling into a section
+  softly lights its paired 3D zone (`world.zoneHighlight`: the marker's
+  `data-paired-active` chip + a damped +15–30% emissive/opacity/scale
+  boost in every zone mesh + a teal tether dot on the active rail item)
+  but never writes `world.zoneFocus`, so the camera never dollies from a
+  scroll the user owns — nothing fights the reader's scroll. `Escape` and
+  empty-space clicks clear the camera focus only and never scroll.
+- **Every scene meaningful as a still:** under `prefers-reduced-motion`,
+  navigation is an instant native `scrollIntoView` (no tween) and the
+  paired boost snaps instantly instead of damping, so the still
+  composition carries the full pairing story. The parallax/scrub layers
+  already in place were left untouched — the pairing adds meaning (which
+  zone explains this section) at zero added motion cost.
+- **Guarded**: `scripts/immersive-upgrade.test.mjs` §10 — the engine API +
+  fallback, the three navigation paths + the Escape-never-scrolls
+  contract, the cosmetic `zoneHighlight` boosts (never `zoneFocus`), the
+  per-page registrations with id spot-checks, and the unregistered home +
+  ScrollRail tether dot.

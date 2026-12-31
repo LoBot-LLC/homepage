@@ -11,6 +11,7 @@ import {
   worldZoneFocus,
   writeWorldZoneAnchor,
 } from "@/lib/world-anchors";
+import { navigateToZoneSection } from "@/lib/zone-pairing";
 
 /**
  * The CSS-3D world: a server-rendered, GPU-cheap backdrop made of real 3D
@@ -481,11 +482,15 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       const dy = event.clientY - downY;
       // A drag rotates the world; only a deliberate tap focuses/pulses.
       if (dx * dx + dy * dy > CLICK_SLOP_SQ) return;
-      // Tap on a zone node focuses it (the anchor loop spotlights the node);
-      // a tap on empty world releases the focus — the WebGL click contract.
+      // Tap on a zone node focuses it (the anchor loop spotlights the node)
+      // and travels the page to the paired section — the same zone↔chapter
+      // pairing contract as the WebGL mesh click and the instrument markers.
+      // A tap on empty world releases the focus — the WebGL click contract.
       const zone = hitZone(event.clientX, event.clientY);
-      if (zone >= 0) focusWorldZone(zone);
-      else clearWorldZoneFocus();
+      if (zone >= 0) {
+        focusWorldZone(zone);
+        navigateToZoneSection(zone, { focus: false });
+      } else clearWorldZoneFocus();
       firePulse();
     };
 

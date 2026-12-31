@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useApp } from "../Providers";
 import { GithubIcon } from "../Icons";
 import { MagneticButton, PageHero, Section, SectionHead } from "../ui";
@@ -11,6 +13,7 @@ import { Glyph } from "../Glyphs";
 import type { CommunityStats } from "@/lib/github";
 import { ZoneTag } from "../world/ZoneInstruments";
 import { GITHUB_ORG } from "@/lib/site";
+import { clearZonePairings, refreshZonePairings, setZoneSectionPairings } from "@/lib/zone-pairing";
 
 const MISSION_GLYPHS = ["building", "bot", "unlock", "ruler"];
 const CULTURE_GLYPHS = ["bolt", "bot", "heart", "eye", "users", "globe", "bulb"];
@@ -61,10 +64,46 @@ const STACK = [
   { name: "dotenv", color: "#e9d758" },
 ];
 
+/** Mono zone call-sign for a paired section head (decorative, matches ZoneTag's Z-0x). */
+function ZoneCallSign({ zone, name }: { zone: number; name: string }) {
+  return (
+    <p
+      className="mb-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)] uppercase"
+      aria-hidden="true"
+    >
+      <span className="hud-dot" aria-hidden="true" />
+      Z-0{zone} · {name}
+    </p>
+  );
+}
+
 export function AboutContent({ stats }: { stats: CommunityStats }) {
   const { t } = useApp();
   const a = t.about;
   const c = a.community;
+  const pathname = usePathname();
+
+  // Explicit zone ↔ section pairings for the 3D world: the anthem is the
+  // company's origin (Z-00), the milestone timeline runs through the fracture
+  // (Z-01), the values + stack form the lattice (Z-02), the community counters
+  // stand as the monolith (Z-03), the mission logs think through the neural net
+  // (Z-04), and the culture chapter is the closing portal (Z-05). The hero
+  // keeps its static neural ZoneTag tether. Cleared on unmount so the next
+  // route starts clean.
+  useEffect(() => {
+    setZoneSectionPairings([
+      { zone: 0, sectionId: "anthem" },
+      { zone: 1, sectionId: "milestones" },
+      { zone: 2, sectionId: "deliver" },
+      { zone: 3, sectionId: "community" },
+      { zone: 4, sectionId: "mission" },
+      { zone: 5, sectionId: "culture" },
+    ]);
+    refreshZonePairings();
+    return () => {
+      clearZonePairings();
+    };
+  }, [pathname]);
 
   // One respective logo per stat, keyed by a stable slug (never by the
   // translated label): code brackets for developers, people for human
@@ -88,27 +127,33 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
   return (
     <div className="relative">
-      <PageHero index="A1" eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle}>
-        <div className="flex flex-wrap items-center gap-3">
-          <MagneticButton href={GITHUB_ORG} external className="!px-5 !py-3">
-            <GithubIcon className="h-4 w-4" />
-            {c.source.split("—")[0].replace("Source:", "").trim() || "GitHub"}
-          </MagneticButton>
-          <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
-            {t.nav.careers}
-          </MagneticButton>
-          <ZoneTag
-            zone="neural"
-            label={a.eyebrow}
-            hint={t.product.problem.mapHint}
-            className="ml-1"
-          />
-        </div>
-      </PageHero>
+      {/* Hero ↔ neural (Z-04): the static ZoneTag tether and the scroll
+          pairing agree — the wrapper carries data-zone so scrolling the hero
+          highlights its zone without being a numbered chapter. */}
+      <div id="about-hero" data-zone="neural">
+        <PageHero index="A1" eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle}>
+          <div className="flex flex-wrap items-center gap-3">
+            <MagneticButton href={GITHUB_ORG} external className="!px-5 !py-3">
+              <GithubIcon className="h-4 w-4" />
+              {c.source.split("—")[0].replace("Source:", "").trim() || "GitHub"}
+            </MagneticButton>
+            <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
+              {t.nav.careers}
+            </MagneticButton>
+            <ZoneTag
+              zone="neural"
+              label={a.eyebrow}
+              hint={t.product.problem.mapHint}
+              className="ml-1"
+            />
+          </div>
+        </PageHero>
+      </div>
 
       {/* Anthem */}
-      <Chapter index={1} id="anthem" label="Anthem">
+      <Chapter index={0} id="anthem" label="Anthem">
         <Section className="pt-4">
+          <ZoneCallSign zone={0} name="origin" />
           <FloatPanel
             max={4}
             lift={14}
@@ -142,9 +187,13 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         </Section>
       </Chapter>
 
-      {/* Mission */}
-      <Chapter index={2} id="mission" label="Mission">
+      {/* Mission — chapter index 4 == zone 4 (neural), like every chapter
+          below: the engine resolves a chapter element to its data-chapter
+          index, so chapter number == zone number keeps both directions of
+          the pairing pointing at the same section. */}
+      <Chapter index={4} id="mission" label="Mission">
         <Section>
+          <ZoneCallSign zone={4} name="neural" />
           <SectionHead index="02" title={a.mission.title} />
           <div className="relative mt-14">
             {/* archive tether: one hairline threading the mission log */}
@@ -192,8 +241,9 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       </Chapter>
 
       {/* Values + stack */}
-      <Chapter index={3} id="deliver" label="Values">
+      <Chapter index={2} id="deliver" label="Values">
         <Section>
+          <ZoneCallSign zone={2} name="lattice" />
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <Reveal>
               <FloatPanel
@@ -244,8 +294,9 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       </Chapter>
 
       {/* Milestones */}
-      <Chapter index={4} id="milestones" label="Milestones">
+      <Chapter index={1} id="milestones" label="Milestones">
         <Section>
+          <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="05" title={a.milestones.title} />
           <ol className="relative mx-auto mt-14 max-w-4xl border-l border-[var(--edge-strong)] pl-8 sm:pl-12">
             <span
@@ -282,9 +333,11 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         </Section>
       </Chapter>
 
-      {/* Community */}
-      <Chapter index={5} id="community" label="Community">
+      {/* Community — index 3 == zone 3 (monolith); also fixes the duplicate
+          data-chapter=5 that community and culture both carried. */}
+      <Chapter index={3} id="community" label="Community">
         <Section>
+          <ZoneCallSign zone={3} name="monolith" />
           <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
             {statCards.map((stat, index) => (
@@ -415,6 +468,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       {/* Culture */}
       <Chapter index={5} id="culture" label="Culture">
         <Section className="pt-0">
+          <ZoneCallSign zone={5} name="portal" />
           <SectionHead index="07" title={a.culture.title} />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
             {a.culture.items.map((culture, index) => (

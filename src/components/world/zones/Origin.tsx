@@ -19,6 +19,8 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
   const ringC = useRef<THREE.Mesh>(null);
   const satellites = useRef<THREE.Group>(null);
   const focus = useRef(0);
+  /** Paired-section highlight (zone↔section engine), damped — never snaps. */
+  const paired = useRef(0);
 
   const uniforms = useMemo(
     () => ({
@@ -43,18 +45,24 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.15), 6, delta);
     uniforms.uFocus.value = focus.current;
 
+    // Scrolling into the paired section softly lights this zone; under
+    // reduced motion the highlight applies instantly to the static pose.
+    const pairedTarget = world.zoneHighlight === index ? 1 : 0;
+    paired.current = world.reduced ? pairedTarget : damp(paired.current, pairedTarget, 6, delta);
+
     const f = focus.current;
+    const p = paired.current;
     const breathe = 1 + Math.sin(t * 0.8) * 0.02;
     const hover = world.reduced ? 0 : world.hover;
     const pulse = world.reduced ? 0 : world.pulse;
 
-    uniforms.uAmp.value = 0.3 + hover * 0.25 + pulse * 0.35;
-    uniforms.uOpacity.value = 0.46 + hover * 0.22 + pulse * 0.3;
+    uniforms.uAmp.value = 0.3 + hover * 0.25 + pulse * 0.35 + p * 0.08;
+    uniforms.uOpacity.value = 0.46 + hover * 0.22 + pulse * 0.3 + p * 0.16;
 
     if (core.current) {
       core.current.rotation.y = t * (0.14 + pulse * 0.6) + world.sx * 0.22;
       core.current.rotation.x = Math.sin(t * 0.2) * 0.14 + world.sy * 0.16;
-      core.current.scale.setScalar((0.86 - f * 0.16) * (breathe + hover * 0.1 + pulse * 0.2));
+      core.current.scale.setScalar((0.86 - f * 0.16) * (breathe + hover * 0.1 + pulse * 0.2 + p * 0.08));
     }
     if (inner.current) {
       inner.current.rotation.y = -t * (0.3 + pulse * 1.2);
@@ -64,17 +72,17 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
     if (ringA.current) {
       ringA.current.rotation.z = t * (0.28 + pulse * 1.4);
       ringA.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.3) * 0.16;
-      ringA.current.scale.setScalar(1 + hover * 0.03 + pulse * 0.14);
+      ringA.current.scale.setScalar(1 + hover * 0.03 + pulse * 0.14 + p * 0.05);
     }
     if (ringB.current) {
       ringB.current.rotation.y = -t * (0.34 + pulse * 1.3);
       ringB.current.rotation.x = Math.PI / 3.1;
-      ringB.current.scale.setScalar(1 + hover * 0.04 + pulse * 0.17);
+      ringB.current.scale.setScalar(1 + hover * 0.04 + pulse * 0.17 + p * 0.05);
     }
     if (ringC.current) {
       ringC.current.rotation.x = t * (0.2 + pulse * 1.1);
       ringC.current.rotation.y = Math.PI / 4 + t * 0.08;
-      ringC.current.scale.setScalar(1 + hover * 0.05 + pulse * 0.2);
+      ringC.current.scale.setScalar(1 + hover * 0.05 + pulse * 0.2 + p * 0.05);
     }
     if (satellites.current) {
       satellites.current.rotation.y = t * (0.5 + pulse * 2);
@@ -85,7 +93,7 @@ export function Origin({ index, theme }: { index: number; theme: ThemeName }) {
       group.current.position.y = Math.sin(t * 0.5) * 0.08;
       group.current.rotation.y = damp(group.current.rotation.y, world.sx * 0.28, 4, delta);
       group.current.rotation.x = damp(group.current.rotation.x, -world.sy * 0.18, 4, delta);
-      group.current.scale.setScalar(clamp(0.8 + f * 0.24 + hover * 0.03 + pulse * 0.06, 0.58, 1.3));
+      group.current.scale.setScalar(clamp(0.8 + f * 0.24 + hover * 0.03 + pulse * 0.06 + p * 0.12, 0.58, 1.3));
     }
   });
 
