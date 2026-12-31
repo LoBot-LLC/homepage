@@ -30,6 +30,7 @@ export type CommunityStats = {
 };
 
 // Snapshot taken from the GitHub API (LoBot-LLC org) — used when the API is unreachable/rate-limited.
+// Values are a static snapshot (do not update them dynamically); live stats are re-fetched every 60s.
 export const FALLBACK_STATS: CommunityStats = {
   developers: 9,
   humans: 6,
@@ -43,10 +44,24 @@ export const FALLBACK_STATS: CommunityStats = {
 };
 
 const ORG = "LoBot-LLC";
-const headers = { Accept: "application/vnd.github+json", "User-Agent": "lobot-website" };
+
+// Server-side only: optional GitHub token raises the REST API limit from 60 to 5,000
+// requests/hour. Never expose via NEXT_PUBLIC_* and never log it.
+function buildHeaders(): Record<string, string> {
+  const h: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "lobot-website" };
+  const token = process.env.GITHUB_TOKEN;
+  if (token) h.Authorization = `Bearer ${token}`;
+  return h;
+}
+
+const headers = buildHeaders();
 
 async function gh(url: string): Promise<Response> {
-  const res = await fetch(url, { headers, next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) });
+  // Revalidate after 60s, matching GitHub's own CDN freshness floor
+  // (cache-control: public, max-age=60, s-maxage=60 on REST responses). 60s keeps the
+  // stats "live" while still amortizing the ~3 requests per repo (commits, pulls,
+  // contributors) against the unauthenticated 60 requests/hour limit.
+  const res = await fetch(url, { headers, next: { revalidate: 60 }, signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   return res;
 }
