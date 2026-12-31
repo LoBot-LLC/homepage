@@ -6,7 +6,7 @@ import { Fragment } from "react";
 import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
 import { MagneticButton, PageHero, Section } from "../ui";
-import { Chapter, Reveal, SplitText } from "../fx/motion";
+import { Chapter, Parallax, Reveal, SplitText, TiltCard } from "../fx/motion";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
 
@@ -138,13 +138,24 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
             <p className="glass rounded-2xl p-8 text-center text-[var(--ink-soft)]">{t.blog.empty}</p>
           ) : (
             <>
+              <div className="relative mb-8 hidden items-center gap-3 font-mono text-[9.5px] tracking-[0.26em] text-[var(--ink-mute)] uppercase lg:flex" aria-hidden="true">
+                <span className="hud-dot" />
+                transmission log · {String(posts.length).padStart(2, "0")} entries
+                <span className="hud-strip ml-3 flex-1 opacity-60" />
+              </div>
               {featured && featuredTr && (
                 <Reveal y={36}>
+                  <Parallax distance={26} className="relative lg:w-[96%]">
+                    <span
+                      className="pointer-events-none absolute -top-3 left-8 hidden h-px w-24 bg-gradient-to-r from-teal-400/50 to-transparent lg:block"
+                      aria-hidden="true"
+                    />
                   <Link
                     href={`/blog/${featured.slug}`}
                     data-testid="blog-card"
                     className="group glass hud-frame relative grid overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
                   >
+                    <span className="hud-strip pointer-events-none absolute inset-x-8 top-3 z-10 opacity-60" aria-hidden="true" />
                     <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
                       {featured.coverImage ? (
                         <Image
@@ -179,19 +190,32 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                       </span>
                     </div>
                   </Link>
+                  </Parallax>
                 </Reveal>
               )}
 
-              <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="relative mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
+                <span
+                  className="pointer-events-none absolute top-1/2 right-0 left-0 hidden h-px bg-gradient-to-r from-transparent via-teal-400/20 to-transparent lg:block"
+                  aria-hidden="true"
+                />
                 {rest.map((post, index) => {
                   const tr = post.translations[lang] ?? post.translations.en;
                   return (
-                    <Reveal key={post.slug} delay={(index % 3) * 0.06} y={30}>
+                    <Reveal
+                      key={post.slug}
+                      delay={(index % 3) * 0.06}
+                      y={30}
+                      className={`relative ${["lg:mt-0", "lg:mt-12", "lg:mt-5"][index % 3] ?? ""}`}
+                    >
+                      <Parallax distance={[22, 44, 32][index % 3] ?? 28}>
+                      <TiltCard max={6} className="h-full overflow-hidden rounded-3xl">
                       <Link
                         href={`/blog/${post.slug}`}
                         data-testid="blog-card"
                         className="group glass transmission flex h-full flex-col overflow-hidden rounded-3xl"
                       >
+                        <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 z-10 opacity-55" aria-hidden="true" />
                         <div className="relative h-44 overflow-hidden bg-[#04110f]">
                           {post.coverImage ? (
                             <Image
@@ -225,6 +249,8 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                           </div>
                         </div>
                       </Link>
+                      </TiltCard>
+                      </Parallax>
                     </Reveal>
                   );
                 })}

@@ -347,9 +347,10 @@ test("DomWorld publishes interactTarget and decays drag inertia like the store",
 
 test("the product live stage is full-bleed, not a boxed mission-control card", () => {
   const product = read("src/components/pages/ProductContent.tsx");
-  // full-bleed stage markers around the nebula object
+  // full-bleed stage markers around the Signal Horizon object + its hotspots
   assert.match(product, /h-\[70vh\] min-h-\[520px\] w-full/);
-  assert.match(product, /<LiveObject[\s\S]{0,80}variant="nebula"/);
+  assert.match(product, /<LiveObject[\s\S]{0,120}variant="horizon"/);
+  assert.match(product, /hotspots=\{\[/);
   // floating HUD chrome composes over the object (never a frame around it)
   assert.match(product, /hud-strip pointer-events-none absolute/);
   assert.match(product, /04 \/ live core/);
@@ -374,18 +375,27 @@ test("light-mode live CSS ships deep-teal --lo-* overrides and a self-sufficient
   assert.doesNotMatch(css, /\.live-object--hero/);
 });
 
-test("LiveObject placements: unboxed hero (world core + reticle), product mission-control panel", () => {
+test("LiveObject placements: unboxed hero Signal Horizon + hotspots, product horizon stage", () => {
   const product = read("src/components/pages/ProductContent.tsx");
+  assert.match(home, /import \{ LiveObject \} from "\.\.\/live\/LiveObject"/);
   assert.match(home, /<ForecastTerminal \/>/);
-  // the hero no longer carries a boxed LiveObject widget — the world's own
-  // live core is the centerpiece, composed over with DOM-side HUD chrome
-  assert.doesNotMatch(home, /<LiveObject/);
-  assert.doesNotMatch(home, /import \{ LiveObject \}/);
-  assert.match(home, /hero-reticle/);
+  // the hero mounts the Signal Horizon unboxed inside .hero-horizon with the
+  // four market-signal hotspots (pieces 2–5) and keeps its telemetry strip
+  assert.match(home, /hero-horizon/);
+  assert.match(home, /<LiveObject[\s\S]{0,120}variant="horizon"/);
+  assert.match(home, /hotspots=\{\[/);
+  for (const piece of [2, 3, 4, 5]) {
+    assert.match(home, new RegExp(`piece: ${piece}\\b`), `hero is missing hotspot piece ${piece}`);
+  }
   assert.match(home, /hero-livecore/);
-  // product keeps the interactive mission-control panel
+  // unboxed: the hero LiveObject is not wrapped in a hud-frame glass card
+  const heroStage = home.slice(home.indexOf("hero-horizon"), home.indexOf("hero-livecore"));
+  assert.doesNotMatch(heroStage, /hud-frame/);
+  assert.doesNotMatch(home, /hero-reticle/);
+  // product keeps the horizon stage alongside the mind map + forecast chart
   assert.match(product, /import \{ LiveObject \} from "\.\.\/live\/LiveObject"/);
-  assert.match(product, /<LiveObject[\s\S]{0,120}variant="nebula"/);
+  assert.match(product, /<LiveObject[\s\S]{0,120}variant="horizon"/);
+  assert.match(product, /hotspots=\{\[/);
   assert.match(product, /<CoreProblemMap/);
   assert.match(product, /<ScenarioChart/);
 });
@@ -410,4 +420,91 @@ test("appended live-object CSS sections are present and remain motion-opt-in", (
   );
   const outside = liveOnly.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, "");
   assert.deepEqual([...outside.matchAll(/animation:\s*([a-z-]+)/g)].map((m) => m[1]), []);
+});
+
+/* ---------------------------------------------------------------- *
+ *  7. Signal Horizon + 3D-anchored hotspots (2026-12-31, guided by
+ *     `immersive-3d-web` / Vast-Haven-1 casebook) and the
+ *     floating/tethered whole-UI rewrite
+ * ---------------------------------------------------------------- */
+
+test("LiveObject accepts hotspots and renders accessible floating markers", () => {
+  const wrapper = read("src/components/live/LiveObject.tsx");
+  assert.match(wrapper, /export type LiveHotspot/);
+  assert.match(wrapper, /hotspots\?: LiveHotspot\[\]/);
+  assert.match(wrapper, /import \{ getLiveAnchor, resetLiveAnchors \} from "@\/lib\/live-anchors"/);
+  // marker buttons are real controls with expanded/controls state
+  assert.match(wrapper, /className="live-hotspot__marker"/);
+  assert.match(wrapper, /aria-expanded=\{open\}/);
+  assert.match(wrapper, /aria-controls=\{panelId\}/);
+  assert.match(wrapper, /focusLivePiece\(hotspot\.piece\)/);
+  assert.match(wrapper, /aria-label=\{hotspot\.sub \?/);
+  // dragging publishes data-dragging so chrome can step back
+  assert.match(wrapper, /data-dragging=\{snapshot\.dragging \? "true" : "false"\}/);
+  // callouts clip-open through GSAP and stay static under reduced motion
+  assert.match(wrapper, /clipPath: open \? "inset\(0% 0% 0% 0%\)"/);
+  assert.match(wrapper, /if \(world\.reduced\) \{\s*gsap\.set\(panel, \{[\s\S]{0,140}clipPath/);
+});
+
+test("3D-anchored hotspots: scene projects anchors, DOM fallback projects rig points", () => {
+  assert.ok(existsSync(new URL("../src/lib/live-anchors.ts", import.meta.url)), "src/lib/live-anchors.ts missing");
+  const anchors = read("src/lib/live-anchors.ts");
+  assert.match(anchors, /export const liveAnchors/);
+  assert.match(anchors, /export function writeLiveAnchor/);
+  assert.match(anchors, /export function projectRigPoint/);
+  assert.match(anchors, /export function writeStageAnchorFromPixels/);
+
+  const liveScene = read("src/components/live/LiveObjectScene.tsx");
+  assert.match(liveScene, /import \{ writeLiveAnchor \} from "@\/lib\/live-anchors"/);
+  assert.match(liveScene, /function SignalHorizon/);
+  assert.match(liveScene, /function projectAnchors/);
+  assert.match(liveScene, /\.project\(camera\)/);
+  assert.match(liveScene, /projectAnchors\(/);
+  assert.match(liveScene, /variant === "horizon" \|\| variant === "nebula"/);
+
+  const liveDom = read("src/components/live/LiveObjectDom.tsx");
+  assert.match(liveDom, /projectRigPoint/);
+  assert.match(liveDom, /writeStageAnchorFromPixels/);
+  assert.match(liveDom, /DOM_SIGNAL_NODES/);
+  assert.match(liveDom, /live-object__signal-curves/);
+});
+
+test("home chapters 01–05 and sub-pages carry the floating/tethered rewrite", () => {
+  const chapters = home.slice(home.indexOf('id="problem"'));
+  assert.match(chapters, /tether rail/);
+  assert.match(chapters, /hud-strip/);
+  assert.ok((chapters.match(/<Parallax/g) ?? []).length >= 5, "chapters 01–05 should float on Parallax layers");
+
+  const about = read("src/components/pages/AboutContent.tsx");
+  assert.match(about, /archive-lattice/);
+  assert.match(about, /archive tether/);
+  assert.match(about, /<Parallax/);
+  const careers = read("src/components/pages/CareersContent.tsx");
+  assert.match(careers, /<Parallax/);
+  assert.match(careers, /portal-rings/);
+  const policy = read("src/components/pages/PolicyContent.tsx");
+  assert.match(policy, /<Parallax/);
+  const blog = read("src/components/pages/BlogContent.tsx");
+  assert.match(blog, /<Parallax/);
+  const notFound = read("src/app/not-found.tsx");
+  assert.match(notFound, /<Parallax/);
+  assert.match(notFound, /signal 404 · lost/);
+  const footer = read("src/components/Footer.tsx");
+  assert.match(footer, /end of transmission/);
+});
+
+test("globals.css appends the horizon stage section and hotspot chrome", () => {
+  assert.match(css, /space UI — horizon stage/);
+  const horizon = css.slice(css.indexOf("space UI — horizon stage"));
+  assert.match(horizon, /\.hero-horizon\s*\{[\s\S]{0,120}pointer-events:\s*auto/);
+  assert.match(horizon, /\.hero-horizon \.live-object__canvas[\s\S]{0,300}mask-image/);
+  assert.match(horizon, /@media \(max-width: 1023px\)/);
+  assert.match(horizon, /\.hero-horizon \.live-object__controls/);
+  assert.doesNotMatch(horizon, /animation:/);
+  // hotspot chrome, drag step-back and the ping keyframes live in the
+  // live-object / live interaction coherence sections
+  assert.match(css, /space UI — live interaction coherence/);
+  assert.match(css, /\.live-object\[data-dragging="true"\] \.live-object__hotspots/);
+  assert.match(css, /\.live-hotspot__marker/);
+  assert.match(css, /@keyframes live-hotspot-ping/);
 });

@@ -5,7 +5,7 @@ import { useApp } from "../Providers";
 import { GithubIcon } from "../Icons";
 import { MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import AudioPlayer from "../ui/AudioPlayer";
-import { Chapter, Counter, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { Chapter, Counter, Parallax, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
 import type { CommunityStats } from "@/lib/github";
 import { GITHUB_ORG } from "@/lib/site";
@@ -133,23 +133,42 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       <Chapter index={2} id="mission" label="Mission">
         <Section>
           <SectionHead index="02" title={a.mission.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {a.mission.items.map((mission, index) => (
-              <Reveal key={mission.title} delay={index * 0.06} y={30}>
-                <TiltCard max={8} className="glass hud-frame h-full rounded-3xl p-6">
-                  <div className="tilt-inner">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                      <Glyph name={MISSION_GLYPHS[index]} className="h-5 w-5" />
-                    </span>
-                    <p className="mt-5 font-mono text-[10px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <h3 className="mt-1 text-[1rem] font-semibold text-[var(--ink)]">{mission.title}</h3>
-                    <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{mission.desc}</p>
-                  </div>
-                </TiltCard>
-              </Reveal>
-            ))}
+          <div className="relative mt-14">
+            {/* archive tether: one hairline threading the mission log */}
+            <span
+              className="pointer-events-none absolute top-2 bottom-2 left-4 hidden w-px bg-gradient-to-b from-teal-400/45 via-teal-400/15 to-transparent lg:block"
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-col gap-5 lg:gap-3">
+              {a.mission.items.map((mission, index) => {
+                const float = index % 2 === 0 ? "lg:w-[88%]" : "lg:ml-auto lg:w-[90%]";
+                return (
+                  <Reveal key={mission.title} delay={index * 0.06} y={30}>
+                    <Parallax distance={index % 2 === 0 ? 22 : 38} className={`relative ${float}`}>
+                      <span
+                        className="pointer-events-none absolute top-10 -left-5 hidden h-px w-5 bg-gradient-to-r from-teal-400/0 to-teal-400/45 lg:block"
+                        aria-hidden="true"
+                      />
+                      <TiltCard max={8} className="glass transmission hud-frame relative overflow-hidden rounded-3xl p-6">
+                        <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
+                        <div className="tilt-inner flex items-start gap-5">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                            <Glyph name={MISSION_GLYPHS[index]} className="h-5 w-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-mono text-[10px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
+                              LOG 0{index + 1}
+                            </p>
+                            <h3 className="mt-1 text-[1rem] font-semibold text-[var(--ink)]">{mission.title}</h3>
+                            <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{mission.desc}</p>
+                          </div>
+                        </div>
+                      </TiltCard>
+                    </Parallax>
+                  </Reveal>
+                );
+              })}
+            </div>
           </div>
         </Section>
       </Chapter>
@@ -157,10 +176,11 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       {/* Values + stack */}
       <Chapter index={3} id="deliver" label="Values">
         <Section>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <Reveal>
-              <div className="glass relative h-full overflow-hidden rounded-[2rem] p-7 sm:p-9">
+              <div className="glass hud-frame relative h-full overflow-hidden rounded-[2rem] p-7 sm:p-9 lg:mr-3">
                 <span className="archive-lattice" aria-hidden="true" />
+                <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-60" aria-hidden="true" />
                 <SectionHead align="left" index="03" title={a.deliver.title} />
                 <ul className="mt-8 space-y-4">
                   {a.deliver.items.map((item, index) => (
@@ -175,7 +195,9 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
               </div>
             </Reveal>
             <Reveal delay={0.08}>
-              <div className="glass h-full rounded-[2rem] p-7 sm:p-9">
+              <Parallax distance={30}>
+              <div className="glass hud-frame relative h-full overflow-hidden rounded-[2rem] p-7 sm:p-9 lg:mt-8 lg:ml-3">
+                <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-60" aria-hidden="true" />
                 <SectionHead align="left" index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
                 <div className="mt-8 flex flex-wrap gap-2">
                   {STACK.map((tech) => (
@@ -189,6 +211,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   ))}
                 </div>
               </div>
+              </Parallax>
             </Reveal>
           </div>
         </Section>
@@ -198,7 +221,11 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       <Chapter index={4} id="milestones" label="Milestones">
         <Section>
           <SectionHead index="05" title={a.milestones.title} />
-          <ol className="relative mx-auto mt-14 max-w-3xl border-l border-[var(--edge-strong)] pl-8 sm:pl-12">
+          <ol className="relative mx-auto mt-14 max-w-4xl border-l border-[var(--edge-strong)] pl-8 sm:pl-12">
+            <span
+              className="pointer-events-none absolute top-0 -left-px h-32 w-px bg-gradient-to-b from-teal-300/60 to-transparent"
+              aria-hidden="true"
+            />
             {a.milestones.items.map((milestone, index) => (
               <li key={milestone.title} className="relative pb-10 last:pb-0">
                 <span
@@ -210,11 +237,14 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   aria-hidden="true"
                 />
                 <Reveal y={22}>
-                  <div className="glass transmission rounded-2xl p-6">
-                    <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">{milestone.date}</p>
-                    <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{milestone.title}</h3>
-                    <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{milestone.desc}</p>
-                  </div>
+                  <Parallax distance={index % 2 === 0 ? 16 : 28} className={index % 2 === 0 ? "sm:mr-10" : "sm:ml-10"}>
+                    <div className="glass transmission hud-frame relative overflow-hidden rounded-2xl p-6">
+                      <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
+                      <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">{milestone.date}</p>
+                      <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{milestone.title}</h3>
+                      <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{milestone.desc}</p>
+                    </div>
+                  </Parallax>
                 </Reveal>
               </li>
             ))}
@@ -226,10 +256,11 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       <Chapter index={5} id="community" label="Community">
         <Section>
           <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
             {statCards.map((stat, index) => (
-              <Reveal key={stat.label} delay={index * 0.04}>
-                <div className="glass group hud-frame relative overflow-hidden rounded-2xl p-6">
+              <Reveal key={stat.label} delay={index * 0.04} className={index % 3 === 1 ? "lg:mt-8" : index % 3 === 2 ? "lg:mt-3" : ""}>
+                <TiltCard max={6} className="glass group hud-frame relative h-full overflow-hidden rounded-2xl p-6">
+                  <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-55" aria-hidden="true" />
                   <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
                   {/* Respective logo for this stat. Decorative: the visible
                       label under the number already names the stat in every
@@ -247,14 +278,14 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   </p>
                   <p className="mt-2 font-mono text-[10px] tracking-[0.18em] text-[var(--ink-soft)] uppercase">{stat.label}</p>
                   {stat.note && <p className="mt-1 text-[11px] text-[var(--ink-mute)]">{stat.note}</p>}
-                </div>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 grid gap-5 md:grid-cols-2 md:items-start">
             <Reveal>
-              <div className="glass hud-frame flex h-full flex-col items-center rounded-3xl p-7 text-center">
+              <div className="glass hud-frame flex h-full flex-col items-center rounded-3xl p-7 text-center md:mr-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                   <GithubIcon className="h-5 w-5" />
                 </span>
@@ -292,7 +323,8 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
             </Reveal>
 
             <Reveal delay={0.06}>
-              <div className="glass hud-frame flex h-full flex-col items-center rounded-3xl p-7 text-center">
+              <Parallax distance={26}>
+              <div className="glass hud-frame flex h-full flex-col items-center rounded-3xl p-7 text-center md:mt-6 md:ml-3">
                 <Image
                   src="/images/badge/lobotmostactiveproject.png"
                   alt={mapLabel}
@@ -321,6 +353,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
                 )}
               </div>
+              </Parallax>
             </Reveal>
           </div>
 
@@ -338,16 +371,23 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       <Chapter index={5} id="culture" label="Culture">
         <Section className="pt-0">
           <SectionHead index="07" title={a.culture.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
             {a.culture.items.map((culture, index) => (
-              <Reveal key={culture.title} delay={index * 0.05}>
-                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                    <Glyph name={CULTURE_GLYPHS[index] ?? "spark"} className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="mt-5 font-semibold text-[var(--ink)]">{culture.title}</h3>
-                  <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{culture.desc}</p>
-                </TiltCard>
+              <Reveal
+                key={culture.title}
+                delay={index * 0.05}
+                className={["lg:mt-0", "lg:mt-10", "lg:mt-4", "lg:mt-14"][index % 4] ?? ""}
+              >
+                <Parallax distance={[22, 44, 32, 54][index % 4] ?? 30}>
+                  <TiltCard max={7} className="glass transmission h-full overflow-hidden rounded-2xl p-6">
+                    <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-55" aria-hidden="true" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={CULTURE_GLYPHS[index] ?? "spark"} className="h-4.5 w-4.5" />
+                    </span>
+                    <h3 className="mt-5 font-semibold text-[var(--ink)]">{culture.title}</h3>
+                    <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--ink-soft)]">{culture.desc}</p>
+                  </TiltCard>
+                </Parallax>
               </Reveal>
             ))}
           </div>

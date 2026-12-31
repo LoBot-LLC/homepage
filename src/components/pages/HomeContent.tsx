@@ -7,6 +7,7 @@ import { EmailCopyChip } from "../CopyEmail";
 import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
+import { LiveObject } from "../live/LiveObject";
 
 /* ------------------------------------------------------------------ *
  *  The home page is a mission log. The 3D world already travels a
@@ -151,17 +152,33 @@ export function HomeContent() {
        * ---------------------------------------------------------------- */}
       <Chapter index={0} id="origin" label="Origin" className="h-[175vh]" start="top top" end="bottom bottom">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-          {/* the world's live core, reticled: a decorative instrument ring
-              parked over the point where the fixed WebGL/DOM Origin core sits
-              (the rig is offset right on lg screens). It never blocks input —
-              the interaction rig listens on the window. */}
-          <div className="hero-reticle" aria-hidden="true">
-            <span className="hero-reticle__ring" />
-            <span className="hero-reticle__dot" />
+          {/* Signal Horizon, unboxed: a full-bleed alpha stage sitting inside
+              the sticky hero over the fixed world. On lg+ it occupies the
+              right ~64vw and bleeds to the viewport edge; on narrow screens
+              it sits behind the copy as a quiet full-bleed layer. */}
+          <div className="hero-horizon absolute inset-0 z-[5] lg:left-auto lg:w-[64vw] xl:w-[66vw]">
+            <LiveObject
+              variant="horizon"
+              hotspots={[
+                { id: "hero-oil", piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, value: "T+10Y" },
+                { id: "hero-power", piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, value: "kWh" },
+                { id: "hero-water", piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, value: "m³" },
+                { id: "hero-ai", piece: 5, label: sc.nodeAi, sub: sc.nodeAiSub, value: "8×" },
+              ]}
+              labels={{
+                pulse: t.product.problem.mapDrag,
+                reset: t.product.problem.mapReset,
+                hint: t.product.problem.mapHint,
+              }}
+            />
           </div>
-          <Shell className="w-full">
-            <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
-              <div>
+
+          {/* Hero dressing stacking contract: the content wrapper is
+              pointer-transparent so drags and hotspot taps reach the live
+              stage beneath it; only the CTA row opts back into pointer events. */}
+          <Shell className="pointer-events-none relative z-10 flex h-full w-full flex-col">
+            <ScrubFade trigger="#origin" className="flex min-h-0 flex-1 flex-col justify-center">
+              <div className="w-full max-w-2xl lg:max-w-[40rem]">
                 {/* mission log: one HUD status line instead of a stacked kicker */}
                 <Reveal y={10}>
                   <div className="reading-text flex flex-wrap items-center gap-x-3.5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em]">
@@ -175,10 +192,8 @@ export function HomeContent() {
                 </Reveal>
 
                 {/* live-core telemetry strip: decorative HUD chrome composed
-                    around the world's own Origin core (the interactive object
-                    is the fixed WebGL/DOM rig behind the hero, not a widget).
-                    The hint reuses the existing "drag to orbit" dictionary
-                    key so no copy is hardcoded. */}
+                    beside the Signal Horizon stage. The hint reuses the
+                    existing dictionary key so no copy is hardcoded. */}
                 <Reveal delay={1.12}>
                   <div
                     className="hero-livecore mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.18em]"
@@ -207,7 +222,7 @@ export function HomeContent() {
                   </p>
                 </Reveal>
 
-                <Reveal delay={1.48} className="mt-8 flex flex-wrap items-center gap-3">
+                <Reveal delay={1.48} className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
                   <MagneticButton href="/products/tecnoindicator" className="!px-6 !py-3.5">
                     {h.hero.primary}
                     <ArrowRight className="h-4 w-4" />
@@ -227,27 +242,32 @@ export function HomeContent() {
                   ))}
                 </Reveal>
               </div>
-
-              {/* The forecast terminal in its orbital cradle: dashed rings and a
-                  slow satellite read as the ship's live feed, never as content. */}
-              <Reveal delay={1.25} y={40} className="relative hidden lg:block">
-                <Parallax distance={50}>
-                  <div className="orbit-stage relative">
-                    <span className="orbit-stage__ring orbit-stage__ring--b" aria-hidden="true" />
-                    <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
-                    <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
-                    <span className="orbit-arm orbit-arm--b" aria-hidden="true" />
-                    <ForecastTerminal />
-                    <p className="reading-text pointer-events-none absolute -top-7 right-1 font-mono text-[9px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
-                      T+10Y
-                    </p>
-                  </div>
-                </Parallax>
-              </Reveal>
             </ScrubFade>
           </Shell>
 
-          <div className="reading-text pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12">
+          {/* The forecast terminal in its orbital cradle floats as a HUD
+              alongside the horizon: layered bottom-right, pointer-transparent
+              so the scene in front of it keeps every drag and hotspot tap. */}
+          <Reveal
+            delay={1.25}
+            y={40}
+            className="pointer-events-none absolute right-6 bottom-14 z-20 hidden w-[300px] lg:block xl:right-12 xl:w-[320px]"
+          >
+            <Parallax distance={50} className="pointer-events-none">
+              <div className="orbit-stage relative">
+                <span className="orbit-stage__ring orbit-stage__ring--b" aria-hidden="true" />
+                <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
+                <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
+                <span className="orbit-arm orbit-arm--b" aria-hidden="true" />
+                <ForecastTerminal />
+                <p className="reading-text pointer-events-none absolute -top-7 right-1 font-mono text-[9px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
+                  T+10Y
+                </p>
+              </div>
+            </Parallax>
+          </Reveal>
+
+          <div className="reading-text pointer-events-none absolute inset-x-0 bottom-6 z-20 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12">
             <span className="hidden sm:block">Scroll to travel</span>
             <span className="flex items-center gap-2">
               <span className="relative block h-10 w-px overflow-hidden bg-[var(--edge)]">
@@ -282,7 +302,7 @@ export function HomeContent() {
        * ---------------------------------------------------------------- */}
       <Chapter index={1} id="problem" label="Fracture">
         <Section>
-          <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+          <div className="relative grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
             <div className="self-start lg:sticky lg:top-28">
               <Reveal y={12}>
                 <span className="eyebrow">{h.problem.eyebrow}</span>
@@ -295,6 +315,13 @@ export function HomeContent() {
                 <span className="h-px w-10 bg-rose-400/60" />
                 01 / fracture
               </div>
+              <div
+                className="mt-5 hidden items-center gap-3 font-mono text-[9.5px] tracking-[0.22em] text-rose-300/70 uppercase lg:flex"
+                aria-hidden="true"
+              >
+                <span className="hud-dot" />
+                debris field · 04 contacts
+              </div>
               {/* decorative debris trajectory */}
               <svg
                 viewBox="0 0 200 60"
@@ -305,32 +332,70 @@ export function HomeContent() {
                 <circle cx="4" cy="52" r="2.5" fill="currentColor" />
                 <circle cx="196" cy="6" r="2" fill="none" stroke="currentColor" strokeWidth="1" />
               </svg>
+              <span className="pointer-events-none mt-2 hidden h-16 w-px bg-gradient-to-b from-rose-400/45 to-transparent lg:block" aria-hidden="true" />
             </div>
 
-            <div className="space-y-4">
-              {h.problem.items.map((item, index) => (
-                <Reveal key={item.title} delay={index * 0.06} y={30}>
-                  <TiltCard className="hud-card glass rounded-3xl p-6 sm:p-7">
-                    <div className="flex items-start gap-5">
-                      <span className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
-                        <Glyph name={PROBLEM_GLYPHS[index]} className="h-5 w-5" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-4">
-                          <h3 className="text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{item.title}</h3>
-                          <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--ink-mute)]">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
-                        <div className="mt-4 text-rose-400/45">
-                          <Sparkline seed={index * 1.7} />
-                        </div>
-                      </div>
-                    </div>
-                  </TiltCard>
-                </Reveal>
-              ))}
+            <div className="relative">
+              {/* tether rail running down the debris field */}
+              <span
+                className="pointer-events-none absolute top-2 bottom-2 -left-10 hidden w-px bg-gradient-to-b from-rose-400/45 via-rose-400/15 to-transparent lg:block"
+                aria-hidden="true"
+              />
+              <div className="relative flex flex-col gap-5 lg:gap-2">
+                {h.problem.items.map((item, index) => {
+                  const float =
+                    index === 0
+                      ? "lg:w-[88%]"
+                      : index === 1
+                        ? "lg:ml-auto lg:w-[92%]"
+                        : index === 2
+                          ? "lg:ml-[5%] lg:w-[90%]"
+                          : "lg:ml-auto lg:w-[86%]";
+                  const depth = index % 2 === 0 ? 20 : 34;
+                  const severity = ["HIGH", "HIGH", "MED", "MED"][index] ?? "LOW";
+                  return (
+                    <Reveal key={item.title} delay={index * 0.06} y={30}>
+                      <Parallax distance={depth} className={`relative ${float} ${index > 0 ? "lg:-mt-1" : ""}`}>
+                        {/* tether hairline back to the sticky brief */}
+                        <span
+                          className="pointer-events-none absolute top-11 -left-10 hidden h-px w-10 bg-gradient-to-r from-rose-400/0 to-rose-400/40 lg:block"
+                          aria-hidden="true"
+                        />
+                        <span
+                          className="pointer-events-none absolute top-[2.65rem] -left-[41px] hidden h-1.5 w-1.5 rounded-full bg-rose-400/80 shadow-[0_0_10px_2px_rgba(251,113,133,0.45)] lg:block"
+                          aria-hidden="true"
+                        />
+                        <TiltCard className="hud-frame glass transmission relative overflow-hidden rounded-3xl p-6 sm:p-7">
+                          <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-70" aria-hidden="true" />
+                          <div className="flex items-start gap-5">
+                            <span className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
+                              <Glyph name={PROBLEM_GLYPHS[index]} className="h-5 w-5" />
+                              <span className="absolute -right-1 -bottom-1 h-2.5 w-2.5 rounded-full border border-[var(--page)] bg-rose-400" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                <h3 className="text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{item.title}</h3>
+                                <span className="font-mono text-[9.5px] tracking-[0.18em] text-rose-300/80 uppercase" aria-hidden="true">
+                                  HZ-0{index + 1} · sev {severity}
+                                </span>
+                              </div>
+                              <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                              <div className="mt-4 flex items-center gap-4">
+                                <div className="min-w-0 flex-1 text-rose-400/45">
+                                  <Sparkline seed={index * 1.7} />
+                                </div>
+                                <span className="font-mono text-[9px] tracking-[0.2em] text-[var(--ink-mute)]" aria-hidden="true">
+                                  {String(index + 1).padStart(2, "0")} / 04
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </TiltCard>
+                      </Parallax>
+                    </Reveal>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </Section>
@@ -345,38 +410,79 @@ export function HomeContent() {
 
           <div className="relative mt-16">
             <ConstellationWires />
-            <div className="relative grid gap-4 md:grid-cols-2">
-              {h.solution.items.map((item, index) => (
-                <Reveal key={item.title} delay={index * 0.07} y={34}>
-                  <TiltCard max={5} className="glass group relative h-full overflow-hidden rounded-3xl p-7 sm:p-9">
-                    <span className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                        <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
-                      </span>
-                      <span className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3 className="display-md mt-7 text-[var(--ink)]">{item.title}</h3>
-                    <p className="mt-3 max-w-sm text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
-                    <div className="mt-6 h-px w-full bg-gradient-to-r from-teal-400/60 via-teal-400/10 to-transparent" />
-                  </TiltCard>
-                </Reveal>
-              ))}
+
+            {/* central constellation node — the panels orbit this point */}
+            <div
+              className="pointer-events-none absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block"
+              aria-hidden="true"
+            >
+              <div className="orbit-stage relative grid h-28 w-28 place-items-center">
+                <span className="orbit-stage__ring orbit-stage__ring--b" />
+                <span className="orbit-stage__ring orbit-stage__ring--a" />
+                <span className="orbit-arm orbit-arm--a" />
+                <span className="orbit-arm orbit-arm--b" />
+                <span className="h-3 w-3 rounded-full bg-teal-300 shadow-[0_0_24px_6px_rgba(45,212,191,0.5)]" />
+                <span className="absolute -bottom-9 font-mono text-[9px] tracking-[0.28em] whitespace-nowrap text-[var(--ink-mute)] uppercase">
+                  node 02 / core
+                </span>
+              </div>
+            </div>
+
+            <div className="relative grid gap-6 lg:grid-cols-12 lg:gap-x-4 lg:gap-y-2">
+              {h.solution.items.map((item, index) => {
+                const layout = [
+                  "lg:col-span-5 lg:col-start-1",
+                  "lg:col-span-4 lg:col-start-8 lg:mt-20",
+                  "lg:col-span-4 lg:col-start-2 lg:-mt-6",
+                  "lg:col-span-5 lg:col-start-7 lg:mt-8",
+                ][index];
+                const depth = [30, 58, 44, 66][index];
+                return (
+                  <Reveal key={item.title} delay={index * 0.07} y={34} className={`relative ${layout}`}>
+                    <Parallax distance={depth}>
+                      <TiltCard max={6} className="glass transmission group relative h-full overflow-hidden rounded-3xl p-7 sm:p-9">
+                        <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-70" aria-hidden="true" />
+                        <span className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
+                        <div className="flex items-center justify-between">
+                          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                            <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
+                          </span>
+                          <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]" aria-hidden="true">
+                            <span className="hud-dot" />
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <h3 className="display-md mt-7 text-[var(--ink)]">{item.title}</h3>
+                        <p className="mt-3 max-w-sm text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                        <div className="mt-6 flex items-center gap-3">
+                          <span className="h-px flex-1 bg-gradient-to-r from-teal-400/60 via-teal-400/10 to-transparent" aria-hidden="true" />
+                          <span className="font-mono text-[9px] tracking-[0.24em] text-[var(--ink-mute)] uppercase" aria-hidden="true">
+                            link 0{index + 1}
+                          </span>
+                        </div>
+                      </TiltCard>
+                    </Parallax>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
 
           {/* Signal deck — three transmission instruments at different depths */}
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <div className="relative mt-14 grid gap-5 sm:grid-cols-3 sm:items-start">
             {[
               { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
               { label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
               { label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
             ].map((node, index) => (
-              <Parallax key={node.label} distance={index === 1 ? 64 : 34}>
+              <Parallax
+                key={node.label}
+                distance={[28, 70, 44][index] ?? 40}
+                className={index === 1 ? "sm:mt-10" : index === 2 ? "sm:mt-4" : ""}
+              >
                 <Reveal delay={index * 0.08}>
-                  <div className="transmission glass rounded-2xl p-5">
+                  <div className="transmission glass hud-frame relative overflow-hidden rounded-2xl p-5">
+                    <span className="hud-strip pointer-events-none absolute inset-x-5 top-2.5 opacity-60" aria-hidden="true" />
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">
                         <Glyph name={node.glyph} className="h-3.5 w-3.5" />
@@ -409,16 +515,38 @@ export function HomeContent() {
           <Reveal y={40} className="mt-14">
             <div
               data-testid="ecosystem-tecnoindicator"
-              className="glass relative overflow-hidden rounded-[2.2rem] p-6 sm:p-10 lg:p-12"
+              className="hud-frame glass relative overflow-hidden rounded-[2.2rem] p-6 sm:p-10 lg:p-12"
             >
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_10%,rgba(45,212,191,0.16),transparent_70%)]" />
+              <span className="hud-strip pointer-events-none absolute inset-x-8 top-4 opacity-70" aria-hidden="true" />
+              <span className="hud-strip pointer-events-none absolute inset-x-8 bottom-4 opacity-50" aria-hidden="true" />
+              {/* tether wires: emblem -> live forecast console */}
+              <svg
+                viewBox="0 0 100 60"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 hidden h-full w-full text-teal-400/25 lg:block"
+                aria-hidden="true"
+              >
+                <g fill="none" stroke="currentColor" strokeWidth="0.35" strokeDasharray="1.4 2" vectorEffect="non-scaling-stroke">
+                  <path d="M14 22 C 38 16, 52 34, 74 24" />
+                  <path d="M16 30 C 40 42, 56 20, 78 36" />
+                </g>
+                <circle cx="74" cy="24" r="0.9" fill="currentColor" />
+                <circle cx="78" cy="36" r="0.7" fill="currentColor" />
+              </svg>
+
               <div className="relative grid gap-10 lg:grid-cols-[1fr_0.95fr] lg:items-center">
                 <div>
                   <div className="flex items-center gap-4">
                     {/* the flagship in its orbital cradle */}
-                    <span className="orbital-emblem relative grid h-16 w-16 shrink-0 place-items-center">
-                      <TecnoLogo className="h-14 w-14" />
-                    </span>
+                    <div className="orbit-stage relative grid h-20 w-20 shrink-0 place-items-center">
+                      <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
+                      <span className="orbit-stage__ring orbit-stage__ring--b" aria-hidden="true" />
+                      <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
+                      <span className="orbital-emblem relative grid h-16 w-16 place-items-center">
+                        <TecnoLogo className="h-14 w-14" />
+                      </span>
+                    </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <h3 className="display-md text-[var(--ink)]">{product.name}</h3>
@@ -434,8 +562,19 @@ export function HomeContent() {
                   <p className="mt-6 max-w-lg text-[0.98rem] leading-relaxed text-[var(--ink-soft)]">{product.desc}</p>
 
                   <div className="mt-7 flex flex-wrap gap-2">
-                    {[sc.row1Title, sc.row2Title, sc.insightTag].map((label) => (
-                      <Chip key={label}>{label}</Chip>
+                    {[sc.row1Title, sc.row2Title, sc.insightTag].map((label, index) => (
+                      <Chip
+                        key={label}
+                        className={
+                          index === 0
+                            ? "-rotate-1"
+                            : index === 1
+                              ? "translate-y-0.5 rotate-[0.7deg]"
+                              : "-translate-y-0.5 -rotate-[0.6deg]"
+                        }
+                      >
+                        {label}
+                      </Chip>
                     ))}
                   </div>
 
@@ -454,13 +593,31 @@ export function HomeContent() {
                 </div>
 
                 <div className="relative">
-                  <ForecastTerminal />
+                  <span
+                    className="pointer-events-none absolute -top-5 -left-8 hidden h-px w-8 bg-gradient-to-r from-teal-400/0 to-teal-400/50 lg:block"
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="pointer-events-none absolute top-[calc(50%-2px)] -left-[33px] hidden h-1.5 w-1.5 rounded-full bg-teal-300 shadow-[0_0_10px_2px_rgba(45,212,191,0.45)] lg:block"
+                    aria-hidden="true"
+                  />
+                  <Parallax distance={36}>
+                    <div className="relative">
+                      <ForecastTerminal />
+                      <p
+                        className="pointer-events-none absolute -top-4 right-3 font-mono text-[9px] tracking-[0.26em] text-[var(--ink-mute)] uppercase"
+                        aria-hidden="true"
+                      >
+                        console / live
+                      </p>
+                    </div>
+                  </Parallax>
                   <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+                    <div className="-translate-y-0.5 rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
                       <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row1Title}</p>
                       <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row1Desc}</p>
                     </div>
-                    <div className="rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+                    <div className="translate-y-1 rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] p-3">
                       <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row2Title}</p>
                       <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row2Desc}</p>
                     </div>
@@ -504,47 +661,71 @@ export function HomeContent() {
         <Section>
           <SectionHead index="04" eyebrow={h.ai.eyebrow} title={h.ai.title} subtitle={h.ai.subtitle} />
 
-          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {h.ai.features.map((feature, index) => (
-              <Reveal key={feature.title} delay={index * 0.06} y={28}>
-                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
-                  <div className="tilt-inner">
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                        <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
-                      </span>
-                      <span className="font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3 className="mt-6 text-[1.05rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
-                    <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
-                  </div>
-                </TiltCard>
-              </Reveal>
-            ))}
+          <div className="relative mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+            <span
+              className="pointer-events-none absolute top-1/2 right-0 left-0 hidden h-px bg-gradient-to-r from-transparent via-teal-400/25 to-transparent lg:block"
+              aria-hidden="true"
+            />
+            {h.ai.features.map((feature, index) => {
+              const elevation = ["lg:mt-0", "lg:mt-14", "lg:mt-5", "lg:mt-20"][index];
+              const depth = [26, 58, 40, 68][index];
+              return (
+                <Reveal key={feature.title} delay={index * 0.06} y={28} className={`relative ${elevation}`}>
+                  <Parallax distance={depth}>
+                    <TiltCard max={8} className="glass transmission h-full overflow-hidden rounded-3xl p-6">
+                      <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
+                      <div className="tilt-inner">
+                        <div className="flex items-center justify-between">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                            <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
+                          </span>
+                          <span className="flex items-center gap-2 font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
+                            <span className="hud-dot" />
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <h3 className="mt-6 text-[1.05rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
+                        <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
+                      </div>
+                    </TiltCard>
+                  </Parallax>
+                </Reveal>
+              );
+            })}
           </div>
 
-          <Reveal y={36} className="mt-8">
+          <Reveal y={36} className="mt-10">
             <div className="hud-frame relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(45,212,191,0.16),transparent_70%)]" />
+              <span className="hud-strip pointer-events-none absolute inset-x-8 top-4 opacity-60" aria-hidden="true" />
               <p className="relative text-center font-mono text-[10px] tracking-[0.32em] text-teal-300/80 uppercase">
                 {h.ai.flowTitle}
               </p>
-              <ol className="relative mt-9 grid gap-6 md:grid-cols-4">
-                {h.ai.steps.map((step, index) => (
-                  <li key={step.title} className="relative">
-                    <div className="flex items-center gap-3">
-                      <NumberBadge n={index + 1} />
-                      {index < h.ai.steps.length - 1 && (
+              <div className="relative mt-9">
+                {/* connecting signal line across the mission timeline */}
+                <span
+                  className="pointer-events-none absolute top-5 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-teal-400/10 via-teal-400/60 to-teal-400/10 md:block"
+                  aria-hidden="true"
+                />
+                <ol className="relative grid gap-8 md:grid-cols-4 md:gap-6">
+                  {h.ai.steps.map((step, index) => (
+                    <li
+                      key={step.title}
+                      className={`relative ${["md:mt-0", "md:mt-6", "md:mt-2", "md:mt-8"][index] ?? ""}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="relative z-10 rounded-2xl bg-[#04110f]">
+                          <NumberBadge n={index + 1} />
+                        </span>
                         <span className="hidden h-px flex-1 bg-gradient-to-r from-teal-400/50 to-transparent md:block" aria-hidden="true" />
-                      )}
-                    </div>
-                    <p className="mt-4 font-semibold text-white">{step.title}</p>
-                    <p className="mt-1.5 text-[0.86rem] leading-relaxed text-teal-50/60">{step.desc}</p>
-                  </li>
-                ))}
-              </ol>
+                      </div>
+                      <p className="mt-4 font-semibold text-white">{step.title}</p>
+                      <p className="mt-1.5 text-[0.86rem] leading-relaxed text-teal-50/60">{step.desc}</p>
+                      <span className="mt-3 block h-px w-10 bg-teal-400/30" aria-hidden="true" />
+                    </li>
+                  ))}
+                </ol>
+              </div>
               <div className="relative mt-9 flex flex-col items-center gap-3 border-t border-white/10 pt-6">
                 <p className="font-mono text-[9.5px] tracking-[0.3em] text-white/40 uppercase">{h.ai.poweredBy}</p>
                 <ul className="flex flex-wrap justify-center gap-2" data-testid="powered-by">
@@ -582,6 +763,26 @@ export function HomeContent() {
             </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.3),transparent_70%)]" />
             <div className="pointer-events-none absolute -bottom-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
+            <span className="hud-strip pointer-events-none absolute inset-x-10 top-5 opacity-60" aria-hidden="true" />
+            <span className="hud-strip pointer-events-none absolute inset-x-10 bottom-5 opacity-40" aria-hidden="true" />
+
+            {/* floating mono instruments drifting around the portal */}
+            <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+              <span className="absolute top-[18%] left-[7%] -rotate-3 rounded-full border border-teal-300/25 bg-teal-400/[0.06] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/70 uppercase">
+                uplink · open
+              </span>
+              <span className="absolute top-[30%] right-[8%] rotate-2 rounded-full border border-teal-300/20 bg-teal-400/[0.05] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/60 uppercase">
+                T+0 · arrival
+              </span>
+              <span className="absolute bottom-[22%] left-[10%] rotate-1 rounded-full border border-teal-300/20 bg-teal-400/[0.05] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/60 uppercase">
+                signal lock
+              </span>
+              <span className="absolute right-[9%] bottom-[18%] -rotate-2 rounded-full border border-teal-300/25 bg-teal-400/[0.06] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/70 uppercase">
+                05 / portal
+              </span>
+              <span className="absolute top-1/2 left-[4%] h-px w-16 -translate-y-1/2 bg-gradient-to-r from-transparent to-teal-300/40" />
+              <span className="absolute top-1/2 right-[4%] h-px w-16 -translate-y-1/2 bg-gradient-to-l from-transparent to-teal-300/40" />
+            </div>
 
             <Reveal y={14}>
               <span className="relative font-mono text-[10px] tracking-[0.34em] text-teal-300/80 uppercase">05 / portal</span>
@@ -592,7 +793,7 @@ export function HomeContent() {
             </Reveal>
             <Reveal delay={0.2} className="relative mt-10 flex flex-col items-center gap-4">
               <p className="font-mono text-[10px] tracking-[0.3em] text-white/50 uppercase">{h.cta.contact}</p>
-              <div className="origin-center scale-[0.95] sm:scale-100">
+              <div className="relative z-10 origin-center scale-[0.95] sm:scale-100">
                 <EmailCopyChip />
               </div>
               <p className="text-xs text-white/45">{h.cta.hint}</p>

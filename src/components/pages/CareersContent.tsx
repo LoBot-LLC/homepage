@@ -5,7 +5,7 @@ import { useApp } from "../Providers";
 import { MailIcon } from "../Icons";
 import { CopyButton } from "../CopyEmail";
 import { MagneticButton, NumberBadge, PageHero, Section, SectionHead } from "../ui";
-import { Chapter, Reveal, TiltCard } from "../fx/motion";
+import { Chapter, Parallax, Reveal, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
 import { COMPANY_EMAIL } from "@/lib/site";
 
@@ -118,16 +118,28 @@ export function CareersContent() {
       <Chapter index={1} id="believe" label="Beliefs">
         <Section className="pt-4">
           <SectionHead index="01" title={c.believe.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
+            <span
+              className="pointer-events-none absolute top-1/2 right-0 left-0 hidden h-px bg-gradient-to-r from-transparent via-teal-400/20 to-transparent lg:block"
+              aria-hidden="true"
+            />
             {c.believe.items.map((belief, index) => (
-              <Reveal key={belief.title} delay={index * 0.05} y={28}>
-                <TiltCard max={7} className="glass transmission h-full rounded-2xl p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                    <Glyph name={BELIEVE_GLYPHS[index]} className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="mt-5 font-semibold text-[var(--ink)]">{belief.title}</h3>
-                  <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{belief.desc}</p>
-                </TiltCard>
+              <Reveal
+                key={belief.title}
+                delay={index * 0.05}
+                y={28}
+                className={`relative ${["lg:mt-0", "lg:mt-10", "lg:mt-4"][index % 3] ?? ""}`}
+              >
+                <Parallax distance={[22, 42, 30][index % 3] ?? 28}>
+                  <TiltCard max={7} className="glass transmission hud-frame relative h-full overflow-hidden rounded-2xl p-6">
+                    <span className="hud-strip pointer-events-none absolute inset-x-6 top-2.5 opacity-60" aria-hidden="true" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={BELIEVE_GLYPHS[index]} className="h-4.5 w-4.5" />
+                    </span>
+                    <h3 className="mt-5 font-semibold text-[var(--ink)]">{belief.title}</h3>
+                    <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{belief.desc}</p>
+                  </TiltCard>
+                </Parallax>
               </Reveal>
             ))}
           </div>
@@ -137,16 +149,23 @@ export function CareersContent() {
       <Chapter index={2} id="operate" label="Operating">
         <Section>
           <SectionHead index="02" title={c.operate.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-start">
             {c.operate.items.map((item, index) => (
-              <Reveal key={item.title} delay={index * 0.05}>
-                <div className="glass group h-full rounded-2xl p-5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                    <Glyph name={OPERATE_GLYPHS[index]} className="h-4 w-4" />
-                  </span>
-                  <h3 className="mt-4 text-[0.95rem] font-semibold text-[var(--ink)]">{item.title}</h3>
-                  <p className="mt-1.5 text-[0.84rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
-                </div>
+              <Reveal
+                key={item.title}
+                delay={index * 0.05}
+                className={["lg:mt-0", "lg:mt-8", "lg:mt-2", "lg:mt-10", "lg:mt-4"][index % 5] ?? ""}
+              >
+                <Parallax distance={[18, 34, 24, 40, 28][index % 5] ?? 24}>
+                  <TiltCard max={7} className="glass transmission group relative h-full overflow-hidden rounded-2xl p-5">
+                    <span className="hud-strip pointer-events-none absolute inset-x-5 top-2.5 opacity-55" aria-hidden="true" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <Glyph name={OPERATE_GLYPHS[index]} className="h-4 w-4" />
+                    </span>
+                    <h3 className="mt-4 text-[0.95rem] font-semibold text-[var(--ink)]">{item.title}</h3>
+                    <p className="mt-1.5 text-[0.84rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                  </TiltCard>
+                </Parallax>
               </Reveal>
             ))}
           </div>
@@ -156,7 +175,11 @@ export function CareersContent() {
       <Chapter index={3} id="roles" label="Roles">
         <Section>
           <SectionHead index="03" title={c.roles.title} subtitle={c.roles.subtitle} />
-          <div className="mx-auto mt-14 max-w-4xl space-y-12">
+          <div className="relative mx-auto mt-14 max-w-4xl space-y-12">
+            <span
+              className="pointer-events-none absolute top-2 bottom-2 -left-6 hidden w-px bg-gradient-to-b from-teal-400/40 via-teal-400/15 to-transparent lg:block"
+              aria-hidden="true"
+            />
             {Object.entries(
               c.roles.items.reduce<Record<string, RoleItem[]>>((acc, role) => {
                 (acc[role.dept] ||= []).push(role);
@@ -171,9 +194,18 @@ export function CareersContent() {
                     <span className="h-px flex-1 bg-[var(--edge)]" aria-hidden="true" />
                     <span className="font-mono text-[10px] text-[var(--ink-mute)]">{roles.length}</span>
                   </div>
-                  <div className="space-y-3">
-                    {roles.map((role) => (
-                      <RoleCard key={role.title} role={role} copy={c.roles} />
+                  <div className="relative space-y-4">
+                    {roles.map((role, index) => (
+                      <Reveal
+                        key={role.title}
+                        delay={index * 0.04}
+                        y={22}
+                        className={index % 2 === 1 ? "lg:ml-8" : "lg:mr-10"}
+                      >
+                        <Parallax distance={index % 2 === 0 ? 14 : 22}>
+                          <RoleCard role={role} copy={c.roles} />
+                        </Parallax>
+                      </Reveal>
                     ))}
                   </div>
                 </div>
@@ -186,14 +218,21 @@ export function CareersContent() {
       <Chapter index={4} id="hiring" label="Hiring">
         <Section>
           <SectionHead index="04" title={c.hiring.title} />
-          <div className="mx-auto mt-14 grid max-w-4xl gap-4 md:grid-cols-2">
+          <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2 md:items-start">
             {c.hiring.steps.map((step, index) => (
-              <Reveal key={step.title} delay={index * 0.08}>
-                <div className="glass transmission h-full rounded-2xl p-7">
-                  <NumberBadge n={index + 1} />
-                  <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">{step.title}</h3>
-                  <p className="mt-2 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{step.desc}</p>
-                </div>
+              <Reveal
+                key={step.title}
+                delay={index * 0.08}
+                className={index % 2 === 1 ? "md:mt-10" : "md:mr-4"}
+              >
+                <Parallax distance={index % 2 === 0 ? 20 : 34}>
+                  <div className="glass transmission hud-frame relative h-full overflow-hidden rounded-2xl p-7">
+                    <span className="hud-strip pointer-events-none absolute inset-x-7 top-3 opacity-55" aria-hidden="true" />
+                    <NumberBadge n={index + 1} />
+                    <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">{step.title}</h3>
+                    <p className="mt-2 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{step.desc}</p>
+                  </div>
+                </Parallax>
               </Reveal>
             ))}
           </div>
@@ -208,6 +247,18 @@ export function CareersContent() {
               <span className="portal-rings__ring portal-rings__ring--b" />
             </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
+            <span className="hud-strip pointer-events-none absolute inset-x-10 top-5 opacity-55" aria-hidden="true" />
+            <span className="hud-strip pointer-events-none absolute inset-x-10 bottom-5 opacity-35" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+              <span className="absolute top-[20%] left-[8%] -rotate-3 rounded-full border border-teal-300/25 bg-teal-400/[0.06] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/70 uppercase">
+                channel · open
+              </span>
+              <span className="absolute right-[8%] bottom-[20%] rotate-2 rounded-full border border-teal-300/20 bg-teal-400/[0.05] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-teal-100/60 uppercase">
+                05 / apply
+              </span>
+              <span className="absolute top-1/2 left-[4%] h-px w-14 -translate-y-1/2 bg-gradient-to-r from-transparent to-teal-300/40" />
+              <span className="absolute top-1/2 right-[4%] h-px w-14 -translate-y-1/2 bg-gradient-to-l from-transparent to-teal-300/40" />
+            </div>
             <span className="hud-dot relative mb-8 inline-block" aria-hidden="true" />
             <h2 className="display-lg relative text-white">{c.cta.title}</h2>
             <p className="relative mx-auto mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-teal-50/70">{c.cta.subtitle}</p>

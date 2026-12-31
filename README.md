@@ -68,28 +68,29 @@ To reproduce the reported failure locally, launch Chrome under the same conditio
 
 ### The space theme is the interface
 
-The 3D world is the journey; the UI layer was rewritten (2026-12-31 pass) to travel with it. The home page is a **mission log**: the six chapters keep their ids, order and ScrollTrigger contract — 00 origin → 05 portal, `#contact` still chapter 05 only — but each is framed as one stage of the flight:
+The 3D world is the journey; the UI layer was rewritten (2026-12-31 pass, then floated/tethered in the immersive 3D pass) to travel with it. The home page is a **mission log**: the six chapters keep their ids, order and ScrollTrigger contract — 00 origin → 05 portal, `#contact` still chapter 05 only — but each is framed as one stage of the flight:
 
 | Chapter | Frame | What the UI does |
 |---------|-------|------------------|
-| 00 · Origin | Launch window | A HUD status line (`00 / origin`, `hud-dot` status light, badge) opens the hero; the hero composes over the fixed world's own interactive Origin core with a `hero-reticle` instrument ring (dashed crosshair + ticks, `lg+`, decorative) and a `hero-livecore` LIVE CORE telemetry strip — no boxed live-object widget; the forecast terminal sits in an **orbital cradle** — `.orbit-stage` dashed rings with slow `.orbit-arm` satellites — and keeps `reading-text` + `ScrubFade` |
-| 01 · Fracture | Debris field | The problem cards read as hazards: rose glyph tiles, `01…04` index numerals, sparklines and a decorative debris trajectory |
-| 02 · Lattice | Constellation | A dashed SVG **constellation wire map** runs behind the capability cards; a "signal deck" of three `transmission` cards rides two parallax depths |
-| 03 · Monolith | Flagship on its pad | The `TecnoLogo` sits in an `.orbital-emblem` cradle; an **orbital map** of the live data nodes (Brent Oil / Electricity / Water / AI Core) is joined by dashed routes under the flagship card |
-| 04 · Neural | AI nebula | The four feature cards plus a dark `.hud-frame` **telemetry panel** carrying the pipeline steps and powered-by chips |
-| 05 · Portal | Arrival | `.portal-rings` — two slow orbital rings — behind the contact CTA |
+| 00 · Origin | Launch window | A HUD status line (`00 / origin`, `hud-dot` status light, badge) and the `hero-livecore` LIVE CORE telemetry strip open the hero beside an unboxed Signal Horizon stage in `.hero-horizon` (right-weighted 64–66vw on `lg+`, four 3D-anchored market hotspots); the copy wrapper is `pointer-events-none` with CTAs `pointer-events-auto`; the `ForecastTerminal` floats bottom-right in its **orbital cradle** (`.orbit-stage` dashed rings + `.orbit-arm` satellites, `pointer-events-none`), keeping `reading-text` + `ScrubFade` |
+| 01 · Fracture | Debris field | The four problem cards are staggered slabs on a **tether rail** (hairline tether + glowing rail dot back to the sticky brief), floating on alternating `Parallax` depths; rose glyph tiles with status dots, `HZ-0n · sev …` labels, sparklines, `0n / 04` counters and a decorative debris trajectory |
+| 02 · Lattice | Constellation | A central `orbit-stage` node (`node 02 / core`) anchors an **asymmetric orbital constellation** of four cards across 12-column offsets and Parallax depths (30/58/44/66); the dashed SVG **constellation wire map** runs behind them, and the signal deck's three `transmission` cards ride different depths and vertical offsets |
+| 03 · Monolith | Flagship on its pad | The flagship card adds `hud-strip` rails and **tether SVG wires** from the orbital-cradled `TecnoLogo` (`.orbit-stage` + `.orbital-emblem`) to the live forecast console (`console / live`); the chips sit at slight tilts and the `ForecastTerminal` floats on `Parallax` |
+| 04 · Neural | AI nebula | The four feature cards stagger/floating on `Parallax` depths; the dark `.hud-frame` **telemetry panel** now carries a mission timeline with a connecting signal line and staggered numbered steps plus the powered-by chips |
+| 05 · Portal | Arrival | `.portal-rings` plus `hud-strip` rails and floating mono instrument chips (`uplink · open`, `T+0 · arrival`, `signal lock`, `05 / portal`) drift around the contact CTA |
 
-Sub-pages wear the same vocabulary. The new CSS lives in four commented
-sections appended to `src/app/globals.css` (`/* space UI — home rewrite */`,
-`/* space UI — sub-pages */`, `/* space UI — live object */` and
-`/* space UI — live integration */`):
+Sub-pages wear the same vocabulary. The space CSS lives in six commented
+sections of `src/app/globals.css` (`/* space UI — home rewrite */`,
+`/* space UI — sub-pages */`, `/* space UI — live object */`,
+`/* space UI — live integration */`, `/* space UI — live interaction coherence */`
+and `/* space UI — horizon stage */`):
 
-- `/about` — the **mission archive**: `.archive-lattice` star-chart texture and `.hud-strip` tick-mark rails on the panels
-- `/careers` — **crew recruitment**: `hud-frame` role cards, `transmission` panels, portal rings on the apply CTA
-- `/policy` — **station protocols**: `hud-frame` rule cards
-- `/products/tecnoindicator` — **mission-control chrome** (HUD-framed launch video and dashboard panels, portal-ring CTA) around the intact `CoreProblemMap` / `ScenarioChart`, plus a full-bleed unboxed live-nebula stage (see *The live 3D interaction*)
-- `/blog` — the **transmission log**: `hud-frame` featured card, `transmission` cards and references panel
-- `Footer` — the giant "LoBot" wordmark strip (`mt-16 overflow-hidden` + `Reveal`; the `hud-frame` bracket wrapper was removed so no stray teal quarter-circle floats above the wordmark); `not-found.tsx` — a **lost-signal orbit** (aria-hidden rings + drifting satellite behind "Signal lost")
+- `/about` — the **mission archive**: `.archive-lattice` star-chart texture, `.hud-strip` tick rails, an **archive tether** rail threading floating `Parallax` mission logs, and offset/parallax cards for values, stack, milestones, community stats and culture
+- `/careers` — **crew recruitment**: a tether rail down the role list, floating `Parallax`-staggered belief/operate/role/hiring cards, `hud-frame`/`transmission` chrome, and portal rings on the apply CTA
+- `/policy` — **station protocols**: floating `Parallax` rule cards (`hud-frame`/`transmission` + `hud-strip`) and the applicant explorer
+- `/products/tecnoindicator` — **mission-control chrome** around the intact `CoreProblemMap` / `ScenarioChart`, plus a full-bleed unboxed 70vh Signal Horizon stage with four hotspots and floating `pointer-events-none` HUD chrome (see *The live 3D interaction*)
+- `/blog` — the **transmission log**: a floating `Parallax` featured card with tether hairline, an offset `Parallax` + `TiltCard` grid of `transmission` cards, and the references panel
+- `Footer` — floating "end of transmission" instrument, `hud-strip` rail, glow and the giant "LoBot" wordmark strip (`mt-16 overflow-hidden` + `Reveal`; the `hud-frame` bracket wrapper was removed so no stray teal quarter-circle floats above the wordmark); `not-found.tsx` — a **lost-signal floating composition** (mono instrument chips around the `Parallax` orbit-stage beacon, `hud-strip`, drifting satellite behind "Signal lost")
 
 Accessibility contract: every new decoration is `aria-hidden="true"`, every
 word stays i18n dictionary copy (no new keys), text colour always comes from
@@ -106,34 +107,57 @@ interactive. The shared contract is the same as everywhere else on the site:
 pointer handlers write into a plain mutable store, render loops read it, and
 React only hears about discrete state transitions (never frames).
 
-**The reusable `LiveObject` module** (`src/components/live/` + `src/lib/live-object.ts`):
+**The reusable `LiveObject` module** (`src/components/live/` + `src/lib/live-object.ts` + `src/lib/live-anchors.ts`):
 
 | File | What it does |
 |---|---|
-| `src/lib/live-object.ts` | Shared mutable interaction store (`liveObject`): drag rotation targets, inertia velocities, persistent keyboard spin/tilt, `hovered` piece id, smoothed `hover` energy, GSAP-tweened `pulse`, `status`, and `subscribeLiveObject` for discrete transitions only. `stepLiveObject(delta, reduced)` advances inertia/damping allocation-free; `triggerPulse` / `resetLiveObject` / `clearLiveObject` own the GSAP timelines. |
-| `src/components/live/LiveObjectScene.tsx` | R3F `<Canvas>` orbital core: procedural icosahedron + wireframe shell, three rings, 4–6 satellites, seeded additive `THREE.Points` burst. Raycast hover via R3F pointer events on meshes tagged `userData.interactive` (`pieceId` 1 = core, 2+ = satellites), drag rotation/inertia, click/tap GSAP pulse from the wrapper. Theme-aware (`MutationObserver` on `html.dark`): light mode renders a darker wireframe + `NormalBlending` dust, and the scene palettes are locked to the CSS `--lo-*` tokens. `lite`/low quality drops DPR to 0.6, `low-power`, fewer segments and particles; geometries are disposed on cleanup; reduced motion freezes the pose. |
-| `src/components/live/LiveObjectDom.tsx` | CSS-3D fallback (`perspective` + `preserve-3d` rig sized from the stage, deep-teal core faces, rings, satellites, CSS dust field) used when hardware acceleration is off, WebGL errors, or reduced motion is on. Shares the same store: pointer hover (`data-live-piece`), drag, tap pulse, keyboard via the wrapper; stage-proportional pulse (×1–1.5 by stage height), `cursor: grab/grabbing`, rotation-arc parity with the WebGL scene. |
-| `src/components/live/LiveObject.tsx` | Public wrapper (`variant: "core" \| "portal" \| "nebula"`). Mounts the WebGL scene with `next/dynamic({ ssr: false })` only when the world is `webgl`/`lite`, not reduced-motion, not broken, and the stage is within 240 px of the viewport (`IntersectionObserver`); an error boundary falls back to the DOM object. The stage is focusable (`role="application"`) with pointer drag (> 6 px) / tap pulse, keyboard arrows + Enter/Space, real Pulse/Reset buttons and an `aria-live` status readout; the canvas is `aria-hidden`, the native cursor is kept, and copy/hints stay in the DOM. |
+| `src/lib/live-object.ts` | Shared mutable interaction store (`liveObject`): drag rotation targets, inertia velocities, persistent keyboard spin/tilt, `hovered` piece id, `focused` piece id (two-way hotspot↔node lock), smoothed `hover` energy, GSAP-tweened `pulse`, `status`, and `subscribeLiveObject` for discrete transitions only. `stepLiveObject(delta, reduced)` advances inertia/damping allocation-free; `focusLivePiece` / `clearFocus` own the locked callout state; `triggerPulse` / `resetLiveObject` / `clearLiveObject` own the GSAP timelines. |
+| `src/lib/live-anchors.ts` | Shared mutable projection store for the 3D-anchored floating hotspots (`liveAnchors`, `writeLiveAnchor`, `resetLiveAnchors`, `getLiveAnchor`) plus the CSS-rig projection math (`projectRigPoint`, `writeStageAnchorFromPixels`): per-frame normalized stage coordinates (0..1), depth scale, edge fade opacity and visibility for pieces 2–7, written allocation-free by the WebGL scene or the DOM fallback and read by the hotspot layer's rAF loop. |
+| `src/components/live/LiveObjectScene.tsx` | R3F `<Canvas>`. `variant="horizon"` / `"nebula"` render the subject-derived **Signal Horizon**: layered 1–10 year forecast ribbons (scene −1 / base / +1 bands) across a signal horizon, four market-signal nodes on stems + tethers (piece 2 Brent Oil, 3 Electricity, 4 Water, 5 AI Core) each drifting on its own phase/speed with sharp event pulses and data packets flowing along the curves — independent micro-motion, no bulk idle spin; rotation comes from the user drag. `"core"`/`"portal"` keep the procedural icosahedron + rings + satellites + seeded additive `THREE.Points` burst. Raycast hover via R3F pointer events on meshes tagged `userData.interactive` (`pieceId`), click focus, drag rotation/inertia, click/tap GSAP pulse. Writes anchor positions every frame with `Vector3.project(camera)` (`projectAnchors` → `writeLiveAnchor`). Theme-aware (`MutationObserver` on `html.dark`): light mode renders darker wireframes + `NormalBlending` dust; palettes follow the CSS `--lo-*` tokens. `lite`/low quality drops DPR to 0.6, `low-power`, fewer segments/particles; geometries disposed on cleanup; reduced motion freezes the pose. |
+| `src/components/live/LiveObjectDom.tsx` | CSS-3D fallback used when hardware acceleration is off, WebGL errors, or reduced motion is on. Renders the CSS/SVG **Signal Horizon fallback** for `horizon`/`nebula` (three scenario curve paths + four nodes on stems) or the legacy `perspective` + `preserve-3d` rig (deep-teal core faces, rings, satellites, CSS dust field); projects node positions with `projectRigPoint` + `writeStageAnchorFromPixels` so the floating hotspots track the fallback identically. Shares the same store: pointer hover (`data-live-piece`), drag, tap pulse, click focus, keyboard via the wrapper; stage-proportional pulse (×1–1.5 by stage height), `cursor: grab/grabbing`, rotation-arc parity with the WebGL scene. |
+| `src/components/live/LiveObject.tsx` | Public wrapper (`variant: "core" \| "portal" \| "nebula" \| "horizon"`), optional `hotspots?: { id, piece, label, sub?, value? }[]`. Mounts the WebGL scene with `next/dynamic({ ssr: false })` only when the world is `webgl`/`lite`, not reduced-motion, not broken, and the stage is within 240 px of the viewport (`IntersectionObserver`); an error boundary falls back to the DOM object. With `hotspots`, renders a **3D-anchored floating hotspot layer**: ~30 px reticle marker `<button>`s positioned per frame from the projected anchors (rAF transform writes, no React render), each with `aria-expanded`/`aria-controls` that clips open with GSAP into a label/sub/value callout (leader line, automatic side-flip, locked state); marker hover/focus/click and 3D node hover/click stay two-way synced through the shared store, Escape clears focus, and drag publishes `data-dragging` so chrome/hotspots step back. The stage is focusable (`role="application"`) with pointer drag (> 6 px) / tap pulse, keyboard arrows + Enter/Space, real Pulse/Reset buttons and an `aria-live` status readout; the canvas is `aria-hidden`, the native cursor is kept, copy/hints stay in the DOM, and reduced motion renders the static composition. |
 
-**Placements:** the home hero contains **no** `<LiveObject>` widget at all.
-The previous pass had boxed the live object into a HUD-framed card
-(`.live-object--hero`, IDLE/PULSE ORBIT/RESET HUD) — the "unwanted map part"
-that rendered as a thin invisible line in light mode. That widget and its CSS
-were deleted; the hero now composes over the fixed WebGL world's own
-interactive Origin core with DOM-side chrome: a `hero-reticle`
-(pointer-events-none dashed instrument ring with crosshair + ticks over the
-core's offset position, `lg+` only, `aria-hidden`, motion inside a
-no-preference block) and a `hero-livecore` telemetry strip (`hud-dot` + mono
-LIVE CORE + hint reusing `t.product.problem.mapDrag`). The orbital-cradled
-`ForecastTerminal` is untouched (`HomeContent.tsx`). The TecnoIndicator page
-takes the inverse treatment: a full-bleed **unboxed** stage —
-`relative h-[70vh] min-h-[520px] w-full` with `<LiveObject variant="nebula" />`
-absolute inset-0 — and `pointer-events-none` floating HUD chrome at the edges
-(`.hud-strip` hairline, mono "04 / live core" call-sign, localized hint
-`p.problem.mapHint` bottom-centre with `reading-text`, and a `transmission`
-block composed over the object with `p.features.title` / `p.tagline` + three
-feature chips) — a stage, not a card. `CoreProblemMap`, `ScenarioChart`, the
-launch video and every testid are untouched (`ProductContent.tsx`).
+**Signal Horizon — the subject-derived form.** Following `immersive-3d-web`'s
+concept-to-form rule (the subject of LoBot TecnoIndicator is ten-year
+commodity forecasts), the generic orbital icosahedron is no longer the primary
+object: the Signal Horizon draws layered forecast ribbons across a horizon
+with four market-signal nodes mapped to the shared pieces (2 Brent Oil,
+3 Electricity, 4 Water, 5 AI Core). Each node drifts on its own phase/speed
+with event pulses and flowing data packets — calm at rest, never frozen, and
+no bulk rotation; the user's drag adds rotation/inertia. The DOM fallback
+renders the same horizon as SVG curves + CSS nodes.
+
+**Placements:** the home hero mounts the Signal Horizon **unboxed** inside
+`.hero-horizon` (`absolute inset-0 z-[5] lg:left-auto lg:w-[64vw] xl:w-[66vw]`
+— right-weighted and bleeding to the viewport edge on `lg+`, a masked quiet
+underlay behind the copy with reduced density below `lg`):
+
+```tsx
+<LiveObject
+  variant="horizon"
+  hotspots={[
+    { id: "hero-oil", piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, value: "T+10Y" },
+    { id: "hero-power", piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, value: "kWh" },
+    { id: "hero-water", piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, value: "m³" },
+    { id: "hero-ai", piece: 5, label: sc.nodeAi, sub: sc.nodeAiSub, value: "8×" },
+  ]}
+/>
+```
+
+The copy wrapper is `pointer-events-none` (the CTA row opts back in with
+`pointer-events-auto`), so drags and hotspot taps pass through empty space to
+the live stage; the `hero-livecore` telemetry strip is kept and the old
+`hero-reticle` markup was removed. The orbital-cradled `ForecastTerminal`
+floats bottom-right as a `pointer-events-none` HUD (`HomeContent.tsx`). The
+TecnoIndicator page gets the same treatment: a full-bleed **unboxed** stage —
+`.horizon-stage relative h-[70vh] min-h-[520px] w-full` with
+`<LiveObject variant="horizon" hotspots={4} />` absolute inset-0 — and
+`pointer-events-none` floating HUD chrome at the edges (`.hud-strip` hairline,
+mono "04 / live core" call-sign, localized hint `p.problem.mapHint`
+bottom-centre with `reading-text`, and a `transmission` block composed over
+the object with `p.features.title` / `p.tagline` + three feature chips) — a
+stage, not a card. `CoreProblemMap`, `ScenarioChart`, the launch video and
+every testid are untouched (`ProductContent.tsx`).
 
 **Light mode and theme awareness were fixed at the root.** The DOM fallback's
 pale `--lo-*` tints (which made the object nearly invisible in light mode) are
@@ -669,11 +693,11 @@ npm run start
 | Readability | `.reading-layer` scrims (`src/components/world/ReadingLayer.tsx`), `.reading-text` halo, `.reading-sheet` feathered column, `--page-rgb` scrim channels, WCAG token guards | — |
 | Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
-| Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) — the GSAP ScrollTrigger-driven chapter journey: each DOM chapter is one ScrollTrigger whose progress sums into the camera spline, and all reveals/parallax/tilt run through GSAP; pulse timelines (live object, world, DomWorld) use GSAP, and DomWorld drag inertia uses `gsap.quickTo`; every new space-UI animation is declared only inside `prefers-reduced-motion: no-preference` | ^3.15.1 / ^2.1.2 |
-| Live interaction | Reusable `LiveObject` (R3F pointer-event raycast hover on `userData.interactive` meshes, drag-inertia, GSAP click/tap pulse, keyboard arrows + Enter/Space; theme-aware scene palettes locked to the CSS `--lo-*` tokens; CSS-3D DOM fallback with stage-proportional pulse and `cursor: grab`; reduced-motion static pose) + main-world `InteractionRig` (`THREE.Raycaster` over active-zone interactive meshes, damped `world.hover`, GSAP `world.pulse` decay, camera pulse kick) + `DomWorld` drag/hover/tap fallback with velocity-tracked release inertia (`Math.exp` decay) and `world.interactTarget = "dom-rig"` parity; stores in `src/lib/live-object.ts` and `src/lib/world.ts`; hero composes unboxed over the world core (reticle + telemetry), product uses a full-bleed 70vh nebula stage | three 0.187 / @react-three/fiber 9.8 / gsap 3.15 |
+| Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) — the GSAP ScrollTrigger-driven chapter journey: each DOM chapter is one ScrollTrigger whose progress sums into the camera spline, and all reveals/parallax/tilt run through GSAP; pulse timelines (live object, world, DomWorld) use GSAP, hotspot callout clip-open/entrance timelines use GSAP (`clipPath` inset + `power3.out`), DomWorld drag inertia uses `gsap.quickTo`; every new space-UI animation is declared only inside `prefers-reduced-motion: no-preference` | ^3.15.1 / ^2.1.2 |
+| Live interaction | Reusable `LiveObject` (`core`/`portal`/`nebula`/`horizon`; subject-derived Signal Horizon with four market-signal nodes/forecast ribbons; R3F pointer-event raycast hover + click focus on `userData.interactive` meshes, drag-inertia, GSAP click/tap pulse, keyboard arrows + Enter/Space/Escape; theme-aware scene palettes locked to the CSS `--lo-*` tokens; CSS-3D/SVG DOM fallback with stage-proportional pulse and `cursor: grab`; reduced-motion static pose) + **3D-anchored floating hotspots** (`src/lib/live-anchors.ts` shared anchor store; WebGL per-frame `Vector3.project(camera)` vs CSS-rig `projectRigPoint` fallback projection; ~30px marker buttons clip open into callouts via GSAP, two-way 3D↔DOM hover/focus/click sync, drag chrome step-back via `data-dragging`) + main-world `InteractionRig` (`THREE.Raycaster` over active-zone interactive meshes, damped `world.hover`, GSAP `world.pulse` decay, camera pulse kick) + `DomWorld` drag/hover/tap fallback with velocity-tracked release inertia (`Math.exp` decay) and `world.interactTarget = "dom-rig"` parity; stores in `src/lib/live-object.ts`, `src/lib/live-anchors.ts` and `src/lib/world.ts`; hero mounts an unboxed Signal Horizon in `.hero-horizon` with four hotspots, product uses a full-bleed 70vh horizon stage with hotspots | three 0.187 / @react-three/fiber 9.8 / gsap 3.15 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor), **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos, **awwwards-web-design** from `owenisas/awwwards-web-design` (one owned idea, distinctive self-hosted display type, subject-led 3D with DOM-owned words, restrained bloom, accessibility/motion polish; its 51-teardown casebook's "the world is the hero" law drove the unboxed hero/product live-3D composition), **design-taste-frontend** from `leonxlnx/taste-skill` (infer the aesthetic direction from the brief; design-variance/motion-intensity/visual-density dials; anti-templated-AI-aesthetic rules; 50+ pre-flight production gates) for the space-UI rewrite, and **web-3d** from `kiln-skills/kiln` (3D as progressive enhancement on a working page; tool-selection table; GLB/texture asset budget; R3F raycast hover + one combined shared interaction value + eased damping) for the live-object pass; notes in `.github/skills/SKILL.md` | — |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor), **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos, **awwwards-web-design** from `owenisas/awwwards-web-design` (one owned idea, distinctive self-hosted display type, subject-led 3D with DOM-owned words, restrained bloom, accessibility/motion polish; its 51-teardown casebook's "the world is the hero" law drove the unboxed hero/product live-3D composition and its Vast/Haven-1 teardown drove the 3D-anchored hotspot layer), **design-taste-frontend** from `leonxlnx/taste-skill` (infer the aesthetic direction from the brief; design-variance/motion-intensity/visual-density dials; anti-templated-AI-aesthetic rules; 50+ pre-flight production gates) for the space-UI rewrite, **web-3d** from `kiln-skills/kiln` (3D as progressive enhancement on a working page; tool-selection table; GLB/texture asset budget; R3F raycast hover + one combined shared interaction value + eased damping) for the live-object pass, and **immersive-3d-web** from `flaeren/immersive-3d-web` (concept-to-form subject-derived hero form/motion — no generic faceted polyhedron, "calm at rest is not frozen"; hero-dressing stacking/pointer contract, gradient masks, ease-out-expo staggered entrances, reduced-motion gating, fluid `clamp()` type; GSAP ScrollTrigger progress applied in `useFrame`/`onUpdate`, `matchMedia`, precomputed buffers) for the Signal Horizon + floating hotspot pass; notes in `.github/skills/SKILL.md` | — |
 | Icon system | `src/components/Glyphs.tsx` — 46 hand-drawn single-path stroke glyphs on a shared 24px grid (`currentColor`, round caps/joins, `aria-hidden` decorative contract), incl. the `gitCommit` / `gitPullRequest` / `gitFork` community-stat logos (Octicon/Lucide geometry, no icon dependency); brand marks stay in `src/components/Icons.tsx` | — |
 | Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
@@ -695,7 +719,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-137 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+138 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
 .agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
@@ -705,7 +729,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   └── SKILL.md                   # skills used here: frontend-design, icon-design, awwwards-web-design (skills.sh), design-taste-frontend (skills.sh), web-3d (skills.sh), modern-web-guidance, writing-plans
+│   └── SKILL.md                   # skills used here: frontend-design, icon-design, awwwards-web-design (skills.sh), design-taste-frontend (skills.sh), web-3d (skills.sh), immersive-3d-web (skills.sh), modern-web-guidance, writing-plans
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
@@ -742,15 +766,15 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post + community stat logo guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
 ├── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
-└── immersive-upgrade.test.mjs     # mandated Fontsource type system (Bricolage/Geist/Geist Mono/Instrument Serif), DomWorld space fallback, Starfield, bloom tune, skip link/native cursor/preloader guards, space-UI rewrite guards, live-object interaction guards (footer, module, world raycast, placements, CSS opt-in)
+└── immersive-upgrade.test.mjs     # mandated Fontsource type system (Bricolage/Geist/Geist Mono/Instrument Serif), DomWorld space fallback, Starfield, bloom tune, skip link/native cursor/preloader guards, space-UI rewrite guards, live-object interaction guards (footer, module, world raycast, placements, CSS opt-in), Signal Horizon/hotspot anchor + floating/tethered rewrite + horizon-stage CSS guards
 
 src/
 ├── app/
 │   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
 │   ├── fonts.css                  # self-hosted type system (Fontsource Bricolage Grotesque + Geist + Geist Mono + Instrument Serif)
-│   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals, space-UI chrome (home + sub-pages + live object + live integration)
+│   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals, space-UI chrome (home + sub-pages + live object/hotspots + live integration + live interaction coherence + horizon stage)
 │   ├── page.tsx                   # → HomeContent
-│   ├── not-found.tsx              # lost-signal 404 orbit (aria-hidden rings + satellite)
+│   ├── not-found.tsx              # lost-signal 404 floating composition (Parallax orbit-stage beacon + drifting mono instruments + hud-strip)
 │   ├── about/page.tsx
 │   ├── blog/page.tsx
 │   ├── blog/[slug]/page.tsx
@@ -794,9 +818,9 @@ src/
 │   │   └── WorldToggle.tsx        # footer Auto / Full / Static renderer switch + live mode badge
 │   │
 │   ├── live/                      # REUSABLE LIVE OBJECT FEATURE
-│   │   ├── LiveObject.tsx         # wrapper: variants core/portal/nebula, viewport mount, error boundary, focusable stage, HUD, buttons
-│   │   ├── LiveObjectScene.tsx    # R3F orbital core: raycast hover, drag/inertia, GSAP pulse, lite/reduced-motion handling, disposal
-│   │   └── LiveObjectDom.tsx      # CSS-3D fallback: pointer hover/drag, tap pulse, shared interaction store
+│   │   ├── LiveObject.tsx         # wrapper: variants core/portal/nebula/horizon, hotspots prop + floating marker/callout layer (GSAP clip-open, two-way sync), viewport mount, error boundary, focusable stage, HUD, buttons
+│   │   ├── LiveObjectScene.tsx    # R3F: SignalHorizon subject form (forecast ribbons + 4 market nodes), legacy orbital core, raycast hover/click focus, drag/inertia, GSAP pulse, per-frame Vector3.project anchors, lite/reduced-motion handling, disposal
+│   │   └── LiveObjectDom.tsx      # CSS-3D/SVG fallback: Signal Horizon curves + nodes or orbital rig, projectRigPoint anchors, pointer hover/drag, tap pulse, click focus, shared store
 │   │
 │   ├── policy/                    # POLICY PAGE FEATURE
 │   │   ├── ApplicantsExplorer.tsx  # role cards → mind map + timeline + mailto CTA
@@ -807,15 +831,15 @@ src/
 │   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
 │   │
 │   ├── pages/                     # one client view per route
-│   │   ├── HomeContent.tsx        # space theme: mission-log hero composed over the world's interactive Origin core (hero-reticle + hero-livecore telemetry, no boxed live-object widget) above the orbital-cradled forecast terminal, debris field, constellation lattice, transmission deck, orbital data map, portal CTA — 6 chapters (#contact = 05)
-│   │   ├── ProductContent.tsx     # TecnoIndicator: mission-control chrome, scenario chart dashboard, launch video, full-bleed unboxed 70vh LiveObject nebula stage with floating HUD chrome, comparison
-│   │   ├── AboutContent.tsx       # mission archive (archive-lattice/hud-strip chrome): anthem, mission, values, stack, timeline, GitHub stats with per-stat logos
-│   │   ├── CareersContent.tsx     # crew recruitment (hud-frame/transmission chrome): beliefs, operating model, role picker (mailto), hiring (#apply)
-│   │   ├── PolicyContent.tsx      # station protocols (hud-frame chrome): employee rules + two application rounds
-│   │   └── BlogContent.tsx        # transmission log: featured card grid + article renderer (citations, #apply CTAs)
+│   │   ├── HomeContent.tsx        # mission-log journey: unboxed Signal Horizon hero in .hero-horizon (4 hotspots, pointer-events-none copy wrapper, hero-livecore telemetry, floating orbital-cradled ForecastTerminal), floating/tethered chapters 01–05 (tether rails, asymmetric constellation, tether-wired flagship, floating neural cards + timeline, drift chips/portal CTA) — 6 chapters (#contact = 05)
+│   │   ├── ProductContent.tsx     # TecnoIndicator: mission-control chrome, scenario chart dashboard, launch video, full-bleed unboxed 70vh horizon stage with 4 hotspots + floating pointer-events-none HUD chrome, comparison
+│   │   ├── AboutContent.tsx       # mission archive: archive-lattice/hud-strip chrome, archive tether rail, floating Parallax mission/values/stack/milestones/community/culture panels, anthem, GitHub stats with per-stat logos
+│   │   ├── CareersContent.tsx     # crew recruitment: tether rail + floating Parallax belief/operate/role/hiring cards (hud-frame/transmission chrome), role picker (mailto), portal-ring apply CTA (#apply)
+│   │   ├── PolicyContent.tsx      # station protocols: floating Parallax hud-frame rule cards + applicant explorer + two application rounds
+│   │   └── BlogContent.tsx        # transmission log: floating Parallax featured card + tilted Parallax article grid + article renderer (citations, #apply CTAs)
 │   │
 │   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay, contact CTA
-│   ├── Footer.tsx                 # editorial footer, giant wordmark strip (no hud-frame bracket), live date
+│   ├── Footer.tsx                 # editorial footer, floating "end of transmission" instrument + hud-strip rail, giant wordmark strip (no hud-frame bracket), live date
 │   ├── Providers.tsx              # language + theme context (localStorage, system pref)
 │   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
 │   │                              # PageHero, NumberBadge, MagneticButton
@@ -835,7 +859,8 @@ src/
 │
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + interaction pulse/hover/target + math helpers
-    ├── live-object.ts             # shared mutable live-object interaction store (drag/inertia/hover/pulse/keyboard + subscribe)
+    ├── live-object.ts             # shared mutable live-object interaction store (drag/inertia/hover/focus/pulse/keyboard + subscribe)
+    ├── live-anchors.ts            # shared projected-anchor store for 3D-anchored hotspots + CSS-rig projection math (projectRigPoint, writeStageAnchorFromPixels)
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
     ├── forecast.ts                # TecnoIndicator scenario data → SVG geometry (pure + testable)
     ├── coremap.ts                 # mind-map geometry: ring points, rotateY, focusYaw, tether paths (pure)
@@ -960,7 +985,7 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
                     # readability, cross-route navigation, videos + recap post + community stat logos,
                     # immersive upgrade guards for the mandated Fontsource type system / Starfield / bloom /
-                    # accessibility / space-UI rewrite / live-object interaction (132)
+                    # accessibility / space-UI rewrite / live-object interaction / Signal Horizon + hotspots (136)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -971,9 +996,10 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 132/132 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`; plus twenty-five `scripts/immersive-upgrade.test.mjs` guards for the mandated Fontsource type system (Bricolage Grotesque Variable / Geist Variable / Geist Mono Variable / Instrument Serif imports in `fonts.css`, `--font-display`/`--font-serif` tokens, no Pally/Sentient/`/fonts/` references, no preload), the `DomWorld` CSS starfield/planet/meteors and reduced-motion freeze, the additive `THREE.Points` `Starfield` with no textures, the restrained Bloom threshold/intensity, the skip link + `#main` landmark, the kept native cursor, and the skippable ≤1.5 s preloader with its failsafes.
-- `scripts/immersive-upgrade.test.mjs` — 25 guards (added with the immersive upgrade, extended with the
-  space-UI rewrite, the live-object pass and the live-3D-first hero/product rewrite): the mandated four-family Fontsource type system in `fonts.css` (Bricolage Grotesque
+- `npm test` — 136/136 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`; plus twenty-nine `scripts/immersive-upgrade.test.mjs` guards for the mandated Fontsource type system (Bricolage Grotesque Variable / Geist Variable / Geist Mono Variable / Instrument Serif imports in `fonts.css`, `--font-display`/`--font-serif` tokens, no Pally/Sentient/`/fonts/` references, no preload), the `DomWorld` CSS starfield/planet/meteors and reduced-motion freeze, the additive `THREE.Points` `Starfield` with no textures, the restrained Bloom threshold/intensity, the skip link + `#main` landmark, the kept native cursor, and the skippable ≤1.5 s preloader with its failsafes.
+- `scripts/immersive-upgrade.test.mjs` — 29 guards (added with the immersive upgrade, extended with the
+  space-UI rewrite, the live-object pass, the live-3D-first hero/product rewrite and the Signal Horizon
+  + floating/tethered pass): the mandated four-family Fontsource type system in `fonts.css` (Bricolage Grotesque
   Variable display with optical size, Geist Variable, Geist Mono Variable, Instrument Serif roman +
   italic), the `--font-display` / `--font-serif` tokens pointing at Bricolage / Instrument Serif, no
   Pally/Sentient or `/fonts/` preload references left in `src/`, the DomWorld space fallback (3-depth
@@ -988,15 +1014,27 @@ Verified for this redesign:
   exist, the wrapper gates WebGL on `mode`/reduced-motion with an IntersectionObserver and error boundary
   to the DOM fallback, the scene uses R3F pointer handlers + GSAP and disposes geometry, the DOM fallback
   shares the store and keeps the native cursor, the world store/`Scene.tsx`/`DomWorld.tsx`/zones expose
-  raycast hover + pulse + drag, the hero is unboxed — `HomeContent` contains **no** `<LiveObject` and
-  composes `hero-reticle` + `hero-livecore` over the world core instead, above the intact
-  `ForecastTerminal` — `ProductContent` keeps the nebula `LiveObject` alongside
+  raycast hover + pulse + drag, the hero is unboxed — `HomeContent` mounts `<LiveObject variant="horizon">`
+  with four hotspots (pieces 2–5) inside `.hero-horizon`, keeps `hero-livecore` and the
+  `ForecastTerminal`, carries no `hero-reticle`, and is not wrapped in a `hud-frame` card —
+  `ProductContent` keeps the horizon `LiveObject` (with hotspots) alongside
   `CoreProblemMap`/`ScenarioChart` on a full-bleed `h-[70vh]` stage that is not wrapped in a
   `hud-frame` card (floating `hud-strip` chrome + the "04 / live core" call-sign instead), `DomWorld`
   publishes `world.interactTarget = "dom-rig"` and decays drag inertia with the store's
   `Math.exp(-2.6 * dt)` curve, the live CSS ships deep-teal light-mode `--lo-*` overrides and the
   self-sufficient `.live-object` radial backdrop with no `.live-object--hero` return, and the appended
-  live CSS sections stay motion-opt-in.
+  live CSS sections stay motion-opt-in — plus the Signal Horizon/hotspot guards: `LiveObject.tsx` exports
+  `LiveHotspot`/accepts `hotspots`, renders `live-hotspot__marker` buttons with
+  `aria-expanded`/`aria-controls` + `focusLivePiece`, publishes `data-dragging`, clip-opens callouts via
+  GSAP and stays static under reduced motion; `src/lib/live-anchors.ts` exists with `liveAnchors`,
+  `writeLiveAnchor`, `projectRigPoint` and `writeStageAnchorFromPixels`; the scene has
+  `SignalHorizon`/`projectAnchors` + `Vector3.project(camera)` and the DOM fallback has
+  `DOM_SIGNAL_NODES`/`projectRigPoint`; chapters 01–05 and the sub-pages carry the floating/tethered
+  rewrite markers (tether rail, `Parallax`, `hud-strip`, `archive-lattice`/archive tether, `portal-rings`,
+  404 `Parallax` + floating instruments, Footer "end of transmission"); and `globals.css` appends the
+  `space UI — horizon stage` section (hero pointer contract, radial mask, mobile density, no animations)
+  with the `live interaction coherence` section, hotspot chrome, drag step-back and
+  `live-hotspot-ping` keyframes present.
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a
@@ -1057,7 +1095,7 @@ The server renders English; the selected language is restored from `localStorage
 ## 🎨 Design System
 
 - **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live.
-- **Type** — Bricolage Grotesque Variable display (self-hosted Fontsource, wght 200–800 + optical size) with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`. The space-UI chrome adds the orbital/HUD decoration classes (`.orbit-stage`, `.orbit-arm`, `.hud-frame`, `.hud-dot`, `.transmission`, `.archive-lattice`, `.portal-rings`), all `aria-hidden` and opt-in motion.
+- **Type** — Bricolage Grotesque Variable display (self-hosted Fontsource, wght 200–800 + optical size) with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`. The space-UI chrome adds the orbital/HUD decoration classes (`.orbit-stage`, `.orbit-arm`, `.hud-frame`, `.hud-dot`, `.transmission`, `.archive-lattice`, `.portal-rings`, `.hero-horizon`, `.horizon-stage`, `.live-hotspot`), all `aria-hidden` decoration and opt-in motion.
 - **Surfaces** — `.glass` (blur + hairline + inset highlight, now 0.80/0.86 alpha so the world cannot glow through a card), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.reading-layer` (base wash + reading column + seam frame), `.reading-text` halo, `.reading-sheet` for long-form columns, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
 - **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world (both below the content, so neither ever crosses a glyph).
 - **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 46-glyph stroke set drawn on a 24px grid with a 20px live area, one 1.6px stroke, round caps and `currentColor`; standalone emblems sit in a 40px tile (see *Role emblems*).

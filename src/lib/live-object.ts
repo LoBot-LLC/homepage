@@ -4,20 +4,22 @@
  * Like `world.ts`, this is a plain module-level object written by the DOM /
  * pointer handlers and read inside render loops. Nothing here triggers a React
  * render on a per-frame basis: subscribers are only notified when a discrete
- * state transition happens (hover / drag / pulse / keyboard), which lets the
- * HUD readout update without paying for a React render every frame.
+ * state transition happens (hover / drag / pulse / focus / keyboard), which lets
+ * the HUD readout and hotspot layer update without paying for a React render
+ * every frame.
  */
 
 import { gsap } from "@/lib/gsap";
 import { clamp, damp, world } from "@/lib/world";
 
-export type LiveVariant = "core" | "portal" | "nebula";
+export type LiveVariant = "core" | "portal" | "nebula" | "horizon";
 export type LiveStatus = "IDLE" | "HOVER" | "DRAG" | "PULSE";
 export type LiveInputMode = "idle" | "pointer" | "keyboard";
 
 export type LiveSnapshot = {
   status: LiveStatus;
   hovered: number;
+  focused: number;
   dragging: boolean;
   pulseActive: boolean;
   input: LiveInputMode;
@@ -37,8 +39,10 @@ export type LiveObjectState = {
   /** Persistent keyboard rotation offsets. */
   keyboardSpin: number;
   keyboardTilt: number;
-  /** Piece id under the pointer (0 = none). 1 is the core, 2+ satellites. */
+  /** Piece id under the pointer (0 = none). 1 is the core, 2+ nodes. */
   hovered: number;
+  /** Clicked/locked piece id (0 = none). Two-way link with hotspots. */
+  focused: number;
   /** Smoothed hover energy, 0 → 1. */
   hover: number;
   /** GSAP-tweened pulse energy, 0 → 1 → 0. */
@@ -59,6 +63,7 @@ export const liveObject: LiveObjectState = {
   keyboardSpin: 0,
   keyboardTilt: 0,
   hovered: 0,
+  focused: 0,
   hover: 0,
   pulse: 0,
   pulseActive: false,
@@ -71,6 +76,7 @@ const listeners = new Set<(snapshot: LiveSnapshot) => void>();
 let snapshot: LiveSnapshot = {
   status: "IDLE",
   hovered: 0,
+  focused: 0,
   dragging: false,
   pulseActive: false,
   input: "idle",
@@ -103,6 +109,7 @@ function sync() {
   if (
     snapshot.status === status &&
     snapshot.hovered === liveObject.hovered &&
+    snapshot.focused === liveObject.focused &&
     snapshot.dragging === liveObject.dragging &&
     snapshot.pulseActive === liveObject.pulseActive &&
     snapshot.input === liveObject.input
@@ -113,6 +120,7 @@ function sync() {
   snapshot = {
     status,
     hovered: liveObject.hovered,
+    focused: liveObject.focused,
     dragging: liveObject.dragging,
     pulseActive: liveObject.pulseActive,
     input: liveObject.input,
@@ -124,8 +132,35 @@ export function setHover(id: number) {
   const next = id > 0 ? Math.round(id) : 0;
   if (liveObject.hovered === next) return;
   liveObject.hovered = next;
+  if (next !== 0) liveObject.input = "pointer";
+  sync();
+}
+
+/** Clear the locked/focused piece and release any hover preview. */
+export function clearFocus() {
+  const changed = liveObject.focused !== 0 || liveObject.hovered !== 0;
+  if (!changed) return;
+  liveObject.focused = 0;
+  if (liveObject.hovered !== 0) liveObject.hovered = 0;
+  sync();
+}
+
+/**
+ * Focus/lock a piece (called by hotspot clicks and 3D node clicks). Selecting
+ * the already-focused piece toggles it off; otherwise the piece is focused,
+ * lit, and a pulse timeline fires.
+ */
+export function focusLivePiece(id: number) {
+  const next = id > 0 ? Math.round(id) : 0;
+  if (next === 0 || liveObject.focused === next) {
+    clearFocus();
+    return;
+  }
+  liveObject.focused = next;
+  liveObject.hovered = next;
   liveObject.input = "pointer";
   sync();
+  triggerPulse();
 }
 
 export function beginDrag() {
@@ -162,7 +197,7 @@ export function nudgeKeyboard(yaw: number, pitch: number) {
 
 /**
  * Fire a pulse: a GSAP timeline drives the single shared `pulse` value up to 1
- * and back down, so rings, satellites and the core all combine smoothly and the
+ * and back down, so rings, nodes and the horizon all combine smoothly and the
  * release reverses naturally.
  */
 export function triggerPulse() {
@@ -205,6 +240,7 @@ export function resetLiveObject() {
   liveObject.keyboardSpin = 0;
   liveObject.keyboardTilt = 0;
   liveObject.hovered = 0;
+  liveObject.focused = 0;
   if (world.reduced) {
     liveObject.rotX = 0;
     liveObject.rotY = 0;
@@ -231,6 +267,7 @@ export function clearLiveObject() {
   liveObject.keyboardSpin = 0;
   liveObject.keyboardTilt = 0;
   liveObject.hovered = 0;
+  liveObject.focused = 0;
   liveObject.hover = 0;
   liveObject.pulse = 0;
   liveObject.pulseActive = false;

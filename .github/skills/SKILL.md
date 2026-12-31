@@ -258,6 +258,22 @@ stage, the DomWorld `interactTarget`/inertia parity, and the light-mode CSS
 fixes (`--lo-*` deep-teal overrides, `cursor: grab`, stage-proportional
 pulse, `.live-object` self-sufficient backdrop, no `.live-object--hero`).
 
+#### Casebook teardown applied later (2026-12-31): Vast / Haven-1 hotspots
+
+The same casebook's Vast / Haven-1 teardown describes 3D-anchored hotspots:
+small (~30 px) markers pinned to projected 3D points that clip open into
+labels and callouts on hover/focus/click, with the interface chrome stepping
+back while the visitor drags and the camera easing in on focus. This was
+implemented as the `LiveObject` floating hotspot layer: `LiveObject.tsx`
+accepts `hotspots` and renders marker buttons anchored from the shared
+`src/lib/live-anchors.ts` store; the WebGL scene projects anchors with
+`Vector3.project(camera)` every frame and the CSS-3D fallback projects them
+with `projectRigPoint`; hover/focus/click stay two-way synced with the 3D
+nodes through the shared `liveObject` store (focused piece, drag moves
+hotspots live). This supersedes the earlier hero-reticle hero: the home hero
+now mounts `<LiveObject variant="horizon" hotspots={…}>` inside
+`.hero-horizon`.
+
 ---
 
 # Skill used for the space-UI rewrite (2026-12-31)
@@ -414,3 +430,99 @@ pulse, `.live-object` self-sufficient backdrop, no `.live-object--hero`).
   case-study technique — raycast hover against the real geometry, collapse the
   interaction into one combined eased value, and let damping do the smoothing —
   is exactly the shape used here.
+
+---
+
+# Skill used for the immersive 3D web pass (2026-12-31)
+
+## `immersive-3d-web` (fetched)
+
+- Source: https://www.skills.sh/flaeren/immersive-3d-web/immersive-3d-web
+- Repository: `flaeren/immersive-3d-web`, branch `master`, HEAD
+  `ed1afe7d05f593c6737d79145ba79c270cc5469b` (`git ls-remote` at fetch time)
+- Install: `npx skills add https://github.com/flaeren/immersive-3d-web --skill immersive-3d-web`
+- Fetched 2026-12-31 via skills.sh; reference files read from the repo:
+  `reference/concept-to-form.md`, `reference/hero-dressing.md`,
+  `reference/gsap-scroll.md`, `reference/patterns-and-antipatterns.md`.
+- Not added to `skills-lock.json`: consistent with `icon-design`,
+  `awwwards-web-design`, `design-taste-frontend` and `web-3d` above — this
+  notes file is the record for a fetched skill that guided a single change.
+
+### What it prescribes
+
+- **Concept-to-form**: before writing geometry, write the sentence "This
+  scene shows ___, moving like ___, because ___." Form *and* motion character
+  must be derived from the subject — the named anti-pattern is the generic
+  faceted polyhedron / torus knot / icosahedron floating centre-screen, which
+  would look equally "premium" on any three unrelated sites. For
+  finance/data/monitoring the table suggests line charts, network graphs or
+  node clusters with gentle independent per-node drift (each node its own
+  phase/speed), sharp event pulses, not a bulk rotation. "Calm at rest" is
+  not frozen: a scene with nothing moving reads as broken; use distributed
+  per-element micro-motion (low-amplitude sine drift with per-node phase and
+  speed) so the overall shape stays still while every part is quietly alive.
+- **Hero dressing**: the background-media stacking contract — media in an
+  `absolute inset-0` layer, the content wrapper on top also
+  `pointer-events-none`, and individual interactive children (buttons,
+  links) opt back in with `pointer-events-auto`; blend media into the page
+  background with a gradient mask matched to the page colour instead of a
+  hard `overflow-hidden` crop; the CSS-only liquid-glass border
+  (`mask-composite: exclude` + padding overlay); staggered entrances
+  (eyebrow → headline → copy → CTA, ~0.15–0.2 s apart) with ease-out-expo
+  `[0.16, 1, 0.3, 1]`; `prefers-reduced-motion` is **not optional** (gate CSS
+  unconditionally and gate JS `useFrame`/`rAF`/ScrollTrigger with
+  `matchMedia`); fluid `clamp(min, preferred-vw, max)` type for hero
+  headings; cheap decorative structure (thin grid lines, blurred blobs,
+  gradient-text, breathing watermark) gated behind reduced-motion too.
+- **GSAP scroll**: `scrub` makes scroll position the animation's playhead;
+  never tween Three.js objects through GSAP's DOM/CSS tweening — read
+  `ScrollTrigger` progress in `onUpdate` and apply it inside `useFrame` (or
+  `onUpdate` itself), keeping the work cheap and precomputed (allocate
+  geometry/materials/buffers once and mutate, never inside the frame loop);
+  use GSAP `matchMedia()` to disable/simplify scroll-driven 3D on mobile;
+  check `prefers-reduced-motion` before creating the trigger and inside
+  continuous `useFrame` rotation; dispose manually created geometries /
+  materials / textures, and clamp DPR.
+
+### How it was applied here
+
+- **Subject-derived form — "Signal Horizon" replaces the generic orbital
+  icosahedron as the primary object.** `LiveVariant` gained `"horizon"`, and
+  `horizon`/`nebula` render `SignalHorizon` in `LiveObjectScene.tsx`:
+  layered 1–10 year forecast ribbons across a signal horizon with four
+  market-signal nodes — piece 2 Brent Oil, 3 Electricity, 4 Water, 5 AI Core —
+  each on its own stem/tether, drifting on its own phase and speed with sharp
+  event pulses and data packets flowing along the curves. Rotation only
+  comes from the user (drag inertia); at rest the scene is never frozen,
+  it uses independent per-node micro-motion. `LiveObjectDom.tsx` renders the
+  CSS/SVG signal-horizon fallback (three SVG scenario curves, four nodes,
+  `projectRigPoint` anchors) for no-acceleration and reduced-motion users.
+- **Hero dressing applied to the home hero**: chapter 00 composes an unboxed
+  full-bleed `<LiveObject variant="horizon" hotspots={…}>` in `.hero-horizon`
+  (right 64–66vw bleeding to the viewport edge on `lg+`, masked quiet
+  underlay under the copy below `lg`). The copy wrapper is `pointer-events-none`
+  with only the CTA row `pointer-events-auto`, so drags and hotspot taps pass
+  through empty space to the live stage. The radial `mask-image` on the
+  canvas feathers its edges into the page/world (no hard stage rectangle);
+  mobile density rules reduce canvas opacity and hide status/hint/controls
+  below 1024 px; the floating `ForecastTerminal` in its orbit cradle is
+  `pointer-events-none` and layered bottom-right. Staggered `Reveal`
+  entrances remain, reduced motion stays static, and copy stays real DOM
+  text (`reading-text`).
+- **Pointer / GSAP choreography + 3D-anchored hotspots** (Vast/Haven-1
+  pattern): `src/lib/live-anchors.ts` stores per-frame projected anchors;
+  the WebGL scene writes them via `Vector3.project(camera)` and the DOM
+  fallback via `projectRigPoint`; `LiveObject.tsx` renders ~30 px reticle
+  marker buttons positioned per frame from the store (rAF transforms, no
+  React render per frame) that clip open into label/sub/value callouts with
+  a GSAP `clipPath` timeline, leader line, side flip and
+  `aria-expanded`/`aria-controls`; markers and 3D nodes stay two-way synced
+  (hover/focus/click/focused piece), drag publishes `data-dragging` so HUD
+  chrome and hotspots step back, and reduced motion renders the static
+  composition. Product page (`ProductContent.tsx`) uses the same
+  `variant="horizon"` + four hotspots on its full-bleed 70vh stage.
+- **Guarded**: `scripts/immersive-upgrade.test.mjs` §7 (hotspot API +
+  accessibility, WebGL/CSS-DOM anchor projection + `live-anchors.ts`,
+  home hero/product horizon placements, the chapters/sub-pages
+  floating/tethered rewrite, and the `space UI — horizon stage` CSS section +
+  hotspot chrome).

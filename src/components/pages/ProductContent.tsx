@@ -137,6 +137,7 @@ function ActionButtons({ center = false }: { center?: boolean }) {
 export function ProductContent() {
   const { t } = useApp();
   const p = t.product;
+  const sc = t.home.showcase;
 
   return (
     <div className="relative">
@@ -177,18 +178,26 @@ export function ProductContent() {
         </Reveal>
       </Section>
 
-      {/* Live nebula moment — unboxed. The stage bleeds across the shell
+      {/* Live Signal Horizon — unboxed. The stage bleeds across the shell
           width with no card or frame around it, and the mission-control
           chrome floats at its edges instead: a tick hairline on top, the
           chapter call-sign top-left, the localized drag hint bottom-centre,
           and the copy composed over the object with a reading-text halo so
-          it stays legible in front of the moving nebula. */}
+          it stays legible in front of the moving horizon. The floating HUD
+          chrome is pointer-transparent so the 3D nodes and their hotspot
+          markers keep every click. */}
       <Section className="pt-0 min-h-[560px] sm:min-h-[640px]">
         <Reveal y={30}>
-          <div className="relative h-[70vh] min-h-[520px] w-full">
+          <div className="horizon-stage relative h-[70vh] min-h-[520px] w-full">
             <div className="absolute inset-0">
               <LiveObject
-                variant="nebula"
+                variant="horizon"
+                hotspots={[
+                  { id: "product-oil", piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, value: "10Y" },
+                  { id: "product-power", piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, value: "kWh" },
+                  { id: "product-water", piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, value: "m³" },
+                  { id: "product-ai", piece: 5, label: sc.nodeAi, sub: sc.nodeAiSub, value: "8×" },
+                ]}
                 labels={{
                   pulse: p.problem.mapDrag,
                   reset: p.problem.mapReset,

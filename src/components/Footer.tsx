@@ -28,9 +28,19 @@ export function Footer() {
     "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--edge)] bg-[var(--surface-2)] text-[var(--ink-soft)] transition hover:-translate-y-0.5 hover:border-teal-400/40 hover:text-teal-300";
 
   return (
-    <footer className="relative z-10 mt-10 border-t border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_82%,transparent)] backdrop-blur-xl">
+    <footer className="relative z-10 mt-10 overflow-hidden border-t border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_82%,transparent)] backdrop-blur-xl">
+      <span className="hud-strip pointer-events-none absolute inset-x-8 top-3 opacity-50" aria-hidden="true" />
+      <span
+        className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-teal-400/[0.07] blur-3xl"
+        aria-hidden="true"
+      />
+      <div className="pointer-events-none absolute top-24 right-8 hidden items-center gap-2 font-mono text-[9px] tracking-[0.26em] text-[var(--ink-mute)] uppercase lg:flex" aria-hidden="true">
+        <span className="hud-dot" />
+        end of transmission
+        <span className="h-px w-10 bg-gradient-to-r from-teal-400/40 to-transparent" />
+      </div>
       <Shell className="py-16 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="relative grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:items-start">
           <div className="max-w-md">
             <Link href="/" aria-label="LoBot LLC home" className="inline-flex items-center">
               <LoBotLogo />
@@ -52,8 +62,11 @@ export function Footer() {
             </div>
           </div>
 
-          <div>
-            <h2 className="font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase">{t.footer.resources}</h2>
+          <div className="lg:mt-6">
+            <h2 className="flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase">
+              <span className="hud-dot" aria-hidden="true" />
+              {t.footer.resources}
+            </h2>
             <ul className="mt-4">
               <li>
                 <Link href="/blog" className={linkCls}>
@@ -70,8 +83,11 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h2 className="font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase">{t.footer.company}</h2>
+          <div className="lg:mt-12">
+            <h2 className="flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase">
+              <span className="hud-dot" aria-hidden="true" />
+              {t.footer.company}
+            </h2>
             <ul className="mt-4">
               <li>
                 <Link href="/about" className={linkCls}>
@@ -95,7 +111,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 overflow-hidden" aria-hidden="true">
+        <div className="relative mt-16 overflow-hidden" aria-hidden="true">
+          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-teal-400/25 to-transparent" />
           <Reveal y={40}>
             <p className="pointer-events-none bg-gradient-to-b from-teal-300/35 via-teal-400/10 to-transparent bg-clip-text text-center font-display text-[22vw] leading-[0.78] tracking-[-0.06em] text-transparent select-none">
               LoBot

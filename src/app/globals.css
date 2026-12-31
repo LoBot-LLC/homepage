@@ -2408,6 +2408,13 @@ html:not(.dark) .hud-strip {
   --lo-core: #047857;
   --lo-core-hi: #059669;
 }
+.live-object[data-variant="horizon"] {
+  --lo-primary: #2dd4bf;
+  --lo-glow: #ccfbf1;
+  --lo-accent: #5eead4;
+  --lo-core: #115e59;
+  --lo-core-hi: #14b8a6;
+}
 /* Light mode: the old palette inverted to pale tints that dissolved into a
    white page (the object read as a thin line — only the edge-on dashed ring
    survived). Keep deep teals instead so every surface holds contrast on
@@ -2432,6 +2439,13 @@ html:not(.dark) .live-object[data-variant="nebula"] {
   --lo-accent: #047857;
   --lo-core: #065f46;
   --lo-core-hi: #047857;
+}
+html:not(.dark) .live-object[data-variant="horizon"] {
+  --lo-primary: #0d9488;
+  --lo-glow: #2dd4bf;
+  --lo-accent: #0f766e;
+  --lo-core: #115e59;
+  --lo-core-hi: #0f766e;
 }
 
 .live-object__stage {
@@ -2557,6 +2571,208 @@ html:not(.dark) .live-object__btn {
 }
 .live-object__btn:active {
   background: rgb(var(--page-rgb) / 0.92);
+}
+
+/* Chrome step-back while dragging (Vast pattern): the instrument stays,
+   the HUD chrome and hotspot layer recede until release. */
+.live-object[data-dragging="true"] .live-object__status,
+.live-object[data-dragging="true"] .live-object__hint,
+.live-object[data-dragging="true"] .live-object__controls {
+  opacity: 0.22;
+}
+.live-object[data-dragging="true"] .live-object__controls {
+  pointer-events: none;
+}
+.live-object[data-dragging="true"] .live-object__hotspots {
+  opacity: 0.45;
+}
+
+/* ---- 3D-anchored floating hotspots ------------------------------ */
+.live-object__hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+.live-hotspot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.live-hotspot[data-visible="false"] .live-hotspot__marker {
+  pointer-events: none;
+}
+.live-hotspot__inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.live-hotspot__marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--lo-primary) 62%, transparent);
+  background: rgb(var(--page-rgb) / 0.64);
+  color: var(--ink-soft);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lo-primary) 18%, transparent);
+  transform: translate(-50%, -50%) scale(var(--h-scale, 1));
+}
+.live-hotspot__marker::before,
+.live-hotspot__marker::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--lo-glow);
+  pointer-events: none;
+}
+.live-hotspot__marker::before {
+  left: -1px;
+  top: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.live-hotspot__marker::after {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+html:not(.dark) .live-hotspot__marker {
+  border-color: rgb(13 148 136 / 0.55);
+  background: rgb(var(--page-rgb) / 0.78);
+}
+.live-hotspot__marker:hover,
+.live-hotspot__marker:focus-visible,
+.live-hotspot[data-open="true"] .live-hotspot__marker,
+.live-hotspot[data-locked="true"] .live-hotspot__marker {
+  border-color: var(--lo-primary);
+  color: var(--ink);
+  background: rgb(var(--page-rgb) / 0.88);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--lo-primary) 38%, transparent),
+    0 0 18px color-mix(in oklab, var(--lo-primary) 28%, transparent);
+}
+html:not(.dark) .live-hotspot__marker:hover,
+html:not(.dark) .live-hotspot__marker:focus-visible,
+html:not(.dark) .live-hotspot[data-open="true"] .live-hotspot__marker,
+html:not(.dark) .live-hotspot[data-locked="true"] .live-hotspot__marker {
+  background: rgb(var(--page-rgb) / 0.94);
+}
+.live-hotspot__index {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.live-hotspot[data-open="true"] .live-hotspot__index {
+  color: var(--ink);
+}
+.live-hotspot__dot {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  pointer-events: none;
+}
+.live-hotspot__leader {
+  position: absolute;
+  left: 15px;
+  top: 0;
+  width: 20px;
+  height: 1px;
+  background: color-mix(in oklab, var(--lo-primary) 70%, transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+.live-hotspot[data-open="true"] .live-hotspot__leader {
+  transform: scaleX(1);
+}
+.live-hotspot[data-side="left"] .live-hotspot__leader {
+  left: auto;
+  right: 15px;
+  transform-origin: right center;
+}
+.live-hotspot__callout {
+  position: absolute;
+  left: 37px;
+  top: -0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 9.5rem;
+  max-width: min(15rem, 62vw);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--lo-primary) 34%, transparent);
+  border-radius: 6px;
+  background: rgb(var(--page-rgb) / 0.86);
+  color: var(--ink);
+  text-align: left;
+  clip-path: inset(0% 100% 0% 0%);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.live-hotspot[data-side="left"] .live-hotspot__callout {
+  left: auto;
+  right: 37px;
+  text-align: right;
+}
+.live-hotspot[data-open="true"] .live-hotspot__callout {
+  pointer-events: auto;
+}
+html:not(.dark) .live-hotspot__callout {
+  border-color: rgb(13 148 136 / 0.32);
+  background: rgb(var(--page-rgb) / 0.92);
+}
+.live-hotspot__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.live-hotspot__sub {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.live-hotspot__value {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--lo-primary);
+}
+html:not(.dark) .live-hotspot__value {
+  color: var(--lo-core);
 }
 
 /* ---- CSS-3D fallback -------------------------------------------- */
@@ -2741,7 +2957,92 @@ html:not(.dark) .live-object__ring--c {
   filter: drop-shadow(0 0 calc(6px + var(--on, 0) * 10px) rgb(45 212 191 / 0.55));
   transform:
     translate(-50%, -50%)
-    scale(calc(1 + var(--on, 0) * 0.5 + var(--pulse, 0) * 0.2));
+    scale(calc(var(--dim, 1) * (1 + var(--on, 0) * 0.5 + var(--pulse, 0) * 0.2)));
+  opacity: calc(0.55 + var(--dim, 1) * 0.45);
+}
+/* Signal Horizon CSS fallback: layered forecast ribbons + four tethered
+   signal nodes. Node transforms/anchors are driven from the shared store's
+   render loop (same projection math as the WebGL scene). */
+.live-object__signal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.live-object__signal-curves {
+  position: absolute;
+  inset: 10% 4%;
+  width: 92%;
+  height: 80%;
+  overflow: visible;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.live-object__signal-curves path {
+  fill: none;
+  stroke: var(--lo-primary);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+.live-object__signal-curves path:nth-child(2) {
+  stroke: var(--lo-glow);
+  opacity: 0.68;
+}
+.live-object__signal-curves path:nth-child(3) {
+  stroke: var(--lo-accent);
+  opacity: 0.5;
+}
+.live-object__signal-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.live-object__signal-stem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: var(--stem, 40px);
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--lo-glow) 72%, transparent),
+    color-mix(in oklab, var(--lo-primary) 22%, transparent)
+  );
+  box-shadow: 0 0 calc(4px + var(--on, 0) * 8px)
+    color-mix(in oklab, var(--lo-primary) 45%, transparent);
+  opacity: calc(0.72 * var(--dim, 1));
+  pointer-events: none;
+}
+.live-object__signal-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  pointer-events: auto;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--lo-glow), var(--lo-primary) 55%, var(--lo-core));
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  filter: drop-shadow(
+    0 0
+      calc(6px + var(--on, 0) * 10px + var(--event, 0) * 12px)
+      color-mix(in oklab, var(--lo-glow) 60%, transparent)
+  );
+  transform:
+    translate(-50%, -50%)
+    scale(
+      calc(
+        var(--dim, 1) *
+          (1 + var(--on, 0) * 0.42 + var(--event, 0) * 0.25 + var(--pulse, 0) * 0.16)
+      )
+    );
+  opacity: calc(0.55 + var(--dim, 1) * 0.45);
 }
 .live-object__dom[data-variant="portal"] .live-object__core {
   width: 36%;
@@ -2800,6 +3101,36 @@ html:not(.dark) .live-object__dom[data-variant="nebula"] .live-object__ring {
   opacity: calc(0.3 + var(--pulse, 0) * 0.45);
   transform: scale(calc(1 + var(--pulse, 0) * 0.16));
   transform-origin: 50% 50%;
+}
+
+/* Live-object motion opt-in: transitions and the hotspot ping live only
+   inside a no-preference block; the static base styles above are the
+   reduced-motion answer. */
+@media (prefers-reduced-motion: no-preference) {
+  .live-object__status,
+  .live-object__hint,
+  .live-object__controls,
+  .live-object__hotspots,
+  .live-hotspot__marker {
+    transition:
+      opacity 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+  .live-hotspot[data-open="true"] .live-hotspot__dot::before {
+    animation: live-hotspot-ping 1.8s ease-out infinite;
+  }
+}
+@keyframes live-hotspot-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  70%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
 }
 
 /* ================================================================== *
@@ -2944,4 +3275,42 @@ html:not(.dark) .hero-reticle__dot {
 }
 .dom-rig:active {
   cursor: grabbing;
+}
+
+/* ================================================================== *
+ *  space UI — horizon stage
+ *
+ *  Unboxed Signal Horizon placement for the home hero and the product
+ *  stage. The alpha canvas sits directly over the fixed world; a radial
+ *  mask feathers its edges into the page/world so no hard stage
+ *  rectangle appears. On the home hero the stage is right-weighted on
+ *  lg+ and reduced to a quiet full-bleed underlay behind the copy on
+ *  narrow screens. No motion declarations live here — the shared
+ *  render loop and GSAP own every frame, so reduced motion keeps this
+ *  exact static composition.
+ * ================================================================== */
+.hero-horizon {
+  z-index: 5;
+  pointer-events: auto;
+}
+.hero-horizon .live-object,
+.horizon-stage .live-object {
+  background: transparent;
+}
+.hero-horizon .live-object__canvas,
+.horizon-stage .live-object__canvas {
+  -webkit-mask-image: radial-gradient(ellipse 80% 88% at 56% 50%, #000 56%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 88% at 56% 50%, #000 56%, transparent 100%);
+}
+@media (max-width: 1023px) {
+  .hero-horizon .live-object__canvas {
+    opacity: 0.5;
+    -webkit-mask-image: radial-gradient(ellipse 92% 78% at 50% 54%, #000 46%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 78% at 50% 54%, #000 46%, transparent 100%);
+  }
+  .hero-horizon .live-object__status,
+  .hero-horizon .live-object__hint,
+  .hero-horizon .live-object__controls {
+    display: none;
+  }
 }
