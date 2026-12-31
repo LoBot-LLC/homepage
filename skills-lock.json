@@ -7,8 +7,15 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "github-v3-rest-api": {
+      "commit": "5aa20d98ca31a65e820a4d411b85c3612d7588cd",
+      "computedHash": "4bd32598539cd1271db9308770377c6a3d131828cfe1c314a663c9b40e0d3752",
+      "skillPath": "apis/github/github-v3-rest-api/SKILL.md",
+      "source": "yuyz0112/public-api-skills",
+      "sourceType": "github"
+    },
     "next-dev-loop": {
-      "commit": "bc742d672dece384d5b9dbbc00121f3c2b7b26e9",
+      "commit": "bb76135c102b581f3ca4aa07cef0047b71cf727e",
       "computedHash": "6a6adc024e1ce774c17c01dfdf59a3495c52a30d46e8ce0e7d9a3e24ec1108bd",
       "skillPath": "skills/next-dev-loop/SKILL.md",
       "source": "vercel/next.js",

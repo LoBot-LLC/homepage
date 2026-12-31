@@ -126,8 +126,8 @@ between the world and the words ([21st.dev on shader backgrounds](https://21st.d
 [W3C WCAG 2.2 SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html),
 [Bytog on text over gradients](https://bytog.framer.website/blog/readable-text-over-gradient-background)).
 Every rule below is enforced by `scripts/readability.test.mjs`, and the repeatable procedure for this kind of
-verification lives in [`.github/skills/SKILL.md`](.github/skills/SKILL.md) (the `next-dev-loop` agent skill), with
-the "Contact us" case study in [`.github/skills/PLAN-contact-nav.md`](.github/skills/PLAN-contact-nav.md).
+verification lives in [`.agents/skills/next-dev-loop/SKILL.md`](.agents/skills/next-dev-loop/SKILL.md) (the `next-dev-loop` agent skill), with
+the "Contact us" case study in `scripts/contact-nav.test.mjs`.
 
 #### The layer stack
 
@@ -438,15 +438,17 @@ no Octicons/Lucide package was added). The two highlight cards keep their existi
 mark for Most Active Developer, `/images/badge/lobotmostactiveproject.png` for Most Active Project.
 
 Per the fetched **`icon-design`** skill (skills.sh `arnavpuri/designskills`, recorded in
-`.github/skills/SKILL.md`): one style per set, icons matched to the library that already exists, and
+`.agents/skills/SKILL.md`): one style per set, icons matched to the library that already exists, and
 **decorative next to a visible label** — each tile is `aria-hidden="true"` (the `Glyph` component hides
 itself too) because the translated label under the number already names the stat in en/es/vi, so no
 locale copy changed and screen readers hear the label, never a duplicated logo name. Cards are keyed
 by a stable slug (`data-testid="community-stat-icon-<slug>"`, `data-glyph="<icon>"`), never by the
-translated label. Live counting in `src/lib/github.ts` is untouched. Plan:
-`docs/plans/2026-12-28-community-stat-logos.md`; guards: §7 of `scripts/ui-regressions.test.mjs`
-(exact key→icon mapping, six distinct icons, every glyph present in `Glyphs.tsx`, tile above the
-counter).
+translated label. Live counting lives in `src/lib/github.ts` and was subsequently rewritten to fetch
+the GitHub API accurately — 5-min `fetch` revalidate, optional `GITHUB_TOKEN`/`GH_TOKEN` auth,
+pagination, deduped bot/human contributors, bounded concurrency and a single shared gather pass,
+with `src/app/about/page.tsx` revalidating every 300 s (`revalidate = 300`); guards: §7 of
+`scripts/ui-regressions.test.mjs` (exact key→icon mapping, six distinct icons, every glyph present in
+`Glyphs.tsx`, tile above the counter).
 
 ### Performance & accessibility budget
 
@@ -553,7 +555,8 @@ npm run start
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor) and **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos; pinned in `skills-lock.json`, notes in `.github/skills/SKILL.md` | — |
+| Community stats | `src/lib/github.ts` — live GitHub v3 REST API aggregation (org repos, contributors, commits, pulls, forks, most-active developer/project) with 5-min `fetch` revalidate (`src/app/about/page.tsx` `revalidate = 300`), optional `GITHUB_TOKEN`/`GH_TOKEN` auth, pagination, deduped bot/human contributors, bounded concurrency and one shared gather pass, falling back to `FALLBACK_STATS` | GitHub REST v3 |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) — installed skills live under `.agents/skills/`, canonical index at `.agents/skills/SKILL.md`, pinned in `skills-lock.json`: **github-v3-rest-api** from `yuyz0112/public-api-skills` at `.agents/skills/github-v3-rest-api/SKILL.md` (drives the live GitHub v3 REST calls behind the About-page community stats — repos, contributors, commits, pulls, forks, most active dev/project), **next-dev-loop** from `vercel/next.js` at `.agents/skills/next-dev-loop/SKILL.md` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (locked in `skills-lock.json`, quality floor/typography) and **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon contract) supplied the glyph geometry for the community stat logos in `src/components/Glyphs.tsx` | — |
 | Icon system | `src/components/Glyphs.tsx` — 46 hand-drawn single-path stroke glyphs on a shared 24px grid (`currentColor`, round caps/joins, `aria-hidden` decorative contract), incl. the `gitCommit` / `gitPullRequest` / `gitFork` community-stat logos (Octicon/Lucide geometry, no icon dependency); brand marks stay in `src/components/Icons.tsx` | — |
 | Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
@@ -575,25 +578,24 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-131 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+3017 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
-.agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
+.agents/                           # skills CLI home (skills.sh): installed skills + canonical index, pinned in skills-lock.json
+└── skills/
+    ├── SKILL.md                   # canonical installed-skills index (github-v3-rest-api, next-dev-loop, frontend-design, icon-design)
+    ├── github-v3-rest-api/        # GitHub v3 REST API skill (yuyz0112/public-api-skills): SKILL.md + references/operations/resources/schemas
+    │   └── SKILL.md
+    └── next-dev-loop/             # next-dev-loop skill (vercel/next.js): /_next/mcp + agent-browser runtime verification
+        └── SKILL.md
 
 .github/
 ├── ISSUE_TEMPLATE/
 │   ├── bug_report.md
 │   └── feature_request.md
-├── skills/
-│   └── SKILL.md                   # skills used here: frontend-design + icon-design (skills.sh), modern-web-guidance, writing-plans
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
-
-docs/
-└── plans/
-    ├── 2026-12-26-tecnoindicator-video-and-lobot-2026-recap.md   # implementation plan for the launch video + recap post
-    └── 2026-12-28-community-stat-logos.md                       # plan: logos for every "open-source community" stat
 
 audio/                             # source copy of the company anthem
 images/
@@ -882,7 +884,7 @@ Verified for this redesign:
 - If you change zone spacing or camera keys, re-check the framing with a quick geometry pass (each zone should land near the centre of the frustum at its anchor).
 - Cross-route fragments are verified in two halves: the SSR HTML proves the `href` and the anchor id, and the
   fake-DOM test proves the wait-then-scroll behaviour. The browser half of the `next-dev-loop` skill
-  (`agent-browser`) needs a Chrome binary that this sandbox cannot download — see `.github/skills/SKILL.md`.
+  (`agent-browser`) needs a Chrome binary that this sandbox cannot download — see `.agents/skills/SKILL.md`.
 
 ---
 
