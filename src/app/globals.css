@@ -2474,7 +2474,12 @@ html:not(.dark) .live-object[data-variant="horizon"] {
   overflow: hidden;
 }
 
-/* ---- HUD chrome ------------------------------------------------- */
+/* ---- HUD chrome -------------------------------------------------
+   Adaptive quieting: the stage chrome idles at low emphasis and rises
+   fast when the stage is engaged (hover / keyboard focus / hotspot
+   open), then fades back out slowly. The hysteresis lives in the
+   transition durations — the long one in these base rules, the short
+   one in the engage rules further down. Pure CSS; no timers. */
 .live-object__status {
   position: absolute;
   left: 0.75rem;
@@ -2490,6 +2495,8 @@ html:not(.dark) .live-object[data-variant="horizon"] {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-soft);
+  opacity: 0.4;
+  transition: opacity 0.48s ease;
   pointer-events: none;
 }
 .live-object__dot {
@@ -2533,6 +2540,8 @@ html:not(.dark) .live-object[data-variant="horizon"] {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-mute);
+  opacity: 0.4;
+  transition: opacity 0.48s ease;
   pointer-events: none;
 }
 
@@ -2546,12 +2555,14 @@ html:not(.dark) .live-object[data-variant="horizon"] {
   justify-content: flex-end;
   gap: 0.4rem;
   max-width: calc(100% - 6.5rem);
+  opacity: 0.35;
+  transition: opacity 0.48s ease;
 }
 .live-object__btn {
   appearance: none;
   margin: 0;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid rgb(45 212 191 / 0.4);
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgb(45 212 191 / 0.3);
   border-radius: 999px;
   background: rgb(var(--page-rgb) / 0.62);
   color: var(--ink-soft);
@@ -2565,7 +2576,7 @@ html:not(.dark) .live-object[data-variant="horizon"] {
   backdrop-filter: blur(6px);
 }
 html:not(.dark) .live-object__btn {
-  border-color: rgb(13 148 136 / 0.45);
+  border-color: rgb(13 148 136 / 0.35);
 }
 .live-object__btn:hover {
   color: var(--ink);
@@ -2574,6 +2585,22 @@ html:not(.dark) .live-object__btn {
 }
 .live-object__btn:active {
   background: rgb(var(--page-rgb) / 0.92);
+}
+
+/* Engage fast (~150ms): pointer on the stage, keyboard focus inside it
+   (the stage is tabIndex=0), or a hotspot hovered/locked (data-engaged
+   is written by the shared store, no per-frame React state). */
+.live-object__stage:hover .live-object__status,
+.live-object__stage:focus-within .live-object__status,
+.live-object__stage:hover .live-object__hint,
+.live-object__stage:focus-within .live-object__hint,
+.live-object__stage:hover .live-object__controls,
+.live-object__stage:focus-within .live-object__controls,
+.live-object[data-engaged="true"] .live-object__status,
+.live-object[data-engaged="true"] .live-object__hint,
+.live-object[data-engaged="true"] .live-object__controls {
+  opacity: 1;
+  transition-duration: 0.15s;
 }
 
 /* Chrome step-back while dragging (Vast pattern): the instrument stays,
@@ -3115,13 +3142,20 @@ html:not(.dark) .live-object__dom[data-variant="nebula"] .live-object__ring {
    inside a no-preference block; the static base styles above are the
    reduced-motion answer. */
 @media (prefers-reduced-motion: no-preference) {
-  .live-object__status,
-  .live-object__hint,
-  .live-object__controls,
   .live-object__hotspots,
   .live-hotspot__marker {
     transition:
       opacity 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+  /* Status/hint/controls share the adaptive hysteresis: the long 0.48s
+     here is the fade-out, the engage rules above shorten it to 0.15s. */
+  .live-object__status,
+  .live-object__hint,
+  .live-object__controls {
+    transition:
+      opacity 0.48s ease,
       border-color 0.18s ease,
       background-color 0.18s ease;
   }
@@ -3312,7 +3346,8 @@ html:not(.dark) .hero-reticle__dot {
 }
 /* The hero already carries the 00/origin + live-core telemetry line, so the
    stage's own status and drag hint step back; the orbit controls stay
-   keyboard-operable, docked quietly to the stage's bottom-right. */
+   keyboard-operable, docked quietly to the stage's bottom-right and share
+   the adaptive idle/engage emphasis from the live-object section. */
 .hero-horizon .live-object__status,
 .hero-horizon .live-object__hint {
   display: none;
@@ -3321,7 +3356,6 @@ html:not(.dark) .hero-reticle__dot {
   top: auto;
   right: 0.35rem;
   bottom: 0.35rem;
-  opacity: 0.72;
 }
 .hero-horizon .live-object__controls:hover,
 .hero-horizon .live-object__controls:focus-within {

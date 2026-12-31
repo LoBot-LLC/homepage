@@ -1056,3 +1056,153 @@ test("spatial harmony motion/layout contract: sticky only lg, in-flow terminal, 
   const appended = css.slice(css.indexOf("space UI — home rewrite"));
   assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  12. Adaptive live-object chrome + protected docks (2026-12-31,
+ *      round 2 of the "getting worse" clutter fix, guided by the
+ *      `hud-system` skill and HUD design-principles research):
+ *      idle/engage opacity hysteresis, data-engaged from the store
+ *      snapshot, quiet buttons, data-hud-protected docks, the
+ *      extended protected selector and the pill-overlap edge rule
+ * ---------------------------------------------------------------- */
+
+/** The rule block for one selector: from "\nselector {" to its "\n}". */
+const ruleBlock = (source, selector) => {
+  const start = source.indexOf(`\n${selector} {`);
+  assert.ok(start > -1, `${selector} rule missing`);
+  return source.slice(start, source.indexOf("\n}", start));
+};
+
+test("live-object HUD chrome idles quiet and engages fast (CSS hysteresis)", () => {
+  // idle emphasis: controls 0.35, status/hint 0.4 — each fading out slowly
+  // over 0.48s (the long half of the hysteresis lives in these base rules)
+  const controls = ruleBlock(css, ".live-object__controls");
+  assert.match(controls, /opacity:\s*0\.35/);
+  assert.match(controls, /transition:\s*opacity 0\.48s ease/);
+  assert.match(ruleBlock(css, ".live-object__status"), /opacity:\s*0\.4/);
+  assert.match(ruleBlock(css, ".live-object__hint"), /opacity:\s*0\.4/);
+
+  // engage fast (~150ms): pointer on the stage, keyboard focus inside it and
+  // the store-driven data-engaged attribute all raise the chrome to 1
+  const engage = css.slice(
+    css.indexOf("/* Engage fast"),
+    css.indexOf("/* Chrome step-back while dragging"),
+  );
+  assert.ok(engage.length > 0, "engage rules missing");
+  assert.match(engage, /\.live-object__stage:hover \.live-object__status/);
+  assert.match(engage, /\.live-object__stage:focus-within \.live-object__controls/);
+  assert.match(engage, /\.live-object\[data-engaged="true"\] \.live-object__hint/);
+  assert.match(engage, /opacity:\s*1/);
+  assert.match(engage, /transition-duration:\s*0\.15s/);
+
+  // buttons quieted: smaller padding and quieter border alphas
+  const btn = ruleBlock(css, ".live-object__btn");
+  assert.match(btn, /padding:\s*0\.3rem 0\.55rem/);
+  assert.match(btn, /border:\s*1px solid rgb\(45 212 191 \/ 0\.3\)/);
+  const btnLight = css.slice(
+    css.indexOf("html:not(.dark) .live-object__btn {"),
+    css.indexOf("\n}", css.indexOf("html:not(.dark) .live-object__btn {")),
+  );
+  assert.match(btnLight, /border-color:\s*rgb\(13 148 136 \/ 0\.35\)/);
+
+  // the hero's old idle opacity override is gone: the hero controls share
+  // the adaptive idle/engage emphasis from the live-object section
+  assert.doesNotMatch(ruleBlock(css, ".hero-horizon .live-object__controls"), /opacity/);
+});
+
+test("LiveObject derives data-engaged from the shared store snapshot", () => {
+  const wrapper = read("src/components/live/LiveObject.tsx");
+  // engaged = hotspot hovered/locked (or dragging), read straight off the
+  // existing store snapshot — no new React state, no timers
+  assert.match(
+    wrapper,
+    /data-engaged=\{\s*snapshot\.dragging \|\| snapshot\.focused !== 0 \|\| snapshot\.hovered !== 0\s*\?\s*"true"\s*:\s*"false"\s*\}/,
+  );
+  assert.doesNotMatch(wrapper, /useState[\s\S]{0,80}[Ee]ngaged/);
+  assert.doesNotMatch(wrapper, /setTimeout[\s\S]{0,80}[Ee]ngaged/);
+});
+
+test("protected docks: data-hud-protected on the forecast terminal and the extended selector", () => {
+  // HomeContent: the ForecastTerminal root opts into protection (both the
+  // compact and full variants render through this one component), keeping
+  // its data-no-world-drag sibling attribute
+  const terminalStart = home.indexOf("function ForecastTerminal");
+  assert.ok(terminalStart > -1, "ForecastTerminal missing");
+  assert.match(
+    home.slice(terminalStart, terminalStart + 3000),
+    /data-hud-protected="true"/,
+  );
+  assert.match(
+    home,
+    /data-no-world-drag\s*\/\*[\s\S]*?\*\/\s*\n\s*data-hud-protected="true"\s*\n\s*className=\{`hud-frame/,
+  );
+
+  // ZoneInstruments: the selector gains the dock hook plus the navbar,
+  // announcement-band and marquee literals in front of the §11-pinned
+  // trailing literal (new surfaces go in front; the second literal stays)
+  const instruments = read("src/components/world/ZoneInstruments.tsx");
+  assert.match(instruments, /\[data-hud-protected\], header, /);
+  assert.match(instruments, /\.z-10\\\\\.border-y/);
+  assert.match(instruments, /\.ticker, " \+/);
+  assert.match(
+    instruments,
+    /" \+\n\s*"\[data-fp-panel\], \.hero-horizon, \.horizon-stage, \.live-object__hotspots"/,
+  );
+});
+
+test("the expanded label pill also yields: the isProtectedPill edge rule", () => {
+  const instruments = read("src/components/world/ZoneInstruments.tsx");
+  const start = instruments.indexOf("const isProtectedPill");
+  assert.ok(start > -1, "isProtectedPill missing");
+  const pill = instruments.slice(start, instruments.indexOf("let raf = 0;", start));
+  assert.ok(pill.includes("return false"), "isProtectedPill body incomplete");
+  // the unfolded pill is the anchor stretched ~90px horizontally toward the
+  // screen centre (where the label reads) and ±14px vertically
+  assert.match(pill, /x - 90/);
+  assert.match(pill, /x \+ 90/);
+  assert.match(pill, /y - 14/);
+  assert.match(pill, /y \+ 14/);
+  // pure arithmetic on the cached rects — no layout reads, no allocations
+  assert.doesNotMatch(pill, /getBoundingClientRect/);
+  // the tick combines the point rule and the pill rule
+  assert.match(
+    instruments,
+    /const occluded =\s*\n\s*anchorVisible && \(isProtectedPoint\(px, py\) \|\| isProtectedPill\(px, py\)\);/,
+  );
+});
+
+test("adaptive chrome stays motion-safe: opacity-only, interactive when idle, no new reduce block", () => {
+  // the idle chrome is quiet, not disabled: the base .live-object__controls
+  // rule and the engage rules must never add pointer-events/display
+  const controls = ruleBlock(css, ".live-object__controls");
+  assert.doesNotMatch(controls, /pointer-events/);
+  const engage = css.slice(
+    css.indexOf("/* Engage fast"),
+    css.indexOf("/* Chrome step-back while dragging"),
+  );
+  assert.doesNotMatch(engage, /pointer-events/);
+  assert.doesNotMatch(engage, /display:/);
+
+  // reduced motion: the no-preference block keeps hotspot/marker transitions
+  // at 0.18s and moves status/hint/controls onto the 0.48s hysteresis fade —
+  // under reduce the cluster simply sits at its idle opacity (no animation
+  // dependency). The only pointer-events: none on the controls is the
+  // existing dragging step-back, which is unchanged.
+  const noPref = css.slice(
+    css.indexOf("/* Live-object motion opt-in"),
+    css.indexOf("@keyframes live-hotspot-ping"),
+  );
+  assert.ok(noPref.includes("@media (prefers-reduced-motion: no-preference)"), "no-preference block missing");
+  assert.match(
+    noPref,
+    /\.live-object__hotspots,\s*\n\s*\.live-hotspot__marker \{[\s\S]{0,120}opacity 0\.18s ease/,
+  );
+  assert.match(
+    noPref,
+    /\.live-object__status,\s*\n\s*\.live-object__hint,\s*\n\s*\.live-object__controls \{[\s\S]{0,120}opacity 0\.48s ease/,
+  );
+
+  // no new reduce block anywhere after the DomWorld one
+  const appended = css.slice(css.indexOf("space UI — home rewrite"));
+  assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
+});

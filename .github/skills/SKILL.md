@@ -874,3 +874,105 @@ stage with no copy overlay, the quiet/collision-aware `ZoneInstruments` +
 simplified `ZoneTag`, the calm circular hotspot markers + hidden hero duplicate
 chrome, page-wide Home 01–05/sub-page declutter, and the sticky-lg / in-flow
 motion-layout contract.
+
+# Skill used for the adaptive-HUD / residual-clutter pass (2026-12-31)
+
+User issue: round 2 of the "getting worse" clutter fix. Round 1 (spatial
+harmony, §11) recomposed the stages; the chrome itself still sat at full
+emphasis all the time, so the page read loud at rest. This pass made the live
+object's HUD chrome **adaptive** (quiet at idle, fast to appear when the stage
+is engaged, slow to fade back) and extended the collision-aware marker
+occlusion so the floating zone instruments yield to the new data docks too.
+
+## `hud-system` (fetched)
+
+- Source: https://skills.sh/firzus/agent-skills/hud-system
+- Repository: `firzus/agent-skills`
+- Install command (recorded, not executed — fetched via skills.sh):
+  `npx skills add https://github.com/firzus/agent-skills --skill hud-system`
+- Fetched 2026-12-31 via skills.sh.
+- Not added to `skills-lock.json`: this notes file is the record for a fetched
+  skill that guided a single change, consistent with the earlier entries.
+
+### What it prescribes
+
+- **The HUD is a read-only, event-driven consumer.** It subscribes to shared
+  state and renders what already happened; it never owns state of its own and
+  never forces the rest of the app to re-render for the HUD's benefit.
+- **Dynamic-minimalist HUDs** (the God of War / Horizon pattern): the default
+  frame is nearly bare; instrument groups materialise around the moment of
+  need and dissolve afterwards, so the world carries the resting frame.
+- **Fade rules over show/hide toggles.** Appearance and dismissal are graded
+  opacity/weight transitions keyed to engagement, not binary mount/unmount —
+  and the transition *speeds* are asymmetric (in is fast, out is slow), which
+  is what keeps the chrome from flickering at the edge of engagement.
+
+## HUD design principles research (fetched)
+
+- Source: https://gamedesign.gg/articles/hud-design-principles
+- Fetched 2026-12-31.
+- **The two failure states**: a HUD can be *too loud* (every element at full
+  emphasis all the time — the page becomes cockpit) or *too quiet* (elements
+  hidden entirely, so affordances are undiscoverable). Adaptive emphasis beats
+  both: **appear fast, hold while engaged, fade slowly** — an asymmetry that
+  is effectively hysteresis, so an element never oscillates at the edge of its
+  trigger.
+- **Tufte's data-ink**: non-ink is ink spent on nothing; chrome that carries no
+  information should shed weight (padding, borders, alphas) before it sheds
+  information.
+- **Elements carry their own contrast** (local scrims): a floating control
+  guarantees its own legibility (backdrop, border) instead of demanding a
+  global darkening of the world behind it.
+- **Keep the centre for play**: the middle of the stage stays clear; chrome
+  docks at the edges where it cannot compete with the subject.
+- **Onboarding decay**: hints start visible and recede as the interaction
+  becomes familiar — persistent full-brightness hints read as noise.
+
+### How it was applied here (the adaptive-HUD pass)
+
+- **Idle/engage opacity hysteresis in pure CSS** (`src/app/globals.css`,
+  live-object section): `.live-object__controls` idles at `opacity: 0.35` and
+  `.live-object__status`/`.live-object__hint` at `0.4`, each with
+  `transition: opacity 0.48s ease` — the slow fade-out. The engage rules
+  (`.live-object__stage:hover`, `:focus-within`, and
+  `.live-object[data-engaged="true"]`) raise all three to `opacity: 1` at
+  `transition-duration: 0.15s` — the fast appear. Same element, two speeds,
+  no timers.
+- **The HUD stays a read-only consumer**: `data-engaged` is derived in
+  `LiveObject.tsx` straight from the existing shared-store snapshot
+  (`dragging || focused !== 0 || hovered !== 0`) and written as one attribute
+  on the stage root — no new React state, no per-frame renders, no decay
+  timers.
+- **Data-ink shed from the chrome**: the stage buttons quieted to
+  `padding: 0.3rem 0.55rem` with border alpha `0.3` (`0.35` in light mode);
+  the hero's old `opacity: 0.72` controls override was removed so the hero
+  docks share the same adaptive emphasis.
+- **Protected docks** (`data-hud-protected="true"` on the `ForecastTerminal`
+  root in `HomeContent.tsx`): a named hook rather than a class-name sniff, so
+  collision-aware chrome can recognise a data dock without coupling to its
+  styling.
+- **Occlusion guard extended** (`ZoneInstruments.tsx`): `PROTECTED_SELECTOR`
+  gains `[data-hud-protected]`, `header` (the fixed navbar),
+  `.z-10\.border-y` (the flagship announcement band) and `.ticker` (the tech
+  marquee) in front of the §11-pinned literal; plus a new `isProtectedPill`
+  edge rule — the *expanded* label pill (the anchor stretched ~90px toward the
+  screen centre, ±14px vertically) also yields to protected rects, so a pill
+  that only grazes the forecast terminal still steps aside. The engaged
+  (hover/focus) exception and the resize + every-8th-frame rect caching are
+  unchanged, and the fixed ScrollRail is deliberately unprotected (no stable
+  hook in its markup).
+- **Motion safety unchanged**: the engage/idle states are opacity-only (the
+  idle chrome keeps its pointer events), and the reduced-motion story is
+  untouched — under reduce the cluster simply sits at its idle opacity, since
+  the no-preference block now carries the status/hint/controls hysteresis
+  while hotspots/markers keep their 0.18s transitions.
+
+### Guarded
+
+`scripts/immersive-upgrade.test.mjs` §12 adds five source guards: the
+idle/engage opacity hysteresis + quiet buttons + removed hero override, the
+`data-engaged` derivation from the store snapshot (no state/timers),
+`data-hud-protected` + the extended two-literal `PROTECTED_SELECTOR`, the
+`isProtectedPill` ~90px/±14px edge rule (no layout reads) combined into the
+`occluded` check, and the opacity-only/no-pointer-events/no-new-reduce-block
+motion-safety contract.

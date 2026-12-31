@@ -119,10 +119,21 @@ export function ZoneInstruments({
     if (!layerEl) return;
     let width = layerEl.clientWidth;
     let height = layerEl.clientHeight;
-    // Protected reading surfaces / live 3D stages: markers step back so they
-    // never cover copy or the hero's live object. Rects are cached and only
-    // re-measured on resize and every few frames (cheap, no per-frame layout).
+    // Protected reading surfaces / data docks / HUD chrome: markers step
+    // back so they never cover copy, the hero's live object, the forecast
+    // terminal, the navbar, or the flagship banner band. HUD law: chrome
+    // yields to reading surfaces and data docks. Rects are cached and only
+    // re-measured on resize and every few frames (cheap, no per-frame
+    // layout). NOTE: the trailing run of this selector string is pinned by
+    // scripts/immersive-upgrade.test.mjs — new surfaces go in front.
+    // `header` is the fixed site navbar (Navbar.tsx); `.z-10\.border-y` is
+    // the flagship announcement band on home (HomeContent.tsx) and
+    // `.ticker` its technology marquee (ui.tsx). The fixed ScrollRail has
+    // no stable hook in its markup (generic Tailwind utilities only), so
+    // it is deliberately not listed here. The second literal below is
+    // pinned verbatim by scripts/immersive-upgrade.test.mjs — keep it.
     const PROTECTED_SELECTOR =
+      "[data-hud-protected], header, .z-10\\.border-y, .ticker, " +
       "[data-fp-panel], .hero-horizon, .horizon-stage, .live-object__hotspots";
     let protectedRects: DOMRect[] = [];
     let frame = 0;
@@ -152,6 +163,33 @@ export function ZoneInstruments({
       return false;
     };
 
+    // Edge rule: the expanded label pill must also yield. Estimate the
+    // unfolded pill as the anchor point stretched ~90px horizontally toward
+    // the screen centre (where the label reads) and ±14px vertically — pure
+    // arithmetic on the cached rects, no layout reads, no allocations. A
+    // pill that merely grazes a protected dock (e.g. the forecast terminal
+    // edge) hides the marker even when the anchor point itself sits just
+    // outside it.
+    const isProtectedPill = (x: number, y: number) => {
+      const leftOfCentre = x < width * 0.5;
+      const pillLeft = leftOfCentre ? x : x - 90;
+      const pillRight = leftOfCentre ? x + 90 : x;
+      const pillTop = y - 14;
+      const pillBottom = y + 14;
+      for (let p = 0; p < protectedRects.length; p += 1) {
+        const rect = protectedRects[p];
+        if (
+          pillLeft <= rect.right &&
+          pillRight >= rect.left &&
+          pillTop <= rect.bottom &&
+          pillBottom >= rect.top
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
     let raf = 0;
     const tick = () => {
       const reduced = world.reduced;
@@ -170,7 +208,8 @@ export function ZoneInstruments({
         const engaged =
           button !== null &&
           (document.activeElement === button || button.matches(":hover"));
-        const occluded = anchorVisible && isProtectedPoint(px, py);
+        const occluded =
+          anchorVisible && (isProtectedPoint(px, py) || isProtectedPill(px, py));
         const visible = anchorVisible && (!occluded || engaged);
         el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${(reduced ? 1 : anchor.scale).toFixed(3)})`;
         el.style.opacity = anchor.opacity.toFixed(3);

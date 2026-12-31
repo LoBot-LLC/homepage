@@ -499,6 +499,13 @@ export function LiveObject({
       data-variant={variant}
       data-live-mode={webgl ? "webgl" : "dom"}
       data-dragging={snapshot.dragging ? "true" : "false"}
+      /* Engaged = hotspot hovered/locked (or dragging): lets the CSS raise
+         the stage chrome fast without per-frame React state or timers. */
+      data-engaged={
+        snapshot.dragging || snapshot.focused !== 0 || snapshot.hovered !== 0
+          ? "true"
+          : "false"
+      }
     >
       <div
         ref={stage}

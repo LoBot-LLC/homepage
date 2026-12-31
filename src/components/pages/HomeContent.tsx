@@ -103,6 +103,10 @@ function ForecastTerminal({ compact = false }: { compact?: boolean }) {
   return (
     <div
       data-no-world-drag
+      /* Protection hook for collision-aware instruments (ZoneInstruments
+         occlusion guard): this dock is a reading surface — markers must
+         step aside instead of stacking on top of it. */
+      data-hud-protected="true"
       className={`hud-frame relative overflow-hidden border border-teal-400/20 bg-[#04110f]/90 text-white dark:bg-[#04110f]/80 ${
         compact
           ? "rounded-2xl p-3.5 shadow-[0_18px_50px_-32px_rgba(13,148,136,0.7)]"
@@ -203,7 +207,10 @@ export function HomeContent() {
                     wrapperClassName="pointer-events-auto w-full max-w-2xl lg:max-w-[36rem]"
                     className="rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_54%,transparent)] p-6 shadow-[0_30px_90px_-50px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-8"
                   >
-                    {/* mission log: one HUD status line instead of a stacked kicker */}
+                    {/* mission log: ONE locator line. The live-core telemetry
+                        (hud-dot + label + drag hint, hint reuses the existing
+                        dictionary key) is folded into the same row instead of
+                        stacking a second mono strip over the stage interface. */}
                     <Reveal y={10}>
                       <div className="reading-text flex flex-wrap items-center gap-x-3.5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em]">
                         <span className="flex items-center gap-2 text-[var(--ink-mute)]">
@@ -212,23 +219,15 @@ export function HomeContent() {
                         </span>
                         <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
                         <span className="text-teal-300">{h.hero.badge}</span>
-                      </div>
-                    </Reveal>
-
-                    {/* live-core telemetry strip: decorative HUD chrome composed
-                        beside the Signal Horizon stage. The hint reuses the
-                        existing dictionary key so no copy is hardcoded. */}
-                    <Reveal delay={1.12}>
-                      <div
-                        className="hero-livecore mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.18em]"
-                        aria-hidden="true"
-                      >
-                        <span className="flex items-center gap-2 text-teal-300">
-                          <span className="hud-dot" />
-                          live core
+                        <span className="hero-livecore flex flex-wrap items-center gap-x-3 gap-y-2" aria-hidden="true">
+                          <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
+                          <span className="flex items-center gap-2 text-teal-300">
+                            <span className="hud-dot" />
+                            live core
+                          </span>
+                          <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
+                          <span>{t.product.problem.mapDrag}</span>
                         </span>
-                        <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
-                        <span className="text-[var(--ink-mute)]">{t.product.problem.mapDrag}</span>
                       </div>
                     </Reveal>
 
@@ -535,24 +534,6 @@ export function HomeContent() {
                       <ForecastTerminal />
                     </FloatPanel>
                   </Parallax>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <FloatPanel
-                      max={4}
-                      lift={8}
-                      className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-3 backdrop-blur-md"
-                    >
-                      <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row1Title}</p>
-                      <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row1Desc}</p>
-                    </FloatPanel>
-                    <FloatPanel
-                      max={4}
-                      lift={8}
-                      className="rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-3 backdrop-blur-md"
-                    >
-                      <p className="font-mono text-[9px] tracking-[0.16em] text-teal-300 uppercase">{sc.row2Title}</p>
-                      <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-soft)]">{sc.row2Desc}</p>
-                    </FloatPanel>
-                  </div>
                 </div>
               </div>
 
