@@ -7,6 +7,7 @@ import { EmailCopyChip } from "../CopyEmail";
 import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
+import { LiveObject } from "../live/LiveObject";
 
 /* ------------------------------------------------------------------ *
  *  The home page is a mission log. The 3D world already travels a
@@ -210,6 +211,9 @@ export function HomeContent() {
                     <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
                     <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
                     <span className="orbit-arm orbit-arm--b" aria-hidden="true" />
+                    <div className="hud-frame glass relative mb-4 overflow-hidden rounded-[1.6rem] xl:mb-5">
+                      <LiveObject variant="core" className="live-object--hero" />
+                    </div>
                     <ForecastTerminal />
                     <p className="reading-text pointer-events-none absolute -top-7 right-1 font-mono text-[9px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
                       T+10Y

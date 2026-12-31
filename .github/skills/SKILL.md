@@ -295,3 +295,72 @@ Date: 2026-12-26
   Instrument Serif via Fontsource) — the Pally/Sentient Fontshare interim
   described there was reverted, and the space UI was built on the restored
   families.
+
+---
+
+# Skill used for the live 3D interaction pass (2026-12-31)
+
+## `web-3d` (fetched)
+
+- Source: https://www.skills.sh/kiln-skills/kiln/web-3d
+- Repository: `kiln-skills/kiln` (install: `npx skills add https://github.com/kiln-skills/kiln --skill web-3d`)
+- Fetched 2026-12-31 via skills.sh.
+- Not added to `skills-lock.json`: consistent with `icon-design`,
+  `awwwards-web-design` and `design-taste-frontend` above — this notes file is
+  the record for a fetched skill that guided a single change.
+
+### What it prescribes
+
+- **3D is the heaviest thing on a page.** Treat it as progressive enhancement
+  layered on a page that already works and looks good without it — content and
+  layout first, canvas on top, never the other way round.
+- **Tool selection table**: `model-viewer` for product models; **Spline** for
+  designer-built scenes; **React Three Fiber** for custom interactive
+  React/Next scenes; **Three.js directly** for vanilla JS; a **single
+  fullscreen shader plane** for gradient/noise backdrops.
+- **Asset guidance**: compressed GLB via `gltf-transform`; textures
+  power-of-two and ≤2048 in WebP/KTX2; bake lighting rather than paying for
+  real-time lights everywhere; type R3F assets via `gltfjsx` so geometry and
+  materials are typed React components.
+
+### How it was applied here
+
+- **R3F for the custom interactive scene, and no assets at all.** The reusable
+  `LiveObject` module (`src/components/live/LiveObject.tsx` +
+  `LiveObjectScene.tsx` + `LiveObjectDom.tsx`, store in
+  `src/lib/live-object.ts`) builds its orbital core procedurally — an
+  icosahedron with a wireframe shell, three rings, satellites, a seeded
+  `THREE.Points` burst — so there is no GLB to ship, load or decode.
+- **Cost is capped, always.** `dpr` is `[1, 1.6]` full / `0.6` lite, `lite`
+  (low quality or the lite world tier) uses `low-power`, drops the core
+  icosahedron to detail 0, cuts ring segments from 72 to 36 and particles from
+  230/320 to 90. Every geometry created with `useMemo` is disposed in a cleanup
+  effect.
+- **Mounted only when needed, and never fatal.** `LiveObject` uses
+  `next/dynamic(..., { ssr: false })` and an `IntersectionObserver` (240 px
+  rootMargin) so the WebGL canvas mounts only near the viewport; a class error
+  boundary swaps any failure to the CSS-3D fallback (`LiveObjectDom`) which
+  shares the same interaction store (pointer drag, hover, tap pulse, keyboard
+  arrows + Enter/Space).
+- **Reduced motion = static pose.** Under `prefers-reduced-motion: reduce` the
+  wrapper never mounts WebGL and renders the DOM fallback in its composed pose;
+  the store's `stepLiveObject` zeroes inertia and snaps rotation to its target.
+- **One shared mutable store, GSAP for the discrete bits.** Hover, drag
+  inertia, keyboard offsets, pulse energy and a status snapshot live in
+  `liveObject` (`src/lib/live-object.ts`); pointer handlers write to it, the
+  render loop reads it, and GSAP runs only the click/tap pulse timeline (and
+  reset tween). React subscribes to discrete status transitions only, never to
+  frames. The canvas is `aria-hidden="true"` and copy/labels stay in the DOM
+  (the stage is focusable, `role="application"`, with real Pulse / Reset
+  buttons and a polite live status readout).
+- **The main world follows the same technique**: `InteractionRig` in
+  `src/components/world/Scene.tsx` preallocates one `THREE.Raycaster`, collects
+  only `userData.interactive` meshes in the active zone, damps a single
+  `world.hover` value (`damp`), sets `world.interactTarget`, and a
+  click/tap (ignoring UI targets and drags > 6 px) fires a GSAP-tweened
+  `world.pulse` decay; zones combine `hover` and `pulse` into amplitude, scale,
+  emissive and speed changes. `DomWorld` mirrors it with `gsap.quickTo` drag
+  inertia, hover charge and a tap pulse timeline. The Codrops Trionn
+  case-study technique — raycast hover against the real geometry, collapse the
+  interaction into one combined eased value, and let damping do the smoothing —
+  is exactly the shape used here.

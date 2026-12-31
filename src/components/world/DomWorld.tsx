@@ -17,6 +17,8 @@ import { world } from "@/lib/world";
 export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: number }) {
   const root = useRef<HTMLDivElement>(null);
   const rig = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<HTMLDivElement>(null);
+  const pulseRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -64,15 +66,220 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
 
   useEffect(() => {
     if (!active || world.reduced) return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+
+    const rigEl = rig.current;
+    const dragEl = dragRef.current;
+    const pulseEl = pulseRef.current;
+    if (!rigEl || !dragEl || !pulseEl) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cages = Array.from(dragEl.querySelectorAll(".dom-cage"));
+    const beams = Array.from(root.current?.querySelectorAll(".dom-world__beam") ?? []);
+    const uiSelector = "a,button,input,select,textarea,[role='button']";
+    const isUiTarget = (target: EventTarget | null) =>
+      target instanceof Element && target.closest(uiSelector) !== null;
+
+    let dragging = false;
+    let activePointer = -1;
+    let lastX = 0;
+    let lastY = 0;
+    let downX = 0;
+    let downY = 0;
+    let moved = 0;
+    let rotX = 0;
+    let rotY = 0;
+    let hovered = false;
+
+    const rotXTo = gsap.quickTo(dragEl, "rotationX", { duration: 0.55, ease: "power3.out" });
+    const rotYTo = gsap.quickTo(dragEl, "rotationY", { duration: 0.55, ease: "power3.out" });
+    const scaleTo = gsap.quickTo(dragEl, "scale", { duration: 0.6, ease: "power2.out" });
+
+    const chargeState = { value: 0 };
+    let chargeTween: gsap.core.Tween | null = null;
+    let pulseTween: gsap.core.Tween | null = null;
+    let pulseTimeline: gsap.core.Timeline | null = null;
+
+    const applyCharge = (value: number) => {
+      dragEl.style.filter = `drop-shadow(0 0 ${(10 + value * 26).toFixed(1)}px rgba(45, 212, 191, ${(
+        0.12 +
+        value * 0.34
+      ).toFixed(3)}))`;
+    };
+    applyCharge(0);
+
+    const setCharge = (target: number) => {
+      chargeTween?.kill();
+      chargeTween = gsap.to(chargeState, {
+        value: target,
+        duration: 0.5,
+        ease: "power2.out",
+        overwrite: true,
+        onUpdate: () => {
+          applyCharge(chargeState.value);
+          world.hover = chargeState.value;
+        },
+      });
+    };
+
+    const firePulse = () => {
+      if (world.reduced) return;
+      world.pulse = 1;
+      pulseTween?.kill();
+      pulseTween = gsap.to(world, {
+        pulse: 0,
+        duration: 1.2,
+        ease: "power2.out",
+        overwrite: true,
+      });
+      pulseTimeline?.kill();
+      const tl = gsap.timeline();
+      tl.fromTo(
+        pulseEl,
+        { scale: 1 },
+        { scale: 1.09, duration: 0.22, ease: "power2.out" },
+      ).to(pulseEl, { scale: 1, duration: 0.85, ease: "elastic.out(1, 0.45)" });
+      if (cages.length > 0) {
+        tl.fromTo(
+          cages,
+          { scale: 1 },
+          { scale: 1.2, duration: 0.24, ease: "power2.out", yoyo: true, repeat: 1 },
+          0,
+        );
+      }
+      if (beams.length > 0) {
+        tl.fromTo(
+          beams,
+          { opacity: 0.55 },
+          { opacity: 1, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 },
+          0,
+        );
+      }
+      pulseTimeline = tl;
+    };
+
     const onMove = (event: PointerEvent) => {
-      if (!rig.current) return;
       const x = (event.clientX / window.innerWidth) * 2 - 1;
       const y = (event.clientY / window.innerHeight) * 2 - 1;
-      rig.current.style.setProperty("--dom-px", `${x * 12}px`);
-      rig.current.style.setProperty("--dom-py", `${y * 9}px`);
+      rigEl.style.setProperty("--dom-px", `${x * 12}px`);
+      rigEl.style.setProperty("--dom-py", `${y * 9}px`);
+
+      if (world.reduced || !motionQuery.matches) return;
+
+      if (dragging) {
+        if (event.pointerId !== activePointer) return;
+        const dx = event.clientX - lastX;
+        const dy = event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        rotY += dx * 0.35;
+        rotX = Math.max(-40, Math.min(40, rotX - dy * 0.25));
+        world.dragSpinX = rotY;
+        world.dragSpinY = rotX;
+        rotYTo(rotY);
+        rotXTo(rotX);
+        return;
+      }
+
+      // Hover charge when the pointer rests over the rig (not over page UI).
+      const rect = rigEl.getBoundingClientRect();
+      const pad = 60;
+      const overRig =
+        !isUiTarget(event.target) &&
+        event.clientX >= rect.left - pad &&
+        event.clientX <= rect.right + pad &&
+        event.clientY >= rect.top - pad &&
+        event.clientY <= rect.bottom + pad;
+      if (overRig !== hovered) {
+        hovered = overRig;
+        setCharge(overRig ? 1 : 0);
+        scaleTo(overRig ? 1.045 : 1);
+      }
     };
+
+    const onDown = (event: PointerEvent) => {
+      if (event.button !== 0 || world.reduced || !motionQuery.matches) return;
+      if (isUiTarget(event.target)) return;
+      dragging = true;
+      activePointer = event.pointerId;
+      lastX = downX = event.clientX;
+      lastY = downY = event.clientY;
+      moved = 0;
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== activePointer) return;
+      dragging = false;
+      activePointer = -1;
+    };
+
+    const onUp = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== activePointer) return;
+      endDrag(event);
+      if (world.reduced || !motionQuery.matches) return;
+      if (isUiTarget(event.target)) return;
+      const dx = event.clientX - downX;
+      const dy = event.clientY - downY;
+      // A drag rotates the rig; only a deliberate tap fires the pulse.
+      if (moved > 8 || dx * dx + dy * dy > 64) return;
+      firePulse();
+    };
+
+    const onCancel = (event: PointerEvent) => endDrag(event);
+
+    const resetInteraction = () => {
+      dragging = false;
+      activePointer = -1;
+      hovered = false;
+      rotX = 0;
+      rotY = 0;
+      world.dragSpinX = 0;
+      world.dragSpinY = 0;
+      world.hover = 0;
+      world.pulse = 0;
+      chargeTween?.kill();
+      pulseTween?.kill();
+      pulseTimeline?.kill();
+      gsap.killTweensOf(dragEl);
+      gsap.killTweensOf(pulseEl);
+      gsap.killTweensOf(cages);
+      gsap.killTweensOf(beams);
+      gsap.set(dragEl, { rotationX: 0, rotationY: 0, scale: 1, clearProps: "filter" });
+      gsap.set(pulseEl, { scale: 1, clearProps: "transform" });
+    };
+
+    const onReducedChange = () => {
+      if (reducedQuery.matches) resetInteraction();
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
+    reducedQuery.addEventListener("change", onReducedChange);
+
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      reducedQuery.removeEventListener("change", onReducedChange);
+      chargeTween?.kill();
+      pulseTween?.kill();
+      pulseTimeline?.kill();
+      gsap.killTweensOf(dragEl);
+      gsap.killTweensOf(pulseEl);
+      gsap.killTweensOf(cages);
+      gsap.killTweensOf(beams);
+      gsap.set(dragEl, { clearProps: "transform,filter" });
+      gsap.set(pulseEl, { clearProps: "transform" });
+      world.hover = 0;
+      world.pulse = 0;
+      world.dragSpinX = 0;
+      world.dragSpinY = 0;
+    };
   }, [active]);
 
   return (
@@ -110,21 +317,31 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
 
       <div className="dom-world__scene">
         <div ref={rig} className="dom-rig">
-          <div className="dom-rig__travel" data-dom-travel>
-            <div className="dom-rig__spin">
-              <div className="dom-rig__core" />
+          <div
+            ref={pulseRef}
+            style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d" }}
+          >
+            <div
+              ref={dragRef}
+              style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d" }}
+            >
+              <div className="dom-rig__travel" data-dom-travel>
+                <div className="dom-rig__spin">
+                  <div className="dom-rig__core" />
 
-              <div className="dom-ring dom-ring--a" />
-              <div className="dom-ring dom-ring--b" />
+                  <div className="dom-ring dom-ring--a" />
+                  <div className="dom-ring dom-ring--b" />
 
-              {[0, 1, 2, 3, 4, 5].map((index) => (
-                <span key={index} className={`dom-node dom-node--${index}`} />
-              ))}
+                  {[0, 1, 2, 3, 4, 5].map((index) => (
+                    <span key={index} className={`dom-node dom-node--${index}`} />
+                  ))}
 
-              <div className="dom-cage">
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <span key={index} className={`dom-cage__face dom-cage__face--${index}`} />
-                ))}
+                  <div className="dom-cage">
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <span key={index} className={`dom-cage__face dom-cage__face--${index}`} />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

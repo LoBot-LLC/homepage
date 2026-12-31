@@ -8,7 +8,7 @@
  * source relative to this file's URL.
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -235,4 +235,126 @@ test("space-UI motion is opt-in: outside no-preference only the opacity-only hud
   const outside = ui.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, "");
   const names = [...outside.matchAll(/animation:\s*([a-z-]+)/g)].map((m) => m[1]);
   assert.deepEqual(names, [], "every space-UI animation must live inside a no-preference block");
+});
+
+/* ---------------------------------------------------------------- *
+ *  6. Live 3D interaction pass (2026-12-31, guided by `web-3d`) —
+ *     footer regression, reusable LiveObject module, main-world
+ *     raycast interaction, placements, CSS opt-in
+ * ---------------------------------------------------------------- */
+
+test("the footer wordmark wrapper no longer carries hud-frame (stray quarter-circle removed)", () => {
+  const footer = read("src/components/Footer.tsx");
+  assert.doesNotMatch(footer, /hud-frame/, "Footer must not use hud-frame (it floated a stray bracket above the wordmark)");
+  assert.match(footer, /mt-16 overflow-hidden/);
+  assert.match(footer, /LoBot/);
+});
+
+test("live-object module files exist and the wrapper gates WebGL with a DOM fallback", () => {
+  for (const file of [
+    "src/lib/live-object.ts",
+    "src/components/live/LiveObject.tsx",
+    "src/components/live/LiveObjectScene.tsx",
+    "src/components/live/LiveObjectDom.tsx",
+  ]) {
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} missing`);
+  }
+  const wrapper = read("src/components/live/LiveObject.tsx");
+  // WebGL scene is lazy + gated on world mode / reduced motion / error boundary
+  assert.match(wrapper, /import\("\.\/LiveObjectScene"\)/);
+  assert.match(wrapper, /import \{ LiveObjectDom \} from "\.\/LiveObjectDom"/);
+  assert.match(wrapper, /mode === "webgl" \|\| mode === "lite"/);
+  assert.match(wrapper, /!reduced/);
+  assert.match(wrapper, /IntersectionObserver/);
+  assert.match(wrapper, /onFail/);
+  assert.match(wrapper, /variant\?: LiveVariant/);
+  assert.match(wrapper, /aria-live="polite"/);
+  // keyboard + pointer drag/pulse on the focusable stage, real buttons
+  assert.match(wrapper, /"ArrowLeft"/);
+  assert.match(wrapper, /case "Enter"/);
+  assert.match(wrapper, /triggerPulse\(\)/);
+  assert.match(wrapper, /beginDrag\(\)/);
+  assert.match(wrapper, /resetLiveObject\(\)/);
+});
+
+test("live-object scene uses R3F pointer handlers + GSAP and disposes geometry", () => {
+  const scene = read("src/components/live/LiveObjectScene.tsx");
+  assert.match(scene, /userData=\{\{ interactive: true, pieceId:/);
+  assert.match(scene, /onPointerOver=/);
+  assert.match(scene, /setHover\(/);
+  assert.match(scene, /useFrame\(/);
+  assert.match(scene, /gsap\./);
+  assert.match(scene, /stepLiveObject\(/);
+  assert.match(scene, /\.dispose\(\)/);
+  // lite tier reduces cost
+  assert.match(scene, /dpr=\{lite \? 0\.6 : \[1, 1\.6\]\}/);
+  assert.match(scene, /powerPreference: lite \? "low-power" : "high-performance"/);
+});
+
+test("live-object DOM fallback shares the store and keeps the native cursor", () => {
+  const dom = read("src/components/live/LiveObjectDom.tsx");
+  assert.match(dom, /data-live-piece/);
+  assert.match(dom, /addEventListener\("pointermove"/);
+  assert.match(dom, /setHover\(/);
+  assert.match(dom, /stepLiveObject\(/);
+  assert.match(dom, /gsap\./);
+  assert.match(dom, /requestAnimationFrame/);
+  assert.doesNotMatch(css, /cursor:\s*none/);
+});
+
+test("world store and main-world scene expose interactive raycast hover + pulse", () => {
+  const worldSrc = read("src/lib/world.ts");
+  assert.match(worldSrc, /\bpulse: number/);
+  assert.match(worldSrc, /\bhover: number/);
+  assert.match(worldSrc, /interactTarget/);
+  assert.match(worldSrc, /export function interactPulse/);
+
+  assert.match(scene, /new THREE\.Raycaster\(\)/);
+  assert.match(scene, /userData\.interactive/);
+  assert.match(scene, /world\.interactTarget/);
+  assert.match(scene, /world\.hover = damp/);
+  assert.match(scene, /gsap\.to\(world/);
+  assert.match(scene, /InteractionRig/);
+
+  // zones tag meshes interactive so the rig has something to hit
+  for (const zone of ["Origin", "Lattice", "Monolith", "Neural", "Portal"]) {
+    const src = read(`src/components/world/zones/${zone}.tsx`);
+    assert.match(src, /userData=\{\{ interactive: true/, `${zone} has no interactive mesh`);
+    assert.match(src, /world\.pulse/, `${zone} does not react to pulse`);
+  }
+
+  // DomWorld mirrors drag / hover / tap
+  assert.match(domWorld, /addEventListener\("pointerdown"/);
+  assert.match(domWorld, /addEventListener\("pointermove"/);
+  assert.match(domWorld, /addEventListener\("pointerup"/);
+  assert.match(domWorld, /quickTo\(/);
+  assert.match(domWorld, /world\.pulse = 1/);
+  assert.match(domWorld, /world\.dragSpinX/);
+});
+
+test("LiveObject placements: home hero above the forecast terminal, product mission-control panel", () => {
+  const product = read("src/components/pages/ProductContent.tsx");
+  assert.match(home, /import \{ LiveObject \} from "\.\.\/live\/LiveObject"/);
+  assert.match(home, /<LiveObject variant="core"[^>]*\/>/);
+  assert.match(home, /<ForecastTerminal \/>/);
+  assert.match(product, /import \{ LiveObject \} from "\.\.\/live\/LiveObject"/);
+  assert.match(product, /<LiveObject[\s\S]{0,120}variant="nebula"/);
+  assert.match(product, /<CoreProblemMap/);
+  assert.match(product, /<ScenarioChart/);
+});
+
+test("appended live-object CSS sections are present and remain motion-opt-in", () => {
+  assert.match(css, /space UI — live object/);
+  assert.match(css, /space UI — live integration/);
+  assert.match(css, /\.live-object--hero\s*\{[\s\S]*?height:\s*180px/);
+  // no new reduce block anywhere after the DomWorld one, and both new
+  // sections declare no top-level animation (motion lives in the JS loop)
+  const appended = css.slice(css.indexOf("space UI — home rewrite"));
+  assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
+  const liveOnly = css.slice(
+    css.indexOf("space UI — live object"),
+    css.indexOf("space UI — live integration"),
+  );
+  const outside = liveOnly.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, "");
+  assert.deepEqual([...outside.matchAll(/animation:\s*([a-z-]+)/g)].map((m) => m[1]), []);
 });

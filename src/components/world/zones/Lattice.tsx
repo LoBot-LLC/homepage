@@ -6,9 +6,11 @@ import * as THREE from "three";
 import { GLOW_FRAG, GLOW_VERT } from "../shaders";
 import { PALETTES } from "../layout";
 import type { ThemeName } from "../theme";
-import { damp, focusOn, world } from "@/lib/world";
+import { clamp, damp, focusOn, world } from "@/lib/world";
 
 type Node = { dir: THREE.Vector3; size: number; phase: number };
+
+const WHITE = new THREE.Color("#ffffff");
 
 /** Chapter 2 — order: the shards reassembled into a calm, explainable lattice. */
 export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
@@ -22,6 +24,7 @@ export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
   const glow = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const nodeColor = useMemo(() => new THREE.Color(theme === "dark" ? "#ecfeff" : "#0f766e"), [theme]);
 
   const nodes = useMemo<Node[]>(() => {
     const rand = (seed: number) => {
@@ -57,60 +60,69 @@ export function Lattice({ index, theme }: { index: number; theme: ThemeName }) {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
     const f = focus.current;
+    const hover = world.reduced ? 0 : world.hover;
+    const pulse = world.reduced ? 0 : world.pulse;
 
     if (group.current) {
       group.current.rotation.y = t * 0.12 + world.sx * 0.24;
       group.current.rotation.x = world.sy * 0.14 + Math.sin(t * 0.25) * 0.05;
-      group.current.scale.setScalar(0.92 + f * 0.18);
+      group.current.scale.setScalar(0.92 + f * 0.18 + hover * 0.02 + pulse * 0.04);
       group.current.position.y = Math.sin(t * 0.45) * 0.1;
     }
     if (cage.current) {
-      cage.current.rotation.y = -t * 0.18;
-      cage.current.rotation.z = t * 0.06;
+      cage.current.rotation.y = -t * (0.18 + pulse * 0.8);
+      cage.current.rotation.z = t * (0.06 + pulse * 0.4);
+      cage.current.scale.setScalar(1 + hover * 0.02 + pulse * 0.06);
       const mat = cage.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = 0.22 + f * 0.2;
+      mat.opacity = clamp(0.22 + f * 0.2 + hover * 0.18 + pulse * 0.32, 0, 0.95);
     }
     if (core.current) {
-      const s = 1.32 + Math.sin(t * 1.1) * 0.03;
+      const s = (1.32 + Math.sin(t * 1.1) * 0.03) * (1 + hover * 0.06 + pulse * 0.22);
       core.current.scale.setScalar(s);
-      core.current.rotation.y = t * 0.3;
+      core.current.rotation.y = t * (0.3 + pulse * 1.2);
+      const coreMat = core.current.material as THREE.MeshStandardMaterial;
+      coreMat.emissiveIntensity = (theme === "dark" ? 0.55 : 0.25) + hover * 0.35 + pulse * 0.7;
     }
     const inst = nodesMesh.current;
     if (inst) {
+      const mat = inst.material as THREE.MeshBasicMaterial;
+      mat.color.copy(nodeColor).lerp(WHITE, clamp(hover * 0.45 + pulse * 0.75, 0, 1));
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        dummy.position.copy(n.dir).multiplyScalar(3.05 + Math.sin(t * 0.8 + n.phase) * 0.16);
-        const pulse = 0.7 + Math.max(0, Math.sin(t * 1.4 + n.phase)) * 0.9;
-        dummy.scale.setScalar(n.size * pulse);
-        dummy.rotation.set(t * 0.6 + n.phase, t * 0.4, 0);
+        dummy.position.copy(n.dir).multiplyScalar(3.05 + Math.sin(t * 0.8 + n.phase) * 0.16 + pulse * 0.18);
+        const flicker = 0.7 + Math.max(0, Math.sin(t * 1.4 + n.phase)) * 0.9;
+        dummy.scale.setScalar(n.size * flicker * (1 + hover * 0.25 + pulse * 0.55));
+        dummy.rotation.set(t * (0.6 + pulse * 0.8) + n.phase, t * 0.4, 0);
         dummy.updateMatrix();
         inst.setMatrixAt(i, dummy.matrix);
       }
       inst.instanceMatrix.needsUpdate = true;
     }
     if (ringA.current) {
-      ringA.current.rotation.z = t * 0.4;
+      ringA.current.rotation.z = t * (0.4 + pulse * 1.2);
       ringA.current.rotation.x = Math.PI / 2.2;
+      ringA.current.scale.setScalar(1 + hover * 0.03 + pulse * 0.12);
     }
     if (ringB.current) {
-      ringB.current.rotation.y = t * 0.35;
+      ringB.current.rotation.y = t * (0.35 + pulse * 1.1);
       ringB.current.rotation.z = Math.PI / 3;
+      ringB.current.scale.setScalar(1 + hover * 0.04 + pulse * 0.15);
     }
     if (glow.current) {
       glow.current.quaternion.copy(state.camera.quaternion);
-      glow.current.scale.setScalar(8 + Math.sin(t * 0.7) * 0.5);
-      glowUniforms.uIntensity.value = 0.18 + f * 0.22;
+      glow.current.scale.setScalar(8 + Math.sin(t * 0.7) * 0.5 + pulse * 0.8);
+      glowUniforms.uIntensity.value = 0.18 + f * 0.22 + hover * 0.16 + pulse * 0.3;
     }
   });
 
   return (
     <group ref={group}>
-      <mesh ref={cage}>
+      <mesh ref={cage} userData={{ interactive: true, id: "lattice-cage", zone: index }}>
         <icosahedronGeometry args={[3.05, 2]} />
         <meshBasicMaterial wireframe color={palette.accent} transparent opacity={0.22} depthWrite={false} />
       </mesh>
 
-      <mesh ref={core}>
+      <mesh ref={core} userData={{ interactive: true, id: "lattice-core", zone: index }}>
         <icosahedronGeometry args={[1, 1]} />
         <meshStandardMaterial
           color={palette.base}

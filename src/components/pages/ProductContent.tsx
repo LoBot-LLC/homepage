@@ -7,6 +7,7 @@ import { Chip, MagneticButton, PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { CoreProblemMap } from "../product/CoreProblemMap";
 import { Glyph } from "../Glyphs";
+import { LiveObject } from "../live/LiveObject";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
 import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
 
@@ -173,6 +174,49 @@ export function ProductContent() {
               </video>
             </div>
           </figure>
+        </Reveal>
+      </Section>
+
+      <Section className="pt-0">
+        <Reveal y={30}>
+          <div className="hud-frame glass relative overflow-hidden rounded-[2rem] p-6 sm:p-9 lg:p-11">
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_80%_10%,rgba(45,212,191,0.14),transparent_70%)]"
+              aria-hidden="true"
+            />
+            <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+              <div className="transmission pl-5">
+                <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-teal-300 uppercase">
+                  <span className="hud-dot" aria-hidden="true" />
+                  <span aria-hidden="true">04 / live core</span>
+                </span>
+                <h2 className="reading-text display-md mt-5 text-[var(--ink)]">{p.features.title}</h2>
+                <p className="reading-text mt-4 max-w-md text-[0.96rem] leading-relaxed text-[var(--ink-soft)]">
+                  {p.tagline}
+                </p>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {p.features.items.slice(0, 3).map((feature) => (
+                    <li
+                      key={feature.title}
+                      className="rounded-full border border-teal-400/25 bg-teal-400/[0.06] px-3 py-1.5 font-mono text-[9.5px] tracking-[0.1em] text-[var(--ink-soft)] uppercase"
+                    >
+                      {feature.title}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="relative h-[320px] sm:h-[380px] lg:h-[420px]">
+                <LiveObject
+                  variant="nebula"
+                  labels={{
+                    pulse: p.problem.mapDrag,
+                    reset: p.problem.mapReset,
+                    hint: p.problem.mapHint,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
         </Reveal>
       </Section>
 

@@ -2366,3 +2366,385 @@ html:not(.dark) .hud-strip {
     opacity: 0.7;
   }
 }
+
+/* space UI — live object */
+/* The reusable interactive 3D object: stage chrome, HUD readout and the
+   CSS-3D fallback. Decoration and layout only; every label keeps the
+   --ink token family, and the reduced-motion pose is the static base
+   style — no motion declarations are placed outside a no-preference
+   block (and this section intentionally declares none at all; motion is
+   driven by the shared store's render loop and GSAP). */
+.live-object {
+  --lo-primary: #2dd4bf;
+  --lo-glow: #99f6e4;
+  --lo-accent: #5eead4;
+  --lo-core: #0f766e;
+  --lo-core-hi: #14b8a6;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 200px;
+  overflow: hidden;
+}
+.live-object[data-variant="portal"] {
+  --lo-primary: #22d3ee;
+  --lo-glow: #a5f3fc;
+  --lo-accent: #67e8f9;
+  --lo-core: #0e7490;
+  --lo-core-hi: #0891b2;
+}
+.live-object[data-variant="nebula"] {
+  --lo-primary: #34d399;
+  --lo-glow: #a7f3d0;
+  --lo-accent: #6ee7b7;
+  --lo-core: #047857;
+  --lo-core-hi: #059669;
+}
+html:not(.dark) .live-object {
+  --lo-primary: #0d9488;
+  --lo-glow: #14b8a6;
+  --lo-accent: #0f766e;
+  --lo-core: #99f6e4;
+  --lo-core-hi: #5eead4;
+}
+html:not(.dark) .live-object[data-variant="portal"] {
+  --lo-primary: #0891b2;
+  --lo-glow: #0e7490;
+  --lo-accent: #155e75;
+  --lo-core: #a5f3fc;
+  --lo-core-hi: #67e8f9;
+}
+html:not(.dark) .live-object[data-variant="nebula"] {
+  --lo-primary: #059669;
+  --lo-glow: #047857;
+  --lo-accent: #065f46;
+  --lo-core: #a7f3d0;
+  --lo-core-hi: #6ee7b7;
+}
+
+.live-object__stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.live-object__stage:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+.live-object__canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---- HUD chrome ------------------------------------------------- */
+.live-object__status {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.live-object__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ink-mute);
+}
+.live-object__status[data-status="HOVER"] {
+  color: var(--ink);
+}
+.live-object__status[data-status="HOVER"] .live-object__dot {
+  background: var(--lo-primary);
+}
+.live-object__status[data-status="DRAG"] {
+  color: var(--ink);
+}
+.live-object__status[data-status="DRAG"] .live-object__dot {
+  background: var(--lo-glow);
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 0.18);
+}
+.live-object__status[data-status="PULSE"] {
+  color: var(--ink);
+}
+.live-object__status[data-status="PULSE"] .live-object__dot {
+  background: var(--lo-glow);
+  box-shadow: 0 0 0 4px rgb(45 212 191 / 0.28);
+}
+
+.live-object__hint {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 20;
+  margin: 0;
+  max-width: calc(100% - 1.5rem);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  pointer-events: none;
+}
+
+.live-object__controls {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  max-width: calc(100% - 6.5rem);
+}
+.live-object__btn {
+  appearance: none;
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgb(45 212 191 / 0.4);
+  border-radius: 999px;
+  background: rgb(var(--page-rgb) / 0.62);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+html:not(.dark) .live-object__btn {
+  border-color: rgb(13 148 136 / 0.45);
+}
+.live-object__btn:hover {
+  color: var(--ink);
+  border-color: var(--lo-primary);
+  background: rgb(var(--page-rgb) / 0.82);
+}
+.live-object__btn:active {
+  background: rgb(var(--page-rgb) / 0.92);
+}
+
+/* ---- CSS-3D fallback -------------------------------------------- */
+.live-object__dom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.live-object__intro {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.live-object__rig {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  height: min(72%, 260px);
+  max-width: 80%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  will-change: transform;
+}
+
+/* Core — layered glassy disc with three crossed wire faces. */
+.live-object__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--lo-glow);
+  background:
+    radial-gradient(circle at 34% 28%, var(--lo-glow) 0%, var(--lo-primary) 38%, var(--lo-core) 100%);
+  box-shadow:
+    0 0 calc(18px + var(--hover, 0) * 26px) rgb(45 212 191 / 0.32),
+    inset 0 0 18px rgb(153 246 228 / 0.35);
+  opacity: 0.9;
+  transform-style: preserve-3d;
+  transform:
+    translate(-50%, -50%)
+    scale(calc(1 + var(--on, 0) * 0.12 + var(--pulse, 0) * 0.16));
+}
+.live-object__face {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1px dashed rgb(153 246 228 / 0.45);
+  background: rgb(45 212 191 / 0.06);
+  pointer-events: none;
+}
+.live-object__face--a {
+  transform: rotateY(0deg) translateZ(16px);
+}
+.live-object__face--b {
+  transform: rotateY(60deg) translateZ(16px);
+}
+.live-object__face--c {
+  transform: rotateY(120deg) translateZ(16px);
+}
+.live-object__shell {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  border: 1px solid rgb(94 234 212 / 0.26);
+  pointer-events: none;
+  transform: rotateX(68deg) rotateZ(18deg);
+}
+.live-object__flash {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(153 246 228 / 0.9) 0%,
+    rgb(45 212 191 / 0.35) 38%,
+    transparent 70%
+  );
+  opacity: calc(var(--pulse, 0) * 0.85);
+  pointer-events: none;
+}
+
+/* Rings — three orbital bands at different inclinations. */
+.live-object__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgb(45 212 191 / 0.42);
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.live-object__ring--a {
+  width: 74%;
+  height: 74%;
+  transform:
+    translate(-50%, -50%)
+    rotateX(72deg)
+    rotateZ(18deg)
+    scale(calc(1 + var(--pulse, 0) * 0.22));
+}
+.live-object__ring--b {
+  width: 100%;
+  height: 100%;
+  border-style: dashed;
+  border-color: rgb(94 234 212 / 0.32);
+  transform:
+    translate(-50%, -50%)
+    rotateY(68deg)
+    rotateZ(-24deg)
+    scale(calc(1 + var(--pulse, 0) * 0.3));
+}
+.live-object__ring--c {
+  width: 126%;
+  height: 126%;
+  border-color: rgb(94 234 212 / 0.22);
+  transform:
+    translate(-50%, -50%)
+    rotateX(22deg)
+    rotateY(28deg)
+    scale(calc(1 + var(--pulse, 0) * 0.38));
+}
+.live-object__portal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 98%;
+  height: 98%;
+  border-radius: 50%;
+  border: 3px solid var(--lo-primary);
+  box-shadow:
+    0 0 22px rgb(34 211 238 / 0.35),
+    inset 0 0 18px rgb(103 232 249 / 0.28);
+  opacity: 0.72;
+  pointer-events: none;
+  transform:
+    translate(-50%, -50%)
+    rotateX(8deg)
+    scale(calc(1 + var(--pulse, 0) * 0.34));
+}
+
+/* Satellites — octahedral nodes riding the orbital bands. */
+.live-object__sat-orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: rotate(var(--a, 0deg)) scale(calc(1 + var(--pulse, 0) * 0.55));
+  transform-style: preserve-3d;
+}
+.live-object__sat {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 13%;
+  aspect-ratio: 1;
+  pointer-events: auto;
+  background: linear-gradient(135deg, var(--lo-glow), var(--lo-primary) 55%, var(--lo-core));
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  filter: drop-shadow(0 0 calc(6px + var(--on, 0) * 10px) rgb(45 212 191 / 0.55));
+  transform:
+    translate(-50%, -50%)
+    scale(calc(1 + var(--on, 0) * 0.5 + var(--pulse, 0) * 0.2));
+}
+.live-object__dom[data-variant="portal"] .live-object__core {
+  width: 36%;
+  border-radius: 28%;
+}
+.live-object__dom[data-variant="portal"] .live-object__ring--c {
+  width: 140%;
+  height: 140%;
+}
+.live-object__dom[data-variant="nebula"] .live-object__core {
+  width: 38%;
+}
+.live-object__dom[data-variant="nebula"] .live-object__sat {
+  width: 10%;
+  top: 6%;
+}
+.live-object__dom[data-variant="nebula"] .live-object__ring {
+  border-color: rgb(52 211 153 / 0.3);
+}
+
+/* ================================================================== *
+ *  space UI — live integration
+ *
+ *  Sizing helpers for the live interactive object placed on the home
+ *  hero and the product mission-control section. Layout only: no
+ *  motion declarations and no reduced-motion block (motion stays in the
+ *  shared live-object loop).
+ * ================================================================== */
+.live-object--hero {
+  height: 180px;
+  min-height: 0;
+}
+
+@media (min-width: 1280px) {
+  .live-object--hero {
+    height: 230px;
+  }
+}

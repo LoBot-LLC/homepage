@@ -45,6 +45,15 @@ type WorldState = {
   mounted: boolean;
   /** Set by the canvas once the first frame has been drawn. */
   firstFrame: boolean;
+  /** Click-triggered energy impulse, 1 → 0 (decays via GSAP or damping). */
+  pulse: number;
+  /** Smoothed hover charge 0 → 1 while the pointer rests on an interactive object. */
+  hover: number;
+  /** Stable id of the interactive object currently under the pointer. */
+  interactTarget: string | null;
+  /** Pointer-drag rotation accumulated by the CSS-3D fallback rig. */
+  dragSpinX: number;
+  dragSpinY: number;
 };
 
 export const world: WorldState = {
@@ -68,6 +77,11 @@ export const world: WorldState = {
   active: 0,
   mounted: false,
   firstFrame: false,
+  pulse: 0,
+  hover: 0,
+  interactTarget: null,
+  dragSpinX: 0,
+  dragSpinY: 0,
 };
 
 if (typeof window !== "undefined") {
@@ -105,6 +119,17 @@ export function detectQuality(): Quality {
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * Trigger a shared interaction impulse (click/tap on a live object). The value
+ * only rises, so rapid clicks cannot shorten an in-flight decay, and reduced
+ * motion keeps the composed static pose.
+ */
+export function interactPulse(strength = 1): void {
+  if (world.reduced) return;
+  const next = clamp(strength);
+  if (next > world.pulse) world.pulse = next;
 }
 
 /** Read-only snapshot for components that need a value on mount only. */

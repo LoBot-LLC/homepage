@@ -72,18 +72,24 @@ export function CameraRig() {
 
     // Handheld drift keeps the frame alive even when scroll is still.
     const time = state.clock.elapsedTime;
+    const kick = world.reduced ? 0 : world.pulse;
     if (!world.reduced) {
       pos.x += Math.sin(time * 0.31) * 0.12;
       pos.y += Math.cos(time * 0.24) * 0.09;
     }
+    // Clicking a live object gives the lens a tiny, decaying push-in.
+    pos.z += kick * 0.22;
+    pos.y += kick * 0.04;
+    tgt.z -= kick * 0.06;
 
     camera.position.lerp(pos, world.reduced ? 1 : 1 - Math.exp(-6 * dt));
     lookAt.current.lerp(tgt, world.reduced ? 1 : 1 - Math.exp(-5 * dt));
     camera.up.copy(UP);
     camera.lookAt(lookAt.current);
 
-    // Scroll velocity widens the lens: the classic speed-kick.
-    const nextFov = baseFov.current + Math.abs(world.velocity) * 2.6;
+    // Scroll velocity widens the lens: the classic speed-kick; the interaction
+    // pulse adds a brief, smaller widen that decays back with it.
+    const nextFov = baseFov.current + Math.abs(world.velocity) * 2.6 + kick * 1.8;
     if (Math.abs(camera.fov - nextFov) > 0.01) {
       camera.fov = damp(camera.fov, nextFov, 4, dt);
       camera.updateProjectionMatrix();

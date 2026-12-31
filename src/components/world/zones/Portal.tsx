@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { GLOW_FRAG, GLOW_VERT } from "../shaders";
 import { PALETTES } from "../layout";
 import type { ThemeName } from "../theme";
-import { damp, focusOn, world } from "@/lib/world";
+import { clamp, damp, focusOn, world } from "@/lib/world";
 
 /** Chapter 5 — the portal: where the journey ends and the conversation begins. */
 export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
@@ -16,6 +16,7 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
   const spiral = useRef<THREE.InstancedMesh>(null);
   const glow = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
+  const flow = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const count = world.quality === "high" ? 260 : 72;
@@ -44,27 +45,33 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.2), 5, delta);
     const f = focus.current;
+    const hover = world.reduced ? 0 : world.hover;
+    const energy = world.reduced ? 0 : world.pulse;
+    flow.current += delta * (1 + energy * 1.8);
 
     if (group.current) {
-      group.current.rotation.z = t * 0.05 + world.sx * 0.08;
-      group.current.scale.setScalar(0.9 + f * 0.28);
+      group.current.rotation.z = t * (0.05 + energy * 0.2) + world.sx * 0.08;
+      group.current.scale.setScalar(0.9 + f * 0.28 + hover * 0.02 + energy * 0.05);
     }
     if (rings.current) {
       rings.current.children.forEach((child, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
-        child.rotation.z = t * 0.2 * dir + i;
-        child.rotation.x = Math.PI / 3 + Math.sin(t * 0.3 + i) * 0.18;
+        child.rotation.z = t * (0.2 + energy * 1.1) * dir + i;
+        child.rotation.x = Math.PI / 3 + Math.sin(t * 0.3 + i) * 0.18 + energy * 0.08;
         child.rotation.y = Math.sin(t * 0.22 + i) * 0.3;
+        child.scale.setScalar(1 + hover * 0.04 + energy * (0.14 + i * 0.035));
+        const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+        mat.opacity = clamp(0.65 - i * 0.11 + hover * 0.2 + energy * 0.25, 0, 1);
       });
     }
     if (spiral.current) {
       for (let i = 0; i < spiralData.length; i++) {
         const s = spiralData[i];
-        const u = (t * s.speed + s.offset) % 1;
-        const radius = s.radius * (1 - u * 0.55);
+        const u = (flow.current * s.speed + s.offset) % 1;
+        const radius = s.radius * (1 - u * 0.55) * (1 + energy * 0.12);
         const angle = s.angle + u * 5.5;
         dummy.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.72, -u * 7.5);
-        dummy.scale.setScalar(0.02 + (1 - u) * 0.045);
+        dummy.scale.setScalar((0.02 + (1 - u) * 0.045) * (1 + hover * 0.25 + energy * 0.5));
         dummy.rotation.set(t, t, 0);
         dummy.updateMatrix();
         spiral.current.setMatrixAt(i, dummy.matrix);
@@ -73,8 +80,8 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
     }
     if (glow.current) {
       glow.current.quaternion.copy(state.camera.quaternion);
-      glow.current.scale.setScalar(6.5 + Math.sin(t * 1.2) * 0.35 + f * 1.5);
-      glowUniforms.uIntensity.value = 0.3 + f * 0.45;
+      glow.current.scale.setScalar(6.5 + Math.sin(t * 1.2) * 0.35 + f * 1.5 + energy * 0.8);
+      glowUniforms.uIntensity.value = 0.3 + f * 0.45 + hover * 0.22 + energy * 0.4;
     }
   });
 
@@ -82,7 +89,7 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
     <group ref={group}>
       <group ref={rings}>
         {[2.2, 2.75, 3.3, 3.9].map((r, i) => (
-          <mesh key={r}>
+          <mesh key={r} userData={{ interactive: true, id: `portal-ring-${i}`, zone: index }}>
             <torusGeometry args={[r, 0.018 - i * 0.002, 10, 220]} />
             <meshBasicMaterial
               color={i === 1 ? palette.ember : palette.accent}

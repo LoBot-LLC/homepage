@@ -19,7 +19,10 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
   const group = useRef<THREE.Group>(null);
   const nodesMesh = useRef<THREE.InstancedMesh>(null);
   const signalsMesh = useRef<THREE.InstancedMesh>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+  const shellRef = useRef<THREE.Mesh>(null);
   const focus = useRef(0);
+  const flow = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const { positions, edges, linePositions } = useMemo(() => {
@@ -72,11 +75,24 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
     const t = state.clock.elapsedTime;
     focus.current = damp(focus.current, focusOn(world.ts, index, 1.1), 6, delta);
     const f = focus.current;
+    const hover = world.reduced ? 0 : world.hover;
+    const energy = world.reduced ? 0 : world.pulse;
+    flow.current += delta * (1 + energy * 2.4);
 
     if (group.current) {
       group.current.rotation.y = t * 0.08 + world.sx * 0.3;
       group.current.rotation.x = world.sy * 0.18 + Math.sin(t * 0.2) * 0.04;
-      group.current.scale.setScalar(0.95 + f * 0.12);
+      group.current.scale.setScalar(0.95 + f * 0.12 + energy * 0.03);
+    }
+
+    if (coreRef.current) {
+      coreRef.current.scale.setScalar(1 + hover * 0.22 + energy * 0.5);
+      coreRef.current.rotation.y = t * (0.4 + energy * 1.6);
+    }
+    if (shellRef.current) {
+      shellRef.current.scale.setScalar(1 + hover * 0.18 + energy * 0.55);
+      const shellMat = shellRef.current.material as THREE.MeshBasicMaterial;
+      shellMat.opacity = 0.08 + hover * 0.12 + energy * 0.2;
     }
 
     const inst = nodesMesh.current;
@@ -86,8 +102,8 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
         const pulse = 0.6 + Math.max(0, Math.sin(t * 1.6 + i * 0.7)) * 0.8;
         dummy.position.copy(p);
         dummy.position.y += Math.sin(t * 0.5 + i) * 0.06;
-        dummy.scale.setScalar(0.045 * pulse * (1 + f * 0.35));
-        dummy.rotation.set(t * 0.5 + i, t * 0.3, 0);
+        dummy.scale.setScalar(0.045 * pulse * (1 + f * 0.35 + hover * 0.25 + energy * 0.45));
+        dummy.rotation.set(t * (0.5 + energy * 0.8) + i, t * 0.3, 0);
         dummy.updateMatrix();
         inst.setMatrixAt(i, dummy.matrix);
       }
@@ -101,9 +117,9 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
         const edge = edges[s.edge % edges.length];
         const a = positions[edge[0]];
         const b = positions[edge[1]];
-        const u = (t * s.speed + s.offset) % 1;
+        const u = (flow.current * s.speed + s.offset) % 1;
         dummy.position.lerpVectors(a, b, u);
-        dummy.scale.setScalar(0.09 * (0.7 + Math.sin(u * Math.PI) * 0.9));
+        dummy.scale.setScalar(0.09 * (0.7 + Math.sin(u * Math.PI) * 0.9) * (1 + hover * 0.2 + energy * 0.5));
         dummy.rotation.set(0, 0, 0);
         dummy.updateMatrix();
         sig.setMatrixAt(i, dummy.matrix);
@@ -133,11 +149,11 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
         <meshBasicMaterial color={palette.accent} />
       </instancedMesh>
 
-      <mesh>
+      <mesh ref={coreRef} userData={{ interactive: true, id: "neural-core", zone: index }}>
         <sphereGeometry args={[0.34, 24, 24]} />
         <meshBasicMaterial color={theme === "dark" ? "#f0fffd" : "#0f766e"} />
       </mesh>
-      <mesh>
+      <mesh ref={shellRef} userData={{ interactive: true, id: "neural-shell", zone: index }}>
         <sphereGeometry args={[0.9, 24, 24]} />
         <meshBasicMaterial color={palette.accent} transparent opacity={0.08} />
       </mesh>
