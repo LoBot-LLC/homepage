@@ -207,3 +207,91 @@ Date: 2026-12-26
   DomWorld space elements and reduced-motion rules, the Starfield/no-texture
   contract, the Bloom bounds, the skip link, native cursor, and preloader
   skip/timing.
+
+---
+
+# Skill used for the space-UI rewrite (2026-12-31)
+
+## `design-taste-frontend` (fetched)
+
+- Source: https://www.skills.sh/leonxlnx/taste-skill/design-taste-frontend
+- Repository: `leonxlnx/taste-skill` (install: `npx skills add https://github.com/leonxlnx/taste-skill --skill design-taste-frontend`)
+- Fetched 2026-12-31 via skills.sh (the registry page's rendered
+  `SKILL.md`; "Concise, distinctive landing pages and portfolios that avoid
+  templated AI aesthetics").
+- Not added to `skills-lock.json`: consistent with `icon-design` and
+  `awwwards-web-design` above — this notes file is the record for a fetched
+  skill that guided a single change.
+
+### What it prescribes
+
+- **Infer the aesthetic direction from the brief before coding** (SaaS
+  minimalist, agency experimental, premium consumer, …), so the page is a
+  decision instead of "the average of every page the model has seen" — the
+  centred headline, the little label above it, the row of icon cards, the
+  soft gradient, the thin rules and the monospace caption that no one chose.
+- **Three dials drive layout, animation and spacing**: *design variance*,
+  *motion intensity*, *visual density*. Set them deliberately, from the
+  direction, not from defaults.
+- **An anti-pattern list**, including templated AI aesthetics: three equal
+  feature cards, soft gradient defaults, generic serif fonts, beige+brass
+  "premium" palettes, em-dashes as a voice; audit every visible string for
+  AI hallucination.
+- **Real design systems vs custom aesthetics**: implement a real design
+  system (Material, Carbon, Fluent, Polaris, Primer, GOV.UK) when the
+  project calls for one; otherwise build a custom aesthetic with Tailwind,
+  Motion and GSAP — deliberately, not by drift.
+- **A mandatory pre-flight checklist of 50+ production-readiness gates**
+  before shipping, including contrast, button wrapping, hero fit, colour
+  consistency, and a justification for every motion.
+
+### How it was applied here (the space-UI pass)
+
+- **Direction inferred first.** The subject of this site is a journey: the
+  WebGL world already flies a camera spline through six named zones
+  (origin → fracture → lattice → monolith → neural → portal). The home UI
+  was therefore rewritten as the *mission log* of that flight — launch
+  window, debris field, constellation, the flagship on its pad, the AI
+  nebula, arrival — so the interface and the 3D world argue for the same
+  idea instead of two.
+- **The dials, tuned restrained.** *Design variance* low-to-medium: one
+  idea — orbital/HUD instrumentation — repeated at every scale, no new
+  trick per section. *Motion intensity* low: every animation is slow,
+  compositor-only (transform/opacity) and declared only inside
+  `@media (prefers-reduced-motion: no-preference)`, so the static pose is
+  the base style; the lone unconditional animation is the aria-hidden
+  `.hud-dot` status light, and it is opacity-only. *Visual density*
+  medium: mono micro-labels, `00…05` index numerals, sparklines and dashed
+  routes read as instruments, not filler.
+- **Anti-patterns replaced with instruments.** The generic card grids were
+  reframed: `.hud-frame` command frames with corner brackets and a
+  `.hud-dot` status light, the forecast terminal cradled in `.orbit-stage`
+  dashed rings with slow `.orbit-arm` satellites, debris-field problem
+  cards with sparklines and a debris trajectory, a dashed SVG constellation
+  wire map behind the lattice, transmission signal-deck cards, an orbital
+  map of the live data nodes (oil / electricity / water / AI core),
+  neural telemetry panels and `.portal-rings` behind the contact CTA.
+  No invented copy — every word stays i18n dictionary text (en/es/vi).
+- **Custom aesthetic, real tokens.** No design-system library is imported;
+  the chrome builds on the existing Tailwind tokens, the teal palette and
+  the `--ink` family (the CSS comment in `globals.css` states the contract:
+  these rules paint backdrops, brackets and hairlines, never copy).
+- **Pre-flight checklist executed as gates**: `npm test`,
+  `npm run typecheck`, `npm run lint`, `npm run build`; contrast kept by
+  the standing token guards (`scripts/readability.test.mjs` still measures
+  `--ink`/`--ink-soft`/`--ink-mute` and the gradient stops in both themes);
+  hero fit preserved (`reading-text` + `ScrubFade` untouched on chapter 00);
+  button wrapping (`flex-wrap` on every CTA row); colour consistency (the
+  new chrome reuses the `teal-400`-family tokens, no new palette); motion
+  justification (each animation names what it means — a satellite orbits,
+  a status light blinks, a lattice breathes).
+- **Guarded**: `scripts/immersive-upgrade.test.mjs` gained three source
+  guards — the 00–05 chapter contract with `id="contact"` only on chapter
+  05, the file's last `reduce` block still being the DomWorld one, and the
+  no-preference-only rule for the appended sections' motion.
+- The existing `awwwards-web-design` section above remains the record for
+  the typography/world pass; this pass restored that pass's *original*
+  mandated type system (Bricolage Grotesque Variable / Geist / Geist Mono /
+  Instrument Serif via Fontsource) — the Pally/Sentient Fontshare interim
+  described there was reverted, and the space UI was built on the restored
+  families.

@@ -22,7 +22,7 @@ export function PolicyContent() {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {p.employees.items.map((rule, index) => (
               <Reveal key={rule.title} delay={index * 0.05} y={28}>
-                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
+                <TiltCard max={7} className="glass hud-frame h-full rounded-2xl p-6">
                   <div className="flex items-center justify-between">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                       <Glyph name={RULE_GLYPHS[index % RULE_GLYPHS.length]} className="h-5 w-5" />

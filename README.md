@@ -66,6 +66,38 @@ Visitors can override the automatic choice from the footer (**Auto / Full / Stat
 
 To reproduce the reported failure locally, launch Chrome under the same conditions: `--disable-gpu --disable-software-rasterizer` (total refusal → `dom`) or `--use-angle=swiftshader --enable-unsafe-swiftshader` (software raster → `lite`), then read `chrome://gpu` and the `[world] …` console line the site logs.
 
+### The space theme is the interface
+
+The 3D world is the journey; the UI layer was rewritten (2026-12-31 pass) to travel with it. The home page is a **mission log**: the six chapters keep their ids, order and ScrollTrigger contract — 00 origin → 05 portal, `#contact` still chapter 05 only — but each is framed as one stage of the flight:
+
+| Chapter | Frame | What the UI does |
+|---------|-------|------------------|
+| 00 · Origin | Launch window | A HUD status line (`00 / origin`, `hud-dot` status light, badge) opens the hero; the forecast terminal sits in an **orbital cradle** — `.orbit-stage` dashed rings with slow `.orbit-arm` satellites — and keeps `reading-text` + `ScrubFade` |
+| 01 · Fracture | Debris field | The problem cards read as hazards: rose glyph tiles, `01…04` index numerals, sparklines and a decorative debris trajectory |
+| 02 · Lattice | Constellation | A dashed SVG **constellation wire map** runs behind the capability cards; a "signal deck" of three `transmission` cards rides two parallax depths |
+| 03 · Monolith | Flagship on its pad | The `TecnoLogo` sits in an `.orbital-emblem` cradle; an **orbital map** of the live data nodes (Brent Oil / Electricity / Water / AI Core) is joined by dashed routes under the flagship card |
+| 04 · Neural | AI nebula | The four feature cards plus a dark `.hud-frame` **telemetry panel** carrying the pipeline steps and powered-by chips |
+| 05 · Portal | Arrival | `.portal-rings` — two slow orbital rings — behind the contact CTA |
+
+Sub-pages wear the same vocabulary. The new CSS lives in two commented
+sections appended to `src/app/globals.css` (`/* space UI — home rewrite */`
+and `/* space UI — sub-pages */`):
+
+- `/about` — the **mission archive**: `.archive-lattice` star-chart texture and `.hud-strip` tick-mark rails on the panels
+- `/careers` — **crew recruitment**: `hud-frame` role cards, `transmission` panels, portal rings on the apply CTA
+- `/policy` — **station protocols**: `hud-frame` rule cards
+- `/products/tecnoindicator` — **mission-control chrome** (HUD-framed launch video and dashboard panels, portal-ring CTA) around the intact `CoreProblemMap` / `ScenarioChart`
+- `/blog` — the **transmission log**: `hud-frame` featured card, `transmission` cards and references panel
+- `Footer` — a `hud-frame` wordmark strip; `not-found.tsx` — a **lost-signal orbit** (aria-hidden rings + drifting satellite behind "Signal lost")
+
+Accessibility contract: every new decoration is `aria-hidden="true"`, every
+word stays i18n dictionary copy (no new keys), text colour always comes from
+the `--ink` token family — and motion is **opt-in**: the orbit spin, ring
+rotation and lattice breathing are declared only inside
+`@media (prefers-reduced-motion: no-preference)`, so a reduced-motion visitor
+gets the static composition. The lone unconditional animation is the
+aria-hidden `.hud-dot` status light, and it is opacity-only.
+
 ### The scroll contract
 
 ```
@@ -222,26 +254,30 @@ shorthand, no filter, and a solid baseline outside `@supports`.
 
 ### The type system
 
-The site used to set everything in the operating system's Helvetica, which is exactly why page after
-page read as untouched template. The display and accent families are now self-hosted from Fontshare
-as five woff2 files in `public/fonts/` (~111 KiB total; `src/app/fonts.css`), while Geist and Geist Mono
-stay bundled through Fontsource with `unicode-range` subsets — no third-party font CDN, no request to a
-blocking origin. Every face uses `font-display: swap`, and only the bold display cut
-(`/fonts/pally-700.woff2`) is preloaded in `layout.tsx`.
+The whole type system is self-hosted through **Fontsource** and imported in
+one place, `src/app/fonts.css`: four families, all split by `unicode-range`
+so an English visitor downloads only the Latin subset while `vi` readers get
+the Vietnamese one, all open-licence (OFL), no third-party font CDN and no
+request to a blocking origin. There is **no `public/fonts/` folder and no
+preload** — Fontsource emits hashed filenames, so there is no stable URL to
+preload in `layout.tsx`; every face loads lazily with its own `font-display`
+rules.
 
 | Role | Family | Axes / weights | Where it is used |
 |---|---|---|---|
-| Display | **Pally** (Fontshare, self-hosted) | 400 / 500 / 700 | `.display-xl`, `.display-lg`, `.display-md`, `.font-display` |
+| Display | **Bricolage Grotesque Variable** (Fontsource) | wght 200–800 + optical size | `.display-xl`, `.display-lg`, `.display-md`, `.font-display` |
 | Text / UI | **Geist Variable** (Fontsource) | 100–900 | body copy, nav, cards |
 | Labels + figures | **Geist Mono Variable** (Fontsource) | 100–900 | eyebrows, HUD numerals, chart axes, chips |
-| Accent | **Sentient** (Fontshare, self-hosted) | 400 roman + italic | one italic word in page headlines |
+| Accent | **Instrument Serif** (Fontsource) | 400 roman + italic | one italic word in page headlines |
 
-Why these: Pally is a distinctive contemporary grotesk off the default Google shelf, so the display
-voice carries the editorial personality instead of reading as another Inter/Space Grotesk template;
-Sentient is a quiet, slightly calligraphic serif that gives the single italic accent word real
-contrast. Geist and Geist Mono stay in the body and data roles so the interface remains calmer than
-the display voice. All four families are free to use commercially (Geist under OFL;
-Pally and Sentient under the Fontshare free licence).
+Why these: Bricolage is the display grotesque the 2026 pairing surveys reach
+for when a brief says "not another Inter site", and the variable opsz axis
+lets the display voice tighten as it grows; Geist is the free neighbour of
+ABC Diatype (the studio grotesque in most Awwwards type honours); Instrument
+Serif is the most-paired display serif of the year and gives the single
+italic accent word real contrast. Geist and Geist Mono stay in the body and
+data roles so the interface remains calmer than the display voice. All four
+families are OFL, so nothing here needs a per-view licence.
 
 The details that do the work:
 
@@ -252,7 +288,7 @@ The details that do the work:
   first glyph stays flush with the column. `text-indent` is gone from the codebase — it only ever moved
   the *first* line, which made headings such as *"LoBot's open‑source community"* look mis-set.
 - **One serif accent word**: `SplitText` / `MaskedLine` take `accentLast`, which sets the final word in
-  Sentient italic (`PageHero` uses it everywhere, so "A clear policy for every employee at
+  Instrument Serif italic (`PageHero` uses it everywhere, so "A clear policy for every employee at
   *LoBot*" ends on the serif; the home hero accents *leaders*). The mask around the accent is padded so
   the italic overhang is never clipped by the reveal.
 - **Numerals**: `font-variant-numeric: tabular-nums lining-nums` on `body`, so prices, dates and stats
@@ -546,7 +582,7 @@ npm run start
 | UI | React / React DOM | 19.2.6 |
 | Language | TypeScript | ^5.9.3 |
 | Styling | Tailwind CSS 4 + `@tailwindcss/postcss` + PostCSS, custom `@theme` tokens and hand-written CSS layers | 4.1.17 / 8.5.8 |
-| Typography | **Pally** (display, 400/500/700) + **Sentient** (italic accent, 400 roman + italic) self-hosted from Fontshare as 5 woff2 files in `public/fonts/` (~111 KiB, `font-display: swap`), **Geist Variable** (text/UI), **Geist Mono Variable** (labels, figures) bundled via Fontsource | 5.3.x |
+| Typography | **Bricolage Grotesque Variable** (display, wght 200–800 + optical size), **Geist Variable** (text/UI), **Geist Mono Variable** (labels/figures) and **Instrument Serif** (accent, 400 roman + italic) — all self-hosted through Fontsource in `src/app/fonts.css`, `unicode-range` subsets, no `public/fonts/` folder | 5.x |
 | 3D renderer | `three` | ^0.187.0 |
 | 3D bindings | `@react-three/fiber` | ^9.8.2 |
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
@@ -556,10 +592,10 @@ npm run start
 | Readability | `.reading-layer` scrims (`src/components/world/ReadingLayer.tsx`), `.reading-text` halo, `.reading-sheet` feathered column, `--page-rgb` scrim channels, WCAG token guards | — |
 | Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
-| Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
+| Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) — the GSAP ScrollTrigger-driven chapter journey: each DOM chapter is one ScrollTrigger whose progress sums into the camera spline, and all reveals/parallax/tilt run through GSAP; every new space-UI animation is declared only inside `prefers-reduced-motion: no-preference` | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor), **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos, and **awwwards-web-design** from `owenisas/awwwards-web-design` (one owned idea, distinctive self-hosted display type, subject-led 3D with DOM-owned words, restrained bloom, accessibility/motion polish) for the typography + space upgrade; notes in `.github/skills/SKILL.md` | — |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) + **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor), **icon-design** from `arnavpuri/designskills` (one 24px stroke style per set, decorative-icon accessibility) for the community stat logos, **awwwards-web-design** from `owenisas/awwwards-web-design` (one owned idea, distinctive self-hosted display type, subject-led 3D with DOM-owned words, restrained bloom, accessibility/motion polish), and **design-taste-frontend** from `leonxlnx/taste-skill` (infer the aesthetic direction from the brief; design-variance/motion-intensity/visual-density dials; anti-templated-AI-aesthetic rules; 50+ pre-flight production gates) for the space-UI rewrite; notes in `.github/skills/SKILL.md` | — |
 | Icon system | `src/components/Glyphs.tsx` — 46 hand-drawn single-path stroke glyphs on a shared 24px grid (`currentColor`, round caps/joins, `aria-hidden` decorative contract), incl. the `gitCommit` / `gitPullRequest` / `gitFork` community-stat logos (Octicon/Lucide geometry, no icon dependency); brand marks stay in `src/components/Icons.tsx` | — |
 | Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
@@ -581,7 +617,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-138 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+133 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
 .agents/                           # (not present in this checkout; next-dev-loop is pinned in skills-lock.json)
@@ -591,7 +627,7 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 │   ├── bug_report.md
 │   └── feature_request.md
 ├── skills/
-│   └── SKILL.md                   # skills used here: frontend-design, icon-design, awwwards-web-design (skills.sh), modern-web-guidance, writing-plans
+│   └── SKILL.md                   # skills used here: frontend-design, icon-design, awwwards-web-design (skills.sh), design-taste-frontend (skills.sh), modern-web-guidance, writing-plans
 └── workflows/
     ├── nextjs.yml                 # typecheck → lint → build (placeholder DATABASE_URL)
     └── nodejs.yml                 # production build
@@ -610,12 +646,6 @@ images/
 
 public/
 ├── audio/official company anthem.mp3
-├── fonts/                         # self-hosted Fontshare woff2 (5 files, ~111 KiB)
-│   ├── pally-400.woff2            # display 400
-│   ├── pally-500.woff2            # display 500
-│   ├── pally-700.woff2            # display 700 (preloaded)
-│   ├── sentient-400.woff2         # accent serif roman
-│   └── sentient-italic.woff2      # accent serif italic
 ├── images/badge/lobotmostactiveproject.png
 ├── images/blog/*.png|jpg          # 22 seeded article covers (incl. "lobot 2026 recap.png")
 ├── video/blog/
@@ -634,15 +664,15 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post + community stat logo guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
 ├── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
-└── immersive-upgrade.test.mjs     # Pally/Sentient woff2 + fonts.css, DomWorld space fallback, Starfield, bloom tune, skip link/native cursor/preloader guards
+└── immersive-upgrade.test.mjs     # mandated Fontsource type system (Bricolage/Geist/Geist Mono/Instrument Serif), DomWorld space fallback, Starfield, bloom tune, skip link/native cursor/preloader guards, space-UI rewrite guards
 
 src/
 ├── app/
 │   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
-│   ├── fonts.css                  # self-hosted type system (Fontshare Pally + Sentient, Fontsource Geist + Geist Mono)
-│   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals
+│   ├── fonts.css                  # self-hosted type system (Fontsource Bricolage Grotesque + Geist + Geist Mono + Instrument Serif)
+│   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals, space-UI chrome (home + sub-pages)
 │   ├── page.tsx                   # → HomeContent
-│   ├── not-found.tsx              # "Signal lost" 404
+│   ├── not-found.tsx              # lost-signal 404 orbit (aria-hidden rings + satellite)
 │   ├── about/page.tsx
 │   ├── blog/page.tsx
 │   ├── blog/[slug]/page.tsx
@@ -694,15 +724,15 @@ src/
 │   │   └── CoreProblemScene.tsx   # three.js half: core, filaments, satellites, beads, starfields
 │   │
 │   ├── pages/                     # one client view per route
-│   │   ├── HomeContent.tsx        # 6 chapters + forecast terminal + signal deck + portal CTA (#contact)
-│   │   ├── ProductContent.tsx     # TecnoIndicator: scenario chart dashboard, launch video, comparison
-│   │   ├── AboutContent.tsx       # anthem, mission, values, stack, timeline, GitHub stats with per-stat logos
-│   │   ├── CareersContent.tsx     # beliefs, operating model, role picker (mailto), hiring (#apply)
-│   │   ├── PolicyContent.tsx      # employee rules + two application rounds
-│   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, #apply CTAs)
+│   │   ├── HomeContent.tsx        # space theme: mission-log HUD hero, orbital-cradled forecast terminal, debris field, constellation lattice, transmission deck, orbital data map, portal CTA — 6 chapters (#contact = 05)
+│   │   ├── ProductContent.tsx     # TecnoIndicator: mission-control chrome, scenario chart dashboard, launch video, comparison
+│   │   ├── AboutContent.tsx       # mission archive (archive-lattice/hud-strip chrome): anthem, mission, values, stack, timeline, GitHub stats with per-stat logos
+│   │   ├── CareersContent.tsx     # crew recruitment (hud-frame/transmission chrome): beliefs, operating model, role picker (mailto), hiring (#apply)
+│   │   ├── PolicyContent.tsx      # station protocols (hud-frame chrome): employee rules + two application rounds
+│   │   └── BlogContent.tsx        # transmission log: featured card grid + article renderer (citations, #apply CTAs)
 │   │
 │   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay, contact CTA
-│   ├── Footer.tsx                 # editorial footer, fading wordmark, live date
+│   ├── Footer.tsx                 # editorial footer, hud-frame wordmark strip, live date
 │   ├── Providers.tsx              # language + theme context (localStorage, system pref)
 │   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
 │   │                              # PageHero, NumberBadge, MagneticButton
@@ -845,7 +875,8 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 # Run every check (same order as CI)
 npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
                     # readability, cross-route navigation, videos + recap post + community stat logos,
-                    # immersive upgrade guards for fonts / Starfield / bloom / accessibility (119)
+                    # immersive upgrade guards for the mandated Fontsource type system / Starfield / bloom /
+                    # accessibility / space-UI rewrite (122)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -856,7 +887,19 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 119/119 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`; plus twelve `scripts/immersive-upgrade.test.mjs` guards for the Pally/Sentient self-hosted fonts (5 woff2 files, `wOF2` magic bytes, <200 KB, `font-display: swap`, no Bricolage/Instrument imports, preload of `pally-700.woff2`), the `DomWorld` CSS starfield/planet/meteors and reduced-motion freeze, the additive `THREE.Points` `Starfield` with no textures, the restrained Bloom threshold/intensity, the skip link + `#main` landmark, the kept native cursor, and the skippable ≤1.5 s preloader with its failsafes.
+- `npm test` — 122/122 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`; plus twelve-plus `scripts/immersive-upgrade.test.mjs` guards for the mandated Fontsource type system (Bricolage Grotesque Variable / Geist Variable / Geist Mono Variable / Instrument Serif imports in `fonts.css`, `--font-display`/`--font-serif` tokens, no Pally/Sentient/`/fonts/` references, no preload), the `DomWorld` CSS starfield/planet/meteors and reduced-motion freeze, the additive `THREE.Points` `Starfield` with no textures, the restrained Bloom threshold/intensity, the skip link + `#main` landmark, the kept native cursor, and the skippable ≤1.5 s preloader with its failsafes.
+- `scripts/immersive-upgrade.test.mjs` — 15 guards (added with the immersive upgrade, extended with the
+  space-UI rewrite): the mandated four-family Fontsource type system in `fonts.css` (Bricolage Grotesque
+  Variable display with optical size, Geist Variable, Geist Mono Variable, Instrument Serif roman +
+  italic), the `--font-display` / `--font-serif` tokens pointing at Bricolage / Instrument Serif, no
+  Pally/Sentient or `/fonts/` preload references left in `src/`, the DomWorld space fallback (3-depth
+  CSS starfield, ringed planet, meteors, reduced-motion freeze), the one-draw-call additive `THREE.Points`
+  Starfield with no textures, the Bloom bounds (threshold ≥ 0.9, intensity ≤ 0.3, off in lite and
+  reduced motion), the skip link + focusable `#main`, the kept native cursor, the skippable failsafe'd
+  preloader — plus the space-UI guards: `HomeContent` keeps the 00–05 chapter contract with
+  `id="contact"` only on chapter 05, the last `prefers-reduced-motion: reduce` block in `globals.css` is
+  still the DomWorld one (the appended space-UI sections add none), and every space-UI animation outside
+  a `no-preference` block is the opacity-only `hud-dot` status blink.
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a
@@ -885,9 +928,10 @@ Verified for this redesign:
   `data-coremap-wire` tether paths, one `data-coremap-hub` reading `04` / `Core problem`, one
   `data-coremap-reset` control and the orbit hint, and **no** `data-coremap-scene`: the three.js layer is
   client-only by design, so the first paint is the CSS-3D map and the canvas upgrades it in place.
-- Typography — the site self-hosts Pally (3 cuts) and Sentient (roman + italic) from `public/fonts/`
-  as 5 woff2 files (~111 KiB total) with `font-display: swap`, preloads only `/fonts/pally-700.woff2`,
-  keeps Geist + Geist Mono via Fontsource subsets, and page headlines render their last word inside
+- Typography — the whole type system is self-hosted through Fontsource in `src/app/fonts.css`:
+  Bricolage Grotesque Variable (display, wght 200–800 + opsz), Geist Variable (text/UI), Geist Mono
+  Variable (labels/figures) and Instrument Serif (accent, 400 + italic) — no `public/fonts/` folder, no
+  preload (Fontsource files are hashed), and page headlines render their last word inside
   `.serif-accent`.
 
 **Runtime notes**
@@ -916,7 +960,7 @@ The server renders English; the selected language is restored from `localStorage
 ## 🎨 Design System
 
 - **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live.
-- **Type** — Pally display (self-hosted Fontshare) with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Sentient italic accent word per headline; `hanging-punctuation` instead of `text-indent`.
+- **Type** — Bricolage Grotesque Variable display (self-hosted Fontsource, wght 200–800 + optical size) with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`. The space-UI chrome adds the orbital/HUD decoration classes (`.orbit-stage`, `.orbit-arm`, `.hud-frame`, `.hud-dot`, `.transmission`, `.archive-lattice`, `.portal-rings`), all `aria-hidden` and opt-in motion.
 - **Surfaces** — `.glass` (blur + hairline + inset highlight, now 0.80/0.86 alpha so the world cannot glow through a card), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.reading-layer` (base wash + reading column + seam frame), `.reading-text` halo, `.reading-sheet` for long-form columns, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
 - **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world (both below the content, so neither ever crosses a glyph).
 - **Iconography** — all emoji from the previous UI were replaced by `src/components/Glyphs.tsx`, a coherent 46-glyph stroke set drawn on a 24px grid with a 20px live area, one 1.6px stroke, round caps and `currentColor`; standalone emblems sit in a 40px tile (see *Role emblems*).

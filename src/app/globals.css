@@ -32,15 +32,15 @@
   --color-mist-200: #d6e9e6;
 
   /* Self-hosted, licence-clean type system (see src/app/fonts.css):
-     display  Pally                — distinctive grotesk, self-hosted woff2
-     text     Geist Variable       — neutral UI sans, tabular figures
-     labels   Geist Mono Variable  — HUD numerals and eyebrow labels
-     accent   Sentient             — serif + italic display accent, one word */
+     display  Bricolage Grotesque Variable  — variable wght/wdth/opsz grotesque
+     text     Geist Variable                — neutral UI sans, tabular figures
+     labels   Geist Mono Variable           — HUD numerals and eyebrow labels
+     accent   Instrument Serif              — italic display accent, one word */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
-  --font-display: "Pally", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
-  --font-serif: "Sentient", "Iowan Old Style", "Times New Roman", serif;
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -362,7 +362,7 @@ html:not(.dark) .vignette {
 .font-display {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
   line-height: 0.95;
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -375,8 +375,8 @@ html:not(.dark) .vignette {
 .display-xl {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.88;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
   font-size: clamp(2.6rem, 8.4vw, 7.75rem);
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -387,9 +387,9 @@ html:not(.dark) .vignette {
 
 .display-lg {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
+  font-weight: 680;
+  letter-spacing: -0.038em;
+  line-height: 0.9;
   font-size: clamp(2rem, 5.2vw, 4.35rem);
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -404,8 +404,8 @@ html:not(.dark) .vignette {
 
 .display-md {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.026em;
   line-height: 1;
   font-size: clamp(1.55rem, 2.9vw, 2.5rem);
   font-optical-sizing: auto;
@@ -421,8 +421,8 @@ html:not(.dark) .vignette {
   font-style: italic;
   font-weight: 400;
   font-size: 1.075em;
-  letter-spacing: -0.01em;
-  line-height: 0.9;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
   padding-right: 0.045em;
 }
 
@@ -730,7 +730,7 @@ html:not(.dark) .glass {
 .coremap__hub-count {
   font-family: var(--font-display);
   font-size: 1.7rem;
-  font-weight: 700;
+  font-weight: 680;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ink);
@@ -2066,5 +2066,303 @@ html:not(.dark) .dom-world__planet-ring {
   }
   .dom-world__meteor {
     opacity: 0 !important;
+  }
+}
+
+/* ================================================================== *
+ *  space UI — home rewrite
+ *
+ *  Mission-log / orbital-HUD dressing for HomeContent (and the 404).
+ *  Everything here is decoration: each element carrying these classes
+ *  is aria-hidden in the markup, all motion is compositor-only
+ *  (transform + opacity), and text colour always comes from the
+ *  --ink token family, never from these rules.
+ * ================================================================== */
+
+/* ---- orbital stage (hero telemetry cradle) ----------------------- */
+/* A box with concentric dashed rings and one slow satellite per ring.
+   The rings deliberately overhang the box; parents clip if they must. */
+.orbit-stage {
+  position: relative;
+}
+.orbit-stage__ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px dashed rgb(45 212 191 / 0.22);
+  pointer-events: none;
+}
+html:not(.dark) .orbit-stage__ring {
+  border-color: rgb(13 148 136 / 0.26);
+}
+.orbit-stage__ring--a {
+  inset: -5%;
+}
+.orbit-stage__ring--b {
+  inset: -12%;
+  border-style: solid;
+  border-color: rgb(45 212 191 / 0.1);
+}
+html:not(.dark) .orbit-stage__ring--b {
+  border-color: rgb(13 148 136 / 0.12);
+}
+
+/* One satellite dot riding the top edge of a ring-sized wrapper. */
+.orbit-arm {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.orbit-arm::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  height: 6px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: rgb(94 234 212 / 0.9);
+  box-shadow: 0 0 12px 2px rgb(45 212 191 / 0.55);
+}
+.orbit-arm--a {
+  inset: -5%;
+}
+.orbit-arm--b {
+  inset: -12%;
+}
+.orbit-arm--b::after {
+  top: auto;
+  bottom: -3px;
+  background: rgb(34 211 238 / 0.75);
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- HUD frame — corner brackets on telemetry panels ------------- */
+/* Brackets sit just inside the panel so `overflow: hidden` parents
+   keep them. Two corners is the whole motif; a full border would
+   compete with the panel's own edge. */
+.hud-frame {
+  position: relative;
+}
+.hud-frame::before,
+.hud-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  height: 13px;
+  width: 13px;
+  pointer-events: none;
+  border: 0 solid rgb(45 212 191 / 0.6);
+}
+html:not(.dark) .hud-frame::before,
+html:not(.dark) .hud-frame::after {
+  border-color: rgb(13 148 136 / 0.65);
+}
+.hud-frame::before {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+  border-top-left-radius: 12px;
+}
+.hud-frame::after {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+  border-bottom-right-radius: 12px;
+}
+
+/* ---- HUD status dot — the live "we are receiving" pulse ---------- */
+.hud-dot {
+  position: relative;
+  display: inline-block;
+  height: 6px;
+  width: 6px;
+  flex: none;
+}
+.hud-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgb(45 212 191 / 0.95);
+  box-shadow: 0 0 8px rgb(45 212 191 / 0.6);
+}
+html:not(.dark) .hud-dot::before {
+  background: rgb(13 148 136 / 0.95);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hud-dot::before {
+    animation: hud-blink 2.8s ease-in-out infinite;
+  }
+}
+@keyframes hud-blink {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---- transmission cards (lattice signal deck) -------------------- */
+/* A short signal rail on the left edge, fading out at the bottom. */
+.transmission {
+  position: relative;
+}
+.transmission::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16%;
+  bottom: 16%;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(45 212 191 / 0.55), rgb(45 212 191 / 0));
+}
+html:not(.dark) .transmission::before {
+  background: linear-gradient(180deg, rgb(13 148 136 / 0.5), rgb(13 148 136 / 0));
+}
+
+/* ---- orbital emblem (flagship logo cradle) ----------------------- */
+.orbital-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px dashed rgb(45 212 191 / 0.4);
+  pointer-events: none;
+}
+html:not(.dark) .orbital-emblem::before {
+  border-color: rgb(13 148 136 / 0.4);
+}
+
+/* ---- portal rings (contact chapter) ------------------------------ */
+.portal-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.portal-rings__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1px solid rgb(45 212 191 / 0.16);
+}
+.portal-rings__ring--a {
+  height: min(56vmin, 28rem);
+  width: min(56vmin, 28rem);
+}
+.portal-rings__ring--b {
+  height: min(78vmin, 40rem);
+  width: min(78vmin, 40rem);
+  border-style: dashed;
+  border-color: rgb(45 212 191 / 0.12);
+}
+
+/* Motion is opt-in: every animation above is declared only when the
+   visitor has *not* asked for reduced motion, so the reduced-motion
+   pose is the static base style — no separate `reduce` block needed. */
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-stage__ring--a {
+    animation: orbit-spin 52s linear infinite;
+  }
+  .orbit-stage__ring--b {
+    animation: orbit-spin 84s linear infinite reverse;
+  }
+  .orbit-arm {
+    animation: orbit-spin 26s linear infinite;
+  }
+  .orbit-arm--b {
+    animation-duration: 40s;
+    animation-direction: reverse;
+  }
+  .orbital-emblem::before {
+    animation: orbit-spin 34s linear infinite;
+  }
+  .portal-rings__ring--b {
+    animation: orbit-spin 96s linear infinite;
+  }
+  .hud-dot::before {
+    animation: hud-blink 2.8s ease-in-out infinite;
+  }
+}
+
+/* ================================================================== *
+ *  space UI — sub-pages
+ *
+ *  The same mission-log vocabulary, carried across About / Careers /
+ *  Policy / Product / Blog. Decoration only: every layer carrying
+ *  these classes is aria-hidden in the markup, motion is
+ *  compositor-only and opt-in (the no-preference block below), and
+ *  text colour keeps coming from the --ink token family — these rules
+ *  paint backdrops, brackets and hairlines, never copy.
+ * ================================================================== */
+
+/* ---- archive lattice — a faint star chart behind archive panels -- */
+/* A dedicated layer span, not a panel pseudo: `.hud-frame` and
+   `.transmission` already own those. Stars stay sparse and dim so copy
+   layered above keeps its contrast on both themes. */
+.archive-lattice {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 30%, rgb(94 234 212 / 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 42% 64%, rgb(94 234 212 / 0.38) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 63% 22%, rgb(94 234 212 / 0.32) 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 52%, rgb(94 234 212 / 0.42) 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 82%, rgb(94 234 212 / 0.3) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 84%, rgb(94 234 212 / 0.36) 50%, transparent 51%);
+}
+html:not(.dark) .archive-lattice {
+  opacity: 0.65;
+}
+
+/* ---- hud strip — a tick-mark telemetry hairline ------------------ */
+/* The ruled top edge of a log page, as an inline decorative span.
+   Faded at both ends so it reads as instrumentation, not a border. */
+.hud-strip {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(45 212 191 / 0.45) 0 1px,
+    transparent 1px 9px
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+html:not(.dark) .hud-strip {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(13 148 136 / 0.5) 0 1px,
+    transparent 1px 9px
+  );
+}
+
+/* Motion stays opt-in, as in the home section above: the static pose
+   is the base style, and the single animation here is opacity-only. */
+@media (prefers-reduced-motion: no-preference) {
+  .archive-lattice {
+    animation: lattice-breathe 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes lattice-breathe {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.7;
   }
 }

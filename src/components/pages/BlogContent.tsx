@@ -143,7 +143,7 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                   <Link
                     href={`/blog/${featured.slug}`}
                     data-testid="blog-card"
-                    className="group glass relative grid overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
+                    className="group glass hud-frame relative grid overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
                   >
                     <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
                       {featured.coverImage ? (
@@ -190,7 +190,7 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
                       <Link
                         href={`/blog/${post.slug}`}
                         data-testid="blog-card"
-                        className="group glass flex h-full flex-col overflow-hidden rounded-3xl"
+                        className="group glass transmission flex h-full flex-col overflow-hidden rounded-3xl"
                       >
                         <div className="relative h-44 overflow-hidden bg-[#04110f]">
                           {post.coverImage ? (
@@ -334,7 +334,7 @@ export function BlogArticle({ post }: { post: PublicPost }) {
       )}
 
       {tr.references && tr.references.length > 0 ? (
-        <section className="glass mt-14 scroll-mt-24 rounded-2xl p-7" aria-labelledby="references-heading">
+        <section className="glass transmission mt-14 scroll-mt-24 rounded-2xl p-7" aria-labelledby="references-heading">
           <h2 id="references-heading" className="font-mono text-[11px] tracking-[0.24em] text-teal-300 uppercase">
             {t.blog.references}
           </h2>

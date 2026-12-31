@@ -32,7 +32,7 @@ function ScenarioChart({
   ];
 
   return (
-    <div className="relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white">
+    <div className="hud-frame relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
       <div className="relative flex items-center justify-between">
         <p className="font-mono text-[10px] tracking-[0.2em] text-teal-200/80 uppercase">1Y — 10Y horizon · USD</p>
@@ -158,7 +158,7 @@ export function ProductContent() {
         <SectionHead index="00" title={p.launchVideo.title} subtitle={p.launchVideo.description} />
         <Reveal className="mt-10">
           <figure className="mx-auto max-w-3xl">
-            <div className="relative aspect-video w-full overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-black">
+            <div className="hud-frame relative aspect-video w-full overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-black">
               <video
                 controls
                 playsInline
@@ -281,6 +281,10 @@ export function ProductContent() {
       <Chapter index={5} id="cta" label="Launch">
         <Section className="pt-0">
           <div className="relative overflow-hidden rounded-[2.2rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.92)_50%,rgba(7,26,31,0.96))] px-6 py-16 text-center sm:px-12 sm:py-20">
+            <div className="portal-rings" aria-hidden="true">
+              <span className="portal-rings__ring portal-rings__ring--a" />
+              <span className="portal-rings__ring portal-rings__ring--b" />
+            </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
             <TecnoLogo className="relative mx-auto h-14 w-14" />
             <SplitText as="h2" text={p.cta.title} className="display-lg relative mx-auto mt-6 max-w-3xl text-white" />

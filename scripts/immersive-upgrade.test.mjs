@@ -5,15 +5,14 @@
  *   npm test   (runs with the rest of scripts/*.test.mjs)
  *
  * Deterministic, no network and no browser: every check reads the shipped
- * source or the self-hosted font files relative to this file's URL.
+ * source relative to this file's URL.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const fileUrl = (path) => new URL(`../${path}`, import.meta.url);
 
 const fontsCss = read("src/app/fonts.css");
 const css = read("src/app/globals.css");
@@ -23,66 +22,62 @@ const starfield = read("src/components/world/Starfield.tsx");
 const scene = read("src/components/world/Scene.tsx");
 const preloader = read("src/components/fx/Preloader.tsx");
 const cursor = read("src/components/fx/Cursor.tsx");
+const home = read("src/components/pages/HomeContent.tsx");
 
-const FONT_FILES = [
-  "pally-400.woff2",
-  "pally-500.woff2",
-  "pally-700.woff2",
-  "sentient-400.woff2",
-  "sentient-italic.woff2",
-];
+/** Every text source file under src/, for repo-wide reference guards. */
+function* sourceFiles(dir = "src") {
+  const root = fileURLToPath(new URL(`../${dir}`, import.meta.url));
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const rel = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) yield* sourceFiles(rel);
+    else if (/\.(tsx?|css|mjs|js)$/.test(entry.name)) yield rel;
+  }
+}
 
 /* ---------------------------------------------------------------- *
- *  1. Typography: Pally + Sentient self-hosted from Fontshare
+ *  1. Typography: the mandated Fontsource type system
  * ---------------------------------------------------------------- */
 
-test("fonts.css self-hosts Pally and Sentient from /fonts with font-display: swap", () => {
-  for (const family of ["Pally", "Sentient"]) {
-    assert.match(fontsCss, new RegExp(`font-family:\\s*"${family}"`), `${family} @font-face missing`);
-  }
-  const faces = [...fontsCss.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]);
-  const local = faces.filter((face) => /url\("\/fonts\/(pally|sentient)-/.test(face));
-  assert.equal(local.length, 5, "expected 3 Pally + 2 Sentient @font-face rules");
-  for (const face of local) {
-    assert.match(face, /font-display:\s*swap/, "every self-hosted face must use font-display: swap");
-    assert.match(face, /format\("woff2"\)/);
-  }
+test("fonts.css imports the four mandated Fontsource families", () => {
+  // display + text + labels + accent, all self-hosted through Fontsource
+  assert.match(fontsCss, /@import "@fontsource-variable\/bricolage-grotesque\/opsz\.css";/);
+  assert.match(fontsCss, /@import "@fontsource-variable\/geist";/);
+  assert.match(fontsCss, /@fontsource-variable\/geist-mono/);
+  assert.match(fontsCss, /@import "@fontsource\/instrument-serif\/400\.css";/);
+  assert.match(fontsCss, /@import "@fontsource\/instrument-serif\/400-italic\.css";/);
 });
 
-test("fonts.css dropped the Bricolage Grotesque and Instrument Serif Fontsource imports", () => {
-  assert.doesNotMatch(fontsCss, /@fontsource-variable\/bricolage-grotesque/);
-  assert.doesNotMatch(fontsCss, /@fontsource\/instrument-serif/);
-  assert.doesNotMatch(fontsCss, /Bricolage|Instrument Serif/);
+test("the Bricolage Grotesque and Instrument Serif Fontsource packages are not regressed", () => {
+  assert.match(fontsCss, /@fontsource-variable\/bricolage-grotesque/);
+  assert.match(fontsCss, /@fontsource\/instrument-serif/);
+  assert.match(fontsCss, /Bricolage Grotesque Variable/);
+  assert.match(fontsCss, /Instrument Serif/);
   // Geist + Geist Mono remain the bundled body/data faces.
   assert.match(fontsCss, /@fontsource-variable\/geist"/);
   assert.match(fontsCss, /@fontsource-variable\/geist-mono"/);
 });
 
-test("all five woff2 files exist, are real woff2 binaries and stay under 200 KB total", () => {
-  let total = 0;
-  for (const name of FONT_FILES) {
-    const path = `public/fonts/${name}`;
-    assert.ok(existsSync(fileUrl(path)), `${path} missing`);
-    const bytes = readFileSync(fileUrl(path));
-    assert.ok(bytes.length > 0, `${path} is empty`);
-    assert.equal(bytes.subarray(0, 4).toString("ascii"), "wOF2", `${path} lacks the wOF2 magic bytes`);
-    total += statSync(fileURLToPath(fileUrl(path))).size;
-  }
-  assert.ok(total < 200 * 1024, `font payload too large: ${total} bytes`);
-});
-
-test("theme tokens point display at Pally and serif at Sentient", () => {
+test("theme tokens point display at Bricolage Grotesque and serif at Instrument Serif", () => {
   const display = css.match(/--font-display:\s*([^;]+);/);
   const serif = css.match(/--font-serif:\s*([^;]+);/);
   assert.ok(display, "--font-display token missing");
   assert.ok(serif, "--font-serif token missing");
-  assert.match(display[1], /"Pally"/);
-  assert.match(serif[1], /"Sentient"/);
+  assert.match(display[1], /"Bricolage Grotesque Variable"/);
+  assert.match(serif[1], /"Instrument Serif"/);
 });
 
-test("layout preloads only the bold display cut", () => {
-  assert.match(layout, /rel="preload"/);
-  assert.match(layout, /href="\/fonts\/pally-700\.woff2"/);
+test("no Pally or Sentient self-hosted font references remain anywhere in src/", () => {
+  for (const file of sourceFiles()) {
+    const source = read(file);
+    assert.doesNotMatch(source, /\/fonts\/(pally|sentient)/, `${file} still references /fonts/`);
+  }
+  assert.doesNotMatch(fontsCss, /@font-face/);
+  assert.doesNotMatch(css, /"Pally"|"Sentient"/);
+});
+
+test("layout.tsx has no pally preload (Fontsource files are hashed)", () => {
+  assert.doesNotMatch(layout, /pally-700\.woff2/);
+  assert.doesNotMatch(layout, /href="\/fonts\//);
 });
 
 /* ---------------------------------------------------------------- *
@@ -201,4 +196,43 @@ test("the preloader is skippable, short and failsafe-guarded", () => {
   assert.match(preloader, /preloader-failsafe/);
   assert.match(css, /\.preloader-failsafe\s*\{[^}]*animation:\s*curtain-failsafe/);
   assert.match(css, /@keyframes curtain-failsafe/);
+});
+
+/* ---------------------------------------------------------------- *
+ *  5. Space-UI rewrite (HomeContent + the appended globals.css
+ *     sections) — guards added with the `design-taste-frontend`
+ *     pass, 2026-12-31
+ * ---------------------------------------------------------------- */
+
+test("HomeContent keeps the 00–05 chapter contract with #contact on chapter 05 only", () => {
+  // the mission-log dressing is really there
+  assert.match(home, /orbit-stage/);
+  assert.match(home, /hud-frame/);
+  // chapter ids and order are unchanged — the camera spline and the
+  // cross-route CTA contract both depend on this exact sequence
+  const chapters = [...home.matchAll(/<Chapter index=\{(\d)\} id="([^"]+)"/g)].map((m) => m[2]);
+  assert.deepEqual(chapters, ["origin", "problem", "solution", "ecosystem", "ai-core", "contact"]);
+  // #contact must exist exactly once (chapter 05) so the navbar CTA has one target
+  assert.equal([...home.matchAll(/id="contact"/g)].length, 1);
+});
+
+test("the last reduce block in globals.css is still the DomWorld one", () => {
+  // the space-UI rewrite appended no reduce block of its own: its static
+  // pose is the base style, so the file's reduced-motion story is unchanged
+  const start = css.lastIndexOf("@media (prefers-reduced-motion: reduce)");
+  const lastReduce = css.slice(start, css.indexOf("\n}", start));
+  assert.match(lastReduce, /\.dom-world__stars/);
+  assert.match(lastReduce, /\.dom-world__meteor/);
+  const appended = css.slice(css.indexOf("space UI — home rewrite"));
+  assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+test("space-UI motion is opt-in: outside no-preference only the opacity-only hud-dot blinks", () => {
+  const ui = css.slice(css.indexOf("space UI — home rewrite"));
+  assert.ok(ui.includes("space UI — sub-pages"), "both space-UI sections must be present");
+
+  // strip the no-preference blocks (they close at column 0) and audit the rest
+  const outside = ui.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, "");
+  const names = [...outside.matchAll(/animation:\s*([a-z-]+)/g)].map((m) => m[1]);
+  assert.deepEqual(names, [], "every space-UI animation must live inside a no-preference block");
 });

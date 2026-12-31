@@ -8,15 +8,29 @@ import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard }
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
 
-const PROBLEM_GLYPHS = ["volatility", "lock", "layers", "columns"];
-const SOLUTION_GLYPHS = ["horizon", "brain", "target", "globe"];
+/* ------------------------------------------------------------------ *
+ *  The home page is a mission log. The 3D world already travels a
+ *  spline through six zones, so every chapter is framed as one stage
+ *  of the flight:
+ *    00 origin   — launch window (mission-log HUD hero)
+ *    01 fracture — debris field (volatile signals as hazards)
+ *    02 lattice  — constellation (capabilities as connected nodes)
+ *    03 monolith — the flagship on its pad (ecosystem orbital map)
+ *    04 neural   — the AI nebula (mission timeline)
+ *    05 portal   — arrival / contact
+ *  Every word stays i18n dictionary copy; the space dressing is
+ *  aria-hidden decoration (mono numerals, orbital rings, HUD frames).
+ * ------------------------------------------------------------------ */
+
+const PROBLEM_GLYPHS = ["volatility", "lock", "columns", "clock"];
+const SOLUTION_GLYPHS = ["trend", "eye", "target", "unlock"];
 const AI_GLYPHS = ["search", "sliders", "spark", "trend"];
 
 const TECH = ["Kilo Gateway", "TinyFish", "Playwright MCP", "DuckDuckGo HTTP", "Next.js", "PostgreSQL", "Three.js"];
 
 const WAVE = [18, 30, 22, 44, 26, 52, 34, 58, 24, 46, 38, 62, 28, 40, 20, 48, 36, 54, 26, 42, 22, 32];
 
-/** Tiny sparkline used inside the problem panels. */
+/** Tiny sparkline used inside the hazard + telemetry panels. */
 function Sparkline({ seed = 0, className = "" }: { seed?: number; className?: string }) {
   const points = Array.from({ length: 12 }, (_, i) => {
     const y = 14 + Math.sin(i * 1.3 + seed) * 6 + Math.cos(i * 0.7 + seed * 2) * 4;
@@ -29,20 +43,47 @@ function Sparkline({ seed = 0, className = "" }: { seed?: number; className?: st
   );
 }
 
+/**
+ * Decorative constellation wire map behind the lattice cards. Pure SVG,
+ * stretched over the grid; the cards carry their own glass surface, so the
+ * wires only read in the gaps between them.
+ */
+function ConstellationWires() {
+  return (
+    <svg
+      viewBox="0 0 100 62"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 hidden h-full w-full text-teal-400/20 md:block"
+      aria-hidden="true"
+    >
+      <g fill="none" stroke="currentColor" strokeWidth="0.4" strokeDasharray="1.6 2" vectorEffect="non-scaling-stroke">
+        <path d="M6 48 L28 12 L52 36 L74 8 L94 44" />
+        <path d="M28 12 L74 8" />
+        <path d="M52 36 L94 44" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="6" cy="48" r="0.9" />
+        <circle cx="28" cy="12" r="1.1" />
+        <circle cx="52" cy="36" r="0.9" />
+        <circle cx="74" cy="8" r="1.1" />
+        <circle cx="94" cy="44" r="0.9" />
+      </g>
+    </svg>
+  );
+}
+
+/** Mission telemetry: the forecast terminal, framed as live ship readout. */
 function ForecastTerminal() {
   const { t } = useApp();
   const sc = t.home.showcase;
   return (
-    <div className="relative overflow-hidden rounded-[1.6rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] dark:bg-[#04110f]/80">
+    <div className="hud-frame relative overflow-hidden rounded-[1.6rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] dark:bg-[#04110f]/80">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
       <div className="scanline pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-teal-300/10 to-transparent" aria-hidden="true" />
 
       <div className="relative flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="pulse-ring absolute inset-0 rounded-full bg-teal-400" />
-            <span className="relative h-2 w-2 rounded-full bg-teal-400" />
-          </span>
+          <span className="hud-dot" aria-hidden="true" />
           <p className="font-mono text-[10.5px] tracking-[0.16em] text-teal-100/90 uppercase">{sc.cardTitle}</p>
         </div>
         <span className="rounded-full border border-teal-400/30 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-teal-300 uppercase">
@@ -106,15 +147,23 @@ export function HomeContent() {
   return (
     <div className="relative">
       {/* ---------------------------------------------------------------- *
-       *  CHAPTER 00 — ORIGIN
+       *  CHAPTER 00 — ORIGIN · launch window
        * ---------------------------------------------------------------- */}
       <Chapter index={0} id="origin" label="Origin" className="h-[175vh]" start="top top" end="bottom bottom">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
           <Shell className="w-full">
             <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
               <div>
-                <Reveal y={10} delay={1}>
-                  <span className="eyebrow reading-text">{h.hero.badge}</span>
+                {/* mission log: one HUD status line instead of a stacked kicker */}
+                <Reveal y={10}>
+                  <div className="reading-text flex flex-wrap items-center gap-x-3.5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em]">
+                    <span className="flex items-center gap-2 text-[var(--ink-mute)]">
+                      <span className="hud-dot" aria-hidden="true" />
+                      00 / origin
+                    </span>
+                    <span className="h-3 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
+                    <span className="text-teal-300">{h.hero.badge}</span>
+                  </div>
                 </Reveal>
 
                 {/* The hero is the one place where display type sits directly on
@@ -152,9 +201,20 @@ export function HomeContent() {
                 </Reveal>
               </div>
 
+              {/* The forecast terminal in its orbital cradle: dashed rings and a
+                  slow satellite read as the ship's live feed, never as content. */}
               <Reveal delay={1.25} y={40} className="relative hidden lg:block">
                 <Parallax distance={50}>
-                  <ForecastTerminal />
+                  <div className="orbit-stage relative">
+                    <span className="orbit-stage__ring orbit-stage__ring--b" aria-hidden="true" />
+                    <span className="orbit-stage__ring orbit-stage__ring--a" aria-hidden="true" />
+                    <span className="orbit-arm orbit-arm--a" aria-hidden="true" />
+                    <span className="orbit-arm orbit-arm--b" aria-hidden="true" />
+                    <ForecastTerminal />
+                    <p className="reading-text pointer-events-none absolute -top-7 right-1 font-mono text-[9px] tracking-[0.3em] text-[var(--ink-mute)] uppercase">
+                      T+10Y
+                    </p>
+                  </div>
                 </Parallax>
               </Reveal>
             </ScrubFade>
@@ -175,6 +235,7 @@ export function HomeContent() {
       <div className="relative z-10 border-y border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_72%,transparent)] backdrop-blur-xl">
         <Shell className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="hud-dot" aria-hidden="true" />
             <span className="font-semibold text-[var(--ink)]">{sc.bannerLead}</span>
             <span className="text-[var(--ink-soft)]">{sc.bannerText}</span>
           </p>
@@ -190,7 +251,7 @@ export function HomeContent() {
       </div>
 
       {/* ---------------------------------------------------------------- *
-       *  CHAPTER 01 — FRACTURE
+       *  CHAPTER 01 — FRACTURE · debris field
        * ---------------------------------------------------------------- */}
       <Chapter index={1} id="problem" label="Fracture">
         <Section>
@@ -207,12 +268,22 @@ export function HomeContent() {
                 <span className="h-px w-10 bg-rose-400/60" />
                 01 / fracture
               </div>
+              {/* decorative debris trajectory */}
+              <svg
+                viewBox="0 0 200 60"
+                className="mt-10 hidden w-48 text-rose-400/35 lg:block"
+                aria-hidden="true"
+              >
+                <path d="M4 52 C60 50 120 34 196 6" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" strokeLinecap="round" />
+                <circle cx="4" cy="52" r="2.5" fill="currentColor" />
+                <circle cx="196" cy="6" r="2" fill="none" stroke="currentColor" strokeWidth="1" />
+              </svg>
             </div>
 
             <div className="space-y-4">
               {h.problem.items.map((item, index) => (
                 <Reveal key={item.title} delay={index * 0.06} y={30}>
-                  <TiltCard className="glass rounded-3xl p-6 sm:p-7">
+                  <TiltCard className="hud-card glass rounded-3xl p-6 sm:p-7">
                     <div className="flex items-start gap-5">
                       <span className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
                         <Glyph name={PROBLEM_GLYPHS[index]} className="h-5 w-5" />
@@ -239,34 +310,37 @@ export function HomeContent() {
       </Chapter>
 
       {/* ---------------------------------------------------------------- *
-       *  CHAPTER 02 — LATTICE
+       *  CHAPTER 02 — LATTICE · constellation
        * ---------------------------------------------------------------- */}
       <Chapter index={2} id="solution" label="Lattice">
         <Section>
           <SectionHead index="02" eyebrow={h.solution.eyebrow} title={h.solution.title} subtitle={h.solution.subtitle} />
 
-          <div className="mt-16 grid gap-4 md:grid-cols-2">
-            {h.solution.items.map((item, index) => (
-              <Reveal key={item.title} delay={index * 0.07} y={34}>
-                <TiltCard max={5} className="glass group relative h-full overflow-hidden rounded-3xl p-7 sm:p-9">
-                  <span className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                      <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <h3 className="display-md mt-7 text-[var(--ink)]">{item.title}</h3>
-                  <p className="mt-3 max-w-sm text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
-                  <div className="mt-6 h-px w-full bg-gradient-to-r from-teal-400/60 via-teal-400/10 to-transparent" />
-                </TiltCard>
-              </Reveal>
-            ))}
+          <div className="relative mt-16">
+            <ConstellationWires />
+            <div className="relative grid gap-4 md:grid-cols-2">
+              {h.solution.items.map((item, index) => (
+                <Reveal key={item.title} delay={index * 0.07} y={34}>
+                  <TiltCard max={5} className="glass group relative h-full overflow-hidden rounded-3xl p-7 sm:p-9">
+                    <span className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                        <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="display-md mt-7 text-[var(--ink)]">{item.title}</h3>
+                    <p className="mt-3 max-w-sm text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                    <div className="mt-6 h-px w-full bg-gradient-to-r from-teal-400/60 via-teal-400/10 to-transparent" />
+                  </TiltCard>
+                </Reveal>
+              ))}
+            </div>
           </div>
 
-          {/* Signal deck — three instruments drifting at different depths */}
+          {/* Signal deck — three transmission instruments at different depths */}
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             {[
               { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
@@ -275,13 +349,16 @@ export function HomeContent() {
             ].map((node, index) => (
               <Parallax key={node.label} distance={index === 1 ? 64 : 34}>
                 <Reveal delay={index * 0.08}>
-                  <div className="glass rounded-2xl p-5">
+                  <div className="transmission glass rounded-2xl p-5">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">
                         <Glyph name={node.glyph} className="h-3.5 w-3.5" />
                         {node.label}
                       </span>
-                      <span className="font-mono text-[9px] text-[var(--ink-mute)]">0{index + 1}</span>
+                      <span className="flex items-center gap-1.5 font-mono text-[9px] text-[var(--ink-mute)]">
+                        <span className="hud-dot" aria-hidden="true" />
+                        0{index + 1}
+                      </span>
                     </div>
                     <p className="mt-3 text-sm text-[var(--ink-soft)]">{node.sub}</p>
                     <div className="mt-3 text-teal-300/60">
@@ -296,7 +373,7 @@ export function HomeContent() {
       </Chapter>
 
       {/* ---------------------------------------------------------------- *
-       *  CHAPTER 03 — MONOLITH
+       *  CHAPTER 03 — MONOLITH · flagship on its pad, orbital map
        * ---------------------------------------------------------------- */}
       <Chapter index={3} id="ecosystem" label="Ecosystem">
         <Section>
@@ -310,8 +387,11 @@ export function HomeContent() {
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_10%,rgba(45,212,191,0.16),transparent_70%)]" />
               <div className="relative grid gap-10 lg:grid-cols-[1fr_0.95fr] lg:items-center">
                 <div>
-                  <div className="flex items-center gap-3">
-                    <TecnoLogo className="h-14 w-14" />
+                  <div className="flex items-center gap-4">
+                    {/* the flagship in its orbital cradle */}
+                    <span className="orbital-emblem relative grid h-16 w-16 shrink-0 place-items-center">
+                      <TecnoLogo className="h-14 w-14" />
+                    </span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <h3 className="display-md text-[var(--ink)]">{product.name}</h3>
@@ -360,13 +440,38 @@ export function HomeContent() {
                   </div>
                 </div>
               </div>
+
+              {/* the orbital map: one dashed route, four live nodes */}
+              <div className="relative mt-9 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--edge)] pt-6">
+                <span className="font-mono text-[9.5px] tracking-[0.26em] text-[var(--ink-mute)] uppercase">03 / monolith</span>
+                <span className="hidden h-px w-8 bg-[var(--edge-strong)] sm:block" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  {[
+                    { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
+                    { label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
+                    { label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
+                    { label: sc.nodeAi, sub: sc.nodeAiSub, glyph: "brain" },
+                  ].map((node, index) => (
+                    <span key={node.label} className="flex items-center gap-3">
+                      <span className="flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/[0.06] px-3 py-1.5 font-mono text-[9.5px] tracking-[0.12em] text-[var(--ink-soft)] uppercase">
+                        <Glyph name={node.glyph} className="h-3 w-3 text-teal-300" />
+                        {node.label}
+                        <span className="text-[var(--ink-mute)]">{node.sub}</span>
+                      </span>
+                      {index < 3 && (
+                        <span className="hidden h-px w-6 border-t border-dashed border-teal-400/30 xl:block" aria-hidden="true" />
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </Reveal>
         </Section>
       </Chapter>
 
       {/* ---------------------------------------------------------------- *
-       *  CHAPTER 04 — NEURAL
+       *  CHAPTER 04 — NEURAL · the AI nebula
        * ---------------------------------------------------------------- */}
       <Chapter index={4} id="ai-core" label="Neural">
         <Section>
@@ -377,9 +482,14 @@ export function HomeContent() {
               <Reveal key={feature.title} delay={index * 0.06} y={28}>
                 <TiltCard max={8} className="glass h-full rounded-3xl p-6">
                   <div className="tilt-inner">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                      <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
-                    </span>
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                        <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
+                      </span>
+                      <span className="font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
                     <h3 className="mt-6 text-[1.05rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
                     <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
                   </div>
@@ -389,7 +499,7 @@ export function HomeContent() {
           </div>
 
           <Reveal y={36} className="mt-8">
-            <div className="relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
+            <div className="hud-frame relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(45,212,191,0.16),transparent_70%)]" />
               <p className="relative text-center font-mono text-[10px] tracking-[0.32em] text-teal-300/80 uppercase">
                 {h.ai.flowTitle}
@@ -433,16 +543,21 @@ export function HomeContent() {
       </Chapter>
 
       {/* ---------------------------------------------------------------- *
-       *  CHAPTER 05 — PORTAL
+       *  CHAPTER 05 — PORTAL · arrival
        * ---------------------------------------------------------------- */}
       <Chapter index={5} id="contact" label="Contact">
         <Section className="pt-8 sm:pt-10">
           <div className="relative overflow-hidden rounded-[2.4rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.28),rgba(4,17,15,0.9)_45%,rgba(7,26,31,0.95))] px-6 py-16 text-center sm:px-14 sm:py-24">
+            {/* the portal: slow orbital rings behind the call */}
+            <div className="portal-rings" aria-hidden="true">
+              <span className="portal-rings__ring portal-rings__ring--a" />
+              <span className="portal-rings__ring portal-rings__ring--b" />
+            </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.3),transparent_70%)]" />
             <div className="pointer-events-none absolute -bottom-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
 
             <Reveal y={14}>
-              <span className="font-mono text-[10px] tracking-[0.34em] text-teal-300/80 uppercase">05 / portal</span>
+              <span className="relative font-mono text-[10px] tracking-[0.34em] text-teal-300/80 uppercase">05 / portal</span>
             </Reveal>
             <SplitText as="h2" text={h.cta.title} className="display-lg relative mx-auto mt-6 max-w-4xl text-white" />
             <Reveal delay={0.12}>

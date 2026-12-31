@@ -95,7 +95,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 overflow-hidden" aria-hidden="true">
+        <div className="hud-frame mt-16 overflow-hidden" aria-hidden="true">
           <Reveal y={40}>
             <p className="pointer-events-none bg-gradient-to-b from-teal-300/35 via-teal-400/10 to-transparent bg-clip-text text-center font-display text-[22vw] leading-[0.78] tracking-[-0.06em] text-transparent select-none">
               LoBot

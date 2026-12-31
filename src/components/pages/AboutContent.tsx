@@ -101,7 +101,9 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       {/* Anthem */}
       <Chapter index={1} id="anthem" label="Anthem">
         <Section className="pt-4">
-          <div className="glass relative overflow-hidden rounded-[2rem] p-7 sm:p-10">
+          <div className="glass hud-frame relative overflow-hidden rounded-[2rem] p-7 sm:p-10">
+            <span className="archive-lattice" aria-hidden="true" />
+            <span className="hud-strip pointer-events-none absolute inset-x-7 top-3.5 sm:inset-x-10" aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(45,212,191,0.14),transparent_70%)]" />
             <div className="relative flex flex-wrap items-end justify-between gap-6">
               <div className="max-w-xl">
@@ -134,12 +136,15 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {a.mission.items.map((mission, index) => (
               <Reveal key={mission.title} delay={index * 0.06} y={30}>
-                <TiltCard max={8} className="glass h-full rounded-3xl p-6">
+                <TiltCard max={8} className="glass hud-frame h-full rounded-3xl p-6">
                   <div className="tilt-inner">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                       <Glyph name={MISSION_GLYPHS[index]} className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-6 text-[1rem] font-semibold text-[var(--ink)]">{mission.title}</h3>
+                    <p className="mt-5 font-mono text-[10px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-1 text-[1rem] font-semibold text-[var(--ink)]">{mission.title}</h3>
                     <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{mission.desc}</p>
                   </div>
                 </TiltCard>
@@ -154,7 +159,8 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         <Section>
           <div className="grid gap-4 lg:grid-cols-2">
             <Reveal>
-              <div className="glass h-full rounded-[2rem] p-7 sm:p-9">
+              <div className="glass relative h-full overflow-hidden rounded-[2rem] p-7 sm:p-9">
+                <span className="archive-lattice" aria-hidden="true" />
                 <SectionHead align="left" index="03" title={a.deliver.title} />
                 <ul className="mt-8 space-y-4">
                   {a.deliver.items.map((item, index) => (
@@ -204,7 +210,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   aria-hidden="true"
                 />
                 <Reveal y={22}>
-                  <div className="glass rounded-2xl p-6">
+                  <div className="glass transmission rounded-2xl p-6">
                     <p className="font-mono text-[10px] tracking-[0.24em] text-teal-300/80 uppercase">{milestone.date}</p>
                     <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{milestone.title}</h3>
                     <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{milestone.desc}</p>
@@ -223,7 +229,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {statCards.map((stat, index) => (
               <Reveal key={stat.label} delay={index * 0.04}>
-                <div className="glass group relative overflow-hidden rounded-2xl p-6">
+                <div className="glass group hud-frame relative overflow-hidden rounded-2xl p-6">
                   <span className="pointer-events-none absolute -top-10 -right-6 h-24 w-24 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
                   {/* Respective logo for this stat. Decorative: the visible
                       label under the number already names the stat in every
@@ -248,7 +254,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <Reveal>
-              <div className="glass flex h-full flex-col items-center rounded-3xl p-7 text-center">
+              <div className="glass hud-frame flex h-full flex-col items-center rounded-3xl p-7 text-center">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                   <GithubIcon className="h-5 w-5" />
                 </span>
@@ -286,7 +292,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
             </Reveal>
 
             <Reveal delay={0.06}>
-              <div className="glass flex h-full flex-col items-center rounded-3xl p-7 text-center">
+              <div className="glass hud-frame flex h-full flex-col items-center rounded-3xl p-7 text-center">
                 <Image
                   src="/images/badge/lobotmostactiveproject.png"
                   alt={mapLabel}

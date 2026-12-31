@@ -50,7 +50,7 @@ function RoleCard({ role, copy }: { role: RoleItem; copy: RoleCopy }) {
     }`;
 
   return (
-    <div className="group glass relative overflow-hidden rounded-2xl p-5 transition duration-500 hover:border-teal-400/35 sm:p-6">
+    <div className="group glass hud-frame relative overflow-hidden rounded-2xl p-5 transition duration-500 hover:border-teal-400/35 sm:p-6">
       <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-400/50 to-transparent opacity-0 transition group-hover:opacity-100" />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
@@ -121,7 +121,7 @@ export function CareersContent() {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {c.believe.items.map((belief, index) => (
               <Reveal key={belief.title} delay={index * 0.05} y={28}>
-                <TiltCard max={7} className="glass h-full rounded-2xl p-6">
+                <TiltCard max={7} className="glass transmission h-full rounded-2xl p-6">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                     <Glyph name={BELIEVE_GLYPHS[index]} className="h-4.5 w-4.5" />
                   </span>
@@ -166,7 +166,7 @@ export function CareersContent() {
               <Fragment key={dept}>
                 <div>
                   <div className="mb-5 flex items-center gap-3">
-                    <span className="h-1.5 w-1.5 rounded-full bg-teal-300" aria-hidden="true" />
+                    <span className="hud-dot" aria-hidden="true" />
                     <h3 className="font-mono text-[11px] tracking-[0.26em] text-teal-300/90 uppercase">{dept}</h3>
                     <span className="h-px flex-1 bg-[var(--edge)]" aria-hidden="true" />
                     <span className="font-mono text-[10px] text-[var(--ink-mute)]">{roles.length}</span>
@@ -189,7 +189,7 @@ export function CareersContent() {
           <div className="mx-auto mt-14 grid max-w-4xl gap-4 md:grid-cols-2">
             {c.hiring.steps.map((step, index) => (
               <Reveal key={step.title} delay={index * 0.08}>
-                <div className="glass h-full rounded-2xl p-7">
+                <div className="glass transmission h-full rounded-2xl p-7">
                   <NumberBadge n={index + 1} />
                   <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">{step.title}</h3>
                   <p className="mt-2 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{step.desc}</p>
@@ -203,7 +203,12 @@ export function CareersContent() {
       <Chapter index={5} id="apply" label="Apply">
         <Section className="pt-0">
           <div className="relative overflow-hidden rounded-[2.2rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.26),rgba(4,17,15,0.92)_50%,rgba(7,26,31,0.96))] px-6 py-16 text-center sm:px-12">
+            <div className="portal-rings" aria-hidden="true">
+              <span className="portal-rings__ring portal-rings__ring--a" />
+              <span className="portal-rings__ring portal-rings__ring--b" />
+            </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.28),transparent_70%)]" />
+            <span className="hud-dot relative mb-8 inline-block" aria-hidden="true" />
             <h2 className="display-lg relative text-white">{c.cta.title}</h2>
             <p className="relative mx-auto mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-teal-50/70">{c.cta.subtitle}</p>
             <div className="relative mx-auto mt-9 flex max-w-xl flex-col items-stretch gap-2 rounded-2xl border border-white/12 bg-white/[0.06] p-2.5 sm:flex-row sm:items-center">
