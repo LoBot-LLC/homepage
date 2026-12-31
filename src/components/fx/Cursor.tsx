@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { world } from "@/lib/world";
 
-/** Custom cursor: a precision dot with a lagging ring that reacts to targets. */
+/**
+ * Decorative cursor accompaniment: a subtle dot with a lagging ring that reacts
+ * to targets. The native cursor stays visible; this layer never replaces it.
+ */
 export function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
@@ -27,14 +30,14 @@ export function Cursor() {
       dotY(event.clientY);
       ringX(event.clientX);
       ringY(event.clientY);
-      if (layer.current) layer.current.style.opacity = "1";
+      if (layer.current) layer.current.style.opacity = "0.85";
     };
     const onOver = (event: PointerEvent) => {
       const target = (event.target as HTMLElement | null)?.closest("a, button, [data-cursor='hover']");
       gsap.to(ring.current, {
         width: target ? 74 : 46,
         height: target ? 74 : 46,
-        borderColor: target ? "rgba(94,234,212,0.95)" : "rgba(234,255,251,0.7)",
+        borderColor: target ? "rgba(94,234,212,0.8)" : "rgba(234,255,251,0.5)",
         duration: 0.35,
         ease: "power3.out",
       });

@@ -139,3 +139,71 @@ Date: 2026-12-26
 - `frontend-design` (above, re-fetched from skills.sh for this task) was
   applied alongside it: restraint — one teal tile vocabulary, no per-card
   rainbow accents, boldness left to the numbers and the 3D world.
+
+---
+
+# Skill used for the immersive upgrade (2026-12-31)
+
+## `awwwards-web-design` (fetched)
+
+- Source: https://www.skills.sh/owenisas/awwwards-web-design
+- Repository: `owenisas/awwwards-web-design`, MIT, author `owenisas`
+- Fetched 2026-12-31 via skills.sh. References read:
+  `SKILL.md`, `references/typography.md`, `references/webgl-3d.md`.
+- Not added to `skills-lock.json`: this section is the record for a fetched
+  skill that guided a single change, consistent with `icon-design` above.
+
+### What it prescribes
+
+- **One owned idea**: pick a single strong concept and let everything else
+  support it; restraint around the bold move reads as intentional design, not
+  template assembly.
+- **Content is visible by default**: words live in the DOM and render on first
+  paint; enhancement layers (WebGL, motion) sit on top of readable content and
+  never gate it.
+- **Typography off the Google shelf**: distinctive self-hosted display type,
+  one display voice + one quiet body face + data mono, with explicit fallbacks
+  and `font-display: swap`.
+- **3D only when it carries the subject**: a WebGL scene should express the
+  product/subject, ship tiered quality (`poster` / lite / full), pause when
+  unseen, and let the DOM own the words. A real CSS fallback keeps the
+  experience intact when WebGL is unavailable.
+- **Restrained bloom**: keep bloom for genuine hotspots — threshold `≥ 1`
+  (practical ~0.9 on ACES) and strength `≤ 0.3` — never a blanket glow over
+  text.
+- **Accessibility is part of the art direction**: a skip link to `#main`,
+  visible keyboard focus, the native cursor kept (never `cursor: none`), a
+  preloader under ~1.5 s that is skippable by key/click and has a failsafe.
+- **Reduced motion is a designed state**: `prefers-reduced-motion` removes
+  movement while preserving the composition — static starfield/planet, frozen
+  shaders, no ambient animation.
+
+### How it was applied here
+
+- **Typography**: replaced Bricolage Grotesque + Instrument Serif with
+  self-hosted Fontshare **Pally** (display 400/500/700) and **Sentient**
+  (accent serif 400 + italic) — 5 woff2 files in `public/fonts/` (~111 KiB,
+  `font-display: swap`), preloading only `pally-700.woff2` in `layout.tsx`;
+  Geist + Geist Mono remain the quiet body and data mono. `@theme` tokens
+  `--font-display` / `--font-serif` now point at Pally / Sentient.
+- **DomWorld space fallback**: added a 3-depth CSS starfield (`stars-far` /
+  `stars-mid` / `stars-near`), a ringed planet with a moon and three meteor
+  streaks, with GSAP scroll parallax; reduced motion freezes the sky and hides
+  the streaks while keeping the static composition.
+- **Starfield**: new `src/components/world/Starfield.tsx` is the WebGL echo —
+  one additive `THREE.Points` draw call (840 points full / 300 lite), seeded
+  positions/colours, no textures, frozen under reduced motion and when the tab
+  is hidden; mounted in `Scene.tsx`.
+- **Bloom tuning**: `Scene.tsx` Bloom set to luminanceThreshold `0.9`,
+  smoothing `0.25`, intensity `0.28` dark / `0.18` light, radius `0.55`;
+  `Vignette` kept and the post chain skipped in `lite` and reduced motion.
+- **Accessibility / motion polish**: skip link `href="#main"` as the first
+  focusable element + `<main id="main" tabIndex={-1}>`; native cursor kept
+  (custom cursor is a decorative accompaniment, no `cursor: none`); preloader
+  shortened to ~1.2 s, skippable on any key or pointer press, with a 2.2 s JS
+  failsafe and 2.4 s CSS failsafe.
+- **Guarded**: `scripts/immersive-upgrade.test.mjs` asserts the self-hosted
+  fonts (`wOF2` magic, sizes, no stale Fontsource imports, preload), the
+  DomWorld space elements and reduced-motion rules, the Starfield/no-texture
+  contract, the Bloom bounds, the skip link, native cursor, and preloader
+  skip/timing.

@@ -1,25 +1,68 @@
 /* ------------------------------------------------------------------ *
  *  Type system
  *
- *  Self-hosted through Fontsource so the site never waits on a third-party
- *  font CDN (and keeps working with the network locked down). Every family
- *  ships split by `unicode-range`, so an English visitor downloads the Latin
- *  subset only while `vi` readers get the Vietnamese one.
+ *  Self-hosted woff2 files — the site never waits on a third-party font
+ *  CDN and keeps working with the network locked down. Every family is
+ *  served from this origin (`/fonts/*` or bundled Fontsource), so builds
+ *  and offline tests are deterministic.
  *
- *    display  Bricolage Grotesque Variable  (wght 200–800 + optical size)
- *    text     Geist Variable                (wght 100–900)
- *    labels   Geist Mono Variable           (wght 100–900)
- *    accent   Instrument Serif              (400 normal + italic)
+ *    display  Pally      (Fontshare, wght 400/500/700 grotesk)
+ *    text     Geist Variable        (Fontsource, wght 100–900)
+ *    labels   Geist Mono Variable   (Fontsource, wght 100–900)
+ *    accent   Sentient   (Fontshare, 400 normal + italic serif)
  *
- *  Why these: Bricolage is the display grotesque the 2026 pairing surveys
- *  reach for when a brief says "not another Inter site"; Geist is the free
- *  neighbour of ABC Diatype (the studio grotesque in most Awwwards type
- *  honours), Instrument Serif is the most-paired display serif of the year.
- *  All four are open-licence (OFL), so nothing here needs a per-view licence.
+ *  Why these: Pally is a distinctive contemporary grotesk off the default
+ *  Google shelf — it carries display headlines without reading as another
+ *  Inter/Space Grotesk template. Sentient is a quiet, slightly calligraphic
+ *  serif that gives the italic accent word real editorial contrast. Geist
+ *  and Geist Mono stay in the body and data roles so the interface remains
+ *  calmer than the display voice. Geist and Geist Mono are OFL; Pally and
+ *  Sentient are self-hosted under the Fontshare free licence.
+ *
+ *  Preload budget: only the bold display cut (pally-700.woff2) is preloaded
+ *  in `layout.tsx`; every other face loads lazily with `font-display: swap`.
  * ------------------------------------------------------------------ */
 
-@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+/* Body + data — Geist via Fontsource (bundled, Latin/Vietnamese subsets).
+   @import rules must precede all other rules in the stylesheet. */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+
+/* Display — Pally (self-hosted from public/fonts) */
+@font-face {
+  font-family: "Pally";
+  src: url("/fonts/pally-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pally";
+  src: url("/fonts/pally-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pally";
+  src: url("/fonts/pally-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Accent serif — Sentient (self-hosted from public/fonts) */
+@font-face {
+  font-family: "Sentient";
+  src: url("/fonts/sentient-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sentient";
+  src: url("/fonts/sentient-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}

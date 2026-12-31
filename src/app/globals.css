@@ -32,15 +32,15 @@
   --color-mist-200: #d6e9e6;
 
   /* Self-hosted, licence-clean type system (see src/app/fonts.css):
-     display  Bricolage Grotesque Variable  — variable wght/wdth/opsz grotesque
-     text     Geist Variable                — neutral UI sans, tabular figures
-     labels   Geist Mono Variable           — HUD numerals and eyebrow labels
-     accent   Instrument Serif              — italic display accent, one word */
+     display  Pally                — distinctive grotesk, self-hosted woff2
+     text     Geist Variable       — neutral UI sans, tabular figures
+     labels   Geist Mono Variable  — HUD numerals and eyebrow labels
+     accent   Sentient             — serif + italic display accent, one word */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Pally", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
-  --font-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
+  --font-serif: "Sentient", "Iowan Old Style", "Times New Roman", serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -362,7 +362,7 @@ html:not(.dark) .vignette {
 .font-display {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.03em;
   line-height: 0.95;
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -375,8 +375,8 @@ html:not(.dark) .vignette {
 .display-xl {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.86;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
   font-size: clamp(2.6rem, 8.4vw, 7.75rem);
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -387,9 +387,9 @@ html:not(.dark) .vignette {
 
 .display-lg {
   font-family: var(--font-display);
-  font-weight: 680;
-  letter-spacing: -0.038em;
-  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
   font-size: clamp(2rem, 5.2vw, 4.35rem);
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -404,8 +404,8 @@ html:not(.dark) .vignette {
 
 .display-md {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.026em;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   line-height: 1;
   font-size: clamp(1.55rem, 2.9vw, 2.5rem);
   font-optical-sizing: auto;
@@ -421,8 +421,8 @@ html:not(.dark) .vignette {
   font-style: italic;
   font-weight: 400;
   font-size: 1.075em;
-  letter-spacing: -0.02em;
-  line-height: 0.86;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
   padding-right: 0.045em;
 }
 
@@ -730,7 +730,7 @@ html:not(.dark) .glass {
 .coremap__hub-count {
   font-family: var(--font-display);
   font-size: 1.7rem;
-  font-weight: 680;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ink);
@@ -1147,12 +1147,8 @@ html:not(.dark) .btn-ghost:hover {
 /* ------------------------------------------------------------------ *
  *  Cursor
  * ------------------------------------------------------------------ */
-@media (pointer: fine) {
-  html.has-cursor,
-  html.has-cursor * {
-    cursor: none !important;
-  }
-}
+/* The native cursor is always kept: this layer is only a subtle decorative
+   accompaniment on fine pointers, never a replacement. */
 .cursor-layer {
   position: fixed;
   top: 0;
@@ -1171,6 +1167,7 @@ html.has-cursor .cursor-layer {
   height: 6px;
   border-radius: 999px;
   background: #eafffb;
+  opacity: 0.7;
   transform: translate(-50%, -50%);
 }
 .cursor-ring {
@@ -1178,7 +1175,8 @@ html.has-cursor .cursor-layer {
   width: 46px;
   height: 46px;
   border-radius: 999px;
-  border: 1px solid rgb(234 255 251 / 0.7);
+  border: 1px solid rgb(234 255 251 / 0.5);
+  opacity: 0.8;
   transform: translate(-50%, -50%);
   transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), opacity 0.25s ease;
 }
@@ -1196,6 +1194,31 @@ html.has-cursor .cursor-layer {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* First focusable element in <body>: off-screen until keyboard focus, then a
+   high-contrast pill above the navbar and preloader. */
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 90;
+  padding: 0.75rem 1.15rem;
+  border-radius: 999px;
+  background: var(--color-brand-300);
+  color: var(--color-ink-950);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.45);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .no-scroll {
@@ -1754,7 +1777,7 @@ html:not(.dark) .dom-rig__core {
   100% { opacity: 0; visibility: hidden; }
 }
 .preloader-failsafe {
-  animation: curtain-failsafe 0.6s ease 3.2s forwards;
+  animation: curtain-failsafe 0.6s ease 2.4s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1763,10 +1786,285 @@ html:not(.dark) .dom-rig__core {
   }
   /* The curtain still has to get out of the way, instantly instead of fading. */
   .preloader-failsafe {
-    animation: curtain-failsafe 1ms linear 3.2s forwards !important;
+    animation: curtain-failsafe 1ms linear 2.4s forwards !important;
   }
   .dom-world__layer,
   .dom-rig {
     transform: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  CSS-3D space dressing — starfield, ringed planet, meteor streaks
+ *  Decorative, inert, compositor-only (transform + opacity). The reading
+ *  layer sits above all of it, so the contrast stays restrained.
+ * ------------------------------------------------------------------ */
+.dom-world {
+  --dom-star-rgb: 204 251 241;
+  --dom-star-cyan-rgb: 94 234 212;
+  --dom-star-warm-rgb: 253 230 138;
+}
+html:not(.dark) .dom-world {
+  --dom-star-rgb: 13 148 136;
+  --dom-star-cyan-rgb: 15 118 110;
+  --dom-star-warm-rgb: 180 83 9;
+}
+
+.dom-world__stars,
+.dom-world__planet,
+.dom-world__meteors,
+.dom-world__meteor {
+  pointer-events: none;
+}
+
+.dom-world__stars {
+  position: absolute;
+  inset: -22% -10%;
+  will-change: transform;
+}
+.dom-world__stars::before,
+.dom-world__stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  animation: dom-twinkle 7s ease-in-out infinite alternate;
+}
+
+/* Far: dense, dim, tiny pinpricks. */
+.dom-world__stars--far::before {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgb(var(--dom-star-rgb) / 0.7), transparent 100%),
+    radial-gradient(1px 1px at 34% 62%, rgb(var(--dom-star-cyan-rgb) / 0.55), transparent 100%),
+    radial-gradient(1px 1px at 58% 28%, rgb(var(--dom-star-rgb) / 0.6), transparent 100%),
+    radial-gradient(1px 1px at 76% 74%, rgb(var(--dom-star-rgb) / 0.45), transparent 100%),
+    radial-gradient(1px 1px at 88% 42%, rgb(var(--dom-star-cyan-rgb) / 0.5), transparent 100%),
+    radial-gradient(1px 1px at 24% 86%, rgb(var(--dom-star-rgb) / 0.5), transparent 100%),
+    radial-gradient(1px 1px at 68% 8%, rgb(var(--dom-star-warm-rgb) / 0.4), transparent 100%);
+  background-size: 230px 200px;
+  opacity: 0.55;
+}
+.dom-world__stars--far::after {
+  background-image:
+    radial-gradient(1px 1px at 18% 52%, rgb(var(--dom-star-rgb) / 0.55), transparent 100%),
+    radial-gradient(1px 1px at 46% 12%, rgb(var(--dom-star-cyan-rgb) / 0.5), transparent 100%),
+    radial-gradient(1px 1px at 72% 48%, rgb(var(--dom-star-rgb) / 0.5), transparent 100%),
+    radial-gradient(1px 1px at 94% 82%, rgb(var(--dom-star-rgb) / 0.45), transparent 100%),
+    radial-gradient(1px 1px at 8% 76%, rgb(var(--dom-star-cyan-rgb) / 0.45), transparent 100%);
+  background-size: 310px 270px;
+  animation-duration: 11s;
+  animation-delay: -4s;
+  opacity: 0.42;
+}
+
+/* Mid: fewer, slightly larger, with a few cool/warm stars. */
+.dom-world__stars--mid::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 16% 24%, rgb(var(--dom-star-rgb) / 0.8), transparent 100%),
+    radial-gradient(1.5px 1.5px at 52% 58%, rgb(var(--dom-star-cyan-rgb) / 0.7), transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 20%, rgb(var(--dom-star-rgb) / 0.7), transparent 100%),
+    radial-gradient(1.5px 1.5px at 30% 82%, rgb(var(--dom-star-warm-rgb) / 0.45), transparent 100%);
+  background-size: 380px 330px;
+  animation-duration: 8.5s;
+  animation-delay: -2s;
+  opacity: 0.45;
+}
+.dom-world__stars--mid::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 38% 14%, rgb(var(--dom-star-rgb) / 0.65), transparent 100%),
+    radial-gradient(1.5px 1.5px at 70% 70%, rgb(var(--dom-star-cyan-rgb) / 0.6), transparent 100%),
+    radial-gradient(1.5px 1.5px at 10% 48%, rgb(var(--dom-star-rgb) / 0.55), transparent 100%);
+  background-size: 460px 390px;
+  animation-duration: 13s;
+  animation-delay: -6s;
+  opacity: 0.34;
+}
+
+/* Near: sparse bright accents that sparkle independently. */
+.dom-world__stars--near::before {
+  background-image:
+    radial-gradient(2px 2px at 22% 32%, rgb(var(--dom-star-rgb) / 0.85), transparent 100%),
+    radial-gradient(2px 2px at 64% 16%, rgb(var(--dom-star-rgb) / 0.7), transparent 100%),
+    radial-gradient(2px 2px at 84% 66%, rgb(var(--dom-star-cyan-rgb) / 0.65), transparent 100%);
+  background-size: 560px 470px;
+  animation-duration: 6.2s;
+  animation-delay: -1s;
+  opacity: 0.38;
+}
+.dom-world__stars--near::after {
+  background-image:
+    radial-gradient(2px 2px at 44% 76%, rgb(var(--dom-star-rgb) / 0.65), transparent 100%),
+    radial-gradient(2px 2px at 8% 12%, rgb(var(--dom-star-warm-rgb) / 0.5), transparent 100%);
+  background-size: 720px 610px;
+  animation-duration: 15s;
+  animation-delay: -9s;
+  opacity: 0.28;
+}
+
+/* Ringed planet in the far layer: a calm silhouette, never a headline rival. */
+.dom-world__planet {
+  position: absolute;
+  top: 12%;
+  right: 13%;
+  width: min(17vmin, 160px);
+  aspect-ratio: 1;
+  perspective: 520px;
+  transform-style: preserve-3d;
+  opacity: 0.72;
+  animation: dom-planet-float 24s ease-in-out infinite;
+}
+.dom-world__planet-glow {
+  position: absolute;
+  inset: -62%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgb(45 212 191 / 0.16),
+    rgb(34 211 238 / 0.07) 38%,
+    transparent 68%
+  );
+}
+.dom-world__planet-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 999px;
+  border: 1px solid rgb(94 234 212 / 0.24);
+  background:
+    radial-gradient(circle at 32% 28%, rgb(204 251 241 / 0.42), transparent 38%),
+    radial-gradient(circle at 38% 36%, rgb(45 212 191 / 0.5), rgb(13 148 136 / 0.52) 42%, rgb(4 33 31 / 0.92) 74%, rgb(2 10 12 / 0.96) 100%);
+  box-shadow:
+    inset -14px -12px 26px rgb(0 0 0 / 0.5),
+    0 0 42px rgb(45 212 191 / 0.1);
+}
+html:not(.dark) .dom-world__planet-body {
+  border-color: rgb(13 148 136 / 0.26);
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.7), transparent 40%),
+    radial-gradient(circle at 38% 36%, rgb(94 234 212 / 0.5), rgb(13 148 136 / 0.42) 48%, rgb(15 118 110 / 0.62) 82%, rgb(17 94 89 / 0.7) 100%);
+  box-shadow:
+    inset -12px -10px 22px rgb(13 148 136 / 0.3),
+    0 0 38px rgb(13 148 136 / 0.12);
+}
+.dom-world__planet-ring {
+  position: absolute;
+  left: -38%;
+  top: 26%;
+  width: 176%;
+  height: 48%;
+  border-radius: 999px;
+  border: 1px solid rgb(94 234 212 / 0.38);
+  box-shadow:
+    0 0 0 4px rgb(94 234 212 / 0.05),
+    inset 0 0 0 5px rgb(94 234 212 / 0.06);
+  transform: rotate(-18deg) scaleY(0.34);
+  transform-origin: center;
+}
+html:not(.dark) .dom-world__planet-ring {
+  border-color: rgb(13 148 136 / 0.38);
+}
+/* Split the ellipse so half passes behind the globe and half in front. */
+.dom-world__planet-ring--back {
+  z-index: 0;
+  clip-path: inset(0 0 50% 0);
+}
+.dom-world__planet-ring--front {
+  z-index: 2;
+  clip-path: inset(50% 0 0 0);
+}
+.dom-world__planet-moon {
+  position: absolute;
+  top: 4%;
+  right: -14%;
+  z-index: 3;
+  height: 8px;
+  width: 8px;
+  border-radius: 999px;
+  background: rgb(var(--dom-star-rgb) / 0.85);
+  box-shadow: 0 0 10px 2px rgb(45 212 191 / 0.4);
+  animation: dom-moon-drift 18s ease-in-out infinite;
+}
+
+/* Occasional meteor streaks: mostly invisible, one brief pass per cycle. */
+.dom-world__meteors {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.dom-world__meteor {
+  position: absolute;
+  height: 1.5px;
+  width: clamp(80px, 12vw, 170px);
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--dom-star-cyan-rgb) / 0.4) 45%,
+    rgb(var(--dom-star-rgb) / 0.85)
+  );
+  opacity: 0;
+  transform-origin: left center;
+  animation: dom-meteor 16s linear infinite;
+}
+.dom-world__meteor--a {
+  top: 12%;
+  left: 6%;
+  animation-duration: 16s;
+  animation-delay: -2s;
+}
+.dom-world__meteor--b {
+  top: 34%;
+  left: 42%;
+  animation-duration: 21s;
+  animation-delay: -11s;
+  opacity: 0;
+}
+.dom-world__meteor--c {
+  top: 6%;
+  left: 64%;
+  animation-duration: 27s;
+  animation-delay: -20s;
+  opacity: 0;
+}
+
+@keyframes dom-twinkle {
+  0% { opacity: 0.32; }
+  100% { opacity: 0.72; }
+}
+@keyframes dom-planet-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-1.2%, 2.5%, 0); }
+}
+@keyframes dom-moon-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(10px, 8px, 0); }
+}
+@keyframes dom-meteor {
+  0%, 84% { opacity: 0; transform: translate3d(0, 0, 0) rotate(32deg) scaleX(0.5); }
+  85% { opacity: 0.7; }
+  91% { opacity: 0; transform: translate3d(34vw, 21vw, 0) rotate(32deg) scaleX(1); }
+  100% { opacity: 0; transform: translate3d(34vw, 21vw, 0) rotate(32deg) scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dom-world__stars,
+  .dom-world__stars::before,
+  .dom-world__stars::after,
+  .dom-world__planet,
+  .dom-world__planet-moon,
+  .dom-world__meteor {
+    animation: none !important;
+  }
+  /* Static sky: keep the composed starfield and ringed planet, drop the streaks. */
+  .dom-world__stars::before,
+  .dom-world__stars::after {
+    opacity: 0.5;
+  }
+  .dom-world__stars,
+  .dom-world__planet {
+    transform: none !important;
+  }
+  .dom-world__meteor {
+    opacity: 0 !important;
   }
 }

@@ -29,9 +29,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+          href="/fonts/pally-700.woff2"
+        />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="relative min-h-screen antialiased">
+        <a href="#main" className="skip-link">
+          Skip to main content
+        </a>
         <Providers>
           <SmoothScroll />
           <div className="atmosphere" aria-hidden="true" />
@@ -42,7 +52,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Preloader />
           <Navbar />
           <ScrollRail />
-          <main className="relative z-10">{children}</main>
+          <main id="main" tabIndex={-1} className="relative z-10">
+            {children}
+          </main>
           <Footer />
         </Providers>
         <Analytics />

@@ -7,6 +7,7 @@ import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { CameraRig } from "./CameraRig";
 import { Dust } from "./Dust";
+import { Starfield } from "./Starfield";
 import { PALETTES, ZONE_POSITIONS } from "./layout";
 import type { ThemeName } from "./theme";
 import { Origin } from "./zones/Origin";
@@ -31,6 +32,7 @@ function Journey({ theme, lite }: { theme: ThemeName; lite: boolean }) {
       <directionalLight position={[6, 9, 8]} intensity={theme === "dark" ? 1.1 : 1.8} color="#d8fff8" />
       <directionalLight position={[-8, -5, -6]} intensity={theme === "dark" ? 0.5 : 0.9} color={palette.accentDim} />
 
+      <Starfield theme={theme} lite={lite} />
       <Dust theme={theme} />
 
       {ZONES.map((Zone, index) => (
@@ -49,12 +51,16 @@ function Journey({ theme, lite }: { theme: ThemeName; lite: boolean }) {
 function Effects({ theme }: { theme: ThemeName }) {
   return (
     <EffectComposer multisampling={0}>
+      {/* Restrained HDR bloom: only the brightest additive/emissive hotspots
+          pass the threshold. Materials are ACES-mapped, so their white points
+          sit near 0.85–1.0; a 1.0 threshold would render the pass effectively
+          dead, hence 0.9 with a low strength and narrow radius. */}
       <Bloom
-        intensity={theme === "dark" ? 0.95 : 0.55}
-        luminanceThreshold={0.16}
-        luminanceSmoothing={0.42}
+        intensity={theme === "dark" ? 0.28 : 0.18}
+        luminanceThreshold={0.9}
+        luminanceSmoothing={0.25}
         mipmapBlur
-        radius={0.72}
+        radius={0.55}
       />
       <Vignette offset={0.26} darkness={theme === "dark" ? 0.72 : 0.32} />
     </EffectComposer>

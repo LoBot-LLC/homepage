@@ -42,6 +42,22 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
         ease: "none",
         scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.5 },
       });
+      // Starfields sit at their own depths so the sky parallaxes with the rig.
+      gsap.to("[data-dom-layer='stars-far']", {
+        yPercent: -5,
+        ease: "none",
+        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.6 },
+      });
+      gsap.to("[data-dom-layer='stars-mid']", {
+        yPercent: -11,
+        ease: "none",
+        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.3 },
+      });
+      gsap.to("[data-dom-layer='stars-near']", {
+        yPercent: -19,
+        ease: "none",
+        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1 },
+      });
     },
     { scope: root, dependencies: [active] },
   );
@@ -69,10 +85,27 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
     >
       <div className="dom-world__sky" />
 
+      <div className="dom-world__stars dom-world__stars--far" data-dom-layer="stars-far" />
+      <div className="dom-world__stars dom-world__stars--mid" data-dom-layer="stars-mid" />
+      <div className="dom-world__stars dom-world__stars--near" data-dom-layer="stars-near" />
+
       <div className="dom-world__layer" data-dom-layer="far">
         <div className="dom-world__orb dom-world__orb--a" />
         <div className="dom-world__orb dom-world__orb--b" />
         <div className="dom-world__beam" />
+        <div className="dom-world__planet">
+          <div className="dom-world__planet-glow" />
+          <div className="dom-world__planet-body" />
+          <div className="dom-world__planet-ring dom-world__planet-ring--back" />
+          <div className="dom-world__planet-ring dom-world__planet-ring--front" />
+          <div className="dom-world__planet-moon" />
+        </div>
+      </div>
+
+      <div className="dom-world__meteors">
+        <span className="dom-world__meteor dom-world__meteor--a" />
+        <span className="dom-world__meteor dom-world__meteor--b" />
+        <span className="dom-world__meteor dom-world__meteor--c" />
       </div>
 
       <div className="dom-world__scene">
