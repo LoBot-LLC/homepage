@@ -51,7 +51,7 @@ export default function NotFound() {
         lift={14}
         tether
         wrapperClassName="mt-8 flex flex-col items-center"
-        className="mt-8 rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] px-6 py-10 shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md sm:px-12"
+        className="rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] px-6 py-10 shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md sm:px-12"
       >
         <p className="reading-text relative flex items-center gap-2 font-mono text-[10px] tracking-[0.4em] text-teal-300/80 uppercase">
           <span className="hud-dot" aria-hidden="true" />

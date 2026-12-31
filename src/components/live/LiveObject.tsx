@@ -235,6 +235,7 @@ function LiveHotspots({
             }}
             className="live-hotspot"
             data-piece={hotspot.piece}
+            data-live-piece={hotspot.piece}
             data-open={open ? "true" : "false"}
             data-locked={locked ? "true" : "false"}
             data-visible="false"

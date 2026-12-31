@@ -976,3 +976,125 @@ idle/engage opacity hysteresis + quiet buttons + removed hero override, the
 `isProtectedPill` ~90px/±14px edge rule (no layout reads) combined into the
 `occluded` check, and the opacity-only/no-pointer-events/no-new-reduce-block
 motion-safety contract.
+
+---
+
+# Skill used for the direct 3D↔text bridge and alignment pass (2026-12-31)
+
+This pass wired the DOM text boxes directly to the live 3D pieces (two-way
+hover/focus/click) and aligned the reading surfaces (hanging-indent numbered
+lists, equal-height grids, removed stagger). Three skills were fetched on
+2026-12-31 (via GitHub raw / skills.sh); none was added to
+`skills-lock.json` — consistent with the entries above, this notes file is the
+record for fetched skills that guided a single change.
+
+## `threejs-labels` (fetched)
+
+- Source: https://raw.githubusercontent.com/cloudai-x/threejs-skills/main/skills/threejs-labels/SKILL.md
+- Repository: `cloudai-x/threejs-skills`
+- Fetched 2026-12-31; covers DOM labels over a WebGL canvas.
+
+### What it prescribes
+
+- **DOM labels over WebGL**: render labels as real HTML over the canvas instead
+  of sprites/canvas text, so typography, accessibility and events stay native.
+- **`pointerEvents: none` on display-only overlays**: inert overlay layers let
+  pointer input pass through to the scene, with only real controls opting back
+  in.
+- **Labels glued to their object**: project the 3D anchor every frame and write
+  the label transform directly (no React render per frame).
+- **3D-transformed DOM**: CSS `perspective`/`preserve-3d` transforms can place
+  DOM plates in the same space as the WebGL objects.
+
+### How it was applied here
+
+- The `LiveObject` hotspot callout layer renders DOM marker `<button>`s glued to
+  the projected 3D nodes (`src/lib/live-anchors.ts` → per-frame rAF transforms)
+  and each hotspot wrapper now carries `data-live-piece={hotspot.piece}` so the
+  label layer and the 3D object share one identity.
+- The hotspot/bridge layers stay over the canvas without swallowing clicks:
+  non-interactive chrome remains `pointer-events: none`, while the marker
+  buttons, the text-box chips/cards and the transparent-canvas interaction path
+  opt back in — pointer hits reach the DOM control or the window-level
+  raycast/drag rig, never a dead overlay.
+- `FloatPanel` remains the 3D-transformed DOM plate (CSS-3D surfaces) and the
+  new `[data-live-piece]` bridge mirrors the live state directly on the DOM
+  text.
+
+## `interactive-3d-object` (fetched)
+
+- Source: https://raw.githubusercontent.com/nicksonthc/skills/dabc09a4f7d4e1ac49dd77dac84a99b7ed76ab4b/skills/3d/interactive-3d-object/SKILL.md
+- Repository: `nicksonthc/skills` (commit `dabc09a4f7d4e1ac49dd77dac84a99b7ed76ab4b`)
+- Fetched 2026-12-31.
+
+### What it prescribes
+
+- **Discrete state in React on edges only; continuous values stay in refs /
+  mutable store** — pointer moves and per-frame maths never trigger React
+  renders.
+- **One shared hover slot keyed by piece id**, so separate UI surfaces agree on
+  what is hovered/selected.
+- **Stable pointer handlers** (memoised/callback-stable) and a **tooltip /
+  callout tied to select (focus)**, not ad-hoc local state.
+- **Cap live overlays**: a bounded number of live DOM overlays keeps the
+  interface calm.
+
+### How it was applied here
+
+- **New `src/lib/use-live-object.ts`**: `useLiveObject()` mirrors the shared
+  `liveObject` store (`getLiveSnapshot` + `subscribeLiveObject`) into React on
+  discrete transitions only; continuous values (rotation, hover energy, pulse)
+  stay in the store's mutable object and are never mirrored. `useLivePiece(piece)`
+  returns `{ active, focused, hovered, handlers }` with `active = hovered ||
+  focused`, mouse pointer enter/leave → `setHover`, focus/blur → `setHover`,
+  click/Enter/Space → `focusLivePiece(piece)` / `clearFocus()` toggle, and
+  unmount cleanup that clears only its own hover slot
+  (`liveObject.hovered === piece && !liveObject.dragging`). SSR safe;
+  piece map: 1 core, 2 Brent Oil, 3 Electricity, 4 Water, 5 AI Core.
+- **Home text boxes bound to the same slot**: `TerminalNode` `<button>` chips in
+  `ForecastTerminal` (pieces 2/3/4, `aria-pressed={focused}`),
+  `LivePieceChip` buttons on the chapter 03 orbital map (pieces 2–5) and
+  `LiveSignalCard` chapter 02 signal-deck cards (`FloatPanel` pointer/click
+  handlers + a focusable index toggle with `stopPropagation`) — all carry
+  `data-live-piece`, `data-live-active`, `data-live-focused`, so hovering or
+  clicking a text box lights/locks the Signal Horizon node and opens its
+  callout, and 3D hover/click highlights the matching text box.
+
+## `threejs-game-ui-designer` (fetched)
+
+- Source: https://skills.sh/majidmanzarpour/threejs-game-skills/threejs-game-ui-designer
+- Repository: `majidmanzarpour/threejs-game-skills`
+- Install: `npx skills add https://github.com/majidmanzarpour/threejs-game-skills --skill threejs-game-ui-designer`
+- Fetched 2026-12-31 via skills.sh.
+
+### What it prescribes
+
+- **Intentional, readable, responsive UI** over 3D: clear hierarchy and text
+  that reads at every viewport size.
+- **State wiring**: UI reflects and controls the underlying state instead of
+  being decorative chrome.
+- **Hierarchy / HUD zones**: group chrome into deliberate zones rather than
+  scattering competing overlays.
+
+### How it was applied here
+
+- **State wiring**: the aligned terminal rows, orbital-map chips and
+  signal-deck cards are the real controls for the live pieces (hover, focus,
+  click/keyboard toggle), not decorative labels.
+- **Aligned text boxes / grids**: the compact `ForecastTerminal` rows use
+  `items-stretch` / `justify-between` with a three-column chip grid;
+  equal-height aligned card grids replace staggered card offsets; sibling card
+  padding and gaps align.
+- **Hanging-indent numbered lists**: numbered lists (`About` values etc.) use
+  hanging indents so wrapped lines align under the text, not under the marker.
+
+## Guarded
+
+`scripts/immersive-upgrade.test.mjs` §13 adds four source guards: the
+`use-live-object.ts` transition-only mirror + store import + `active = hovered
+|| focused` + owned hover cleanup, the Home `TerminalNode` /
+`LivePieceChip` / `LiveSignalCard` `useLivePiece` bindings and piece maps, the
+`LiveObject` hotspot `data-live-piece={hotspot.piece}` wrapper alongside the
+existing hotspot contract, and the static `space UI — live text bridge` CSS
+section (`[data-live-piece]`, active/focused `--color-brand-400` mixes,
+`:focus-visible`, no `animation:`/keyframes and no new reduce block).

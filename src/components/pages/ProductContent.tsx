@@ -41,7 +41,7 @@ function ScenarioChart({
       max={4}
       lift={12}
       tether
-      className="hud-frame relative overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/78 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] backdrop-blur-md"
+      className="hud-frame relative h-full overflow-hidden rounded-[1.8rem] border border-teal-400/20 bg-[#04110f]/78 p-6 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] backdrop-blur-md sm:p-7"
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
       <div className="relative flex items-center justify-between">
@@ -190,10 +190,11 @@ export function ProductContent() {
     <div className="relative">
       <div id="product-hero" data-zone="origin">
         <PageHero index="P1" eyebrow={`${t.nav.flagship} · LoBot LLC`} title="TecnoIndicator" subtitle={p.tagline}>
-          <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
+          <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-stretch">
             <FloatPanel
               tether
-              className="rounded-[1.8rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-7"
+              wrapperClassName="h-full"
+              className="h-full rounded-[1.8rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_64%,transparent)] p-6 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md sm:p-7"
             >
               <ZoneCallSign zone={0} name="origin" />
               <div className="flex items-center gap-3">
@@ -330,9 +331,9 @@ export function ProductContent() {
         <Section>
           <ZoneCallSign zone={2} name="lattice" />
           <SectionHead index="02" title={p.features.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
             {p.features.items.map((feature, index) => (
-              <Reveal key={feature.title} delay={index * 0.05} y={30}>
+              <Reveal key={feature.title} delay={index * 0.05} y={30} className="h-full">
                 <FloatPanel
                   max={8}
                   lift={20}
@@ -360,7 +361,7 @@ export function ProductContent() {
             max={4}
             lift={10}
             tether
-            wrapperClassName="mt-12"
+            wrapperClassName="mt-14"
             className="overflow-x-auto rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_68%,transparent)] shadow-[0_30px_84px_-48px_rgba(0,0,0,0.7)] backdrop-blur-md"
           >
             <div className="min-w-[680px]">
@@ -404,9 +405,9 @@ export function ProductContent() {
         <Section>
           <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="04" title={p.audience.title} />
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
             {p.audience.items.map((audience, index) => (
-              <Reveal key={audience.title} delay={index * 0.05}>
+              <Reveal key={audience.title} delay={index * 0.05} className="h-full">
                 <FloatPanel
                   tether
                   wrapperClassName="h-full"

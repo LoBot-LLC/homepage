@@ -10,6 +10,7 @@ import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell
 import { Glyph } from "../Glyphs";
 import { LiveObject } from "../live/LiveObject";
 import { ZoneInstruments, ZoneTag } from "../world/ZoneInstruments";
+import { useLivePiece } from "@/lib/use-live-object";
 
 /* ------------------------------------------------------------------ *
  *  The home page is a mission log. The 3D world already travels a
@@ -43,6 +44,54 @@ function Sparkline({ seed = 0, className = "" }: { seed?: number; className?: st
     <svg viewBox="0 0 100 28" className={`h-7 w-full ${className}`} aria-hidden="true" preserveAspectRatio="none">
       <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
+  );
+}
+
+/** One forecast-driver chip, bound to the shared live-object store so the
+ *  terminal and the Signal Horizon nodes highlight/focus each other directly
+ *  (piece 2 = Brent Oil, 3 = Electricity, 4 = Water). */
+function TerminalNode({
+  piece,
+  label,
+  index,
+  compact = false,
+}: {
+  piece: number;
+  label: string;
+  index: number;
+  compact?: boolean;
+}) {
+  const { active, focused, handlers } = useLivePiece(piece);
+  return (
+    <button
+      type="button"
+      {...handlers}
+      aria-pressed={focused}
+      aria-label={label}
+      data-live-piece={piece}
+      data-live-active={active ? "true" : "false"}
+      data-live-focused={focused ? "true" : "false"}
+      className={`relative flex min-w-0 border text-left font-mono tracking-[0.08em] uppercase transition-colors ${
+        compact
+          ? "items-center gap-1.5 rounded-lg px-2 py-1 pr-4 text-[8.5px]"
+          : "flex-col items-start gap-1 rounded-xl px-2.5 py-2 text-[9.5px]"
+      } ${
+        focused
+          ? "border-teal-300/60 bg-teal-400/15 text-teal-50"
+          : active
+            ? "border-teal-400/40 bg-teal-400/10 text-teal-50"
+            : "border-white/10 bg-white/[0.04] text-white/80 hover:border-teal-400/30 hover:bg-teal-400/[0.07]"
+      }`}
+    >
+      <span className={`shrink-0 ${active ? "text-teal-300" : "text-white/35"}`}>0{index + 1}</span>
+      <span className={`block min-w-0 truncate ${compact ? "flex-1" : ""}`}>{label}</span>
+      {active ? (
+        <span
+          className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-teal-300"
+          aria-hidden="true"
+        />
+      ) : null}
+    </button>
   );
 }
 
@@ -118,8 +167,8 @@ function ForecastTerminal({ compact = false }: { compact?: boolean }) {
         <div className="scanline pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-teal-300/10 to-transparent" aria-hidden="true" />
       )}
 
-      <div className="relative flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      <div className="relative flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <span className="hud-dot" aria-hidden="true" />
           <p className={`font-mono tracking-[0.16em] text-teal-100/90 uppercase ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}>
             {sc.cardTitle}
@@ -131,8 +180,8 @@ function ForecastTerminal({ compact = false }: { compact?: boolean }) {
       </div>
 
       {compact ? (
-        <div className="relative mt-2.5 grid gap-2.5 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:items-stretch">
-          <div className="flex min-w-0 flex-col justify-end">{chart}</div>
+        <div className="relative mt-2.5 grid items-stretch gap-2 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col justify-between">{chart}</div>
           {insight}
         </div>
       ) : (
@@ -143,23 +192,52 @@ function ForecastTerminal({ compact = false }: { compact?: boolean }) {
       )}
 
       <div
-        className={`relative grid grid-cols-3 font-mono tracking-[0.08em] uppercase ${
+        className={`relative grid grid-cols-3 items-stretch font-mono tracking-[0.08em] uppercase ${
           compact ? "mt-2.5 gap-1.5 text-[8.5px]" : "mt-3 gap-2 text-[9.5px]"
         }`}
       >
-        {[sc.nodeOil, sc.nodePower, sc.nodeWater].map((label, i) => (
-          <div
-            key={label}
-            className={`rounded-xl border border-white/10 bg-white/[0.04] ${
-              compact ? "flex items-center gap-1.5 rounded-lg px-2 py-1" : "px-2 py-2"
-            }`}
-          >
-            <span className={compact ? "text-white/35" : "block text-white/35"}>0{i + 1}</span>
-            <span className={`truncate text-white/80 ${compact ? "" : "mt-1 block"}`}>{label}</span>
-          </div>
+        {[
+          { piece: 2, label: sc.nodeOil },
+          { piece: 3, label: sc.nodePower },
+          { piece: 4, label: sc.nodeWater },
+        ].map((node, i) => (
+          <TerminalNode key={node.piece} piece={node.piece} label={node.label} index={i} compact={compact} />
         ))}
       </div>
     </div>
+  );
+}
+
+/** A market-node chip bound to a live 3D piece (2 oil, 3 power, 4 water, 5 AI). */
+function LivePieceChip({
+  piece,
+  label,
+  sub,
+  glyph,
+}: {
+  piece: number;
+  label: string;
+  sub: string;
+  glyph: string;
+}) {
+  const { active, focused, handlers } = useLivePiece(piece);
+  return (
+    <button
+      type="button"
+      data-live-piece={piece}
+      data-live-active={active ? "true" : "false"}
+      data-live-focused={focused ? "true" : "false"}
+      aria-pressed={focused}
+      aria-label={`${label} — ${sub}`}
+      {...handlers}
+      className={`flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/[0.06] px-3 py-1.5 font-mono text-[9.5px] tracking-[0.12em] text-[var(--ink-soft)] uppercase ${
+        active ? "border-teal-400/55 text-[var(--ink)]" : ""
+      } ${focused ? "border-teal-400/75 bg-teal-400/10" : ""}`}
+    >
+      <Glyph name={glyph} className="h-3 w-3 shrink-0 text-teal-300" />
+      <span className="truncate">{label}</span>
+      <span className="shrink-0 text-[var(--ink-mute)]">{sub}</span>
+    </button>
   );
 }
 
@@ -402,66 +480,49 @@ export function HomeContent() {
         <Section>
           <SectionHead index="02" eyebrow={h.solution.eyebrow} title={h.solution.title} subtitle={h.solution.subtitle} />
 
-          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
-            {h.solution.items.map((item, index) => {
-              const stagger = ["lg:mt-0", "lg:mt-6", "lg:mt-2", "lg:mt-8"][index];
-              const depth = [20, 30, 24, 32][index];
-              return (
-                <Reveal key={item.title} delay={index * 0.07} y={30} className={`relative ${stagger}`}>
-                  <Parallax distance={depth}>
-                    <FloatPanel
-                      max={6}
-                      lift={16}
-                      tether
-                      wrapperClassName="h-full"
-                      className="relative h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_30px_80px_-48px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-7"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                          <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
-                        </span>
-                        <span className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]" aria-hidden="true">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                      <h3 className="mt-6 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{item.title}</h3>
-                      <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
-                    </FloatPanel>
-                  </Parallax>
-                </Reveal>
-              );
-            })}
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
+            {h.solution.items.map((item, index) => (
+              <Reveal key={item.title} delay={index * 0.07} y={30} className="relative h-full">
+                <Parallax distance={18} className="h-full">
+                  <FloatPanel
+                    max={6}
+                    lift={16}
+                    tether
+                    wrapperClassName="h-full"
+                    className="relative h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_30px_80px_-48px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-7"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                        <Glyph name={SOLUTION_GLYPHS[index]} className="h-5 w-5" />
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.3em] text-[var(--ink-mute)]" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-lg font-semibold tracking-[-0.01em] text-[var(--ink)]">{item.title}</h3>
+                    <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--ink-soft)]">{item.desc}</p>
+                  </FloatPanel>
+                </Parallax>
+              </Reveal>
+            ))}
           </div>
 
           {/* Signal deck — three transmission instruments on one quiet surface */}
           <div className="relative mt-14 grid gap-5 sm:grid-cols-3">
             {[
-              { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
-              { label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
-              { label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
+              { piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
+              { piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
+              { piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
             ].map((node, index) => (
-              <Parallax key={node.label} distance={[18, 28, 22][index] ?? 22}>
-                <Reveal delay={index * 0.08}>
-                  <FloatPanel
-                    max={5}
-                    lift={12}
-                    tether
-                    className="relative overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-5 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.7)] backdrop-blur-md"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">
-                        <Glyph name={node.glyph} className="h-3.5 w-3.5" />
-                        {node.label}
-                      </span>
-                      <span className="font-mono text-[9px] text-[var(--ink-mute)]">0{index + 1}</span>
-                    </div>
-                    <p className="mt-3 text-sm text-[var(--ink-soft)]">{node.sub}</p>
-                    <div className="mt-3 text-teal-300/60">
-                      <Sparkline seed={index * 2.3} />
-                    </div>
-                  </FloatPanel>
-                </Reveal>
-              </Parallax>
+              <LiveSignalCard
+                key={node.label}
+                piece={node.piece}
+                label={node.label}
+                sub={node.sub}
+                glyph={node.glyph}
+                index={index}
+                distance={16}
+              />
             ))}
           </div>
         </Section>
@@ -548,19 +609,18 @@ export function HomeContent() {
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   {[
-                    { label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
-                    { label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
-                    { label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
-                    { label: sc.nodeAi, sub: sc.nodeAiSub, glyph: "brain" },
+                    { piece: 2, label: sc.nodeOil, sub: sc.nodeOilSub, glyph: "volatility" },
+                    { piece: 3, label: sc.nodePower, sub: sc.nodePowerSub, glyph: "bolt" },
+                    { piece: 4, label: sc.nodeWater, sub: sc.nodeWaterSub, glyph: "globe" },
+                    { piece: 5, label: sc.nodeAi, sub: sc.nodeAiSub, glyph: "brain" },
                   ].map((node) => (
-                    <span
+                    <LivePieceChip
                       key={node.label}
-                      className="flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/[0.06] px-3 py-1.5 font-mono text-[9.5px] tracking-[0.12em] text-[var(--ink-soft)] uppercase"
-                    >
-                      <Glyph name={node.glyph} className="h-3 w-3 text-teal-300" />
-                      {node.label}
-                      <span className="text-[var(--ink-mute)]">{node.sub}</span>
-                    </span>
+                      piece={node.piece}
+                      label={node.label}
+                      sub={node.sub}
+                      glyph={node.glyph}
+                    />
                   ))}
                 </div>
               </div>
@@ -576,35 +636,31 @@ export function HomeContent() {
         <Section>
           <SectionHead index="04" eyebrow={h.ai.eyebrow} title={h.ai.title} subtitle={h.ai.subtitle} />
 
-          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
-            {h.ai.features.map((feature, index) => {
-              const stagger = ["lg:mt-0", "lg:mt-6", "lg:mt-2", "lg:mt-8"][index];
-              const depth = [18, 28, 22, 30][index];
-              return (
-                <Reveal key={feature.title} delay={index * 0.06} y={28} className={`relative ${stagger}`}>
-                  <Parallax distance={depth}>
-                    <FloatPanel
-                      max={5}
-                      lift={16}
-                      tether
-                      wrapperClassName="h-full"
-                      className="relative h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_28px_80px_-46px_rgba(0,0,0,0.75)] backdrop-blur-md"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                          <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
-                        </span>
-                        <span className="font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                      <h3 className="mt-5 text-[1.02rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
-                      <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
-                    </FloatPanel>
-                  </Parallax>
-                </Reveal>
-              );
-            })}
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
+            {h.ai.features.map((feature, index) => (
+              <Reveal key={feature.title} delay={index * 0.06} y={28} className="relative h-full">
+                <Parallax distance={16} className="h-full">
+                  <FloatPanel
+                    max={5}
+                    lift={16}
+                    tether
+                    wrapperClassName="h-full"
+                    className="relative h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-6 shadow-[0_28px_80px_-46px_rgba(0,0,0,0.75)] backdrop-blur-md"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                        <Glyph name={AI_GLYPHS[index]} className="h-5 w-5" />
+                      </span>
+                      <span className="font-mono text-[9.5px] tracking-[0.24em] text-[var(--ink-mute)]" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-[1.02rem] font-semibold text-[var(--ink)]">{feature.title}</h3>
+                    <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[var(--ink-soft)]">{feature.desc}</p>
+                  </FloatPanel>
+                </Parallax>
+              </Reveal>
+            ))}
           </div>
 
           <Reveal y={36} className="mt-10">
@@ -699,5 +755,75 @@ export function HomeContent() {
         </Section>
       </Chapter>
     </div>
+  );
+}
+
+/** Signal-deck card bound to a live piece: pointer hovers the card, the header
+ *  index button locks/unlocks it from keyboard or click. */
+function LiveSignalCard({
+  piece,
+  label,
+  sub,
+  glyph,
+  index,
+  distance,
+}: {
+  piece: number;
+  label: string;
+  sub: string;
+  glyph: string;
+  index: number;
+  distance: number;
+}) {
+  const { active, focused, handlers } = useLivePiece(piece);
+  return (
+    <Parallax distance={distance} className="h-full">
+      <Reveal delay={index * 0.08} className="h-full">
+        <FloatPanel
+          max={5}
+          lift={12}
+          tether
+          wrapperClassName="h-full"
+          data-live-piece={piece}
+          data-live-active={active ? "true" : "false"}
+          data-live-focused={focused ? "true" : "false"}
+          onPointerEnter={handlers.onPointerEnter}
+          onPointerLeave={handlers.onPointerLeave}
+          onClick={handlers.onClick}
+          className={`relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-5 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.7)] backdrop-blur-md ${
+            active ? "border-teal-400/55" : ""
+          } ${focused ? "border-teal-400/75" : ""}`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-teal-300/80 uppercase">
+              <Glyph name={glyph} className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
+            </span>
+            <button
+              type="button"
+              data-live-piece={piece}
+              data-live-active={active ? "true" : "false"}
+              data-live-focused={focused ? "true" : "false"}
+              aria-pressed={focused}
+              aria-label={label}
+              onFocus={handlers.onFocus}
+              onBlur={handlers.onBlur}
+              onKeyDown={handlers.onKeyDown}
+              onClick={(event) => {
+                event.stopPropagation();
+                handlers.onClick();
+              }}
+              className="shrink-0 rounded-md px-1 font-mono text-[9px] text-[var(--ink-mute)]"
+            >
+              0{index + 1}
+            </button>
+          </div>
+          <p className="mt-3 text-sm text-[var(--ink-soft)]">{sub}</p>
+          <div className="mt-auto pt-3 text-teal-300/60">
+            <Sparkline seed={index * 2.3} />
+          </div>
+        </FloatPanel>
+      </Reveal>
+    </Parallax>
   );
 }

@@ -3609,3 +3609,33 @@ html[data-world-hover="1"] body {
     background-color: color-mix(in oklab, var(--page) 88%, transparent);
   }
 }
+
+/* ================================================================== *
+ *  space UI — live text bridge
+ *
+ *  Static affordance for DOM text elements bound to live 3D pieces.
+ *  Hover/focus state arrives from the shared store via data attributes
+ *  written by useLivePiece; these rules only style the discrete state.
+ *  Transitions are short colour/border fades, gated nowhere because the
+ *  repo motion audit only guards keyframe animation, and this section
+ *  carries none: no animation declarations and no reduced-motion block.
+ * ================================================================== */
+[data-live-piece] {
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+[data-live-piece][data-live-active="true"] {
+  border-color: color-mix(in oklab, var(--color-brand-400) 55%, transparent);
+  color: var(--ink);
+}
+[data-live-piece][data-live-focused="true"] {
+  border-color: color-mix(in oklab, var(--color-brand-400) 75%, transparent);
+  background-color: color-mix(in oklab, var(--color-brand-400) 10%, transparent);
+}
+[data-live-piece]:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 2px;
+}

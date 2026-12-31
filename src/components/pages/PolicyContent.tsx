@@ -59,10 +59,10 @@ export function PolicyContent() {
         <Section className="pt-4">
           <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="01" title={p.employees.title} subtitle={p.employees.subtitle} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
             {p.employees.items.map((rule, index) => (
-              <Reveal key={rule.title} delay={index * 0.05} y={28}>
-                <Parallax distance={[16, 24, 20][index % 3] ?? 20}>
+              <Reveal key={rule.title} delay={index * 0.05} y={28} className="h-full">
+                <Parallax distance={16} className="h-full">
                   <FloatPanel
                     max={5}
                     lift={14}
@@ -78,8 +78,9 @@ export function PolicyContent() {
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     </div>
-                    <h3 className="mt-5 text-[1rem] font-semibold text-[var(--ink)]">
-                      <span className="text-teal-300/70">{index + 1}.</span> {rule.title}
+                    <h3 className="mt-5 flex items-baseline gap-1.5 text-[1rem] font-semibold text-[var(--ink)]">
+                      <span className="shrink-0 text-teal-300/70 tabular-nums">{index + 1}.</span>
+                      <span className="min-w-0">{rule.title}</span>
                     </h3>
                     <p className="mt-2 text-[0.88rem] leading-relaxed text-[var(--ink-soft)]">{rule.desc}</p>
                   </FloatPanel>

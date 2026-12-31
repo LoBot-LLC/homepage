@@ -177,10 +177,10 @@ export function CareersContent() {
         <Section className="pt-4">
           <ZoneCallSign zone={0} name="origin" />
           <SectionHead index="01" title={c.believe.title} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
             {c.believe.items.map((belief, index) => (
-              <Reveal key={belief.title} delay={index * 0.05} y={28}>
-                <Parallax distance={[16, 24, 20][index % 3] ?? 20}>
+              <Reveal key={belief.title} delay={index * 0.05} y={28} className="h-full">
+                <Parallax distance={16} className="h-full">
                   <FloatPanel
                     max={5}
                     lift={14}
@@ -205,10 +205,10 @@ export function CareersContent() {
         <Section>
           <ZoneCallSign zone={1} name="fracture" />
           <SectionHead index="02" title={c.operate.title} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-stretch">
             {c.operate.items.map((item, index) => (
-              <Reveal key={item.title} delay={index * 0.05}>
-                <Parallax distance={[14, 22, 18, 24, 20][index % 5] ?? 20}>
+              <Reveal key={item.title} delay={index * 0.05} className="h-full">
+                <Parallax distance={16} className="h-full">
                   <FloatPanel
                     max={5}
                     lift={12}
@@ -255,7 +255,7 @@ export function CareersContent() {
                   <div className="relative space-y-4">
                     {roles.map((role, index) => (
                       <Reveal key={role.title} delay={index * 0.04} y={22}>
-                        <Parallax distance={index % 2 === 0 ? 12 : 18}>
+                        <Parallax distance={14}>
                           <RoleCard role={role} copy={c.roles} />
                         </Parallax>
                       </Reveal>
@@ -272,10 +272,10 @@ export function CareersContent() {
         <Section>
           <ZoneCallSign zone={3} name="monolith" />
           <SectionHead index="04" title={c.hiring.title} />
-          <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2">
+          <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2 lg:items-stretch">
             {c.hiring.steps.map((step, index) => (
-              <Reveal key={step.title} delay={index * 0.08}>
-                <Parallax distance={index % 2 === 0 ? 14 : 22}>
+              <Reveal key={step.title} delay={index * 0.08} className="h-full">
+                <Parallax distance={16} className="h-full">
                   <FloatPanel
                     max={5}
                     lift={12}

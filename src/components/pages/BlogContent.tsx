@@ -186,109 +186,111 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
             <>
               {featured && featuredTr && (
                 <Reveal y={36}>
-                  <Parallax distance={20} className="relative">
-                  <FloatPanel
-                    max={4}
-                    lift={12}
-                    tether
-                    className="relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md"
-                  >
-                  <Link
-                    href={`/blog/${featured.slug}`}
-                    data-testid="blog-card"
-                    className="group relative grid h-full overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
-                  >
-                    <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
-                      {featured.coverImage ? (
-                        <Image
-                          src={featured.coverImage}
-                          alt=""
-                          fill
-                          className="object-cover transition duration-[900ms] group-hover:scale-[1.05]"
-                          sizes="(min-width: 1024px) 640px, 100vw"
-                          priority
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <LoBotMark className="h-24 w-24 text-white/85" />
+                  <Parallax distance={18} className="relative">
+                    <FloatPanel
+                      max={4}
+                      lift={12}
+                      tether
+                      className="relative overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] shadow-[0_34px_96px_-52px_rgba(0,0,0,0.75)] backdrop-blur-md"
+                    >
+                      <Link
+                        href={`/blog/${featured.slug}`}
+                        data-testid="blog-card"
+                        className="group relative grid h-full overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_0.95fr]"
+                      >
+                        <div className="relative min-h-[260px] overflow-hidden bg-[#04110f]">
+                          {featured.coverImage ? (
+                            <Image
+                              src={featured.coverImage}
+                              alt=""
+                              fill
+                              className="object-cover transition duration-[900ms] group-hover:scale-[1.05]"
+                              sizes="(min-width: 1024px) 640px, 100vw"
+                              priority
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <LoBotMark className="h-24 w-24 text-white/85" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/60 via-transparent to-transparent" />
+                          <span className="absolute top-5 left-5 rounded-full border border-white/25 bg-black/40 px-3 py-1 font-mono text-[9.5px] tracking-[0.2em] text-white/90 uppercase backdrop-blur">
+                            Featured
+                          </span>
                         </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/60 via-transparent to-transparent" />
-                      <span className="absolute top-5 left-5 rounded-full border border-white/25 bg-black/40 px-3 py-1 font-mono text-[9.5px] tracking-[0.2em] text-white/90 uppercase backdrop-blur">
-                        Featured
-                      </span>
-                    </div>
-                    <div className="flex flex-col justify-center p-7 sm:p-10">
-                      <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
-                        <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt, lang)}</time>
-                        <span className="h-1 w-1 rounded-full bg-teal-400/60" />
-                        <span>{readingTime(featuredTr.body)} {t.blog.minRead}</span>
-                      </div>
-                      <h2 className="display-md mt-4 text-[var(--ink)] transition group-hover:text-teal-300">{featuredTr.title}</h2>
-                      <p className="mt-4 text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{featuredTr.excerpt}</p>
-                      <span className="mt-6 inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase">
-                        {t.blog.readMore}
-                        <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                      </span>
-                    </div>
-                  </Link>
-                  </FloatPanel>
+                        <div className="flex flex-col justify-center p-7 sm:p-10">
+                          <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-mute)] uppercase">
+                            <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt, lang)}</time>
+                            <span className="h-1 w-1 rounded-full bg-teal-400/60" />
+                            <span>{readingTime(featuredTr.body)} {t.blog.minRead}</span>
+                          </div>
+                          <h2 className="display-md mt-4 text-[var(--ink)] transition group-hover:text-teal-300">
+                            {featuredTr.title}
+                          </h2>
+                          <p className="mt-4 text-[0.94rem] leading-relaxed text-[var(--ink-soft)]">{featuredTr.excerpt}</p>
+                          <span className="mt-6 inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase">
+                            {t.blog.readMore}
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                          </span>
+                        </div>
+                      </Link>
+                    </FloatPanel>
                   </Parallax>
                 </Reveal>
               )}
 
-              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
                 {rest.map((post, index) => {
                   const tr = post.translations[lang] ?? post.translations.en;
                   return (
-                    <Reveal key={post.slug} delay={(index % 3) * 0.06} y={30}>
-                      <Parallax distance={[16, 24, 20][index % 3] ?? 20}>
-                      <FloatPanel
-                        max={5}
-                        lift={14}
-                        tether
-                        wrapperClassName="h-full"
-                        className="h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] shadow-[0_28px_80px_-46px_rgba(0,0,0,0.72)] backdrop-blur-md"
-                      >
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        data-testid="blog-card"
-                        className="group relative flex h-full flex-col overflow-hidden rounded-3xl"
-                      >
-                        <div className="relative h-44 overflow-hidden bg-[#04110f]">
-                          {post.coverImage ? (
-                            <Image
-                              src={post.coverImage}
-                              alt=""
-                              fill
-                              className="object-cover transition duration-[900ms] group-hover:scale-[1.06]"
-                              sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center">
-                              <LoBotMark className="h-16 w-16 text-white/80" />
-                              <span className="absolute top-4 right-4 text-2xl">{post.coverEmoji}</span>
+                    <Reveal key={post.slug} delay={(index % 3) * 0.06} y={30} className="h-full">
+                      <Parallax distance={16} className="h-full">
+                        <FloatPanel
+                          max={5}
+                          lift={14}
+                          tether
+                          wrapperClassName="h-full"
+                          className="h-full overflow-hidden rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] shadow-[0_28px_80px_-46px_rgba(0,0,0,0.72)] backdrop-blur-md"
+                        >
+                          <Link
+                            href={`/blog/${post.slug}`}
+                            data-testid="blog-card"
+                            className="group relative flex h-full flex-col overflow-hidden rounded-3xl"
+                          >
+                            <div className="relative h-44 overflow-hidden bg-[#04110f]">
+                              {post.coverImage ? (
+                                <Image
+                                  src={post.coverImage}
+                                  alt=""
+                                  fill
+                                  className="object-cover transition duration-[900ms] group-hover:scale-[1.06]"
+                                  sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                                />
+                              ) : (
+                                <div className="flex h-full items-center justify-center">
+                                  <LoBotMark className="h-16 w-16 text-white/80" />
+                                  <span className="absolute top-4 right-4 text-2xl">{post.coverEmoji}</span>
+                                </div>
+                              )}
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/70 via-transparent to-transparent opacity-80" />
+                              <span className="absolute bottom-4 left-5 font-mono text-[9.5px] tracking-[0.16em] text-white/75 uppercase">
+                                <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, lang)}</time>
+                              </span>
                             </div>
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#04060b]/70 via-transparent to-transparent opacity-80" />
-                          <span className="absolute bottom-4 left-5 font-mono text-[9.5px] tracking-[0.16em] text-white/75 uppercase">
-                            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, lang)}</time>
-                          </span>
-                        </div>
-                        <div className="flex flex-1 flex-col p-6">
-                          <h3 className="text-[1.02rem] leading-snug font-semibold text-[var(--ink)] transition group-hover:text-teal-300">
-                            {tr.title}
-                          </h3>
-                          <p className="mt-2.5 flex-1 text-[0.87rem] leading-relaxed text-[var(--ink-soft)]">{tr.excerpt}</p>
-                          <div className="mt-5 flex items-center justify-between border-t border-[var(--edge)] pt-4">
-                            <span className="font-mono text-[9.5px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">
-                              {readingTime(tr.body)} {t.blog.minRead}
-                            </span>
-                            <ArrowRight className="h-4 w-4 text-teal-300 transition group-hover:translate-x-1" />
-                          </div>
-                        </div>
-                      </Link>
-                      </FloatPanel>
+                            <div className="flex flex-1 flex-col p-6">
+                              <h3 className="text-[1.02rem] leading-snug font-semibold text-[var(--ink)] transition group-hover:text-teal-300">
+                                {tr.title}
+                              </h3>
+                              <p className="mt-2.5 flex-1 text-[0.87rem] leading-relaxed text-[var(--ink-soft)]">{tr.excerpt}</p>
+                              <div className="mt-5 flex items-center justify-between border-t border-[var(--edge)] pt-4">
+                                <span className="font-mono text-[9.5px] tracking-[0.14em] text-[var(--ink-mute)] uppercase">
+                                  {readingTime(tr.body)} {t.blog.minRead}
+                                </span>
+                                <ArrowRight className="h-4 w-4 text-teal-300 transition group-hover:translate-x-1" />
+                              </div>
+                            </div>
+                          </Link>
+                        </FloatPanel>
                       </Parallax>
                     </Reveal>
                   );

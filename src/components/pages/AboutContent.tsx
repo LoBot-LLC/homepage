@@ -203,7 +203,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
               {a.mission.items.map((mission, index) => {
                 return (
                   <Reveal key={mission.title} delay={index * 0.06} y={30}>
-                    <Parallax distance={index % 2 === 0 ? 16 : 26} className="relative">
+                    <Parallax distance={14} className="relative">
                       <FloatPanel
                         max={5}
                         lift={16}
@@ -236,51 +236,58 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
       <Chapter index={2} id="deliver" label="Values">
         <Section>
           <ZoneCallSign zone={2} name="lattice" />
-          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-            <Reveal>
-              <FloatPanel
-                max={5}
-                lift={12}
-                tether
-                wrapperClassName="h-full"
-                className="relative h-full overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
-              >
-                <span className="archive-lattice" aria-hidden="true" />
-                <SectionHead align="left" index="03" title={a.deliver.title} />
-                <ul className="mt-8 space-y-4">
-                  {a.deliver.items.map((item, index) => (
-                    <li key={item} className="group flex items-start gap-4 border-b border-[var(--edge)] pb-4 last:border-0">
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-teal-300/70">0{index + 1}</span>
-                      <span className="text-[0.94rem] leading-relaxed text-[var(--ink-soft)] transition group-hover:text-[var(--ink)]">
-                        {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </FloatPanel>
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-stretch">
+            <Reveal className="h-full">
+              <Parallax distance={16} className="h-full">
+                <FloatPanel
+                  max={5}
+                  lift={12}
+                  tether
+                  wrapperClassName="h-full"
+                  className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
+                >
+                  <span className="archive-lattice" aria-hidden="true" />
+                  <SectionHead align="left" index="03" title={a.deliver.title} />
+                  <ul className="mt-8">
+                    {a.deliver.items.map((item, index) => (
+                      <li
+                        key={item}
+                        className="group grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-[var(--edge)] py-4 first:pt-0 last:border-b-0 last:pb-0"
+                      >
+                        <span className="font-mono text-[10px] tracking-[0.2em] text-teal-300/70 tabular-nums">
+                          0{index + 1}
+                        </span>
+                        <span className="min-w-0 text-[0.94rem] leading-relaxed text-[var(--ink-soft)] transition group-hover:text-[var(--ink)]">
+                          {item}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </FloatPanel>
+              </Parallax>
             </Reveal>
-            <Reveal delay={0.08}>
-              <Parallax distance={20}>
-              <FloatPanel
-                max={5}
-                lift={12}
-                tether
-                wrapperClassName="h-full"
-                className="relative h-full overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
-              >
-                <SectionHead align="left" index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
-                <div className="mt-8 flex flex-wrap gap-2">
-                  {STACK.map((tech) => (
-                    <span
-                      key={tech.name}
-                      className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--ink-soft)] transition hover:border-teal-400/40 hover:text-[var(--ink)]"
-                    >
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: tech.color }} />
-                      {tech.name}
-                    </span>
-                  ))}
-                </div>
-              </FloatPanel>
+            <Reveal delay={0.08} className="h-full">
+              <Parallax distance={16} className="h-full">
+                <FloatPanel
+                  max={5}
+                  lift={12}
+                  tether
+                  wrapperClassName="h-full"
+                  className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 shadow-[0_30px_84px_-48px_rgba(0,0,0,0.72)] backdrop-blur-md sm:p-9"
+                >
+                  <SectionHead align="left" index="04" title={a.stack.title} subtitle={a.stack.subtitle} />
+                  <div className="mt-8 flex flex-wrap gap-2">
+                    {STACK.map((tech) => (
+                      <span
+                        key={tech.name}
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--ink-soft)] transition hover:border-teal-400/40 hover:text-[var(--ink)]"
+                      >
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: tech.color }} />
+                        {tech.name}
+                      </span>
+                    ))}
+                  </div>
+                </FloatPanel>
               </Parallax>
             </Reveal>
           </div>
@@ -308,7 +315,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
                   aria-hidden="true"
                 />
                 <Reveal y={22}>
-                  <Parallax distance={index % 2 === 0 ? 14 : 22}>
+                  <Parallax distance={14}>
                     <FloatPanel
                       max={5}
                       lift={12}
@@ -335,7 +342,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
           <SectionHead index="06" title={c.title} subtitle={c.subtitle} />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {statCards.map((stat, index) => (
-              <Reveal key={stat.label} delay={index * 0.04}>
+              <Reveal key={stat.label} delay={index * 0.04} className="h-full">
                 <FloatPanel
                   max={5}
                   lift={14}
@@ -364,88 +371,96 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
             ))}
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <Reveal>
-              <FloatPanel
-                max={4}
-                lift={12}
-                tether
-                wrapperClassName="h-full"
-                className="flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
-                  <GithubIcon className="h-5 w-5" />
-                </span>
-                <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{madLabel}</p>
-                {mad ? (
-                  <a
-                    href={`https://github.com/${encodeURIComponent(mad.login)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
-                  >
-                    {mad.avatarUrl ? (
-                      <Image
-                        src={mad.avatarUrl}
-                        alt={`${mad.name} avatar`}
-                        width={88}
-                        height={88}
-                        className="h-20 w-20 rounded-full ring-2 ring-teal-400/30"
-                        unoptimized
-                      />
-                    ) : (
-                      <span className="h-20 w-20 rounded-full bg-teal-400/15" aria-hidden="true" />
-                    )}
-                    <span className="text-lg font-semibold text-[var(--ink)]">{mad.name}</span>
-                    <span className="font-mono text-[11px] text-[var(--ink-mute)]">@{mad.login}</span>
-                    <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
-                      {mad.contributions} commits
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:items-stretch">
+            <Reveal className="h-full">
+              <Parallax distance={18} className="h-full">
+                <FloatPanel
+                  max={4}
+                  lift={12}
+                  tether
+                  wrapperClassName="h-full"
+                  className="flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                >
+                  <span className="flex h-20 items-center justify-center">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
+                      <GithubIcon className="h-5 w-5" />
                     </span>
-                    {mad.bio && <p className="mt-1 max-w-[240px] text-[11.5px] leading-snug text-[var(--ink-mute)]">{mad.bio}</p>}
-                  </a>
-                ) : (
-                  <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
-                )}
-              </FloatPanel>
+                  </span>
+                  <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{madLabel}</p>
+                  {mad ? (
+                    <a
+                      href={`https://github.com/${encodeURIComponent(mad.login)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
+                    >
+                      {mad.avatarUrl ? (
+                        <Image
+                          src={mad.avatarUrl}
+                          alt={`${mad.name} avatar`}
+                          width={88}
+                          height={88}
+                          className="h-20 w-20 rounded-full ring-2 ring-teal-400/30"
+                          unoptimized
+                        />
+                      ) : (
+                        <span className="h-20 w-20 rounded-full bg-teal-400/15" aria-hidden="true" />
+                      )}
+                      <span className="text-lg font-semibold text-[var(--ink)]">{mad.name}</span>
+                      <span className="font-mono text-[11px] text-[var(--ink-mute)]">@{mad.login}</span>
+                      <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
+                        {mad.contributions} commits
+                      </span>
+                      {mad.bio && (
+                        <p className="mt-1 max-w-[240px] text-[11.5px] leading-snug text-[var(--ink-mute)]">{mad.bio}</p>
+                      )}
+                    </a>
+                  ) : (
+                    <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
+                  )}
+                </FloatPanel>
+              </Parallax>
             </Reveal>
 
-            <Reveal delay={0.06}>
-              <Parallax distance={18}>
-              <FloatPanel
-                max={4}
-                lift={12}
-                tether
-                wrapperClassName="h-full"
-                className="flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
-              >
-                <Image
-                  src="/images/badge/lobotmostactiveproject.png"
-                  alt={mapLabel}
-                  width={64}
-                  height={64}
-                  className="h-16 w-16 object-contain"
-                  unoptimized
-                />
-                <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{mapLabel}</p>
-                {map ? (
-                  <a
-                    href={map.url ?? GITHUB_ORG}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 flex flex-col items-center gap-1.5 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
-                  >
-                    <span className="text-lg font-semibold text-[var(--ink)]">{map.name}</span>
-                    <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
-                      {map.commits} commits
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--ink-mute)]">
-                      {map.stargazers_count} ★ {map.language ? `· ${map.language}` : ""}
-                    </span>
-                  </a>
-                ) : (
-                  <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
-                )}
-              </FloatPanel>
+            <Reveal delay={0.06} className="h-full">
+              <Parallax distance={18} className="h-full">
+                <FloatPanel
+                  max={4}
+                  lift={12}
+                  tether
+                  wrapperClassName="h-full"
+                  className="flex h-full flex-col items-center rounded-3xl border border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_74%,transparent)] p-7 text-center shadow-[0_28px_80px_-46px_rgba(0,0,0,0.7)] backdrop-blur-md"
+                >
+                  <span className="flex h-20 items-center justify-center">
+                    <Image
+                      src="/images/badge/lobotmostactiveproject.png"
+                      alt={mapLabel}
+                      width={64}
+                      height={64}
+                      className="h-16 w-16 object-contain"
+                      unoptimized
+                    />
+                  </span>
+                  <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-teal-300/80 uppercase">{mapLabel}</p>
+                  {map ? (
+                    <a
+                      href={map.url ?? GITHUB_ORG}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 flex flex-col items-center gap-1.5 rounded-2xl p-3 transition hover:bg-teal-400/[0.06]"
+                    >
+                      <span className="text-lg font-semibold text-[var(--ink)]">{map.name}</span>
+                      <span className="rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-0.5 font-mono text-[10px] text-teal-300">
+                        {map.commits} commits
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--ink-mute)]">
+                        {map.stargazers_count} ★ {map.language ? `· ${map.language}` : ""}
+                      </span>
+                    </a>
+                  ) : (
+                    <p className="mt-4 text-sm text-[var(--ink-mute)]">—</p>
+                  )}
+                </FloatPanel>
               </Parallax>
             </Reveal>
           </div>
@@ -465,10 +480,10 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
         <Section className="pt-0">
           <ZoneCallSign zone={5} name="portal" />
           <SectionHead index="07" title={a.culture.title} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
             {a.culture.items.map((culture, index) => (
-              <Reveal key={culture.title} delay={index * 0.05}>
-                <Parallax distance={[16, 24, 20, 26][index % 4] ?? 20}>
+              <Reveal key={culture.title} delay={index * 0.05} className="h-full">
+                <Parallax distance={16} className="h-full">
                   <FloatPanel
                     max={5}
                     lift={14}

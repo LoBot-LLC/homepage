@@ -1206,3 +1206,112 @@ test("adaptive chrome stays motion-safe: opacity-only, interactive when idle, no
   const appended = css.slice(css.indexOf("space UI — home rewrite"));
   assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  13. Direct 3D↔text bridge + alignment pass (2026-12-31,
+ *      guided by fetched `threejs-labels`, `interactive-3d-object`
+ *      and `threejs-game-ui-designer` skills): the transition-only
+ *      use-live-object hook, the two-way text bindings on Home, the
+ *      hotspot `data-live-piece` attribute and the CSS bridge section
+ * ---------------------------------------------------------------- */
+
+test("use-live-object.ts is the transition-only DOM↔3D bridge with owned hover cleanup", () => {
+  assert.ok(
+    existsSync(new URL("../src/lib/use-live-object.ts", import.meta.url)),
+    "src/lib/use-live-object.ts missing",
+  );
+  const hook = read("src/lib/use-live-object.ts");
+  assert.match(hook, /export function useLiveObject\(\): LiveSnapshot/);
+  assert.match(hook, /export function useLivePiece\(piece: number\): LivePieceState/);
+  assert.match(hook, /useEffect\(\(\) => subscribeLiveObject\(setSnapshot\), \[\]\)/);
+  assert.match(
+    hook,
+    /import \{\s*clearFocus,\s*focusLivePiece,\s*getLiveSnapshot,\s*liveObject,\s*setHover,\s*subscribeLiveObject,\s*type LiveSnapshot,\s*\} from "@\/lib\/live-object";/,
+  );
+  // shared hover slot keyed by piece id; the discrete active flag
+  assert.match(hook, /const hovered = snapshot\.hovered === piece;/);
+  assert.match(hook, /const focused = snapshot\.focused === piece;/);
+  assert.match(hook, /const active = hovered \|\| focused;/);
+  // unmount cleanup clears only this piece's hover and only when it owns it
+  const cleanup = hook.slice(hook.indexOf("Never strand a hover preview"));
+  assert.ok(cleanup.length > 0, "hover cleanup comment missing");
+  assert.match(
+    cleanup,
+    /return \(\) => \{\s*if \(liveObject\.hovered === piece && !liveObject\.dragging\) setHover\(0\);\s*\};/,
+  );
+});
+
+test("Home terminal chips, orbital-map chips and signal-deck cards are bound with useLivePiece", () => {
+  assert.match(home, /import \{ useLivePiece \} from "@\/lib\/use-live-object";/);
+  // terminal nodes: real buttons wired to pieces 2/3/4
+  assert.match(home, /function TerminalNode\(/);
+  const terminalNode = home.slice(home.indexOf("function TerminalNode("), home.indexOf("function ForecastTerminal("));
+  assert.match(terminalNode, /const \{ active, focused, handlers \} = useLivePiece\(piece\);/);
+  assert.match(terminalNode, /<button/);
+  assert.match(terminalNode, /\.\.\.handlers/);
+  assert.match(terminalNode, /aria-pressed=\{focused\}/);
+  assert.match(terminalNode, /data-live-piece=\{piece\}/);
+  assert.match(terminalNode, /data-live-active=\{active \? "true" : "false"\}/);
+  assert.match(terminalNode, /data-live-focused=\{focused \? "true" : "false"\}/);
+  for (const pin of [
+    /\{ piece: 2, label: sc\.nodeOil \}/,
+    /\{ piece: 3, label: sc\.nodePower \}/,
+    /\{ piece: 4, label: sc\.nodeWater \}/,
+  ]) {
+    assert.match(home, pin, "ForecastTerminal lost its piece 2/3/4 node mapping");
+  }
+  // orbital-map chips: pieces 2–5
+  assert.match(home, /function LivePieceChip\(/);
+  const chip = home.slice(home.indexOf("function LivePieceChip("), home.indexOf("export function HomeContent"));
+  assert.match(chip, /const \{ active, focused, handlers \} = useLivePiece\(piece\);/);
+  assert.match(chip, /data-live-piece=\{piece\}/);
+  assert.match(chip, /data-live-active=\{active \? "true" : "false"\}/);
+  assert.match(chip, /data-live-focused=\{focused \? "true" : "false"\}/);
+  assert.match(chip, /aria-pressed=\{focused\}/);
+  for (const pin of [
+    /\{ piece: 2, label: sc\.nodeOil, sub: sc\.nodeOilSub/,
+    /\{ piece: 3, label: sc\.nodePower, sub: sc\.nodePowerSub/,
+    /\{ piece: 4, label: sc\.nodeWater, sub: sc\.nodeWaterSub/,
+    /\{ piece: 5, label: sc\.nodeAi, sub: sc\.nodeAiSub/,
+  ]) {
+    assert.match(home, pin, "orbital-map chips lost a piece 2–5 mapping");
+  }
+  // signal-deck cards: card-level pointer handlers + focusable toggle button
+  assert.match(home, /function LiveSignalCard\(/);
+  const card = home.slice(home.indexOf("function LiveSignalCard("));
+  assert.match(card, /const \{ active, focused, handlers \} = useLivePiece\(piece\);/);
+  assert.match(card, /onPointerEnter=\{handlers\.onPointerEnter\}/);
+  assert.match(card, /onPointerLeave=\{handlers\.onPointerLeave\}/);
+  assert.match(card, /onClick=\{handlers\.onClick\}/);
+  assert.match(card, /event\.stopPropagation\(\);\s*\n\s*handlers\.onClick\(\);/);
+  assert.match(card, /data-live-piece=\{piece\}/);
+  assert.match(card, /data-live-active=\{active \? "true" : "false"\}/);
+  assert.match(card, /data-live-focused=\{focused \? "true" : "false"\}/);
+});
+
+test("LiveObject hotspot markers carry data-live-piece alongside the existing hotspot contract", () => {
+  const wrapper = read("src/components/live/LiveObject.tsx");
+  assert.match(wrapper, /data-piece=\{hotspot\.piece\}\s*\n\s*data-live-piece=\{hotspot\.piece\}/);
+  // existing hotspot pins stay true (full API still guarded in §7)
+  assert.match(wrapper, /export type LiveHotspot = \{/);
+  assert.match(wrapper, /hotspots: LiveHotspot\[\]/);
+  assert.match(wrapper, /aria-expanded=\{open\}/);
+  assert.match(wrapper, /aria-controls=\{panelId\}/);
+  assert.match(wrapper, /focusLivePiece\(hotspot\.piece\)/);
+});
+
+test("CSS bridge section styles data-live-piece statically with no animations or reduce block", () => {
+  const marker = "space UI — live text bridge";
+  const start = css.indexOf(marker);
+  assert.ok(start > -1, "space UI — live text bridge section missing");
+  assert.match(css.slice(Math.max(0, start - 120), start), /\/\* =+ \*\s*\n\s*\*  $/);
+  const bridge = css.slice(start);
+  assert.match(bridge, /\[data-live-piece\]\s*\{/);
+  assert.match(bridge, /\[data-live-piece\]\[data-live-active="true"\]\s*\{[^}]*var\(--color-brand-400\)/);
+  assert.match(bridge, /\[data-live-piece\]\[data-live-focused="true"\]\s*\{[^}]*var\(--color-brand-400\)/);
+  assert.match(bridge, /\[data-live-piece\]:focus-visible\s*\{[^}]*outline:/);
+  // static transitions only: no keyframe animation and no new reduce block
+  assert.doesNotMatch(bridge, /animation:/);
+  assert.doesNotMatch(bridge, /@keyframes/);
+  assert.doesNotMatch(bridge, /@media \(prefers-reduced-motion: reduce\)/);
+});
