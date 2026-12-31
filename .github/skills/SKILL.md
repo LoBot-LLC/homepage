@@ -262,3 +262,44 @@ Date: 2026-12-26
   locale shape, stable IDs, and source-level WebGL/fallback contracts. Browser
   QA exercises actual raycast picking, dragging, scanning, reset, static mode,
   reduced motion, and responsive layouts.
+
+---
+
+# Skill used for the interactive universe rewrite (2026-12-31)
+
+## `build-threejs-scroll-worlds` + `threejs-interaction` (existing fetched records reused)
+
+- Sources: https://www.skills.sh/mengto/skills/build-threejs-scroll-worlds and
+  https://www.skills.sh/cesartevisual/threejs-skills/threejs-interaction
+- The existing pins in `skills-lock.json` remain the source of truth: scroll-world
+  commit `e822e1e038c94172ed35ecf986c81249795bb7a8`, interaction commit
+  `5cfa51613fe0182dcca3a9369eb87ea51c4918a0`.
+- Applied one persistent spatial world, reversible native scroll, semantic DOM
+  chapter controls, stable raycast IDs, actual-canvas NDC coordinates, pointer
+  capture/cancellation, click-versus-drag thresholds, orbit suspension, throttled
+  hover work, keyboard/HTML equivalents, and cleanup.
+
+## `build-game-camera-controls` (fetched from skills.sh)
+
+- Source: https://www.skills.sh/mengto/skills/build-game-camera-controls
+- Repository: `mengto/skills`; the skill page was fetched successfully during
+  this rewrite. No new lockfile pin was invented for this page.
+- Applied independently damped position/look-at targets, bounded orbit/pitch,
+  temporary camera modifiers, separate object versus empty-space gesture zones,
+  reset framing, and reduced-motion behavior in `CameraRig.tsx` and
+  `WorldInteraction.tsx`.
+
+### How the universe pass used them
+
+- `src/lib/universe.ts` is the shared model for six stable chapter/object IDs and
+  selection, rotation, orbit, drag, scan, and reset state.
+- `src/components/world/WorldInteraction.tsx` owns native WebGL picking and
+  gestures; `src/components/world/DomWorld.tsx` provides the equivalent real
+  CSS-3D buttons and pointer-captured fallback gestures.
+- `src/components/world/WorldExplorer.tsx` keeps semantic chapter, rotation,
+  scan, reset, and live-selection controls above the canvas in every mode.
+- `scripts/universe.test.mjs` guards the shared model, locale parity, source
+  contracts, and preservation of the mission/core-problem implementations.
+- Development and production Chromium checks covered live picking, dragging,
+  orbit, chapter navigation, keyboard controls, static fallback, reduced motion,
+  mobile layout, and the fresh optimized build.

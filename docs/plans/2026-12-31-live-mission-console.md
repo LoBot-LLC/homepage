@@ -2,7 +2,7 @@
 
 Date: 2026-12-31  
 Branch: `arena/73dcdd5f-lobot-homepage`  
-Status: implementation, browser QA, and README regeneration are complete; the final post-documentation verification pass is in progress. **No local commit or push has been made for this follow-up.**
+Status: **historical mission-console checkpoint**. The home console was subsequently replaced by the persistent universe explorer; see [`2026-12-31-interactive-universe.md`](./2026-12-31-interactive-universe.md) for the current implementation and verification record. **No local commit or push has been made for the current follow-up.**
 
 ## Mission
 

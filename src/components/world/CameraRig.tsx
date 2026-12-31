@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { CAMERA_PATH, TARGET_PATH } from "./layout";
 import { LAST_CHAPTER, clamp, damp, world } from "@/lib/world";
+import { getUniverseState } from "@/lib/universe";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -35,9 +36,14 @@ export function CameraRig() {
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 30);
 
-    // Where along the journey should we be?
-    const target =
-      world.routeZone === null
+    const interaction = getUniverseState();
+    const manipulating = interaction.dragging;
+
+    // Where along the journey should we be? A manipulation owns the camera for
+    // the duration of the gesture; releasing it resumes the reversible scroll.
+    const target = manipulating
+      ? world.ts
+      : world.routeZone === null
         ? world.chapterSum
         : world.routeZone + clamp(world.docProgress * 0.45, 0, 0.45);
     world.t = clamp(target, 0, LAST_CHAPTER);
@@ -64,15 +70,20 @@ export function CameraRig() {
     tgt.y += heroBias * 0.05;
 
     // Parallax: the world leans toward the pointer, never the text.
-    const parallax = world.reduced ? 0 : 1;
+    const parallax = world.reduced || manipulating ? 0 : 1;
     pos.x += world.sx * 0.85 * parallax;
     pos.y += world.sy * 0.5 * parallax;
     tgt.x += world.sx * 0.55 * parallax;
     tgt.y += world.sy * 0.35 * parallax;
 
+    // Orbit is a local camera modifier, never a second scroll conductor.
+    pos.x += interaction.orbit.y * 1.4;
+    pos.y += interaction.orbit.x * 0.8;
+    tgt.x += interaction.orbit.y * 0.5;
+
     // Handheld drift keeps the frame alive even when scroll is still.
     const time = state.clock.elapsedTime;
-    if (!world.reduced) {
+    if (!world.reduced && !manipulating) {
       pos.x += Math.sin(time * 0.31) * 0.12;
       pos.y += Math.cos(time * 0.24) * 0.09;
     }

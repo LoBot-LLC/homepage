@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Preloader />
           <Navbar />
           <ScrollRail />
-          <main className="relative z-10">{children}</main>
+          <main className="world-main relative z-10">{children}</main>
           <Footer />
         </Providers>
         <Analytics />

@@ -334,7 +334,7 @@ export function Magnetic({
   };
 
   return (
-    <span ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className={`inline-flex ${className}`}>
+    <span ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className={`magnetic inline-flex ${className}`}>
       {children}
     </span>
   );

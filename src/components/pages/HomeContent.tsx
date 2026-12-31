@@ -8,7 +8,7 @@ import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard }
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
 import { OrbitalScope } from "../space/OrbitalScope";
-import { MissionConsole } from "../mission/MissionConsole";
+import { WorldExplorer } from "../world/WorldExplorer";
 
 const PROBLEM_GLYPHS = ["volatility", "lock", "layers", "columns"];
 const SOLUTION_GLYPHS = ["horizon", "brain", "target", "globe"];
@@ -185,10 +185,10 @@ export function HomeContent() {
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link
-              href="#mission-console"
+              href="#universe-explorer"
               className="group inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.18em] text-teal-300 uppercase"
             >
-              {h.mission.eyebrow}
+              {h.universe.eyebrow}
               <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
             </Link>
             <Link
@@ -203,9 +203,7 @@ export function HomeContent() {
         <Marquee items={TECH} className="space-marquee" />
       </div>
 
-      <Section id="mission-console" className="mission-console-section">
-        <MissionConsole />
-      </Section>
+      <WorldExplorer />
 
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 01 — FRACTURE

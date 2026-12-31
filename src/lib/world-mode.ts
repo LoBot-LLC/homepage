@@ -9,7 +9,7 @@
  * down (and leaves any full-screen overlay locked in place), which reads to the
  * visitor as "the website does not load".
  *
- * So we probe first, in this order:
+ * So we probe before mounting the renderer, in this order:
  *   1. a *strict* webgl2 context (`failIfMajorPerformanceCaveat: true`), which
  *      Chromium refuses when it would have to draw on the CPU;
  *   2. a *lenient* webgl2 context, which succeeds on SwiftShader / llvmpipe;

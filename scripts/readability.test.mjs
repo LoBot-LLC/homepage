@@ -293,7 +293,7 @@ test("the reading layer exists, is inert, and sits above the canvas but under ma
   const sceneAt = worldCanvas.indexOf("world-stage__webgl");
   const layerAt = worldCanvas.indexOf("<ReadingLayer />");
   assert.ok(sceneAt > 0 && layerAt > sceneAt, "the reading layer must render after the WebGL stage");
-  assert.match(layout, /<main className="relative z-10">/);
+  assert.match(layout, /<main className="world-main relative z-10">/);
 });
 
 test("grade layers never sit above the copy", () => {

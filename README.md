@@ -2,7 +2,7 @@
 
 The official website for **LoBot LLC**, an AI-native startup building business and logistics solutions that help organizations make future-ready strategic decisions.
 
-The site is a continuous, scroll-driven space journey built with **Next.js, React Three Fiber, Three.js, GSAP ScrollTrigger, and Lenis**. Company content remains in semantic HTML and the existing English, Spanish, and Vietnamese dictionaries; the 3D layer supplies depth rather than replacing readable content. A bounded **live mission console** adds direct 3D object manipulation with an equivalent interactive CSS-3D fallback.
+The site is a continuous, scroll-driven space journey built with **Next.js, React Three Fiber, Three.js, GSAP ScrollTrigger, and Lenis**. Company content remains in semantic HTML and the existing English, Spanish, and Vietnamese dictionaries; the 3D layer supplies depth rather than replacing readable content. A persistent **interactive universe explorer** adds direct 3D object manipulation, empty-space orbit, semantic foreground controls, and an equivalent interactive CSS-3D fallback.
 
 ## The immersive experience
 
@@ -17,34 +17,34 @@ One fixed world stage lives behind the application. The home page travels throug
 | 04 · Neural | `#ai-core` | Reasoning graph with travelling signals | AI evidence gathering and recommendations |
 | 05 · Portal | `#contact` | Event-horizon rings and inward spiral | Contact and next steps |
 
-### Live mission console
+### Interactive universe explorer
 
-The additional `#mission-console` section is a company-specific inspection surface, not a scroll trap. Its five stable objects are the decision core (`origin`), Brent oil (`oil`), electricity (`power`), water (`water`), and the AI core (`ai`). Each object has a semantic HTML button, translated description, selection state, fine-rotation controls, and a simulated telemetry readout.
+The home page mounts `WorldExplorer` at `#universe-explorer`; the former home `#mission-console` section is removed. The persistent world retains six stable objects and their existing anchors: `origin`, `problem`, `solution`, `ecosystem`, `ai-core`, and `contact`. The semantic chapter buttons, rotation controls, scan/reset actions, and live selection readout remain usable in every renderer mode.
 
 | Interaction | WebGL | CSS-3D / no WebGL |
 |---|---|---|
-| Select | Explicit `THREE.Raycaster` picking against named roots and transparent hit targets | Real CSS-3D object buttons |
-| Rotate / orbit | Native pointer capture, click-versus-drag threshold, cancellation recovery, and frame-throttled hover picking | Pointer capture plus CSS transforms and the same shared mission model |
-| Scan / reset | GSAP scan pulse, status live region, and deterministic simulated reading | CSS scan feedback with the same controls and state |
-| Keyboard / touch | Viewport arrows, `S`, `R`, Escape, object-button arrows, and HTML controls | The same HTML controls and keyboard behavior |
+| Select | Explicit `THREE.Raycaster` picking against named `universe-objects` roots and transparent hit targets | Real CSS-3D object buttons with the same stable IDs |
+| Rotate / orbit | Native pointer capture, click-versus-drag threshold, cancellation recovery, frame-throttled hover picking, and camera suspension during manipulation | Pointer capture, CSS transforms, the same gesture math, and cancellation recovery |
+| Scan / reset | Selection rings, scan pulses, live status, and deterministic reset | CSS scan feedback, selection state, and the same reset controls |
+| Keyboard / touch | Viewport arrows, `S`, `R`, Escape, chapter-button arrows, and HTML controls | The same HTML controls and object-button keyboard behavior |
 
-The console is lazy-mounted near the viewport and pauses off screen. The original six chapter anchors, forecast terminal, orbital instrument, and both core-problem mind-map implementations remain intact.
+The original six chapter anchors, forecast terminal, orbital instrument, and both `CoreProblemMap` / `CoreProblemScene` implementations remain intact. The reusable mission-console implementation is also preserved in `src/components/mission/`, but it is no longer mounted on the home page.
 
-The home presentation includes an orbital forecast instrument (`src/components/space/OrbitalScope.tsx`), a forecast terminal, mission-style surfaces, editorial display type, and the existing technology marquee. The Origin scene keeps only the data core, orbital rings, and satellite nodes; the extra celestial companion that could read as a stray quarter-circle was removed. The intentional orbital forecast instrument remains. The original chapter IDs, contact anchor, product test hooks, and core components remain intact.
+The home presentation includes the orbital forecast instrument (`src/components/space/OrbitalScope.tsx`), forecast terminal, semantic universe controls, editorial display type, and the existing technology marquee. The Origin scene keeps only the data core, orbital rings, and satellite nodes; the extra celestial companion that could read as a stray quarter-circle was removed. The original chapter IDs, contact anchor, product test hooks, and core components remain intact.
 
 ### Rendering modes
 
-`src/lib/world-mode.ts` probes the browser before importing the WebGL renderer. This is important on browsers with hardware acceleration disabled, where a WebGL context can be refused altogether.
+`src/lib/world-mode.ts` probes the browser before mounting the WebGL renderer. This is important on browsers with hardware acceleration disabled, where a WebGL context can be refused altogether.
 
 | Probe result | Mode | Experience |
 |---|---|---|
 | Hardware WebGL2 | `webgl` | Full six-zone scene, capped DPR, bloom and vignette |
 | Software WebGL2 (SwiftShader, llvmpipe, WARP) | `lite` | Same world with fewer particles, lower DPR, no post-processing |
-| No usable WebGL2 | `dom` | CSS perspective world, interactive CSS-3D mission objects, SVG tethers, semantic DOM, and CSS stars |
+| No usable WebGL2 | `dom` | CSS perspective world, interactive CSS-3D universe objects, SVG tethers, semantic DOM, and CSS stars |
 
 Visitors can choose **Auto / Full / Static** in the footer or use `?world=full`, `?world=static`, or `?world=auto`. A renderer error or an unrecovered lost context falls back to the CSS world instead of taking down the page.
 
-The CSS fallback in `src/components/world/DomWorld.tsx` is not a blank poster: it retains the perspective rig, rings, nodes, cage, grid, star field, and comet. The interactive core-problem mind map has its own lazy Three.js scene and a standalone CSS/SVG fallback. Its orbit, hover, focus, reset, Escape, and keyboard behavior are preserved.
+The CSS fallback in `src/components/world/DomWorld.tsx` is not a blank poster: it retains the perspective rig, rings, nodes, cage, grid, star field, and comet, and exposes six interactive universe buttons with pointer capture, drag/orbit, keyboard rotation, scan, and reset. The interactive core-problem mind map has its own lazy Three.js scene and a standalone CSS/SVG fallback. Its orbit, hover, focus, reset, Escape, and keyboard behavior are preserved.
 
 ### Motion, performance, and accessibility
 
@@ -83,7 +83,7 @@ The dark-first space palette uses ink `#050816`, cyan `#67e8f9`, violet `#c4b5fd
 | Mono font | `@fontsource-variable/geist-mono` | `^5.3.1` |
 | Accent font | `@fontsource/instrument-serif` | `^5.3.1` |
 | 3D | `three`, `@react-three/fiber`, `@react-three/drei` | `^0.187.0` / `^9.8.2` / `^10.7.9` |
-| Direct interaction | Explicit Three.js raycasting, pointer capture, CSS-3D transforms, and shared keyboard/HTML controls | `src/lib/mission.ts` and `src/components/mission/` |
+| Direct interaction | Explicit Three.js raycasting, native pointer capture, CSS-3D transforms, shared universe state, and keyboard/HTML controls | `src/lib/universe.ts`, `src/components/world/WorldInteraction.tsx`, and `src/components/world/DomWorld.tsx` |
 | Post-processing | `@react-three/postprocessing`, `postprocessing` | `^3.2.2` / `^6.39.6` |
 | Motion | `gsap`, `@gsap/react` (ScrollTrigger and `useGSAP`) | `^3.15.1` / `^2.1.2` |
 | Smooth scroll | `lenis` | `^1.3.32` |
@@ -98,19 +98,19 @@ The About page also lists the wider LoBot ecosystem, including Supabase, Upstash
 
 ## Project structure
 
-The following manifest is generated from `git ls-files -co --exclude-standard` on **2026-12-31**. It contains **142 files**, including tracked files and any untracked implementation files, while excluding `.git`, `node_modules`, `.next`, and other ignored/generated output.
+The following manifest is generated from `git ls-files -co --exclude-standard` on **2026-12-31**. It contains **147 files**, including tracked files and the current untracked implementation files, while excluding `.git`, `node_modules`, `.next`, and other ignored/generated output.
 
 ### Key directories
 
 - `src/app/` — routes, API handlers, global CSS, fonts, and root layout.
-- `src/components/world/` — persistent WebGL world, camera, shaders, zones, and CSS fallback.
+- `src/components/world/` — persistent WebGL world, camera, shaders, zones, CSS fallback, semantic universe explorer, and native interaction controller.
 - `src/components/space/` — the lightweight orbital hero instrument.
-- `src/components/mission/` — the live mission console, explicit raycast scene, and interactive CSS-3D fallback.
+- `src/components/mission/` — the preserved mission console, explicit raycast scene, and interactive CSS-3D fallback (not home-mounted).
 - `src/components/product/` and `src/components/policy/` — the two interactive mind-map experiences.
 - `src/components/fx/` — GSAP motion, Lenis scrolling, cursor, preloader, rail, and world controls.
-- `src/lib/` — world state, capability probing, render lifecycle, navigation, forecast geometry, shared mission interaction math, and content helpers.
+- `src/lib/` — world state, capability probing, render lifecycle, navigation, forecast geometry, shared universe/mission interaction math, and content helpers.
 - `scripts/` — dependency-free regression and geometry suites.
-- `docs/plans/` — implementation plans, the deep-space world bible/handoff, and the live mission-console workstream plan.
+- `docs/plans/` — implementation plans, the deep-space world bible/handoff, the current interactive-universe workstream, and the historical mission-console checkpoint.
 - `.github/skills/` — reusable skill notes and the fetched skill record.
 
 ### Complete file manifest
@@ -131,6 +131,7 @@ docs/
   plans/
     2026-12-28-community-stat-logos.md
     2026-12-31-deep-space-rewrite.md
+    2026-12-31-interactive-universe.md
     2026-12-31-live-mission-console.md
 images/
   lobotfullbanner.png
@@ -183,6 +184,7 @@ scripts/
   readability.test.mjs
   render-lifecycle.test.mjs
   ui-regressions.test.mjs
+  universe.test.mjs
   world-boot.test.mjs
   world-mode.test.mjs
 src/
@@ -257,6 +259,8 @@ src/
       Scene.tsx
       WorldCanvas.tsx
       WorldErrorBoundary.tsx
+      WorldExplorer.tsx
+      WorldInteraction.tsx
       layout.ts
       shaders.ts
       theme.ts
@@ -285,6 +289,7 @@ src/
     render-lifecycle.ts
     scroll.ts
     site.ts
+    universe.ts
     use-world.ts
     world-mode.ts
     world.ts
@@ -307,7 +312,7 @@ tsconfig.json
 
 | Route | Purpose |
 |---|---|
-| `/` | Deep-space home, `#mission-console`, and `#contact` portal |
+| `/` | Deep-space home, `#universe-explorer`, and `#contact` portal |
 | `/about` | Mission, values, anthem, technology, milestones, and live community stats |
 | `/products/tecnoindicator` | Forecast dashboard, launch video, comparison, and core-problem mind map |
 | `/products` | Redirect to the flagship product |
@@ -355,23 +360,20 @@ http://localhost:3000/?world=full
 
 ## Verification
 
-Final verification on **2026-12-31** succeeded:
+Final verification on **2026-12-31** succeeded for the current universe implementation:
 
-- `npm test` — **124/124 tests passed**, covering world-mode resolution, GPU-off boot behavior, render lifecycle, i18n policy, forecast geometry, UI regressions, readability/contrast, mind-map geometry, contact navigation, responsive/reduced-motion guards, media regressions, required typography, origin artifact cleanup, space/mind-map preservation contracts, and the mission console’s stable IDs, NDC/drag math, locale parity, and WebGL/CSS interaction contracts.
+- `npm test` — **131/131 tests passed**, including world-mode resolution, GPU-off boot behavior, render lifecycle, i18n policy, forecast geometry, UI/readability regressions, mind-map geometry, contact navigation, responsive/reduced-motion guards, preserved mission contracts, and the new universe IDs, shared state, locale parity, raycast, pointer-capture, CSS-fallback, and keyboard contracts.
 - `npm run typecheck` — Next route types and strict TypeScript passed.
 - `npm run lint` — ESLint passed across the repository.
-- `npm run build` — optimized production compilation and all eight static pages generated successfully.
-- Production route smoke tests: `/`, `/about`, `/blog`, `/careers`, `/policy`, `/products/tecnoindicator`, `/blog/lobot-2026-recap`, `/?world=static`, and `/api/blog` returned `200`; `/products` returned its expected `307`; an unknown route returned the immersive `404`. `/api/health` returned `500` because this sandbox has no PostgreSQL instance, while `/api/blog` correctly served seed content.
-- Real Chromium QA at 1440px, 1280px, 1024px, 834px, and 390px: the WebGL world rendered in software `lite` mode, all six chapter anchors worked in forward and reverse order, cross-route and mobile-menu Contact actions reached `#contact`, and no unexpected browser errors or horizontal overflow were found.
-- The corrected typography was verified in the browser: computed styles and `document.fonts` confirmed Bricolage Grotesque Variable, Geist Variable, and Geist Mono Variable loaded on desktop and mobile; the WebGL world and static fallback both rendered successfully.
-- Fallback and interaction QA: forced-static mode mounted no canvas and retained the composed CSS world; reduced-motion mode kept the mobile menu readable and scrolled instantly; both the real WebGL mind map and its static CSS/SVG fallback rendered four semantic cards and supported focus and Escape/reset behavior.
-- Live mission-console QA: Chromium raycast picking selected the oil object; pointer dragging changed rotation and released cleanly; background dragging changed orbit; keyboard rotation, `S` scan, `R` reset, HTML selection, and scan completion passed. The acceleration-disabled run resolved to `dom`, mounted five interactive CSS objects and no mission canvas, and retained selection without page errors.
-- Responsive mission QA: static CSS dragging, object-key rotation, touch selection, fine rotation, reduced-motion animation suppression, and a 390px viewport with `scrollWidth === innerWidth` passed. The existing WebGL mind map also passed live focus/reset.
-- Final post-fix Chromium pass: the extra Origin celestial companion was absent from the rendered scene, the intentional orbital instrument remained, and desktop WebGL, 390px static, reduced-motion static, forward/reverse anchors, WebGL mind-map focus/Escape, and static SVG tethers all passed without horizontal overflow or unexpected browser errors.
+- `npm run build` — optimized production compilation, TypeScript, and static-page generation passed.
+- Production route smoke tests: `/`, `/about`, `/blog`, `/careers`, `/policy`, `/products/tecnoindicator`, `/blog/lobot-2026-recap`, `/?world=static`, and `/api/blog` returned `200`; `/products` returned its expected `307`; an unknown route returned `404`. `/api/health` returned `500` because this sandbox has no PostgreSQL instance, while `/api/blog` correctly served seed content.
+- Real Chromium QA at desktop, reduced-motion, and 390px mobile viewports: the persistent world mounted in software `lite` mode, all six chapter controls worked, native wheel scrolling remained reversible, raycast object dragging and empty-space orbit worked, HTML/keyboard rotation, scan/reset, and focus handling passed, and no unexpected application errors or horizontal overflow were found.
+- Static `?world=static` QA mounted no persistent WebGL canvas and retained six interactive CSS-3D object buttons with drag, orbit, keyboard rotation, scan, and reset. Reduced-motion mode used demand rendering and kept the composition readable.
+- Production Chromium QA repeated the live mount, raycast drag, orbit, chapter navigation, and static-fallback checks against the fresh optimized build. The preserved product core-problem map also passed static focus interaction after scrolling to its viewport.
 
 Local self-hosted production runs may log 404s for Vercel Analytics and Speed Insights because their `/_vercel/*` scripts are supplied by Vercel rather than the Next.js server. They are excluded from the application-error count above.
 
-The original acceptance matrix is in `docs/plans/2026-12-31-deep-space-rewrite.md`; the current direct-manipulation workstream, delegation status, and final QA record are in `docs/plans/2026-12-31-live-mission-console.md`.
+The original acceptance matrix is in `docs/plans/2026-12-31-deep-space-rewrite.md`; the current universe workstream, delegation status, and final QA record are in `docs/plans/2026-12-31-interactive-universe.md`. The earlier mission-console plan remains as a historical checkpoint.
 
 ## Internationalization and content
 
@@ -383,8 +385,9 @@ The original acceptance matrix is in `docs/plans/2026-12-31-deep-space-rewrite.m
 ## Planning and reusable skills
 
 - `docs/plans/2026-12-31-deep-space-rewrite.md` contains the original world bible, chapter ledger, and cleanup handoff.
-- `docs/plans/2026-12-31-live-mission-console.md` contains the current four-workstream interaction plan, dependencies, acceptance gates, and honest zero-subagent-launch status.
-- `.github/skills/SKILL.md` records the skills used for this rewrite, including the fetched `build-threejs-scroll-worlds` and `threejs-interaction` skills.
+- `docs/plans/2026-12-31-interactive-universe.md` contains the current four-workstream interaction plan, dependencies, acceptance gates, and honest zero-subagent-launch status.
+- `docs/plans/2026-12-31-live-mission-console.md` remains as the earlier mission-console checkpoint.
+- `.github/skills/SKILL.md` records the skills used for this rewrite, including `build-threejs-scroll-worlds`, `threejs-interaction`, and `build-game-camera-controls`.
 - `skills-lock.json` pins the skill repository commit and the fetched SKILL.md hash.
 - Earlier plans for the TecnoIndicator launch video/recap and community stat logos remain in `docs/plans/`.
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
+import { isUniverseId, selectUniverse } from "@/lib/universe";
 
 type Item = { label: string; index: number; target: string };
 
@@ -28,7 +29,10 @@ export function ScrollRail() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setActive(Number((entry.target as HTMLElement).dataset.chapter ?? 0));
+            const chapter = entry.target as HTMLElement;
+            setActive(Number(chapter.dataset.chapter ?? 0));
+            const id = chapter.id;
+            if (pathname === "/" && isUniverseId(id)) selectUniverse(id);
           }
         });
       },
@@ -62,10 +66,15 @@ export function ScrollRail() {
         <button
           key={item.index}
           type="button"
-          onClick={() => item.target && scrollToTarget(item.target, -80)}
           className="pointer-events-auto group flex items-center gap-2.5 py-0.5"
           aria-label={`Go to chapter ${item.index + 1}: ${item.label}`}
           aria-current={active === item.index ? "true" : undefined}
+          data-universe-object={isUniverseId(item.target.slice(1)) ? item.target.slice(1) : undefined}
+          onClick={() => {
+            const id = item.target.slice(1);
+            if (isUniverseId(id)) selectUniverse(id);
+            if (item.target) scrollToTarget(item.target, -80);
+          }}
         >
           <span
             className={`reading-text font-mono text-[10px] tracking-[0.2em] uppercase transition-all duration-300 ${

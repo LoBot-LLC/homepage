@@ -1,16 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import Scene from "./Scene";
 import { DomWorld } from "./DomWorld";
 import { ReadingLayer } from "./ReadingLayer";
 import { WorldErrorBoundary } from "./WorldErrorBoundary";
 import { bootWorld, overrideMode, qualityForMode } from "@/lib/world-mode";
 import { useWorld } from "@/lib/use-world";
 import { detectQuality, prefersReducedMotion, world } from "@/lib/world";
-
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 /** Fixed zone per route so sub-pages each get their own slice of the world. */
 const ROUTE_ZONES: Record<string, number> = {
@@ -109,15 +107,20 @@ export function WorldCanvas() {
   useEffect(() => {
     world.route = pathname;
     world.routeZone = pathname === "/" ? null : zone;
+    const interactive = pathname === "/";
+    document.body.classList.toggle("world-interactive", interactive);
+    return () => {
+      if (interactive) document.body.classList.remove("world-interactive");
+    };
   }, [pathname, zone]);
 
   return (
     <div
-      aria-hidden="true"
       data-world={mode}
       data-world-pref={pref}
       data-world-gpu={ready ? probe.kind : "pending"}
-      className="pointer-events-none fixed inset-0 z-0"
+      data-world-interactive={pathname === "/" ? "true" : "false"}
+      className="world-canvas-layer fixed inset-0 z-0"
     >
       <DomWorld active={mode === "dom"} zone={zone} />
 

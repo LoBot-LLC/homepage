@@ -87,13 +87,17 @@ test("all locales expose the same mission shape and stable signal keys", () => {
   }
 });
 
-test("WebGL and CSS stages expose the same direct-manipulation contracts", () => {
+test("the preserved mission stages and the new universe home keep their own contracts", () => {
   const scene = read("src/components/mission/MissionScene.tsx");
   const css = read("src/components/mission/MissionCssStage.tsx");
   const consoleSource = read("src/components/mission/MissionConsole.tsx");
   const home = read("src/components/pages/HomeContent.tsx");
-  assert.match(home, /id="mission-console"/);
-  assert.match(home, /<MissionConsole \/>/);
+  const explorer = read("src/components/world/WorldExplorer.tsx");
+  assert.match(home, /<WorldExplorer \/>/);
+  assert.doesNotMatch(home, /id="mission-console"|<MissionConsole/);
+  assert.match(explorer, /data-universe-object=/);
+  assert.match(explorer, /universe-scan/);
+  assert.match(explorer, /universe-reset/);
   for (const contract of [
     "Raycaster",
     "intersectObject",

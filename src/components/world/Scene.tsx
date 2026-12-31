@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Preload } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { CameraRig } from "./CameraRig";
@@ -17,6 +16,8 @@ import { Neural } from "./zones/Neural";
 import { Portal } from "./zones/Portal";
 import { prefersReducedMotion, world } from "@/lib/world";
 import { renderLoopMode } from "@/lib/render-lifecycle";
+import { UNIVERSE_OBJECTS } from "@/lib/universe";
+import { UniverseObject, WorldInteractionController } from "./WorldInteraction";
 
 const ZONES = [Origin, Fracture, Lattice, Monolith, Neural, Portal];
 
@@ -34,15 +35,23 @@ function Journey({ theme, lite, reduced }: { theme: ThemeName; lite: boolean; re
 
       <Dust theme={theme} reduced={reduced} />
 
-      {ZONES.map((Zone, index) => (
-        <group key={index} position={ZONE_POSITIONS[index]}>
-          <Zone index={index} theme={theme} />
-        </group>
-      ))}
-
-      {/* Warm the shader cache once; skipped on software raster to keep the
-          first seconds responsive. */}
-      {!lite && <Preload all />}
+      <group name="universe-objects">
+        {ZONES.map((Zone, index) => {
+          const object = UNIVERSE_OBJECTS[index];
+          return (
+            <UniverseObject
+              key={object.id}
+              id={object.id}
+              index={object.index}
+              radius={object.radius}
+              color={object.color}
+              position={ZONE_POSITIONS[index]}
+            >
+              <Zone index={index} theme={theme} />
+            </UniverseObject>
+          );
+        })}
+      </group>
     </>
   );
 }
@@ -183,6 +192,7 @@ export default function Scene({
           <Journey theme={theme} lite={lite} reduced={reduced} />
           {!lite && !reduced && <Effects theme={theme} />}
         </Suspense>
+        <WorldInteractionController />
       </Canvas>
     </div>
   );
