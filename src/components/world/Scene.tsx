@@ -17,11 +17,23 @@ import { Lattice } from "./zones/Lattice";
 import { Monolith } from "./zones/Monolith";
 import { Neural } from "./zones/Neural";
 import { Portal } from "./zones/Portal";
-import { damp, interactPulse, world } from "@/lib/world";
+import { damp, interactPulse, MAX_ORBIT_PITCH, world } from "@/lib/world";
+import {
+  WORLD_ZONE_COUNT,
+  clearWorldZoneFocus,
+  focusWorldZone,
+  resetWorldZoneAnchors,
+  writeWorldZoneAnchor,
+} from "@/lib/world-anchors";
 
 const ZONES = [Origin, Fracture, Lattice, Monolith, Neural, Portal];
 
-const UI_SELECTOR = "a,button,input,select,textarea,[role='button']";
+const UI_SELECTOR = "a,button,input,select,textarea,[role='button'],[data-no-world-drag]";
+
+/** Drag distance (px²) below which a pointer sequence is a click, not a drag. */
+const CLICK_SLOP_SQ = 36;
+/** Radians of yaw per dragged pixel. */
+const ORBIT_SENS = 0.0032;
 
 /**
  * Live object interaction for the WebGL world.
@@ -29,7 +41,11 @@ const UI_SELECTOR = "a,button,input,select,textarea,[role='button']";
  * Raycasts the tracked pointer against meshes tagged `userData.interactive`
  * in the active zone only (so the cost stays a handful of meshes per frame),
  * charges a damped hover value, and turns clicks/taps into a shared decaying
- * pulse. Everything lives in refs + the mutable `world` store: zero React
+ * pulse. Window-level listeners, so interaction works even though the stage
+ * sits under `main`: pointerdown + drag anywhere outside UI controls steers
+ * the camera (`world.orbitX/orbitY`, consumed by the CameraRig with inertia),
+ * and a click (drag < 6px) pulses the hovered zone and focuses it.
+ * Everything lives in refs + the mutable `world` store: zero React
  * renders per frame, no per-frame allocations beyond three's hit array.
  */
 function InteractionRig({ lite }: { lite: boolean }) {
@@ -41,8 +57,9 @@ function InteractionRig({ lite }: { lite: boolean }) {
   const candidates = useRef<THREE.Object3D[]>([]);
   const activeCandidates = useRef<THREE.Object3D[]>([]);
   const hovered = useRef<string | null>(null);
+  const hoveredZone = useRef<number | null>(null);
   const pulseTween = useRef<gsap.core.Tween | null>(null);
-  const down = useRef({ x: 0, y: 0, active: false });
+  const down = useRef({ x: 0, y: 0, active: false, dragging: false, lastX: 0, lastY: 0, lastTime: 0 });
   const frame = useRef(0);
 
   useEffect(() => {
@@ -72,35 +89,134 @@ function InteractionRig({ lite }: { lite: boolean }) {
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || world.reduced) return;
+      if (event.button !== 0) return;
       if (isUiTarget(event.target)) return;
-      down.current = { x: event.clientX, y: event.clientY, active: true };
+      // Reduced motion keeps clicks working (they snap the zone focus); only
+      // the drag-to-orbit is gated below — the rig ignores orbit values there.
+      down.current = {
+        x: event.clientX,
+        y: event.clientY,
+        lastX: event.clientX,
+        lastY: event.clientY,
+        lastTime: event.timeStamp,
+        active: true,
+        dragging: false,
+      };
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!down.current.active) return;
+      const totalDx = event.clientX - down.current.x;
+      const totalDy = event.clientY - down.current.y;
+      if (!down.current.dragging) {
+        // Below the click slop this is still a press, not a drag.
+        if (totalDx * totalDx + totalDy * totalDy <= CLICK_SLOP_SQ) return;
+        // Reduced motion: no drag-to-orbit, and no half-started drag state —
+        // the press stays a candidate click until pointerup.
+        if (world.reduced) return;
+        down.current.dragging = true;
+        world.orbitHold = true;
+        // Take the drag away from text selection while the world is steered.
+        document.documentElement.classList.add("world-dragging");
+        gsap.killTweensOf(world, "orbitX,orbitY,orbitVX,orbitVY");
+      }
+      // Mouse only: the browser already manages touch via touch-action pan-y,
+      // and preventDefault there would fight the scroll gesture.
+      if (event.pointerType === "mouse" && event.cancelable) event.preventDefault();
+      const dt = Math.max((event.timeStamp - down.current.lastTime) / 1000, 0.001);
+      const dx = event.clientX - down.current.lastX;
+      const dy = event.clientY - down.current.lastY;
+      down.current.lastX = event.clientX;
+      down.current.lastY = event.clientY;
+      down.current.lastTime = event.timeStamp;
+      const dyaw = dx * ORBIT_SENS;
+      const dpitch = dy * ORBIT_SENS;
+      world.orbitX = THREE.MathUtils.clamp(world.orbitX + dyaw, -Math.PI, Math.PI);
+      world.orbitY = THREE.MathUtils.clamp(world.orbitY + dpitch, -MAX_ORBIT_PITCH, MAX_ORBIT_PITCH);
+      // Smoothed release velocity (rad/s), capped so a fling cannot fling far.
+      const vx = THREE.MathUtils.clamp(dyaw / dt, -3, 3);
+      const vy = THREE.MathUtils.clamp(dpitch / dt, -3, 3);
+      world.orbitVX = world.orbitVX * 0.6 + vx * 0.4;
+      world.orbitVY = world.orbitVY * 0.6 + vy * 0.4;
     };
 
     const onPointerUp = (event: PointerEvent) => {
       if (!down.current.active) return;
+      const wasDragging = down.current.dragging;
       down.current.active = false;
-      if (event.button !== 0 || world.reduced) return;
+      down.current.dragging = false;
+      world.orbitHold = false;
+      document.documentElement.classList.remove("world-dragging");
+      if (wasDragging) return; // a drag steers the camera; it never clicks
+      if (event.button !== 0) return;
       if (isUiTarget(event.target)) return;
       const dx = event.clientX - down.current.x;
       const dy = event.clientY - down.current.y;
       // Treat a drag as scrolling/gesture, not a click on the world.
-      if (dx * dx + dy * dy > 36) return;
-      if (hovered.current) firePulse();
+      if (dx * dx + dy * dy > CLICK_SLOP_SQ) return;
+      if (world.reduced) {
+        // Hover raycasting is off under reduced motion, so resolve the zone
+        // with a one-off ray at the click point; the camera rig snaps the
+        // focus (lambda → ∞) — the same click contract, just without motion.
+        pointer.current.set(
+          (event.clientX / window.innerWidth) * 2 - 1,
+          -((event.clientY / window.innerHeight) * 2 - 1),
+        );
+        raycaster.current.setFromCamera(pointer.current, camera);
+        const clicked: THREE.Object3D[] = [];
+        scene.traverse((object) => {
+          if (object.userData?.interactive) clicked.push(object);
+        });
+        const hits = raycaster.current.intersectObjects(clicked, false);
+        const zone = hits.length > 0 ? hits[0].object.userData.zone : null;
+        if (typeof zone === "number") focusWorldZone(zone);
+        else clearWorldZoneFocus();
+        return;
+      }
+      if (hoveredZone.current !== null && hoveredZone.current >= 0) {
+        // Clicking a zone mesh focuses it (camera dolly + look-at lean) and
+        // fires the existing pulse; reduced motion snaps without the pulse.
+        focusWorldZone(hoveredZone.current);
+        firePulse();
+      } else {
+        // Clicking empty space releases the focus.
+        clearWorldZoneFocus();
+      }
+    };
+
+    const onPointerCancel = () => {
+      if (!down.current.active) return;
+      down.current.active = false;
+      down.current.dragging = false;
+      world.orbitHold = false;
+      document.documentElement.classList.remove("world-dragging");
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") clearWorldZoneFocus();
     };
 
     document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointermove", onPointerMove, { passive: false });
     document.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("pointercancel", onPointerCancel);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("pointercancel", onPointerCancel);
+      document.removeEventListener("keydown", onKeyDown);
+      document.documentElement.classList.remove("world-dragging");
+      world.orbitHold = false;
       pulseTween.current?.kill();
       pulseTween.current = null;
       world.pulse = 0;
       world.hover = 0;
       world.interactTarget = null;
+      clearWorldZoneFocus();
     };
-  }, [scene]);
+  }, [scene, camera]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 1 / 30);
@@ -109,6 +225,7 @@ function InteractionRig({ lite }: { lite: boolean }) {
       world.interactTarget = null;
       world.pulse = 0;
       hovered.current = null;
+      hoveredZone.current = null;
       return;
     }
 
@@ -141,13 +258,57 @@ function InteractionRig({ lite }: { lite: boolean }) {
       if (hits.length > 0) {
         const id = hits[0].object.userData.id;
         hovered.current = typeof id === "string" ? id : null;
+        const zone = hits[0].object.userData.zone;
+        hoveredZone.current = typeof zone === "number" ? zone : null;
       } else {
         hovered.current = null;
+        hoveredZone.current = null;
       }
     }
 
     world.interactTarget = hovered.current;
     world.hover = damp(world.hover, hovered.current ? 1 : 0, hovered.current ? 7 : 4, dt);
+  });
+
+  return null;
+}
+
+/**
+ * Projects each zone's world position into the shared `world-anchors` store
+ * every frame (same math as LiveObjectScene's hotspot projection), so DOM
+ * instruments can sit exactly on their 3D zones. Allocation-free; skipped
+ * while the tab is hidden or the page has not mounted its input loops yet.
+ */
+function ZoneAnchorRig() {
+  const camera = useThree((state) => state.camera);
+  const point = useRef(new THREE.Vector3());
+  const toPoint = useRef(new THREE.Vector3());
+  const forward = useRef(new THREE.Vector3());
+
+  // When the scene unmounts (context loss → dom mode, tier switch), hand the
+  // anchor store back to its reset state so DOM instruments never keep
+  // advertising stale WebGL positions while the CSS world takes over.
+  useEffect(() => () => resetWorldZoneAnchors(), []);
+
+  useFrame(() => {
+    if (!world.mounted || document.hidden) return;
+    camera.getWorldDirection(forward.current);
+    for (let i = 0; i < WORLD_ZONE_COUNT; i += 1) {
+      const p = ZONE_POSITIONS[i];
+      point.current.set(p[0], p[1], p[2]);
+      toPoint.current.copy(point.current).sub(camera.position);
+      const dist = toPoint.current.length();
+      const inFront = toPoint.current.dot(forward.current) > 0;
+      point.current.project(camera);
+      const nx = point.current.x * 0.5 + 0.5;
+      const ny = -point.current.y * 0.5 + 0.5;
+      const edge = Math.min(nx, 1 - nx, ny, 1 - ny);
+      const opacity = inFront ? Math.min(1, Math.max(0, edge / 0.14)) : 0;
+      const cx = Math.min(0.96, Math.max(0.04, nx));
+      const cy = Math.min(0.94, Math.max(0.06, ny));
+      const scale = Math.min(1.2, Math.max(0.75, 9.2 / Math.max(dist, 1)));
+      writeWorldZoneAnchor(i, cx, cy, scale, opacity, inFront && edge > -0.12);
+    }
   });
 
   return null;
@@ -159,6 +320,7 @@ function Journey({ theme, lite }: { theme: ThemeName; lite: boolean }) {
     <>
       <CameraRig />
       <InteractionRig lite={lite} />
+      <ZoneAnchorRig />
       <color attach="background" args={[palette.background]} />
       <fog attach="fog" args={[palette.fog, lite ? 20 : 14, lite ? 60 : 72]} />
 
@@ -267,7 +429,7 @@ export default function Scene({
             onReady?.();
           });
         }}
-        style={{ touchAction: "auto" }}
+        style={{ touchAction: "pan-y" }}
       >
         <Suspense fallback={null}>
           <Journey theme={theme} lite={lite} />

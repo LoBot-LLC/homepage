@@ -7,6 +7,7 @@ import { CopyButton } from "../CopyEmail";
 import { MagneticButton, NumberBadge, PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Parallax, Reveal, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
+import { ZoneTag } from "../world/ZoneInstruments";
 import { COMPANY_EMAIL } from "@/lib/site";
 
 const BELIEVE_GLYPHS = ["handshake", "gem", "globe", "scale", "unlock", "bot"];
@@ -110,9 +111,17 @@ export function CareersContent() {
   return (
     <div className="relative">
       <PageHero index="C1" eyebrow={c.eyebrow} title={c.title} subtitle={c.message}>
-        <MagneticButton href="#apply" className="!px-6 !py-3.5">
-          {c.cta.title}
-        </MagneticButton>
+        <div className="flex flex-wrap items-center gap-3">
+          <MagneticButton href="#apply" className="!px-6 !py-3.5">
+            {c.cta.title}
+          </MagneticButton>
+          <ZoneTag
+            zone="neural"
+            label={c.eyebrow}
+            hint={t.product.problem.mapHint}
+            className="ml-1"
+          />
+        </div>
       </PageHero>
 
       <Chapter index={1} id="believe" label="Beliefs">

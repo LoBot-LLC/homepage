@@ -8,6 +8,7 @@ import AudioPlayer from "../ui/AudioPlayer";
 import { Chapter, Counter, Parallax, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
 import type { CommunityStats } from "@/lib/github";
+import { ZoneTag } from "../world/ZoneInstruments";
 import { GITHUB_ORG } from "@/lib/site";
 
 const MISSION_GLYPHS = ["building", "bot", "unlock", "ruler"];
@@ -87,7 +88,7 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
   return (
     <div className="relative">
       <PageHero index="A1" eyebrow={a.eyebrow} title={a.title} subtitle={a.subtitle}>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <MagneticButton href={GITHUB_ORG} external className="!px-5 !py-3">
             <GithubIcon className="h-4 w-4" />
             {c.source.split("—")[0].replace("Source:", "").trim() || "GitHub"}
@@ -95,6 +96,12 @@ export function AboutContent({ stats }: { stats: CommunityStats }) {
           <MagneticButton href="/careers" variant="ghost" className="!px-5 !py-3">
             {t.nav.careers}
           </MagneticButton>
+          <ZoneTag
+            zone="neural"
+            label={a.eyebrow}
+            hint={t.product.problem.mapHint}
+            className="ml-1"
+          />
         </div>
       </PageHero>
 

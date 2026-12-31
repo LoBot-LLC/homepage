@@ -125,8 +125,15 @@ export function WorldCanvas() {
         <WorldErrorBoundary onError={() => overrideMode("dom")}>
           {/* On `lg+` this stage is translated right of the reading column and its
               left edge feathered, so the world keeps its own half of the screen
-              instead of sitting under the headline. */}
-          <div className="world-stage__webgl absolute inset-0">
+              instead of sitting under the headline.
+
+              The stage layer is the ONE interactive surface of the fixed world:
+              `pointer-events: auto` here makes the canvas a real foreground
+              instrument on the empty margins, while DomWorld and the reading
+              scrims stay `pointer-events: none` so they can never block the
+              page. Over the copy itself, window-level listeners in the
+              InteractionRig keep the world draggable/clickable "under" main. */}
+          <div className="world-stage__webgl absolute inset-0" style={{ pointerEvents: "auto" }}>
             <Scene key={mode} mode={mode === "lite" ? "lite" : "webgl"} />
           </div>
         </WorldErrorBoundary>

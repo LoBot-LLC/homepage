@@ -4,6 +4,7 @@ import { useApp } from "../Providers";
 import { PageHero, Section, SectionHead } from "../ui";
 import { Chapter, Parallax, Reveal, TiltCard } from "../fx/motion";
 import { Glyph } from "../Glyphs";
+import { ZoneTag } from "../world/ZoneInstruments";
 import { ApplicantsExplorer } from "../policy/ApplicantsExplorer";
 
 const RULE_GLYPHS = ["handshake", "check", "nosmoke", "shield", "lock", "whisper", "party"];
@@ -14,7 +15,9 @@ export function PolicyContent() {
 
   return (
     <div className="relative">
-      <PageHero index="P1" eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+      <PageHero index="P1" eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle}>
+        <ZoneTag zone="lattice" label={p.eyebrow} hint={t.product.problem.mapHint} />
+      </PageHero>
 
       <Chapter index={1} id="employees" label="Employees">
         <Section className="pt-4">

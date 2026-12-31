@@ -7,6 +7,7 @@ import { LOCALES, useApp, type Lang } from "../Providers";
 import { ArrowLeft, ArrowRight, LoBotMark } from "../Icons";
 import { MagneticButton, PageHero, Section } from "../ui";
 import { Chapter, Parallax, Reveal, SplitText, TiltCard } from "../fx/motion";
+import { ZoneTag } from "../world/ZoneInstruments";
 import type { PublicPost } from "@/lib/blog";
 import { TECNO_LAUNCH_URL, TECNO_URL } from "@/lib/site";
 
@@ -130,7 +131,9 @@ export function BlogList({ posts }: { posts: PublicPost[] }) {
 
   return (
     <div className="relative">
-      <PageHero index="B1" eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle} />
+      <PageHero index="B1" eyebrow={t.blog.eyebrow} title={t.blog.title} subtitle={t.blog.subtitle}>
+        <ZoneTag zone="lattice" label={t.blog.eyebrow} hint={t.product.problem.mapHint} />
+      </PageHero>
 
       <Chapter index={1} id="posts" label="Posts">
         <Section className="pt-4">

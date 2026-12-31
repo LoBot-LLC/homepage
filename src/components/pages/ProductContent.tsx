@@ -8,6 +8,7 @@ import { Chapter, Reveal, SplitText, TiltCard } from "../fx/motion";
 import { CoreProblemMap } from "../product/CoreProblemMap";
 import { Glyph } from "../Glyphs";
 import { LiveObject } from "../live/LiveObject";
+import { ZoneTag } from "../world/ZoneInstruments";
 import { TECNO_GITHUB, TECNO_URL } from "@/lib/site";
 import { CHART_H, CHART_W, SCENARIOS, SCENARIO_COLORS, buildChart, type Scenario } from "@/lib/forecast";
 
@@ -246,6 +247,13 @@ export function ProductContent() {
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             <div className="self-start lg:sticky lg:top-28">
               <SectionHead index="01" title={p.problem.title} subtitle={p.problem.lead} />
+              {/* tether the sticky brief to the monolith zone in the live world */}
+              <ZoneTag
+                zone="monolith"
+                label={p.problem.title}
+                hint={p.problem.mapHint}
+                className="mt-5 hidden lg:inline-flex"
+              />
             </div>
             <CoreProblemMap
               items={p.problem.items}

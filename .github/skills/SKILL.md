@@ -274,6 +274,50 @@ hotspots live). This supersedes the earlier hero-reticle hero: the home hero
 now mounts `<LiveObject variant="horizon" hotspots={…}>` inside
 `.hero-horizon`.
 
+#### `webgl-3d.md` law applied (2026-12-31): the interactive-foreground pass
+
+The same skill's `references/webgl-3d.md` — the 51-teardown 3D/WebGL
+reference (fetched 2026-12-31) — was applied this pass, when the fixed
+world stopped being wallpaper and became a pointer-interactive foreground
+layer ("exploring the universe" instead of watching one):
+
+- **Rule 14 / crafted accessibility, item 2 — every raycast target has a DOM
+  `<button>` positioned each frame from its projected 3D anchor
+  (`Vector3.project` → CSS transform), in tab order, with a visible focus
+  state.** Implemented as `src/lib/world-anchors.ts` + the `ZoneAnchorRig` in
+  `Scene.tsx` (per-frame `Vector3.project(camera)`, behind-camera detection,
+  edge clamp/fade, depth scale) + `src/components/world/ZoneInstruments.tsx`:
+  each of the six zones gets a real, tabbable instrument `<button>`
+  (`aria-pressed`, localized label, `:focus-visible` ring, `data-visible`
+  off-stage inert state) whose transform is written straight from the anchor
+  store by a rAF loop — no React render per frame, no `left/top`.
+- **DOM-synced surfaces** (the gil-huybrecht image planes / Emotion Agency
+  whole-site-in-one-scene pattern: the DOM stays the source of truth and the
+  scene responds to it and vice versa). The DomWorld CSS-3D fallback writes
+  the same anchors from the *real* `.dom-node--0..5`
+  `getBoundingClientRect()` rects (rAF; a 300 ms interval under reduced
+  motion), so the fallback tracks actual DOM while the scrub/spin moves the
+  rig; and clicking a zone — mesh in WebGL, node in DOM — focuses it and the
+  camera/spotlight responds back.
+- **One-canvas rule.** Still exactly one fixed `<Canvas>` for the whole world
+  (`WorldCanvas.tsx`); the interactive-foreground work added no second canvas
+  and no per-effect layers.
+- **`touch-action: pan-y` — never hijack scroll.** The canvas ships
+  `style={{ touchAction: "pan-y" }}` and the `.world-zone-instrument` chrome
+  repeats it; drag handlers `preventDefault()` mouse pointers only, and on
+  touch the vertical scroll gesture wins (pointercancel ends the candidate
+  drag).
+- **No idle auto-rotate under copy.** At rest the camera follows the composed
+  spline; rotation comes only from the user's drag (inertia decays with the
+  shared `exp(-2.6·dt)` curve), and pointer parallax steps aside while the
+  visitor is steering so the two never fight over the same degrees of freedom.
+- **Poster/DOM copy paints first.** `DomWorld` stays server-rendered and
+  always mounted (first paint and permanent fallback), and the copy keeps its
+  readable surface — the pass *lightened* the reading scrims (base mid
+  `0.18`, column `0.5`/`0.14`, edge `0.5` alpha) instead of re-stacking
+  layers, so the now-interactive world reads as foreground depth while the
+  words stay on a known surface.
+
 ---
 
 # Skill used for the space-UI rewrite (2026-12-31)

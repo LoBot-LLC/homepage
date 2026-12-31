@@ -224,15 +224,18 @@ html:not(.dark) .vignette {
 }
 
 /* 1 — the wash: the world keeps its colour and motion, it loses its glare.
-   Strong under the navbar, gone at mid-height, strong again under the footer. */
+   Strong under the navbar, gone at mid-height, strong again under the footer.
+   Lightened for the interactive-foreground pass: the world is now a layer the
+   visitor steers and clicks, so it reads as depth in front of the page — only
+   the navbar and footer zones keep their full-strength wash. */
 .reading-layer__base {
   background: linear-gradient(
     180deg,
     rgb(var(--page-rgb) / 0.88) 0%,
-    rgb(var(--page-rgb) / 0.46) 16%,
-    rgb(var(--page-rgb) / 0.3) 46%,
-    rgb(var(--page-rgb) / 0.4) 74%,
-    rgb(var(--page-rgb) / 0.94) 100%
+    rgb(var(--page-rgb) / 0.3) 16%,
+    rgb(var(--page-rgb) / 0.18) 46%,
+    rgb(var(--page-rgb) / 0.24) 74%,
+    rgb(var(--page-rgb) / 0.7) 100%
   );
 }
 
@@ -245,8 +248,8 @@ html:not(.dark) .vignette {
   background: linear-gradient(
     100deg,
     rgb(var(--page-rgb) / 0.84) 0%,
-    rgb(var(--page-rgb) / 0.68) 32%,
-    rgb(var(--page-rgb) / 0.24) 58%,
+    rgb(var(--page-rgb) / 0.5) 32%,
+    rgb(var(--page-rgb) / 0.14) 58%,
     transparent 78%
   );
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
@@ -258,8 +261,8 @@ html:not(.dark) .vignette {
    becoming a visible line behind type. */
 .reading-layer__edge {
   background:
-    linear-gradient(90deg, rgb(var(--page-rgb) / 0.72) 0%, transparent 6%),
-    linear-gradient(270deg, rgb(var(--page-rgb) / 0.72) 0%, transparent 6%);
+    linear-gradient(90deg, rgb(var(--page-rgb) / 0.5) 0%, transparent 6%),
+    linear-gradient(270deg, rgb(var(--page-rgb) / 0.5) 0%, transparent 6%);
 }
 
 @media (max-width: 1023px) {
@@ -3313,4 +3316,78 @@ html:not(.dark) .hero-reticle__dot {
   .hero-horizon .live-object__controls {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------------ *
+ *  world — interactive foreground
+ *
+ *  The fixed world stops being wallpaper this pass: the WebGL stage is a
+ *  pointer-interactive layer (drag steers the camera, clicking a zone focuses
+ *  it), and its six zones publish projected screen anchors so DOM "zone
+ *  instruments" can sit exactly on their 3D anchors as real, tabbable
+ *  buttons (see src/lib/world-anchors.ts + Scene.tsx ZoneAnchorRig).
+ *  Motion lives in the JS rig/GSAP loops — no keyframe animations here.
+ * ------------------------------------------------------------------ */
+
+/* The stage layer is the ONE interactive surface of the fixed world: DomWorld
+   and the reading scrims stay `pointer-events: none`, so only this layer (and
+   only where the copy of `main` does not already claim the pointer) receives
+   native canvas events. The window-level listeners in the InteractionRig
+   cover the rest. */
+.world-stage__webgl {
+  pointer-events: auto;
+}
+
+/* While a world drag is actually steering the camera, text selection stands
+   down. The class is toggled on <html> by the InteractionRig only after the
+   pointer moves past the click slop, so normal selection is untouched
+   otherwise, and it is removed on pointerup/cancel. */
+html.world-dragging,
+html.world-dragging body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Base chrome for the projected zone instruments: DOM <button>s positioned
+   each frame from their zone anchor (transform written by the consumer's rAF
+   loop from worldZoneAnchors — never `left/top`). The consumer must toggle
+   `data-visible` from `anchor.visible` and drop the button from tab order
+   (disabled/tabIndex) when the anchor is behind the camera or faded out. */
+.world-zone-instrument {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30; /* above main's copy edge (z-10), below the navbar (z-40) */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  background: rgb(var(--page-rgb) / 0.72);
+  color: var(--ink-soft);
+  font: 500 0.6875rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: pan-y; /* never hijack vertical scroll */
+  will-change: transform;
+}
+.world-zone-instrument:hover {
+  color: var(--ink);
+  border-color: var(--color-brand-500);
+}
+.world-zone-instrument:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 2px;
+}
+.world-zone-instrument[data-focused="true"] {
+  color: var(--ink);
+  border-color: var(--color-brand-400);
+  box-shadow: 0 0 0 1px var(--glow);
+}
+/* Off-stage anchors: the button is invisible and inert, never a ghost target. */
+.world-zone-instrument[data-visible="false"] {
+  opacity: 0;
+  pointer-events: none;
 }

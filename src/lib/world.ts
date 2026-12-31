@@ -54,6 +54,20 @@ type WorldState = {
   /** Pointer-drag rotation accumulated by the CSS-3D fallback rig. */
   dragSpinX: number;
   dragSpinY: number;
+  /**
+   * User drag-orbit around the spline look-at target (radians). The
+   * InteractionRig writes the target + release velocity; CameraRig damps,
+   * integrates the inertia and composes the offset around the target.
+   */
+  orbitX: number;
+  orbitY: number;
+  /** Release inertia in rad/s, decaying exponentially in the rig. */
+  orbitVX: number;
+  orbitVY: number;
+  /** True while a drag is physically held down (inertia integration pauses). */
+  orbitHold: boolean;
+  /** Focused zone index 0..5, or -1 when nothing is focused. */
+  zoneFocus: number;
 };
 
 export const world: WorldState = {
@@ -82,6 +96,12 @@ export const world: WorldState = {
   interactTarget: null,
   dragSpinX: 0,
   dragSpinY: 0,
+  orbitX: 0,
+  orbitY: 0,
+  orbitVX: 0,
+  orbitVY: 0,
+  orbitHold: false,
+  zoneFocus: -1,
 };
 
 if (typeof window !== "undefined") {
@@ -107,6 +127,21 @@ export const mapRange = (value: number, inMin: number, inMax: number, outMin: nu
 /** 0 → 1 → 0 bell curve around a chapter index, useful for per-zone intensity. */
 export const focusOn = (t: number, index: number, falloff = 0.85) =>
   clamp(1 - Math.abs(t - index) / falloff);
+
+/** Pitch limit for the drag-orbit: enough to look up/down, never to flip. */
+export const MAX_ORBIT_PITCH = 0.5;
+
+/**
+ * Ease the drag-orbit back to the composed spline pose. Exported for UI
+ * (a "re-center the view" control) and used on chapter boundaries; the rig
+ * still smooths whatever is left in `orbitX/orbitY`, so this never snaps.
+ */
+export function resetOrbit(): void {
+  world.orbitX = 0;
+  world.orbitY = 0;
+  world.orbitVX = 0;
+  world.orbitVY = 0;
+}
 
 export function detectQuality(): Quality {
   if (typeof window === "undefined") return "high";

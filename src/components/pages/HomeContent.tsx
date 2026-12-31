@@ -8,6 +8,7 @@ import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard }
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
 import { LiveObject } from "../live/LiveObject";
+import { ZoneInstruments, ZoneTag } from "../world/ZoneInstruments";
 
 /* ------------------------------------------------------------------ *
  *  The home page is a mission log. The 3D world already travels a
@@ -144,9 +145,24 @@ export function HomeContent() {
   const h = t.home;
   const sc = h.showcase;
   const product = h.ecosystem.products[0];
+  // Zone instruments: one floating tethered control per world zone, labelled
+  // from existing chapter copy so the page and the 3D world stay two-way
+  // interactive without any hardcoded strings.
+  const zoneLabels = [
+    { zone: "origin", label: t.common.live, hint: t.product.problem.mapHint },
+    { zone: "fracture", label: h.problem.eyebrow, hint: t.product.problem.mapHint },
+    { zone: "lattice", label: h.solution.eyebrow, hint: t.product.problem.mapHint },
+    { zone: "monolith", label: h.ecosystem.eyebrow, hint: t.product.problem.mapHint },
+    { zone: "neural", label: h.ai.eyebrow, hint: t.product.problem.mapHint },
+    { zone: "portal", label: h.cta.contact, hint: t.product.problem.mapHint },
+  ];
 
   return (
     <div className="relative">
+      {/* Floating zone instruments: buttons projected from the 3D anchors.
+          The layer is pointer-transparent and sits under the page content;
+          only the small buttons take pointer events. */}
+      <ZoneInstruments labels={zoneLabels} className="hidden sm:block" />
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 00 — ORIGIN · launch window
        * ---------------------------------------------------------------- */}
@@ -322,6 +338,14 @@ export function HomeContent() {
                 <span className="hud-dot" />
                 debris field · 04 contacts
               </div>
+              {/* tether the sticky brief to its 3D zone (both-ways control) */}
+              <ZoneTag
+                zone="fracture"
+                label={h.problem.eyebrow}
+                hint={t.product.problem.mapHint}
+                tone="rose"
+                className="mt-4 hidden lg:inline-flex"
+              />
               {/* decorative debris trajectory */}
               <svg
                 viewBox="0 0 200 60"
@@ -628,6 +652,12 @@ export function HomeContent() {
               {/* the orbital map: one dashed route, four live nodes */}
               <div className="relative mt-9 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--edge)] pt-6">
                 <span className="font-mono text-[9.5px] tracking-[0.26em] text-[var(--ink-mute)] uppercase">03 / monolith</span>
+                <ZoneTag
+                  zone="monolith"
+                  label={h.ecosystem.eyebrow}
+                  hint={t.product.problem.mapHint}
+                  className="hidden sm:inline-flex"
+                />
                 <span className="hidden h-px w-8 bg-[var(--edge-strong)] sm:block" aria-hidden="true" />
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   {[
@@ -698,9 +728,17 @@ export function HomeContent() {
             <div className="hud-frame relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(45,212,191,0.16),transparent_70%)]" />
               <span className="hud-strip pointer-events-none absolute inset-x-8 top-4 opacity-60" aria-hidden="true" />
-              <p className="relative text-center font-mono text-[10px] tracking-[0.32em] text-teal-300/80 uppercase">
-                {h.ai.flowTitle}
-              </p>
+              <div className="relative flex items-center justify-between gap-3">
+                <p className="text-center font-mono text-[10px] tracking-[0.32em] text-teal-300/80 uppercase sm:flex-1">
+                  {h.ai.flowTitle}
+                </p>
+                <ZoneTag
+                  zone="neural"
+                  label={h.ai.eyebrow}
+                  hint={t.product.problem.mapHint}
+                  className="hidden shrink-0 sm:inline-flex"
+                />
+              </div>
               <div className="relative mt-9">
                 {/* connecting signal line across the mission timeline */}
                 <span

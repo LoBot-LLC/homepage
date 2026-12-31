@@ -508,3 +508,131 @@ test("globals.css appends the horizon stage section and hotspot chrome", () => {
   assert.match(css, /\.live-hotspot__marker/);
   assert.match(css, /@keyframes live-hotspot-ping/);
 });
+
+/* ---------------------------------------------------------------- *
+ *  8. Interactive-foreground pass (2026-12-31, guided by the
+ *     awwwards-web-design `webgl-3d.md` law): the fixed world is a
+ *     pointer-interactive foreground — pointer contract, drag-orbit
+ *     camera slot, zone anchor projection, zone instruments,
+ *     lightened scrims
+ * ---------------------------------------------------------------- */
+
+test("the WebGL stage is the one interactive surface of the fixed world and never hijacks scroll", () => {
+  const canvas = read("src/components/world/WorldCanvas.tsx");
+  // the stage layer opts the canvas back into pointer events…
+  assert.match(canvas, /world-stage__webgl absolute inset-0" style=\{\{ pointerEvents: "auto" \}\}/);
+  // …while the stage root, the CSS-3D backdrop and the reading scrims stay inert
+  assert.match(canvas, /pointer-events-none fixed inset-0 z-0/);
+  assert.match(read("src/components/world/ReadingLayer.tsx"), /pointer-events: none/);
+  // vertical scroll always wins on touch: pan-y on the canvas
+  assert.match(scene, /touchAction: "pan-y"/);
+  // dragging the world locks text selection only after the click slop
+  assert.match(scene, /classList\.add\("world-dragging"\)/);
+  assert.match(css, /html\.world-dragging,\s*\nhtml\.world-dragging body \{[^}]*user-select:\s*none/s);
+});
+
+test("drag-orbit lives in the shared world store and both rigs compose it", () => {
+  const worldSrc = read("src/lib/world.ts");
+  assert.match(worldSrc, /orbitX: number/);
+  assert.match(worldSrc, /orbitY: number/);
+  assert.match(worldSrc, /orbitVX: number/);
+  assert.match(worldSrc, /orbitHold: boolean/);
+  assert.match(worldSrc, /export const MAX_ORBIT_PITCH = 0\.5/);
+  assert.match(worldSrc, /export function resetOrbit/);
+
+  // WebGL: the rig composes a spherical offset around the spline look-at
+  const rig = read("src/components/world/CameraRig.tsx");
+  assert.match(rig, /MAX_ORBIT_PITCH/);
+  assert.match(rig, /ORBIT_SPHERICAL\.theta \+= orbitXs\.current/);
+  assert.match(rig, /ORBIT_SPHERICAL\.phi = THREE\.MathUtils\.clamp/);
+  assert.match(rig, /const decay = Math\.exp\(-2\.6 \* dt\)/);
+
+  // DOM fallback: same store, same constants, one ticker applier so
+  // resetOrbit() eases the CSS rig back too
+  assert.match(domWorld, /import \{ MAX_ORBIT_PITCH, resetOrbit, world \} from "@\/lib\/world"/);
+  assert.match(domWorld, /world\.orbitX = clampOrbitX\(world\.orbitX \+ dyaw\)/);
+  assert.match(domWorld, /world\.orbitY = clampOrbitY\(world\.orbitY \+ dpitch\)/);
+  assert.match(domWorld, /const orbitSync = \(\) => \{/);
+  assert.match(domWorld, /gsap\.ticker\.add\(orbitSync\)/);
+});
+
+test("zone anchors: projected per frame in WebGL, read from DOM-node rects in the fallback", () => {
+  assert.ok(existsSync(new URL("../src/lib/world-anchors.ts", import.meta.url)), "src/lib/world-anchors.ts missing");
+  const anchors = read("src/lib/world-anchors.ts");
+  assert.match(anchors, /export function writeWorldZoneAnchor/);
+  assert.match(anchors, /export function focusWorldZone/);
+  assert.match(anchors, /export function clearWorldZoneFocus/);
+  assert.match(anchors, /export function worldZoneFocus/);
+  assert.match(anchors, /export function resetWorldZoneAnchors/);
+
+  // WebGL writer: Vector3.project(camera) + behind-camera detection
+  assert.match(scene, /function ZoneAnchorRig/);
+  assert.match(scene, /point\.current\.project\(camera\)/);
+  assert.match(scene, /writeWorldZoneAnchor\(i, cx, cy, scale, opacity/);
+  assert.match(scene, /\(\) => resetWorldZoneAnchors\(\)/);
+
+  // DOM writer: real .dom-node--0..5 rects normalized to the viewport,
+  // a 300 ms interval under reduced motion instead of the rAF loop
+  assert.match(domWorld, /querySelectorAll<HTMLElement>\("\.dom-node"\)/);
+  assert.match(domWorld, /nodes\[i\]\.getBoundingClientRect\(\)/);
+  assert.match(domWorld, /writeWorldZoneAnchor\(i, nx, ny/);
+  assert.match(domWorld, /setInterval\(refresh, 300\)/);
+  // tap hit-testing focuses a zone (the DOM twin of the mesh raycast)
+  assert.match(domWorld, /focusWorldZone\(zone\)/);
+  assert.match(domWorld, /clearWorldZoneFocus\(\)/);
+});
+
+test("ZoneInstruments: rAF ref writes (no per-frame setState), real buttons, orbit-reset chip", () => {
+  assert.ok(
+    existsSync(new URL("../src/components/world/ZoneInstruments.tsx", import.meta.url)),
+    "src/components/world/ZoneInstruments.tsx missing",
+  );
+  const instruments = read("src/components/world/ZoneInstruments.tsx");
+  assert.match(instruments, /export function ZoneInstruments/);
+  assert.match(instruments, /export function ZoneTag/);
+  // fixed, pointer-transparent layer above the copy edge; the buttons opt in
+  assert.match(instruments, /pointer-events-none fixed inset-0 z-30/);
+  assert.match(instruments, /pointer-events-auto group/);
+  // each zone is a real toggle control on the shared focus store
+  assert.match(instruments, /aria-pressed=\{active\}/);
+  assert.match(instruments, /focusWorldZone\(index\)/);
+  assert.match(instruments, /clearWorldZoneFocus\(\)/);
+  // the orbit-reset chip appears past 0.02 rad and calls resetOrbit()
+  assert.match(instruments, /const resetLabel = t\.product\.problem\.mapReset/);
+  assert.match(instruments, /Math\.abs\(world\.orbitX\) > 0\.02 \|\| Math\.abs\(world\.orbitY\) > 0\.02/);
+  assert.match(instruments, /onClick=\{\(\) => resetOrbit\(\)\}/);
+
+  // the per-frame loop writes styles/transforms straight to refs; the only
+  // setState inside the loop is the guarded discrete focus mirror
+  const tickStart = instruments.indexOf("const tick = () => {");
+  const tickEnd = instruments.indexOf("raf = requestAnimationFrame(tick);");
+  assert.ok(tickStart > -1 && tickEnd > tickStart, "rAF tick loop missing");
+  const tickBody = instruments.slice(tickStart, tickEnd);
+  assert.match(tickBody, /el\.style\.transform = `translate3d\(/);
+  assert.match(tickBody, /el\.dataset\.visible = state/);
+  assert.equal([...tickBody.matchAll(/setFocused/g)].length, 1, "the tick loop must not setState per frame");
+  assert.match(tickBody, /zf !== focusSeen\.current/);
+
+  // home mounts the full six-zone layer, small screens excepted
+  assert.match(home, /<ZoneInstruments labels=\{zoneLabels\} className="hidden sm:block" \/>/);
+});
+
+test("the interactive-foreground CSS section exists and the scrims stay lightened", () => {
+  assert.match(css, /world — interactive foreground/);
+  const section = css.slice(css.indexOf("world — interactive foreground"));
+  assert.match(section, /\.world-stage__webgl \{[^}]*pointer-events:\s*auto/);
+  assert.match(section, /\.world-zone-instrument \{[^}]*touch-action:\s*pan-y/s);
+  assert.match(section, /\.world-zone-instrument:focus-visible/);
+  assert.match(section, /\.world-zone-instrument\[data-visible="false"\] \{[^}]*pointer-events:\s*none/s);
+
+  // lightened scrim alphas (the world reads as foreground depth; the
+  // test-pinned gradient stops survive)
+  assert.match(css, /rgb\(var\(--page-rgb\) \/ 0\.18\) 46%/);
+  assert.match(css, /rgb\(var\(--page-rgb\) \/ 0\.5\) 32%/);
+  assert.match(css, /rgb\(var\(--page-rgb\) \/ 0\.14\) 58%/);
+  assert.match(css, /rgb\(var\(--page-rgb\) \/ 0\.5\) 0%, transparent 6%/);
+
+  // no new reduce block appended (the existing motion audits still guard this)
+  const appended = css.slice(css.indexOf("space UI — home rewrite"));
+  assert.doesNotMatch(appended, /@media \(prefers-reduced-motion: reduce\)/);
+});
