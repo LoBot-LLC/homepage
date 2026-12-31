@@ -68,6 +68,8 @@ export function DomWorld({ active, zone = 1.5 }: { active: boolean; zone?: numbe
       aria-hidden="true"
     >
       <div className="dom-world__sky" />
+      <div className="dom-world__stars" />
+      <div className="dom-world__comet" />
 
       <div className="dom-world__layer" data-dom-layer="far">
         <div className="dom-world__orb dom-world__orb--a" />

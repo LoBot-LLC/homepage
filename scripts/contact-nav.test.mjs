@@ -322,9 +322,14 @@ test("the CTA scrolls in-page on / and navigates everywhere else", () => {
 });
 
 test("phones can reach the portal too", () => {
-  // the desktop CTA is `hidden sm:inline-flex`, so the overlay needs its own
+  // `.btn` is unlayered CSS and sets display:inline-flex, so important responsive
+  // utilities are required to keep the desktop CTA out of the phone header.
+  assert.match(navbar, /data-testid="nav-contact"[\s\S]{0,400}className="[^"]*!hidden[^"]*sm:!inline-flex/);
+  // the overlay therefore needs its own route-aware contact action
   assert.match(navbar, /data-testid="nav-contact-mobile"/);
   assert.match(navbar, /data-testid="nav-contact-mobile"[\s\S]{0,400}onClick=\{onContactClick\}/);
+  assert.match(navbar, /gsap\.matchMedia\(\)[\s\S]{0,240}prefers-reduced-motion: no-preference/);
+  assert.match(scrollLib, /prefers-reduced-motion: reduce/);
 });
 
 test("a route change resolves the fragment instead of jumping to the top", () => {

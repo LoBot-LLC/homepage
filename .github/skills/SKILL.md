@@ -139,3 +139,57 @@ Date: 2026-12-26
 - `frontend-design` (above, re-fetched from skills.sh for this task) was
   applied alongside it: restraint — one teal tile vocabulary, no per-card
   rainbow accents, boldness left to the numbers and the 3D world.
+
+---
+
+# Skill used for the deep-space rewrite (2026-12-31)
+
+## `build-threejs-scroll-worlds` (fetched from skills.sh)
+
+- Source: https://www.skills.sh/mengto/skills/build-threejs-scroll-worlds
+- Repository: `mengto/skills`
+- Path: `agent-skills/web-design/build-threejs-scroll-worlds/SKILL.md`
+- Commit: `e822e1e038c94172ed35ecf986c81249795bb7a8`
+- References read: `references/world-bible.md`,
+  `references/realtime-architecture.md`, `references/quality-and-qa.md`, and
+  `references/kage-anatomy.md`.
+- Lockfile: `skills-lock.json` → `skills.build-threejs-scroll-worlds`.
+
+### What it prescribes
+
+- Use one persistent Three.js world and one reversible native-scroll conductor,
+  rather than independent section canvases or a hijacked wheel.
+- Write a world bible and chapter/camera/material/interaction ledgers before
+  adding visual detail; keep semantic DOM copy above the canvas.
+- Compose desktop and mobile camera endpoints, cap DPR and draw calls, pause
+  hidden/off-screen work, dispose resources, and test the complete journey.
+- For reduced motion, snap to composed chapter frames and stop ambient loops.
+  For unavailable WebGL, provide a composed poster or CSS-3D equivalent.
+- Verify slow/fast/reverse scrolling, anchor navigation, resize, hidden-tab
+  resume, context failure, keyboard order, and readable fallback output.
+
+### How it was applied here
+
+- The existing six `Chapter` anchors and `CameraRig` spline are preserved as
+  the continuous world. The home presentation now reads as Origin → Fracture
+  → Lattice → Monolith → Neural → Portal, with company-specific forecast,
+  logistics, AI, and contact content in semantic HTML.
+- `src/lib/render-lifecycle.ts` makes the demand/always decision pure and
+  testable. `Scene.tsx` observes intersection, document visibility, and motion
+  preferences; `SmoothScroll.tsx` tears down Lenis when reduced motion changes.
+- `DomWorld.tsx` retains the CSS perspective/rings/nodes/cage fallback and now
+  adds a deterministic CSS star field and comet. `CoreProblemMap.tsx` and
+  `CoreProblemScene.tsx` were not replaced: orbit, hover/focus, reset, Escape,
+  lazy mounting, and the SVG tether fallback remain intact.
+- `docs/plans/2026-12-31-deep-space-rewrite.md` records the world bible,
+  four-workstream handoff, dependencies, verification gates, and execution
+  record for future agents.
+- Real Chromium QA completed the skill's endpoint, reverse-scroll, fallback,
+  and reduced-motion sequence at desktop, tablet, and phone widths. It also
+  caught and fixed two responsive/accessibility regressions: the shared `.btn`
+  display rule overrode the desktop CTA's phone `hidden` class, and the mobile
+  menu reveal had not been motion-preference guarded.
+- The final pass mounted both the persistent WebGL world and the actual
+  WebGL core-problem map, verified the static CSS/SVG alternatives, checked
+  Contact navigation and mind-map focus/reset, and found no unexpected browser
+  errors or horizontal overflow.

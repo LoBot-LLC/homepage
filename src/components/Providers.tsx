@@ -29,7 +29,9 @@ function applyTheme(pref: ThemePref) {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
-  const [theme, setThemeState] = useState<ThemePref>("system");
+  // Space is the authored default. A saved choice or the explicit System option
+  // still wins after hydration, so this does not remove visitor control.
+  const [theme, setThemeState] = useState<ThemePref>("dark");
 
   useEffect(() => {
     // Restore browser-only preferences after hydration so server and client markup match.

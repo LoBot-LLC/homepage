@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { ScrollTrigger, gsap } from "@/lib/gsap";
-import { world } from "@/lib/world";
+import { prefersReducedMotion, world } from "@/lib/world";
 import { registerLenis, scrollToId, scrollToTarget, scrollToTop } from "@/lib/scroll";
 import { hashId } from "@/lib/navigation";
 
@@ -15,9 +15,20 @@ import { hashId } from "@/lib/navigation";
  */
 export function SmoothScroll() {
   const pathname = usePathname();
+  const [reducedMotion, setReducedMotion] = useState(() => prefersReducedMotion());
 
   useEffect(() => {
-    if (world.reduced) {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => {
+      world.reduced = media.matches;
+      setReducedMotion(media.matches);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
       const onScroll = () => {
         world.scrollY = window.scrollY;
         const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
@@ -60,7 +71,7 @@ export function SmoothScroll() {
       registerLenis(null);
       lenis.destroy();
     };
-  }, []);
+  }, [reducedMotion]);
 
   // New route → honour a deep link (e.g. "/#contact" from another page), else top.
   // The destination section mounts a frame or two after the route commits, and

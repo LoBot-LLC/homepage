@@ -118,7 +118,11 @@ export function Navbar() {
   useGSAP(() => {
     if (!mobileOpen || !menu.current) return;
     const links = menu.current.querySelectorAll("[data-mobile-link]");
-    gsap.fromTo(links, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.05, ease: "power4.out" });
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(links, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.05, ease: "power4.out" });
+    });
+    return () => media.revert();
   }, [mobileOpen]);
 
   const themes: { value: ThemePref; label: string; icon: ReactNode }[] = [
@@ -291,7 +295,7 @@ export function Navbar() {
                 href={contactHref(pathname)}
                 data-testid="nav-contact"
                 onClick={onContactClick}
-                className="btn btn-primary hidden !px-4 !py-2.5 !text-[12px] sm:inline-flex"
+                className="btn btn-primary !hidden !px-4 !py-2.5 !text-[12px] sm:!inline-flex"
               >
                 {t.home.cta.contact}
               </Link>

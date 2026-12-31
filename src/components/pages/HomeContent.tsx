@@ -7,6 +7,7 @@ import { EmailCopyChip } from "../CopyEmail";
 import { Chapter, MaskedLine, Parallax, Reveal, ScrubFade, SplitText, TiltCard } from "../fx/motion";
 import { Chip, MagneticButton, Marquee, NumberBadge, Section, SectionHead, Shell, Stat } from "../ui";
 import { Glyph } from "../Glyphs";
+import { OrbitalScope } from "../space/OrbitalScope";
 
 const PROBLEM_GLYPHS = ["volatility", "lock", "layers", "columns"];
 const SOLUTION_GLYPHS = ["horizon", "brain", "target", "globe"];
@@ -33,7 +34,7 @@ function ForecastTerminal() {
   const { t } = useApp();
   const sc = t.home.showcase;
   return (
-    <div className="relative overflow-hidden rounded-[1.6rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] dark:bg-[#04110f]/80">
+    <div className="relative overflow-hidden rounded-[1.6rem] border border-teal-400/20 bg-[#04110f]/90 p-5 text-white shadow-[0_30px_80px_-40px_rgba(13,148,136,0.8)] dark:bg-[#04110f]/80 space-terminal">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(45,212,191,0.18),transparent_70%)]" />
       <div className="scanline pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-teal-300/10 to-transparent" aria-hidden="true" />
 
@@ -104,15 +105,15 @@ export function HomeContent() {
   const product = h.ecosystem.products[0];
 
   return (
-    <div className="relative">
+    <div className="relative space-page">
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 00 — ORIGIN
        * ---------------------------------------------------------------- */}
-      <Chapter index={0} id="origin" label="Origin" className="h-[175vh]" start="top top" end="bottom bottom">
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+      <Chapter index={0} id="origin" label="Origin" className="h-[190vh] space-origin" start="top top" end="bottom bottom">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden space-hero-stage">
           <Shell className="w-full">
-            <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
-              <div>
+            <ScrubFade trigger="#origin" className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] space-hero-grid">
+              <div className="space-hero-copy">
                 <Reveal y={10} delay={1}>
                   <span className="eyebrow reading-text">{h.hero.badge}</span>
                 </Reveal>
@@ -120,18 +121,18 @@ export function HomeContent() {
                 {/* The hero is the one place where display type sits directly on
                     the world's core: `reading-text` holds its edge, and the
                     gradient line gets a drop-shadow instead of a halo. */}
-                <h1 className="reading-text mt-6 text-[clamp(2.6rem,6.1vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--ink)]">
+                <h1 className="reading-text mt-6 text-[clamp(2.6rem,6.1vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--ink)] space-hero-title">
                   <MaskedLine text={h.hero.title1} delay={1} />
-                  <MaskedLine text={h.hero.title2} className="mt-1" innerClassName="text-gradient" delay={1.22} accentLast />
+                  <MaskedLine text={h.hero.title2} className="mt-1 space-hero-accent" innerClassName="text-gradient" delay={1.22} accentLast />
                 </h1>
 
                 <Reveal delay={1.38}>
-                  <p className="reading-text mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] sm:text-[1.1rem]">
+                  <p className="reading-text mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[var(--ink-soft)] sm:text-[1.1rem] space-hero-subtitle">
                     {h.hero.subtitle}
                   </p>
                 </Reveal>
 
-                <Reveal delay={1.48} className="mt-8 flex flex-wrap items-center gap-3">
+                <Reveal delay={1.48} className="mt-8 flex flex-wrap items-center gap-3 space-hero-actions">
                   <MagneticButton href="/products/tecnoindicator" className="!px-6 !py-3.5">
                     {h.hero.primary}
                     <ArrowRight className="h-4 w-4" />
@@ -141,7 +142,7 @@ export function HomeContent() {
                   </MagneticButton>
                 </Reveal>
 
-                <Reveal delay={1.58} className="reading-text mt-10 hidden items-start gap-8 border-t border-[var(--edge)] pt-6 sm:flex">
+                <Reveal delay={1.58} className="reading-text mt-10 hidden items-start gap-8 border-t border-[var(--edge)] pt-6 sm:flex space-hero-stats">
                   {[
                     ["10Y", h.hero.stat1],
                     ["8×", h.hero.stat2],
@@ -152,15 +153,18 @@ export function HomeContent() {
                 </Reveal>
               </div>
 
-              <Reveal delay={1.25} y={40} className="relative hidden lg:block">
+              <Reveal delay={1.25} y={40} className="relative hidden lg:block space-hero-visual">
                 <Parallax distance={50}>
-                  <ForecastTerminal />
+                  <div className="space-hero-instrument">
+                    <OrbitalScope labels={[sc.nodeOil, sc.nodePower, sc.nodeWater]} />
+                    <ForecastTerminal />
+                  </div>
                 </Parallax>
               </Reveal>
             </ScrubFade>
           </Shell>
 
-          <div className="reading-text pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12">
+          <div className="reading-text pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.28em] text-[var(--ink-mute)] uppercase sm:px-8 lg:px-12 space-hero-scroll">
             <span className="hidden sm:block">Scroll to travel</span>
             <span className="flex items-center gap-2">
               <span className="relative block h-10 w-px overflow-hidden bg-[var(--edge)]">
@@ -172,7 +176,7 @@ export function HomeContent() {
       </Chapter>
 
       {/* Flagship announcement + technology marquee */}
-      <div className="relative z-10 border-y border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_72%,transparent)] backdrop-blur-xl">
+      <div className="relative z-10 border-y border-[var(--edge)] bg-[color-mix(in_oklab,var(--page)_72%,transparent)] backdrop-blur-xl space-signal-strip">
         <Shell className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold text-[var(--ink)]">{sc.bannerLead}</span>
@@ -186,13 +190,13 @@ export function HomeContent() {
             <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
           </Link>
         </Shell>
-        <Marquee items={TECH} />
+        <Marquee items={TECH} className="space-marquee" />
       </div>
 
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 01 — FRACTURE
        * ---------------------------------------------------------------- */}
-      <Chapter index={1} id="problem" label="Fracture">
+      <Chapter index={1} id="problem" label="Fracture" className="space-chapter space-chapter--problem">
         <Section>
           <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
             <div className="self-start lg:sticky lg:top-28">
@@ -241,7 +245,7 @@ export function HomeContent() {
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 02 — LATTICE
        * ---------------------------------------------------------------- */}
-      <Chapter index={2} id="solution" label="Lattice">
+      <Chapter index={2} id="solution" label="Lattice" className="space-chapter space-chapter--solution">
         <Section>
           <SectionHead index="02" eyebrow={h.solution.eyebrow} title={h.solution.title} subtitle={h.solution.subtitle} />
 
@@ -298,14 +302,14 @@ export function HomeContent() {
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 03 — MONOLITH
        * ---------------------------------------------------------------- */}
-      <Chapter index={3} id="ecosystem" label="Ecosystem">
+      <Chapter index={3} id="ecosystem" label="Ecosystem" className="space-chapter space-chapter--ecosystem">
         <Section>
           <SectionHead index="03" eyebrow={h.ecosystem.eyebrow} title={h.ecosystem.title} subtitle={h.ecosystem.subtitle} />
 
           <Reveal y={40} className="mt-14">
             <div
               data-testid="ecosystem-tecnoindicator"
-              className="glass relative overflow-hidden rounded-[2.2rem] p-6 sm:p-10 lg:p-12"
+              className="glass relative overflow-hidden rounded-[2.2rem] p-6 sm:p-10 lg:p-12 space-product"
             >
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_10%,rgba(45,212,191,0.16),transparent_70%)]" />
               <div className="relative grid gap-10 lg:grid-cols-[1fr_0.95fr] lg:items-center">
@@ -368,7 +372,7 @@ export function HomeContent() {
       {/* ---------------------------------------------------------------- *
        *  CHAPTER 04 — NEURAL
        * ---------------------------------------------------------------- */}
-      <Chapter index={4} id="ai-core" label="Neural">
+      <Chapter index={4} id="ai-core" label="Neural" className="space-chapter space-chapter--ai">
         <Section>
           <SectionHead index="04" eyebrow={h.ai.eyebrow} title={h.ai.title} subtitle={h.ai.subtitle} />
 
@@ -389,7 +393,7 @@ export function HomeContent() {
           </div>
 
           <Reveal y={36} className="mt-8">
-            <div className="relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10">
+            <div className="relative overflow-hidden rounded-[2rem] border border-teal-400/20 bg-[#04110f]/85 p-7 sm:p-10 space-ai-flow">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(45,212,191,0.16),transparent_70%)]" />
               <p className="relative text-center font-mono text-[10px] tracking-[0.32em] text-teal-300/80 uppercase">
                 {h.ai.flowTitle}
@@ -437,7 +441,7 @@ export function HomeContent() {
        * ---------------------------------------------------------------- */}
       <Chapter index={5} id="contact" label="Contact">
         <Section className="pt-8 sm:pt-10">
-          <div className="relative overflow-hidden rounded-[2.4rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.28),rgba(4,17,15,0.9)_45%,rgba(7,26,31,0.95))] px-6 py-16 text-center sm:px-14 sm:py-24">
+          <div className="relative overflow-hidden rounded-[2.4rem] border border-teal-400/25 bg-[linear-gradient(140deg,rgba(13,148,136,0.28),rgba(4,17,15,0.9)_45%,rgba(7,26,31,0.95))] px-6 py-16 text-center sm:px-14 sm:py-24 space-portal">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(45,212,191,0.3),transparent_70%)]" />
             <div className="pointer-events-none absolute -bottom-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
 

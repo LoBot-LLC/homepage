@@ -20,10 +20,25 @@ export const metadata: Metadata = {
   },
   description:
     "LoBot LLC is an AI-native startup that creates business solutions enabling large enterprises to make future-ready strategic decisions.",
+  applicationName: "LoBot LLC",
+  keywords: ["AI", "logistics", "business intelligence", "energy forecasts", "TecnoIndicator", "open source"],
+  metadataBase: new URL("https://lobotllc.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "LoBot LLC",
+    title: "LoBot LLC — Decision intelligence, in orbit",
+    description: "AI-native business and logistics solutions with transparent, long-horizon forecasts.",
+  },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#050816",
 };
 
 // Applies the saved/system theme before paint to avoid a flash of the wrong theme.
-const themeScript = `(function(){try{var p=localStorage.getItem('lobot-theme')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');var l=localStorage.getItem('lobot-lang');if(l)document.documentElement.lang=l;}catch(e){}})();`;
+const themeScript = `(function(){try{var p=localStorage.getItem('lobot-theme')||'dark';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var l=localStorage.getItem('lobot-lang');if(l)document.documentElement.lang=l;}catch(e){document.documentElement.classList.add('dark');}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -31,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="relative min-h-screen antialiased">
+      <body className="relative min-h-screen antialiased space-main">
         <Providers>
           <SmoothScroll />
           <div className="atmosphere" aria-hidden="true" />

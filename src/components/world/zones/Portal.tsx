@@ -114,7 +114,7 @@ export function Portal({ index, theme }: { index: number; theme: ThemeName }) {
 
       <instancedMesh ref={spiral} args={[undefined, undefined, count]} frustumCulled={false}>
         <sphereGeometry args={[1, 6, 6]} />
-        <meshBasicMaterial color={theme === "dark" ? "#a7f3ea" : "#0d9488"} transparent opacity={0.8} />
+        <meshBasicMaterial color={theme === "dark" ? palette.accentAlt : "#0d9488"} transparent opacity={0.8} />
       </instancedMesh>
 
       <pointLight color={palette.accent} intensity={theme === "dark" ? 34 : 12} distance={26} decay={2} position={[0, 0, 2]} />

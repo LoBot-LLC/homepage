@@ -9,7 +9,7 @@ import type { ThemeName } from "./theme";
 import { world } from "@/lib/world";
 
 /** Star-dust that fills the whole journey; parallax sells the depth. */
-export function Dust({ theme }: { theme: ThemeName }) {
+export function Dust({ theme, reduced = false }: { theme: ThemeName; reduced?: boolean }) {
   const palette = PALETTES[theme];
   const count = world.quality === "high" ? 2600 : 420;
   const points = useRef<THREE.Points>(null);
@@ -46,7 +46,8 @@ export function Dust({ theme }: { theme: ThemeName }) {
     uniforms.uColor.value.set(palette.dust);
   }, [uniforms, palette]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
+    if (reduced || world.reduced) return;
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uScroll.value = world.ts;
     if (points.current) {

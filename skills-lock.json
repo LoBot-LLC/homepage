@@ -7,6 +7,13 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "build-threejs-scroll-worlds": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "bb36c79ff435045f57a7f3ec3f50c27d37087c2e5a5ab1b17b6ba219d3f2c091",
+      "skillPath": "agent-skills/web-design/build-threejs-scroll-worlds/SKILL.md",
+      "source": "mengto/skills",
+      "sourceType": "github"
+    },
     "next-dev-loop": {
       "commit": "bc742d672dece384d5b9dbbc00121f3c2b7b26e9",
       "computedHash": "6a6adc024e1ce774c17c01dfdf59a3495c52a30d46e8ce0e7d9a3e24ec1108bd",

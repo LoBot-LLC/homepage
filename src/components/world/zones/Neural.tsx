@@ -130,7 +130,7 @@ export function Neural({ index, theme }: { index: number; theme: ThemeName }) {
 
       <instancedMesh ref={signalsMesh} args={[undefined, undefined, signalCount]} frustumCulled={false}>
         <sphereGeometry args={[1, 10, 10]} />
-        <meshBasicMaterial color={palette.accent} />
+        <meshBasicMaterial color={palette.accentAlt} />
       </instancedMesh>
 
       <mesh>

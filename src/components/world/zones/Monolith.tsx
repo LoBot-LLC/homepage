@@ -115,7 +115,7 @@ export function Monolith({ index, theme }: { index: number; theme: ThemeName }) 
       </instancedMesh>
 
       <group ref={orbs}>
-        {[palette.accent, palette.ember, theme === "dark" ? "#5eead4" : "#0f766e"].map((color, i) => {
+        {[palette.accent, palette.ember, theme === "dark" ? palette.accentAlt : "#0f766e"].map((color, i) => {
           const angle = (i / 3) * Math.PI * 2;
           return (
             <group key={i} position={[Math.cos(angle) * 4.6, 0, Math.sin(angle) * 4.6]}>

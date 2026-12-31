@@ -32,14 +32,15 @@
   --color-mist-200: #d6e9e6;
 
   /* Self-hosted, licence-clean type system (see src/app/fonts.css):
-     display  Bricolage Grotesque Variable  — variable wght/wdth/opsz grotesque
-     text     Geist Variable                — neutral UI sans, tabular figures
-     labels   Geist Mono Variable           — HUD numerals and eyebrow labels
-     accent   Instrument Serif              — italic display accent, one word */
+     display  Space Grotesk Variable  — precise, editorial space-era grotesque
+     text     Geist Variable          — neutral UI sans, tabular figures
+     labels   IBM Plex Mono           — coordinates, HUD numerals and readouts
+     accent   Instrument Serif        — italic display accent, one word */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Helvetica Now Display", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-display: "Space Grotesk Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas,
+    monospace;
   --font-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1768,5 +1769,574 @@ html:not(.dark) .dom-rig__core {
   .dom-world__layer,
   .dom-rig {
     transform: none !important;
+  }
+}
+
+/* ================================================================== *
+ *  DEEP-SPACE EDITORIAL REWRITE — 2026-12-31
+ *  This layer is intentionally additive: the earlier reading-layer and
+ *  mind-map contracts above remain the accessibility baseline.
+ * ================================================================== */
+
+:root {
+  --space-ink: #050816;
+  --space-panel: rgb(7 13 31 / 0.92);
+  --space-cyan: #67e8f9;
+  --space-violet: #c4b5fd;
+  --space-ember: #fb7185;
+}
+
+.dark {
+  --space-panel: rgb(7 13 31 / 0.92);
+}
+
+html:not(.dark) {
+  --space-panel: rgb(255 255 255 / 0.9);
+}
+
+body {
+  background-color: var(--page);
+}
+
+.atmosphere {
+  background:
+    radial-gradient(75% 58% at 82% 12%, rgb(103 232 249 / 0.11), transparent 68%),
+    radial-gradient(65% 58% at 12% 82%, rgb(196 181 253 / 0.09), transparent 72%),
+    radial-gradient(90% 70% at 50% 45%, rgb(30 58 95 / 0.16), transparent 78%),
+    linear-gradient(180deg, var(--page) 0%, var(--page-2) 58%, var(--page) 100%);
+}
+
+html:not(.dark) .atmosphere {
+  background:
+    radial-gradient(75% 58% at 82% 12%, rgb(14 116 144 / 0.1), transparent 68%),
+    radial-gradient(65% 58% at 12% 82%, rgb(109 40 217 / 0.07), transparent 72%),
+    linear-gradient(180deg, var(--page) 0%, var(--page-2) 58%, var(--page) 100%);
+}
+
+/* Shared display voice across home, product, policy, careers and blog. */
+.display-xl,
+.display-lg,
+.display-md,
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.display-xl {
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+
+.display-lg {
+  font-weight: 560;
+  letter-spacing: -0.045em;
+}
+
+.display-md {
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+
+.eyebrow {
+  letter-spacing: 0.18em;
+}
+
+html.dark .eyebrow {
+  color: #67e8f9;
+}
+
+.btn-primary {
+  color: #050816;
+  background: linear-gradient(115deg, #a5f3fc 0%, #67e8f9 42%, #c4b5fd 100%);
+  box-shadow: 0 14px 38px -16px rgb(103 232 249 / 0.65), 0 1px 0 rgb(255 255 255 / 0.55) inset;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 20px 48px -16px rgb(196 181 253 / 0.65), 0 1px 0 rgb(255 255 255 / 0.65) inset;
+}
+
+.btn-ghost {
+  border-color: var(--edge-strong);
+}
+
+/* The home page is a sequence of mission chapters, not a stack of generic
+   rounded cards. Surfaces stay readable, but their geometry is quieter. */
+.space-page {
+  isolation: isolate;
+}
+
+.space-origin {
+  position: relative;
+}
+
+.space-hero-stage {
+  height: 100vh;
+  height: 100svh;
+}
+
+.space-hero-grid {
+  padding-top: 4.5rem;
+  padding-bottom: 3rem;
+}
+
+.space-hero-copy {
+  max-width: 46rem;
+}
+
+.space-hero-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.058em;
+  line-height: 0.91;
+  text-wrap: balance;
+}
+
+.space-hero-accent {
+  display: block;
+}
+
+.space-hero-subtitle {
+  max-width: 39rem;
+  line-height: 1.75;
+}
+
+.space-hero-actions .btn {
+  min-height: 3.25rem;
+  border-radius: 0.85rem;
+  letter-spacing: -0.01em;
+}
+
+.space-hero-stats {
+  max-width: 40rem;
+}
+
+.space-hero-visual {
+  min-width: 0;
+}
+
+.space-hero-instrument {
+  position: relative;
+  display: grid;
+  min-height: 34rem;
+  place-items: center;
+  padding: 2rem 0;
+  perspective: 1000px;
+}
+
+.space-terminal {
+  z-index: 2;
+  width: min(100%, 23rem);
+  justify-self: end;
+  border-color: rgb(103 232 249 / 0.28);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, rgb(10 18 38 / 0.97), rgb(5 8 22 / 0.95));
+  box-shadow: 0 32px 90px -38px rgb(103 232 249 / 0.55), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+
+.space-terminal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, rgb(103 232 249 / 0.08), transparent 42%, rgb(196 181 253 / 0.06));
+  pointer-events: none;
+}
+
+.space-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(36vw, 31rem);
+  aspect-ratio: 1;
+  color: var(--space-cyan);
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.space-orbit__halo {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(103 232 249 / 0.13), rgb(196 181 253 / 0.04) 42%, transparent 70%);
+  filter: blur(18px);
+}
+
+.space-orbit__ring,
+.space-orbit__axis {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.space-orbit__ring {
+  border: 1px solid rgb(103 232 249 / 0.28);
+}
+
+.space-orbit__ring--outer {
+  inset: 2%;
+  transform: rotateX(68deg) rotateZ(12deg);
+  animation: space-ring-drift 24s ease-in-out infinite;
+}
+
+.space-orbit__ring--middle {
+  inset: 13%;
+  border-color: rgb(196 181 253 / 0.32);
+  transform: rotateX(58deg) rotateY(28deg) rotateZ(-18deg);
+  animation: space-ring-drift-reverse 31s ease-in-out infinite;
+}
+
+.space-orbit__ring--inner {
+  inset: 29%;
+  border-color: rgb(103 232 249 / 0.2);
+  transform: rotateX(74deg) rotateZ(40deg);
+}
+
+.space-orbit__axis {
+  top: 50%;
+  left: 50%;
+  width: 112%;
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, rgb(103 232 249 / 0.18), transparent);
+  transform: translate(-50%, -50%) rotate(-28deg);
+}
+
+.space-orbit__axis--y {
+  transform: translate(-50%, -50%) rotate(62deg);
+  opacity: 0.55;
+}
+
+.space-orbit__trajectory {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: rgb(103 232 249 / 0.48);
+  stroke-width: 1;
+}
+
+.space-orbit__trajectory path {
+  stroke-dasharray: 3 8;
+  animation: space-trajectory 18s linear infinite;
+}
+
+.space-orbit__trajectory .space-orbit__trajectory-dash {
+  stroke: rgb(196 181 253 / 0.5);
+  stroke-dasharray: 2 10;
+  animation-direction: reverse;
+}
+
+.space-orbit__trajectory circle {
+  fill: #c4b5fd;
+  stroke: none;
+  filter: drop-shadow(0 0 5px rgb(196 181 253 / 0.8));
+}
+
+.space-orbit__planet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(165 243 252 / 0.5);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(224 242 254 / 0.8), transparent 18%),
+    radial-gradient(circle at 35% 30%, #155e75, #172554 48%, #050816 78%);
+  box-shadow: 0 0 38px rgb(103 232 249 / 0.28), inset -12px -10px 24px rgb(5 8 22 / 0.7);
+  transform: translate(-50%, -50%);
+  animation: space-planet-float 8s ease-in-out infinite;
+}
+
+.space-orbit__planet-shine {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: linear-gradient(125deg, rgb(255 255 255 / 0.18), transparent 45%);
+}
+
+.space-orbit__planet-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 170%;
+  height: 34%;
+  border: 1px solid rgb(196 181 253 / 0.65);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-24deg);
+}
+
+.space-orbit__satellite {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a5f3fc;
+  box-shadow: 0 0 14px 3px rgb(103 232 249 / 0.65);
+  animation: space-satellite-pulse 3.8s ease-in-out infinite;
+}
+
+.space-orbit__satellite--one { top: 19%; left: 23%; }
+.space-orbit__satellite--two { right: 13%; bottom: 29%; background: #c4b5fd; animation-delay: -1.2s; }
+.space-orbit__satellite--three { bottom: 15%; left: 31%; width: 5px; height: 5px; animation-delay: -2.4s; }
+
+.space-orbit__labels {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.space-orbit__label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgb(207 250 254 / 0.82);
+  white-space: nowrap;
+}
+
+.space-orbit__label i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.space-orbit__label--0 { top: 12%; right: 4%; }
+.space-orbit__label--1 { right: -2%; bottom: 18%; color: rgb(221 214 254 / 0.82); }
+.space-orbit__label--2 { bottom: 7%; left: 9%; }
+
+.space-orbit__crosshair {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgb(103 232 249 / 0.5);
+  border-style: solid;
+}
+
+.space-orbit__crosshair--tl { top: 4%; left: 4%; border-width: 1px 0 0 1px; }
+.space-orbit__crosshair--br { right: 4%; bottom: 4%; border-width: 0 1px 1px 0; }
+
+@keyframes space-ring-drift {
+  0%, 100% { transform: rotateX(68deg) rotateZ(12deg); }
+  50% { transform: rotateX(68deg) rotateZ(26deg); }
+}
+
+@keyframes space-ring-drift-reverse {
+  0%, 100% { transform: rotateX(58deg) rotateY(28deg) rotateZ(-18deg); }
+  50% { transform: rotateX(58deg) rotateY(28deg) rotateZ(-4deg); }
+}
+
+@keyframes space-trajectory {
+  to { stroke-dashoffset: -220; }
+}
+
+@keyframes space-planet-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-7px); }
+}
+
+@keyframes space-satellite-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.space-signal-strip {
+  background: rgb(var(--page-rgb) / 0.82);
+}
+
+.space-marquee .marquee-track {
+  animation-duration: 46s;
+}
+
+.space-chapter {
+  scroll-margin-top: 6rem;
+}
+
+.space-chapter .display-lg {
+  max-width: 18ch;
+}
+
+.space-main .glass {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: 0 24px 70px -42px rgb(2 6 23 / 0.9), 0 1px 0 rgb(255 255 255 / 0.05) inset;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+.space-chapter--problem .glass {
+  border-color: rgb(251 113 133 / 0.22);
+}
+
+.space-chapter--solution .glass,
+.space-chapter--ecosystem .glass {
+  border-color: rgb(103 232 249 / 0.2);
+}
+
+.space-chapter--ai .glass {
+  border-color: rgb(196 181 253 / 0.22);
+}
+
+.space-product {
+  border-color: rgb(103 232 249 / 0.28) !important;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(70% 80% at 90% 0%, rgb(103 232 249 / 0.13), transparent 68%),
+    linear-gradient(135deg, rgb(10 18 38 / 0.96), rgb(7 13 31 / 0.94)) !important;
+}
+
+.space-ai-flow {
+  border-color: rgb(196 181 253 / 0.28);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgb(196 181 253 / 0.13), transparent 70%),
+    linear-gradient(145deg, rgb(10 18 38 / 0.97), rgb(5 8 22 / 0.96));
+}
+
+.space-portal {
+  border-color: rgb(103 232 249 / 0.35);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(65% 65% at 50% 0%, rgb(103 232 249 / 0.2), transparent 72%),
+    radial-gradient(55% 55% at 50% 110%, rgb(196 181 253 / 0.16), transparent 72%),
+    linear-gradient(140deg, rgb(10 18 38 / 0.97), rgb(5 8 22 / 0.97));
+  box-shadow: 0 34px 100px -44px rgb(103 232 249 / 0.5);
+}
+
+.space-hero-scroll {
+  letter-spacing: 0.2em;
+}
+
+/* CSS-only star field and comet: the no-WebGL experience is still a place,
+   not a blank background or a plain list. */
+.dom-world__stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.62;
+  background-image:
+    radial-gradient(circle, rgb(224 242 254 / 0.9) 0 1px, transparent 1.5px),
+    radial-gradient(circle, rgb(196 181 253 / 0.75) 0 1px, transparent 1.5px),
+    radial-gradient(circle, rgb(103 232 249 / 0.65) 0 1px, transparent 1.5px);
+  background-position: 0 0, 37px 61px, 83px 23px;
+  background-size: 137px 137px, 193px 193px, 239px 239px;
+  animation: dom-stars-drift 90s linear infinite;
+}
+
+html:not(.dark) .dom-world__stars {
+  opacity: 0.28;
+}
+
+.dom-world__comet {
+  position: absolute;
+  top: 18%;
+  left: -15%;
+  width: 24vw;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(165 243 252 / 0.8), transparent);
+  filter: drop-shadow(0 0 5px rgb(103 232 249 / 0.7));
+  transform: rotate(-32deg);
+  animation: dom-comet-travel 18s ease-in-out infinite;
+}
+
+@keyframes dom-stars-drift {
+  to { background-position: 137px 137px, 230px 254px, 322px 262px; }
+}
+
+@keyframes dom-comet-travel {
+  0%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-32deg); }
+  15%, 70% { opacity: 0.65; }
+  50% { transform: translate3d(115vw, 32vh, 0) rotate(-32deg); }
+}
+
+@media (max-width: 1023px) {
+  .space-hero-grid {
+    padding-top: 6.5rem;
+  }
+  .space-hero-copy {
+    max-width: 42rem;
+  }
+  .space-chapter .display-lg {
+    max-width: 24ch;
+  }
+  .space-hero-instrument {
+    min-height: 30rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .space-hero-stage {
+    height: 100svh;
+  }
+  .space-hero-grid {
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+  .space-hero-title {
+    font-size: clamp(2.65rem, 12vw, 4.5rem);
+    letter-spacing: -0.06em;
+  }
+  .space-hero-subtitle {
+    line-height: 1.65;
+  }
+  .space-hero-actions {
+    align-items: stretch;
+  }
+  .space-hero-actions .btn {
+    width: 100%;
+  }
+  .space-terminal {
+    width: 100%;
+  }
+  .space-orbit {
+    width: min(88vw, 27rem);
+  }
+  .space-orbit__labels {
+    font-size: 8px;
+  }
+  .space-product,
+  .space-ai-flow,
+  .space-portal {
+    border-radius: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-orbit,
+  .space-orbit *,
+  .space-terminal .scanline,
+  .space-terminal .pulse-ring,
+  .space-terminal .bar-breathe,
+  .dom-world__stars,
+  .dom-world__comet {
+    animation: none !important;
+  }
+  .space-hero-instrument,
+  .space-hero-title,
+  .space-hero-subtitle {
+    transform: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .space-terminal,
+  .space-product,
+  .space-ai-flow,
+  .space-portal {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

@@ -35,6 +35,7 @@ export const PALETTES: Record<
   ThemeName,
   {
     accent: string;
+    accentAlt: string;
     accentDim: string;
     ember: string;
     base: string;
@@ -45,23 +46,25 @@ export const PALETTES: Record<
   }
 > = {
   dark: {
-    accent: "#2dd4bf",
-    accentDim: "#0f766e",
+    accent: "#67e8f9",
+    accentAlt: "#c4b5fd",
+    accentDim: "#155e75",
     ember: "#fb7185",
-    base: "#04211f",
-    fog: "#04060b",
-    background: "#04060b",
-    grid: "#134e4a",
-    dust: "#7df0dd",
+    base: "#111a35",
+    fog: "#050816",
+    background: "#050816",
+    grid: "#1e3a5f",
+    dust: "#c4b5fd",
   },
   light: {
-    accent: "#0d9488",
-    accentDim: "#99f6e4",
-    ember: "#e11d48",
+    accent: "#0e7490",
+    accentAlt: "#6d28d9",
+    accentDim: "#a5f3fc",
+    ember: "#be123c",
     base: "#d8f2ee",
-    fog: "#eef8f6",
-    background: "#eef8f6",
-    grid: "#99f6e4",
-    dust: "#0f766e",
+    fog: "#f0f9ff",
+    background: "#f0f9ff",
+    grid: "#a5f3fc",
+    dust: "#0e7490",
   },
 };

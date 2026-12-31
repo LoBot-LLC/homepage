@@ -43,9 +43,9 @@ export function CameraRig() {
     world.t = clamp(target, 0, LAST_CHAPTER);
 
     // Smooth pointer + journey values.
-    world.sx = damp(world.sx, world.px, 3.2, dt);
-    world.sy = damp(world.sy, world.py, 3.2, dt);
-    world.ts = damp(world.ts, world.t, world.reduced ? 10 : 3.4, dt);
+    world.sx = world.reduced ? 0 : damp(world.sx, world.px, 3.2, dt);
+    world.sy = world.reduced ? 0 : damp(world.sy, world.py, 3.2, dt);
+    world.ts = world.reduced ? world.t : damp(world.ts, world.t, 3.4, dt);
 
     const rawVelocity = (world.ts - prevT.current) / dt;
     prevT.current = world.ts;
