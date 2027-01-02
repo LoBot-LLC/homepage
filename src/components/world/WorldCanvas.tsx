@@ -9,8 +9,12 @@ import { WorldErrorBoundary } from "./WorldErrorBoundary";
 import { bootWorld, overrideMode, qualityForMode } from "@/lib/world-mode";
 import { useWorld } from "@/lib/use-world";
 import { detectQuality, prefersReducedMotion, world } from "@/lib/world";
+import { useApp } from "@/components/Providers";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
+const FestiveThemeLayer = dynamic(() => import("@/components/festive/FestiveThemeLayer").then((m) => m.FestiveThemeLayer), {
+  ssr: false,
+});
 
 /** Fixed zone per route so sub-pages each get their own slice of the world. */
 const ROUTE_ZONES: Record<string, number> = {
@@ -38,6 +42,7 @@ const ROUTE_ZONES: Record<string, number> = {
  */
 export function WorldCanvas() {
   const pathname = usePathname();
+  const { festive } = useApp();
   const { mode, pref, probe, ready } = useWorld();
   const zone = pathname.startsWith("/blog/") ? 2.2 : (ROUTE_ZONES[pathname] ?? 1.5);
 
@@ -119,17 +124,29 @@ export function WorldCanvas() {
       data-world-gpu={ready ? probe.kind : "pending"}
       className="pointer-events-none fixed inset-0 z-0"
     >
-      <DomWorld active={mode === "dom"} zone={zone} />
-
-      {mode !== "dom" && (
+      {festive ? (
+        /* Seasonal themes take over the stage completely: the same desktop
+           translation and reading-layer scrims, a different live world. */
         <WorldErrorBoundary onError={() => overrideMode("dom")}>
-          {/* On `lg+` this stage is translated right of the reading column and its
-              left edge feathered, so the world keeps its own half of the screen
-              instead of sitting under the headline. */}
           <div className="world-stage__webgl absolute inset-0">
-            <Scene key={mode} mode={mode === "lite" ? "lite" : "webgl"} />
+            <FestiveThemeLayer />
           </div>
         </WorldErrorBoundary>
+      ) : (
+        <>
+          <DomWorld active={mode === "dom"} zone={zone} />
+
+          {mode !== "dom" && (
+            <WorldErrorBoundary onError={() => overrideMode("dom")}>
+              {/* On `lg+` this stage is translated right of the reading column and its
+                  left edge feathered, so the world keeps its own half of the screen
+                  instead of sitting under the headline. */}
+              <div className="world-stage__webgl absolute inset-0">
+                <Scene key={mode} mode={mode === "lite" ? "lite" : "webgl"} />
+              </div>
+            </WorldErrorBoundary>
+          )}
+        </>
       )}
 
       {/* The scrim the copy actually sits on. Above the canvas, below `main`. */}

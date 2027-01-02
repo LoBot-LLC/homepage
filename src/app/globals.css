@@ -1770,3 +1770,227 @@ html:not(.dark) .dom-rig__core {
     transform: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ *  Seasonal company themes — unified under Settings → Theme.
+ *
+ *  Each theme remaps the full token palette (WCAG 2.2 SC 1.4.3 checked by
+ *  scripts/festive-settings.test.mjs), the Tailwind brand/teal accent ramp
+ *  used across every component, the display gradient and the primary button,
+ *  then mounts a live Three.js (or animated Canvas 2D) environment behind
+ *  the reading layer.
+ * ------------------------------------------------------------------ */
+
+/* Chinese New Year — lacquer red, imperial gold, lantern glow */
+html[data-theme="cny"] {
+  color-scheme: dark;
+  --page: #170507;
+  --page-2: #280a0d;
+  --page-rgb: 23 5 7;
+  --ink: #fff6e8;
+  --ink-soft: #f4d9be;
+  --ink-mute: #d8ae8f;
+  --edge: rgb(255 198 92 / 0.18);
+  --edge-strong: rgb(255 198 92 / 0.34);
+  --surface: rgb(38 10 13 / 0.88);
+  --surface-2: rgb(54 14 17 / 0.72);
+  --glow: rgb(255 179 77 / 0.32);
+  --select: rgb(255 198 92 / 0.34);
+  --festive-a: #ffd166;
+  --festive-b: #e6392e;
+  --festive-c: #8c0e19;
+  --color-teal-300: #ffd166;
+  --color-teal-400: #ffb347;
+  --color-teal-500: #f08c32;
+  --color-brand-400: #ffb347;
+}
+
+/* Christmas Day — evergreen, snow, candle gold, holly */
+html[data-theme="christmas"] {
+  color-scheme: dark;
+  --page: #061612;
+  --page-2: #0d261e;
+  --page-rgb: 6 22 18;
+  --ink: #f4fbf7;
+  --ink-soft: #cfe7dc;
+  --ink-mute: #a4c8b7;
+  --edge: rgb(215 240 224 / 0.16);
+  --edge-strong: rgb(215 240 224 / 0.3);
+  --surface: rgb(10 36 28 / 0.88);
+  --surface-2: rgb(14 48 37 / 0.72);
+  --glow: rgb(167 232 196 / 0.28);
+  --select: rgb(242 213 139 / 0.32);
+  --festive-a: #f2d58b;
+  --festive-b: #a7e8c4;
+  --festive-c: #c63d3d;
+  --color-teal-300: #f2d58b;
+  --color-teal-400: #a7e8c4;
+  --color-teal-500: #5fbf92;
+  --color-brand-400: #a7e8c4;
+}
+
+/* Halloween — midnight violet, pumpkin orange, spectral lime */
+html[data-theme="halloween"] {
+  color-scheme: dark;
+  --page: #100819;
+  --page-2: #1d0e2e;
+  --page-rgb: 16 8 25;
+  --ink: #fbf4ff;
+  --ink-soft: #e0cbf2;
+  --ink-mute: #c4a7de;
+  --edge: rgb(192 132 252 / 0.18);
+  --edge-strong: rgb(192 132 252 / 0.34);
+  --surface: rgb(29 14 45 / 0.88);
+  --surface-2: rgb(40 20 60 / 0.72);
+  --glow: rgb(255 140 43 / 0.3);
+  --select: rgb(255 140 43 / 0.32);
+  --festive-a: #ffb347;
+  --festive-b: #c084fc;
+  --festive-c: #a3e635;
+  --color-teal-300: #ffb347;
+  --color-teal-400: #c084fc;
+  --color-teal-500: #a855f7;
+  --color-brand-400: #ff8c2b;
+}
+
+/* Vietnamese Reunion Day (30/4/1975) — flag red, gold star, sunrise */
+html[data-theme="reunion"] {
+  color-scheme: dark;
+  --page: #180608;
+  --page-2: #2a0a0d;
+  --page-rgb: 24 6 8;
+  --ink: #fff8ec;
+  --ink-soft: #f6dcc3;
+  --ink-mute: #dbb194;
+  --edge: rgb(255 213 74 / 0.18);
+  --edge-strong: rgb(255 213 74 / 0.34);
+  --surface: rgb(42 10 13 / 0.88);
+  --surface-2: rgb(58 14 17 / 0.72);
+  --glow: rgb(230 57 46 / 0.32);
+  --select: rgb(255 213 74 / 0.34);
+  --festive-a: #ffd54a;
+  --festive-b: #e6392e;
+  --festive-c: #ff8a3d;
+  --color-teal-300: #ffd54a;
+  --color-teal-400: #ff9f45;
+  --color-teal-500: #e6392e;
+  --color-brand-400: #ff9f45;
+}
+
+/* Display gradient and CTA follow each seasonal palette. */
+html[data-theme="cny"] .text-gradient {
+  background-image: linear-gradient(100deg, #ffdf85 0%, #ffb347 34%, #ff8a5b 68%, #ffe9a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #ffdf85;
+}
+html[data-theme="christmas"] .text-gradient {
+  background-image: linear-gradient(100deg, #f4fbf7 0%, #a7e8c4 34%, #f2d58b 68%, #d9f4e6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #f4fbf7;
+}
+html[data-theme="halloween"] .text-gradient {
+  background-image: linear-gradient(100deg, #ffb347 0%, #ff7a18 34%, #d8a8ff 68%, #b6f36b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #ffb347;
+}
+html[data-theme="reunion"] .text-gradient {
+  background-image: linear-gradient(100deg, #ffe07a 0%, #ff9f45 34%, #ff6b57 68%, #ffe9b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #ffe07a;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  html[data-theme="cny"] .text-gradient,
+  html[data-theme="christmas"] .text-gradient,
+  html[data-theme="halloween"] .text-gradient,
+  html[data-theme="reunion"] .text-gradient {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+html[data-theme="cny"] .btn-primary {
+  color: #2a0708;
+  background: linear-gradient(120deg, #ffe9a8, #ffb347 55%, #e6392e);
+}
+html[data-theme="christmas"] .btn-primary {
+  color: #041b13;
+  background: linear-gradient(120deg, #f4fbf7, #a7e8c4 55%, #f2d58b);
+}
+html[data-theme="halloween"] .btn-primary {
+  color: #19082b;
+  background: linear-gradient(120deg, #ffd166, #ff8c2b 55%, #c084fc);
+}
+html[data-theme="reunion"] .btn-primary {
+  color: #2a0708;
+  background: linear-gradient(120deg, #ffe9b3, #ffd54a 50%, #ff6b57);
+}
+
+/* Live festive stage: shares the world stage's desktop composition and scrims. */
+.festive-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.festive-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.festive-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.festive-decor__glow {
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(38% 44% at 78% 24%, color-mix(in oklab, var(--festive-a) 22%, transparent), transparent 72%),
+    radial-gradient(42% 50% at 62% 78%, color-mix(in oklab, var(--festive-b) 18%, transparent), transparent 74%);
+  animation: festive-breathe 9s ease-in-out infinite alternate;
+}
+.festive-decor__sparkle {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 22%, var(--festive-a), transparent),
+    radial-gradient(2px 2px at 74% 18%, var(--festive-b), transparent),
+    radial-gradient(1.5px 1.5px at 84% 62%, var(--festive-a), transparent),
+    radial-gradient(2px 2px at 56% 82%, var(--festive-c), transparent),
+    radial-gradient(1.5px 1.5px at 32% 68%, var(--festive-a), transparent);
+  animation: festive-twinkle 4.2s ease-in-out infinite alternate;
+}
+@keyframes festive-breathe {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0.95; transform: scale(1.06); }
+}
+@keyframes festive-twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@keyframes settings-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Reduced motion keeps every seasonal environment alive, just calmer — never
+   a frozen static frame (the user explicitly asked for live animated themes). */
+@media (prefers-reduced-motion: reduce) {
+  .festive-decor__glow {
+    animation-duration: 24s;
+  }
+  .festive-decor__sparkle {
+    animation-duration: 14s;
+  }
+  .animate-\[settings-spin_9s_linear_infinite\] {
+    animation-duration: 36s;
+  }
+}

@@ -21,6 +21,30 @@ Visit our homepage **HERE**: https://lobotllc.vercel.app/
 
 ## ✨ The Immersive Experience
 
+### Settings — one icon for Language & Theme
+
+The navbar's two old controls (monitor = theme, globe = language) have been merged into **one Settings icon** (`SettingsIcon` in `src/components/Icons.tsx`, `data-testid="settings-toggle"`). Opening it reveals a single `Settings` panel with two labelled groups:
+
+- **Language** — choose the language of the company website: English (`en`), Español (`es`), Tiếng Việt (`vi`). Restored from `localStorage["lobot-lang"]` before first paint, kept in sync with `<html lang>`.
+- **Theme** — choose the theme of the company: `Light`, `Dark`, `System`, plus four richly customised seasonal 3D themes below.
+
+Every option is translated in all three locales (`settings.*` in `src/i18n/{en,es,vi}.ts`), uses `role="menuitemradio"` + `aria-checked`, closes on outside click / Escape, and animates in with GSAP. The selection is written to `localStorage["lobot-theme"]` and applied before paint by `THEME_BOOTSTRAP_SCRIPT` (`src/lib/theme.ts`), which sets both `.dark` and `<html data-theme="…">` so there is no flash of the wrong palette.
+
+### The four live 3D seasonal themes
+
+Selecting a seasonal theme takes over the world stage (beneath the exact same `ReadingLayer` scrims that guarantee contrast) with a **fully animated, interactive, procedural Three.js + GSAP environment**. Every element moves continuously; none of them is a static backdrop. Pointer movement drives camera parallax and object sway, and clicking anywhere outside interactive UI triggers a themed burst (fireworks, snow/ornament sparkle, lightning + bat scatter, firework launch).
+
+| Theme | `data-theme` | Palette & gradient | Live 3D environment & interaction | Scene file |
+|-------|--------------|--------------------|-----------------------------------|------------|
+| **Chinese New Year** | `cny` | Lacquer red `#170507`, imperial gold `#ffd166`, vermilion `#e6392e` | Catenary string of 6 swinging, emissive-pulsing paper lanterns with tassels; a gold-shimmering paifang gate; 3 koi circling a rippling water disc with expanding gold rings; bobbing gold ingots and rising red envelopes; instanced firecrackers that flash on click; continuous gold fireworks | `src/components/festive/cnyScene.ts` |
+| **Christmas Day** | `christmas` | Evergreen `#061612`, snow `#f4fbf7`, candle gold `#f2d58b`, holly `#c63d3d` | Undulating snowfield; 4-tier tree with 48 instanced ornaments, 120 twinkling fairy lights and a spinning star topper; wobbling snowman with carrot nose, top hat and scarf; striped candy canes; breathing lampposts; berry wreath; banking sleigh on an oval flight path; layered falling snow | `src/components/festive/christmasScene.ts` |
+| **Halloween** | `halloween` | Midnight violet `#100819`, pumpkin `#ff8c2b`, spectral lime `#a3e635` | Cratered glowing moon with halo and drifting violet mist; 5 flickering jack-o'-lanterns with canvas-carved faces; twisted swaying trees; instanced gravestones; 26 flapping bats on spiralling paths; floating ghosts; swirling fireflies; click = lightning strike + bat scatter | `src/components/festive/halloweenScene.ts` |
+| **Vietnamese Reunion Day (30/4/1975)** | `reunion` | Flag red `#e6392e`, star gold `#ffd54a`, sunrise `#ff8a3d` | Shader-waved red flag with a golden five-pointed star; illuminated Saigon / Independence Palace skyline; rippling river with gold reflections; 10 floating lotus lanterns; golden star monument; smaller waving flags; falling confetti ribbons; continuous celebratory fireworks | `src/components/festive/reunionScene.ts` |
+
+The whole UI remaps with each theme: `--page`, `--page-rgb`, `--ink`, `--ink-soft`, `--ink-mute`, `--edge`, `--surface`, `--glow`, `.text-gradient`, `.btn-primary` and the Tailwind `--color-teal-*` / `--color-brand-400` accent variables used by buttons, links, borders and the scroll-progress hairline. Every seasonal palette is checked in `scripts/festive-settings.test.mjs` for `--page-rgb` channel parity, surface alpha, and WCAG 2.2 SC 1.4.3 contrast on both page surfaces (AAA-ish ink, ≥ 4.75:1 soft ink, ≥ 4.5:1 micro-labels and gradient stops).
+
+**No hardware acceleration? Still alive.** `FestiveThemeLayer.tsx` only imports Three.js when `useWorld()`'s strict GPU probe reports a hardware WebGL2 context. With hardware acceleration switched off, a software rasteriser (SwiftShader / llvmpipe / WARP), `?world=static`, or a lost `webglcontextlost`, it lazily loads `canvas2dScene.ts` instead — a 2.5D Canvas 2D renderer with depth-projected, continuously animated lanterns / snowfall / bats / flags, pointer parallax and click bursts. Both tiers cap DPR (≤ 1.5 WebGL, ≤ 1.25 Canvas 2D), pause on a hidden tab, run one rAF loop wrapped in `try/catch/finally`, dispose every GPU resource and GSAP tween on theme switch, and slow to `0.45×` (never freeze) for `prefers-reduced-motion`.
+
 ### The world
 
 One fixed, full-viewport `<Canvas>` lives behind the entire site (`src/components/world/WorldCanvas.tsx`). It is **never remounted** between routes; sub-pages simply park the camera in the zone that matches their content, so navigation feels like moving through a place instead of loading a document.
@@ -547,13 +571,16 @@ npm run start
 | 3D helpers | `@react-three/drei` (`Preload`) | ^10.7.9 |
 | Post-processing | `@react-three/postprocessing` + `postprocessing` (`Bloom`, `Vignette`) | ^3.2.2 / ^6.39.6 |
 | Renderer capability | `src/lib/world-mode.ts` — strict/lenient WebGL2 probe, renderer-string classification, `webgl` / `lite` / `dom` resolver, `useSyncExternalStore` state | — |
+| Unified Settings | `src/components/Navbar.tsx` + `src/lib/theme.ts` — one `SettingsIcon` dropdown merging Language (`en`/`es`/`vi`) and Theme (`light`/`dark`/`system` + 4 seasonal 3D themes), `data-theme` pre-paint bootstrap | — |
+| Seasonal 3D themes | `src/components/festive/` — four procedural low-poly Three.js + GSAP scenes (`cnyScene`, `christmasScene`, `halloweenScene`, `reunionScene`) with `InstancedMesh`, custom GLSL sky/flag/river shaders, additive `Points` particle pools, pointer parallax, click bursts, ≤ 4 lights and full GPU disposal; shared helpers in `three-utils.ts` | three 0.187, gsap 3.15 |
+| No-GPU festive fallback | `canvas2dScene.ts` + `FestiveThemeLayer.tsx` — lazily loaded animated Canvas 2.5D scenes for hardware-acceleration-off / software WebGL / `webglcontextlost`, never a static image | Canvas 2D |
 | Readability | `.reading-layer` scrims (`src/components/world/ReadingLayer.tsx`), `.reading-text` halo, `.reading-sheet` feathered column, `--page-rgb` scrim channels, WCAG token guards | — |
 | Section-level 3D | `CoreProblemScene.tsx` — a second, lazy `<Canvas>` (react-three-fiber + drei `Line`, additive sprites instead of a bloom pass) that reuses the same tier decision as the world, orbits on drag and eases to a focused node; the CSS-3D stage stands alone without WebGL | three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7 |
 | Tests | Node's built-in test runner (`node --test`) with native TypeScript type stripping | Node 22 |
 | Motion | `gsap` (ScrollTrigger) + `@gsap/react` (`useGSAP`, `matchMedia`, `gsap.context` cleanup) | ^3.15.1 / ^2.1.2 |
 | Smooth scroll | `lenis` (wired into the GSAP ticker) | ^1.3.32 |
 | Cross-route navigation | `src/lib/navigation.ts` — route-aware `href`s (`contactHref`/`contactAction`) and `hashId` fragment validation; `src/lib/scroll.ts` → `scrollToId` waits for the destination section *and* for the scroll lock before handing the tween to Lenis | — |
-| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) — installed skills live in the `.agents/skills/` registry: **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor) and **webapp-testing** from `anthropics/skills` (Playwright verification of the local dev/prod server); pinned in `skills-lock.json` | — |
+| Agent skills | `skills` CLI ([skills.sh](https://www.skills.sh/)) — installed skills live in the `.agents/skills/` registry: **immersive-3d-web** from `flaeren/immersive-3d-web` (Three.js / R3F / GSAP form, `InstancedMesh` performance budget, retrofit strategy), **next-dev-loop** from `vercel/next.js` (`/_next/mcp` runtime verification), **frontend-design** from `anthropics/skills` (distinctive production-grade UI, typography, quality floor) and **webapp-testing** from `anthropics/skills` (Playwright verification of the local dev/prod server); pinned in `skills-lock.json` | — |
 | Icon system | `src/components/Glyphs.tsx` — 46 hand-drawn single-path stroke glyphs on a shared 24px grid (`currentColor`, round caps/joins, `aria-hidden` decorative contract), incl. the `gitCommit` / `gitPullRequest` / `gitFork` community-stat logos (Octicon/Lucide geometry, no icon dependency); brand marks stay in `src/components/Icons.tsx` | — |
 | Embedded media | Native `<video controls playsInline preload="metadata" loading="lazy">` with explicit `width`/`height` — TecnoIndicator launch video section and the blog `__VIDEO__:` marker (Modern Web Guidance `lazy-load-video-and-audio` pattern with progressive-enhancement fallback) | HTML5 |
 | Type declarations | `@types/three` ^0.187.0, `@types/node` ^22.19.15, `@types/pg` 8.18.0, `@types/react` 19.2.14, `@types/react-dom` 19.2.3 | — |
@@ -575,12 +602,17 @@ The About page lists the wider LoBot ecosystem: Supabase, `@supabase/ssr`, `@sup
 
 ## 📁 Project Structure
 
-132 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
+153 files, excluding `.git/`, `node_modules/`, `.next/` and generated files (`next-env.d.ts`, `*.tsbuildinfo`).
 
 ```
 .agents/
 └── skills/                         # agent-skills registry fetched from skills.sh
     ├── SKILL.md                    # registry of installed skills (source, usage notes)
+    ├── immersive-3d-web/           # Three.js / R3F / GSAP reference skill (flaeren/immersive-3d-web)
+    │   ├── SKILL.md
+    │   └── reference/              # concept-to-form, three-core, r3f-drei, gsap-scroll,
+    │                               # performance, retrofit, patterns-and-antipatterns,
+    │                               # hero-dressing, micro-interactions, state-and-feedback
     └── webapp-testing/
         ├── SKILL.md                # Playwright toolkit for testing the local web app (anthropics/skills)
         └── scripts/
@@ -620,11 +652,12 @@ scripts/                           # node:test suites (no test framework, no bro
 ├── coremap.test.mjs               # ring + tether geometry, focus yaw, rotation invariants
 ├── ui-regressions.test.mjs        # heading split, player width, scenario buttons, mind-map, video + recap post + community stat logo guards
 ├── readability.test.mjs           # WCAG token maths, layer order, scrim/composition guards
-└── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
+├── contact-nav.test.mjs           # "Contact us" route→href contract, deep-link scroller, fragment targets
+└── festive-settings.test.mjs      # unified Settings, i18n parity, 4 palettes (WCAG), live 3D & no-GPU fallback guards
 
 src/
 ├── app/
-│   ├── layout.tsx                 # world stage + chrome + providers + theme pre-paint script
+│   ├── layout.tsx                 # world stage + chrome + providers + pre-paint theme bootstrap
 │   ├── fonts.css                  # self-hosted type system (Fontsource: Bricolage, Geist, Instrument Serif)
 │   ├── globals.css                # design tokens, atmosphere, reading layer, glass, buttons, cursor, reveals
 │   ├── page.tsx                   # → HomeContent
@@ -659,7 +692,17 @@ src/
 │   │       ├── Lattice.tsx
 │   │       ├── Monolith.tsx
 │   │       ├── Neural.tsx
-│   │       └── Portal.tsx
+│   │   └── Portal.tsx
+│   │
+│   ├── festive/                   # THE FOUR LIVE SEASONAL THEMES + NO-GPU FALLBACK
+│   │   ├── FestiveThemeLayer.tsx  # tier selection, lazy imports, rAF loop, GSAP entrance, input, cleanup
+│   │   ├── types.ts               # PointerState, SceneConfig, FestiveSceneHandle contracts
+│   │   ├── three-utils.ts         # seeded PRNG, glow texture, sky dome, star shape, spark pool, disposal
+│   │   ├── cnyScene.ts            # Chinese New Year: lanterns, paifang, koi, ingots, firecrackers, fireworks
+│   │   ├── christmasScene.ts      # Christmas Day: tree, ornaments, snowman, candy canes, sleigh, snow
+│   │   ├── halloweenScene.ts      # Halloween: moon, jack-o'-lanterns, bats, ghosts, mist, lightning
+│   │   ├── reunionScene.ts        # Vietnamese Reunion Day: flag shader, skyline, lotus lanterns, fireworks
+│   │   └── canvas2dScene.ts       # animated Canvas 2.5D renderer for hardware-acceleration-off visitors
 │   │
 │   ├── fx/                        # THE MOTION LAYER
 │   │   ├── motion.tsx             # Reveal, SplitText, MaskedLine, Chapter, Parallax,
@@ -686,13 +729,13 @@ src/
 │   │   ├── PolicyContent.tsx      # employee rules + two application rounds
 │   │   └── BlogContent.tsx        # featured card grid + article renderer (citations, #apply CTAs)
 │   │
-│   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, dropdowns, mobile overlay, contact CTA
+│   ├── Navbar.tsx                 # fixed HUD nav, scroll progress, unified Settings icon (Language + Theme), mobile overlay, contact CTA
 │   ├── Footer.tsx                 # editorial footer, fading wordmark, live date
-│   ├── Providers.tsx              # language + theme context (localStorage, system pref)
+│   ├── Providers.tsx              # language + theme context (7 themes, localStorage, system pref, data-theme)
 │   ├── ui.tsx                     # Shell, Section, SectionHead, Panel, Chip, Stat, Marquee,
 │   │                              # PageHero, NumberBadge, MagneticButton
 │   ├── Glyphs.tsx                 # 46 hand-drawn stroke icons on a 24px grid, incl. role emblems + gitCommit/gitPullRequest/gitFork community logos
-│   ├── Icons.tsx                  # brand marks + platform icons + small line icons
+│   ├── Icons.tsx                  # brand marks + platform icons + small line icons (incl. SettingsIcon)
 │   ├── CopyEmail.tsx              # clipboard chip / copy button with tooltips
 │   └── ui/AudioPlayer.tsx         # full-width anthem player (.seek track, time, remaining, errors)
 │
@@ -708,6 +751,7 @@ src/
 └── lib/
     ├── world.ts                   # shared mutable scroll/pointer/route state + math helpers
     ├── world-mode.ts              # GPU probe, mode resolver, live world snapshot (pure + testable)
+    ├── theme.ts                   # 7 theme preferences, festive ids, dark/data-theme resolver, pre-paint script
     ├── forecast.ts                # TecnoIndicator scenario data → SVG geometry (pure + testable)
     ├── coremap.ts                 # mind-map geometry: ring points, rotateY, focusYaw, tether paths (pure)
     ├── navigation.ts              # route-aware hrefs (contactHref/contactAction) + hashId validation (pure)
@@ -733,7 +777,7 @@ skills-lock.json                   # skills CLI lockfile (source repo + commit +
 
 ### How the pieces fit
 
-1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world: CSS-3D backdrop, the WebGL scene above it when the GPU allows, and the `ReadingLayer` scrims on top of both), `.vignette` + `.grain` (grade, now *below* the content), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
+1. `src/app/layout.tsx` mounts, in order: `SmoothScroll` (input), `.atmosphere` + `WorldCanvas` (world: CSS-3D backdrop, the WebGL scene above it when the GPU allows — or a live festive 3D / Canvas 2D environment when a seasonal theme is chosen — and the `ReadingLayer` scrims on top of both), `.vignette` + `.grain` (grade, *below* the content), `Cursor`, `Preloader`, `Navbar`, `ScrollRail`, `main` (content), `Footer`.
 2. Each page view is a client component that composes `<Chapter>` sections. Chapters feed `world.chapterProgress`; the `CameraRig` converts the sum into a camera pose.
 3. `ScrollRail` and `Navbar` read `data-chapter` / `data-chapter-label` attributes, so any new `<Chapter label="…">` automatically appears in the rail.
 4. Nothing in the 3D layer imports page content: text always lives in i18n + DOM, geometry never encodes copy. That keeps the scene reusable across routes and languages.
@@ -829,7 +873,8 @@ Every seeded post is fully translated into **3 languages** (`en`, `es`, `vi`).
 ```bash
 # Run every check (same order as CI)
 npm test            # renderer probe, boot path, locale shape, chart + mind-map geometry, UI regressions,
-                    # readability, cross-route navigation, videos + recap post + community stat logos (107)
+                    # readability, cross-route navigation, videos + community stat logos,
+                    # unified Settings + four live 3D seasonal themes + no-GPU fallback (125)
 npm run typecheck   # next typegen + tsc --noEmit
 npm run lint        # ESLint (flat config, react-compiler rules included)
 npm run build       # production build (Turbopack)
@@ -840,7 +885,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db npm run build
 
 Verified for this redesign:
 
-- `npm test` — 107/107 passing: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
+- `npm test` — 125/125 passing (18 new guards in `scripts/festive-settings.test.mjs`: theme vocabulary, pre-paint bootstrap, one Settings trigger with two labelled groups, full locale parity, four contrast-verified seasonal palettes + gradients + primary buttons, reduced-motion liveness, four Three.js + GSAP scenes with continuous motion / parallax / click bursts / GPU disposal, stage order under the reading layer, and the animated Canvas 2D tier for hardware-acceleration-off visitors), plus all 107 original guards: hardware → `webgl`, SwiftShader/llvmpipe → `lite`, every context refused → `dom`, WebGL1-only → `dom`, preference/URL overrides, context-loss downgrade, server-side boot, the applicants locale-shape guard, the forecast-chart orientation guard, and twenty-seven source-level UI regression guards (no `text-indent`, no per-word masks, real spaces between split words, non-breaking hyphen in the community heading, full-width anthem bar with `.seek`, scenario buttons keyed by slug and stacked like the chart, translated `product.chart` legend, the centre-card emblem tile, the department fallback chain, the optical-centring rules, the role glyphs, the mind map rendering a hub / four tethers / four DOM nodes, the orbit + hover + focus + reset interaction contract, the lazy client-only scene with its off-screen pause and error boundary, the glow-without-bloom rule, the CSS-3D stage standing alone without WebGL, the control bar under the stage that can never overlap the caption, the reduced-motion/mobile fallbacks, the blog `__VIDEO__:` renderer and reading-time marker filtering, the TecnoIndicator launch video sitting between the dashboard hero and the Core problem chapter with `product.launchVideo` copy in all three locales, and the `lobot-2026-recap` seed post: cover image, embedded video, `__CAREERS_CTA__` last, no `references`, three locales with ≥25 body blocks and ≥1300 words each, and the two community-stat-logo guards: each of the six "open‑source community" stats keyed by a stable slug with its own distinct glyph (`code`/`users`/`bot`/`gitCommit`/`gitPullRequest`/`gitFork`) that exists in `Glyphs.tsx`, rendered as a decorative tile above the counter), plus the role-emblem contract in the locale files (seven roles, seven distinct glyphs that all exist in the icon set), the core-problem map copy contract (one tag per problem and a control label per locale) and eight mind-map geometry checks (one tilted ring, even spacing, deterministic points, one wire per card, every wire landing on the hub, one cubic curve per tether, `focusYaw` swinging every satellite edge-on to its card's side, and `rotateY` preserving length and inverting itself), and the twenty-four readability guards: WCAG 2.2 relative-luminance maths on the real tokens (`--ink`, `--ink-soft`, `--ink-mute` on both page surfaces in both themes), `--page-rgb` staying in sync with `--page`, glass alpha floors, the reading layer existing / inert / below `main`, grain below the content, the reading column being page-solid on the copy side and clear on the stage side, the desktop-only world shift with its mask and matching CSS-3D offset, the world never being hidden, reduced motion keeping the scrims, the halo never reaching gradient type, the light-theme gradient stops clearing 4.5:1, plus the gradient-clip contract: a computed `background-clip: text` in both themes via a shorthand-aware cascade model, no `background` shorthand and no `filter` on clipped type, and a solid colour baseline outside `@supports`.
 - `scripts/contact-nav.test.mjs` — 20 guards for the cross-route "Contact us" defect (added with the fix): the
   route → `href` contract on all seven sub-routes plus the home route, `hashId` only ever yielding a plain DOM id,
   and an executable end-to-end scenario — *from `/about` the CTA lands on chapter 05 / portal* — driven through a
@@ -860,6 +905,7 @@ Verified for this redesign:
   exactly once (chapter 05).
 - Production server smoke test — `/`, `/about`, `/careers`, `/policy`, `/blog`, `/products/tecnoindicator` return `200` **and ship all three reading-layer scrims in the server HTML** (the first paint is readable before WebGL or hydration); `/products` redirects `307`; unknown routes return the immersive `404`; `/api/blog` returns the seeded payload; `/api/health` returns `500` only because no PostgreSQL instance is attached in the test sandbox.
 
+- Settings smoke assertions (verified against the production server) — the SSR HTML ships exactly one `data-testid="settings-toggle"` with `aria-label="Settings"` and no separate theme/language triggers; the compiled CSS bundle contains all four `html[data-theme=…]` palette blocks, their `.text-gradient` overrides, `.btn-primary` gradients, and the `festive-breathe` / `settings-spin` keyframes.
 - `/policy` smoke assertions — seven `data-testid="policy-role"` buttons, four mind-map branches, sixteen
   requirement leaves, one `mailto:` CTA, and `</span> <span` between split words in the hero markup.
 - `/products/tecnoindicator` launch video assertions (verified against the production server) — the SSR HTML ships the `<video controls playsinline preload="metadata" loading="lazy" width="1280" height="720">` source `/video/blog/official tecnoindicator launch.mp4` after the scenario chart dashboard and before the "Core problem" heading, with the "Official TecnoIndicator launch" title and description.
@@ -876,7 +922,7 @@ Verified for this redesign:
 
 **Runtime notes**
 
-- The 3D scene needs a WebGL2 browser; without one the site renders the CSS-3D world (`dom` mode) and all content remains readable. Both paths are covered by `npm test`; the WebGL path additionally logs the detected renderer to the console.
+- The default world needs a WebGL2 browser; without one the site renders the CSS-3D world (`dom` mode) and all content remains readable. Seasonal themes additionally render an animated Canvas 2.5D environment when WebGL2 is unavailable, software-rasterised or lost, and Three.js is not even downloaded in that path. All paths are covered by `npm test`; the WebGL path additionally logs the detected renderer to the console.
 - Scroll-driven effects are verified through the scroll-state contract (`world.ts`) rather than pixel snapshots — the camera pose is a pure function of scroll progress, so it can be reasoned about and replayed deterministically.
 - If you change zone spacing or camera keys, re-check the framing with a quick geometry pass (each zone should land near the centre of the frustum at its anchor).
 - Cross-route fragments are verified in two halves: the SSR HTML proves the `href` and the anchor id, and the
@@ -894,13 +940,13 @@ The site supports **3 languages** out of the box:
 - **Spanish** (`es`)
 - **Vietnamese** (`vi`)
 
-The server renders English; the selected language is restored from `localStorage` (`lobot-lang`) after hydration and persisted when changed in the navbar. All UI strings live in `src/i18n/*.ts` — `en.ts` defines the `Dict` type, so a missing translation fails typecheck. The redesign reuses the existing dictionary verbatim; no new keys were required.
+The server renders English; the selected language is restored from `localStorage` (`lobot-lang`) before paint and persisted when changed in the unified **Settings** panel. All UI strings live in `src/i18n/*.ts` — `en.ts` defines the `Dict` type, so a missing translation fails typecheck. The Settings panel and all seven theme names/descriptions are translated under `settings.*` in every locale.
 
 ---
 
 ## 🎨 Design System
 
-- **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live.
+- **Palette** — the original teal/emerald hue family is kept (`brand-300 #5eead4`, `brand-400 #2dd4bf`, `brand-500 #14b8a6`, `brand-700 #0f766e`), now layered on a deep-space surface (`--page #04060b`) with an ember accent (`#fb7185`) for the volatility chapter. Light theme is a mist variant (`--page #f4faf9`) of the same hues, and the WebGL palette follows the theme live. The four seasonal themes remap the entire token set plus `--color-teal-*` / `--color-brand-400` accents, `.text-gradient` and `.btn-primary` — lacquer red & gold (CNY), evergreen & snow (Christmas), midnight violet & pumpkin (Halloween), flag red & gold star (Reunion) — all contrast-guarded.
 - **Type** — Bricolage Grotesque display with per-size negative tracking (`display-xl/lg/md`), Geist for text, Geist Mono micro-labels for HUD copy, and one Instrument Serif italic accent word per headline; `hanging-punctuation` instead of `text-indent`.
 - **Surfaces** — `.glass` (blur + hairline + inset highlight, now 0.80/0.86 alpha so the world cannot glow through a card), `.edge-glow`, `.tilt` + `.sheen` for real 3D card behaviour, `.reading-layer` (base wash + reading column + seam frame), `.reading-text` halo, `.reading-sheet` for long-form columns, `.mask` for line reveals, `.split-word` for display-word reveals and `.seek` for the anthem track.
 - **Chrome** — fixed HUD navbar with a scroll progress hairline, a right-side chapter rail, a cursor that scales on interactive targets, film grain and vignette over the world (both below the content, so neither ever crosses a glyph).

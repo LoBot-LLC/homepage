@@ -2,6 +2,15 @@
 
 Registry of agent skills fetched from [skills.sh](https://www.skills.sh) and installed into this repository for future tasks.
 
+## immersive-3d-web
+
+- **Source**: `flaeren/immersive-3d-web` (skills.sh: <https://www.skills.sh/flaeren/immersive-3d-web/immersive-3d-web>)
+- **Path**: `.agents/skills/immersive-3d-web/SKILL.md` (+ `reference/*.md`)
+- **What it does**: Curated Three.js / React Three Fiber / drei / GSAP guidance for high-end interactive 3D web experiences — concept-to-form decisions, scene graph and `InstancedMesh` performance budgets, GSAP choreography, retrofit strategy for existing sites, and anti-patterns.
+- **How to use**: Read `reference/retrofit.md` before adding 3D to an existing codebase, `reference/performance.md` for instancing / merged draws, and `reference/micro-interactions.md` for UI polish.
+- **Used for**: Designing and fine-tuning the four live seasonal Settings → Theme environments (`cnyScene`, `christmasScene`, `halloweenScene`, `reunionScene`), their instanced objects, continuous motion, GSAP interaction choreography, and the Canvas 2D renderer tier for hardware-acceleration-off visitors.
+- **Note**: Keeps Three.js out of the initial bundle via lazy dynamic imports, caps DPR and lights per scene, disposes every GPU resource on theme switch, and never ships a frozen static frame.
+
 ## webapp-testing
 
 - **Source**: `anthropics/skills` (skills.sh: <https://www.skills.sh/anthropics/skills/webapp-testing>)
