@@ -117,6 +117,9 @@ export const CheckIcon = base("m5 12 5 5L20 7");
 export const ArrowRight = base("M5 12h14m-6-6 6 6-6 6");
 export const ArrowLeft = base("M19 12H5m6 6-6-6 6-6");
 export const MailIcon = base("M3 6h18v12H3zm0 0 9 7 9-7");
+export const SettingsIcon = base(
+  "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8.4-3.5c0-.56-.05-1.1-.15-1.62l1.83-1.42-1.9-3.29-2.16.87a8.2 8.2 0 0 0-2.81-1.62L14.9 2.5h-3.8l-.31 2.42a8.2 8.2 0 0 0-2.81 1.62L5.82 6.17l-1.9 3.29 1.83 1.42a8.4 8.4 0 0 0 0 3.24l-1.83 1.42 1.9 3.29 2.16-.87a8.2 8.2 0 0 0 2.81 1.62l.31 2.42h3.8l.31-2.42a8.2 8.2 0 0 0 2.81-1.62l2.16.87 1.9-3.29-1.83-1.42c.1-.52.15-1.06.15-1.62Z",
+);
 export const ExternalIcon = base("M14 4h6v6m0-6L10 14M18 14v6H4V6h6");
 
 export function LinkedinIcon({ className = "h-5 w-5" }: { className?: string }) {

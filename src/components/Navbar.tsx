@@ -4,7 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useApp, type Lang, type ThemePref } from "./Providers";
-import { ChevronDown, CloseIcon, GlobeIcon, LoBotLogo, MenuIcon, MonitorIcon, MoonIcon, SunIcon, TecnoLogo } from "./Icons";
+import {
+  CheckIcon,
+  ChevronDown,
+  CloseIcon,
+  GlobeIcon,
+  LoBotLogo,
+  MenuIcon,
+  MonitorIcon,
+  MoonIcon,
+  SettingsIcon,
+  SunIcon,
+  TecnoLogo,
+} from "./Icons";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
 import { contactAction, contactHref } from "@/lib/navigation";
@@ -34,6 +46,7 @@ function Dropdown({
   align = "left",
   testId,
   className = "",
+  panelClassName = "",
 }: {
   label: string;
   button: ReactNode;
@@ -41,10 +54,26 @@ function Dropdown({
   align?: "left" | "right";
   testId?: string;
   className?: string;
+  panelClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const ref = useOutsideClose(open, close);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!open || !panel.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.fromTo(
+        panel.current,
+        { opacity: 0, y: -8, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "power3.out" },
+      );
+    },
+    { dependencies: [open], scope: ref },
+  );
+
   return (
     <div className="relative" ref={ref}>
       <button
@@ -60,10 +89,12 @@ function Dropdown({
       </button>
       {open && (
         <div
+          ref={panel}
           role="menu"
+          aria-label={label}
           className={`absolute top-full z-50 mt-3 rounded-2xl border border-[var(--edge)] bg-[var(--surface)] p-2 shadow-[0_28px_70px_-30px_rgba(0,0,0,0.75)] backdrop-blur-2xl ${
             align === "right" ? "right-0" : "left-0"
-          }`}
+          } ${panelClassName}`}
         >
           {children(close)}
         </div>
@@ -78,8 +109,31 @@ const LANGS: { code: Lang; short: string; name: string }[] = [
   { code: "vi", short: "VI", name: "Tiếng Việt" },
 ];
 
+/** Swatches preview each theme's palette inside the unified Settings panel. */
+const THEME_SWATCH: Record<ThemePref, string> = {
+  light: "linear-gradient(135deg, #f4faf9 50%, #2dd4bf 50%)",
+  dark: "linear-gradient(135deg, #04060b 50%, #2dd4bf 50%)",
+  system: "linear-gradient(135deg, #f4faf9 50%, #04060b 50%)",
+  cny: "linear-gradient(135deg, #7c0d16 0%, #e6392e 55%, #ffd166 100%)",
+  christmas: "linear-gradient(135deg, #0a3b2e 0%, #17734f 55%, #f2e8cf 100%)",
+  halloween: "linear-gradient(135deg, #2b1045 0%, #ff8c2b 60%, #a3e635 100%)",
+  reunion: "linear-gradient(135deg, #b7151c 0%, #e6392e 50%, #ffd54a 100%)",
+};
+
+const THEME_ICON: Record<ThemePref, ReactNode> = {
+  light: <SunIcon className="h-4 w-4" />,
+  dark: <MoonIcon className="h-4 w-4" />,
+  system: <MonitorIcon className="h-4 w-4" />,
+  cny: <span className="h-3.5 w-3.5 rounded-full" style={{ background: THEME_SWATCH.cny }} />,
+  christmas: <span className="h-3.5 w-3.5 rounded-full" style={{ background: THEME_SWATCH.christmas }} />,
+  halloween: <span className="h-3.5 w-3.5 rounded-full" style={{ background: THEME_SWATCH.halloween }} />,
+  reunion: <span className="h-3.5 w-3.5 rounded-full" style={{ background: THEME_SWATCH.reunion }} />,
+};
+
+const THEME_ORDER: ThemePref[] = ["light", "dark", "system", "cny", "christmas", "halloween", "reunion"];
+
 export function Navbar() {
-  const { t, lang, setLang, theme, setTheme } = useApp();
+  const { t, lang, setLang, theme, setTheme, festive } = useApp();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -121,12 +175,6 @@ export function Navbar() {
     gsap.fromTo(links, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.05, ease: "power4.out" });
   }, [mobileOpen]);
 
-  const themes: { value: ThemePref; label: string; icon: ReactNode }[] = [
-    { value: "light", label: t.nav.light, icon: <SunIcon className="h-4 w-4" /> },
-    { value: "dark", label: t.nav.dark, icon: <MoonIcon className="h-4 w-4" /> },
-    { value: "system", label: t.nav.system, icon: <MonitorIcon className="h-4 w-4" /> },
-  ];
-  const currentTheme = themes.find((item) => item.value === theme) ?? themes[2];
   const currentLang = LANGS.find((item) => item.code === lang) ?? LANGS[0];
 
   const navLinks = [
@@ -172,6 +220,97 @@ export function Navbar() {
         </span>
       </Link>
       <p className="mt-1 border-t border-[var(--edge)] px-3 pt-2.5 pb-1 text-[11px] text-[var(--ink-mute)]">{t.nav.moreSoon}</p>
+    </div>
+  );
+
+  /** One unified Settings control replaces the separate theme and language toggles. */
+  const settingsMenu = (close: () => void) => (
+    <div className="p-1" data-testid="settings-panel">
+      <div className="border-b border-[var(--edge)] px-3 pt-2 pb-3">
+        <p className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
+          <SettingsIcon className="h-4 w-4 text-teal-300" />
+          {t.settings.title}
+        </p>
+        <p className="mt-0.5 text-[11px] text-[var(--ink-mute)]">{t.settings.hint}</p>
+      </div>
+
+      <div className="border-b border-[var(--edge)] py-2.5">
+        <div className="px-3 pb-1.5">
+          <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--ink-mute)] uppercase">{t.settings.language}</p>
+          <p className="mt-0.5 text-[10.5px] text-[var(--ink-mute)]">{t.settings.languageHint}</p>
+        </div>
+        {LANGS.map((item) => (
+          <button
+            key={item.code}
+            type="button"
+            role="menuitemradio"
+            aria-checked={lang === item.code}
+            data-testid={`lang-${item.code}`}
+            onClick={() => {
+              setLang(item.code);
+              close();
+            }}
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition hover:bg-teal-400/10 ${
+              lang === item.code ? "font-semibold text-teal-300" : "text-[var(--ink-soft)]"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <GlobeIcon className="h-3.5 w-3.5 opacity-70" />
+              {item.name}
+            </span>
+            <span className="flex items-center gap-2 font-mono text-[10px] text-[var(--ink-mute)]">
+              {item.short}
+              {lang === item.code && <CheckIcon className="h-3.5 w-3.5 text-teal-300" />}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="py-2.5">
+        <div className="px-3 pb-1.5">
+          <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--ink-mute)] uppercase">{t.settings.theme}</p>
+          <p className="mt-0.5 text-[10.5px] text-[var(--ink-mute)]">{t.settings.themeHint}</p>
+        </div>
+        <div className="max-h-[min(22rem,52vh)] overflow-y-auto pr-0.5">
+          {THEME_ORDER.map((value) => {
+            const active = theme === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                data-testid={`theme-${value}`}
+                onClick={() => {
+                  setTheme(value);
+                  close();
+                }}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition hover:bg-teal-400/10 ${
+                  active ? "bg-teal-400/[0.08] font-semibold text-teal-300" : "text-[var(--ink-soft)]"
+                }`}
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[var(--edge)] bg-[var(--surface-2)]">
+                  {THEME_ICON[value]}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] leading-tight">{t.settings.themes[value]}</span>
+                  <span className="mt-0.5 block truncate text-[10px] font-normal text-[var(--ink-mute)]">
+                    {t.settings.themeDescriptions[value]}
+                  </span>
+                </span>
+                {active && <CheckIcon className="h-3.5 w-3.5 shrink-0 text-teal-300" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {festive && (
+        <p className="flex items-center gap-1.5 border-t border-[var(--edge)] px-3 pt-2 pb-1 font-mono text-[9.5px] tracking-[0.06em] text-[var(--ink-mute)]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-300" />
+          {t.settings.interactiveHint}
+        </p>
+      )}
     </div>
   );
 
@@ -222,69 +361,14 @@ export function Navbar() {
 
             <div className="flex items-center gap-2">
               <Dropdown
-                label={t.nav.theme}
+                label={t.nav.settings}
                 align="right"
-                testId="theme-toggle"
-                button={currentTheme.icon}
+                testId="settings-toggle"
+                panelClassName="w-[20rem] max-w-[calc(100vw-2rem)]"
+                button={<SettingsIcon className={`h-4 w-4 ${festive ? "animate-[settings-spin_9s_linear_infinite]" : ""}`} />}
                 className={`${iconBtn} !px-0 w-9`}
               >
-                {(close) => (
-                  <div className="w-44">
-                    {themes.map((item) => (
-                      <button
-                        key={item.value}
-                        role="menuitemradio"
-                        aria-checked={theme === item.value}
-                        onClick={() => {
-                          setTheme(item.value);
-                          close();
-                        }}
-                        className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition hover:bg-teal-400/10 ${
-                          theme === item.value ? "font-semibold text-teal-300" : "text-[var(--ink-soft)]"
-                        }`}
-                      >
-                        {item.icon}
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </Dropdown>
-
-              <Dropdown
-                label={t.nav.language}
-                align="right"
-                testId="lang-toggle"
-                button={
-                  <>
-                    <GlobeIcon className="h-3.5 w-3.5" />
-                    <span className="font-mono text-[10px] font-bold tracking-[0.14em]">{currentLang.short}</span>
-                  </>
-                }
-                className={iconBtn}
-              >
-                {(close) => (
-                  <div className="w-44">
-                    {LANGS.map((item) => (
-                      <button
-                        key={item.code}
-                        role="menuitemradio"
-                        aria-checked={lang === item.code}
-                        data-testid={`lang-${item.code}`}
-                        onClick={() => {
-                          setLang(item.code);
-                          close();
-                        }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[13px] transition hover:bg-teal-400/10 ${
-                          lang === item.code ? "font-semibold text-teal-300" : "text-[var(--ink-soft)]"
-                        }`}
-                      >
-                        <span>{item.name}</span>
-                        <span className="font-mono text-[10px] text-[var(--ink-mute)]">{item.short}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {settingsMenu}
               </Dropdown>
 
               <Link
