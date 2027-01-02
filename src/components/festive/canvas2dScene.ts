@@ -149,44 +149,107 @@ export function createCanvas2DScene(
 
   const drawCny = () => {
     if (!ctx) return;
-    // Water disc + ripples.
-    const cy = h * 0.84;
-    ctx.strokeStyle = "rgba(255,209,102,0.3)";
+    const c = ctx;
+    const gx = w * 0.5;
+    // Full moon with craters, and paifang gate with upside-down 福 and couplets.
+    c.fillStyle = "rgba(255,233,168,0.9)";
+    c.beginPath();
+    c.arc(w * 0.78, h * 0.2, Math.min(w, h) * 0.07, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "rgba(200,140,60,0.35)";
+    c.beginPath();
+    c.arc(w * 0.76, h * 0.22, Math.min(w, h) * 0.014, 0, Math.PI * 2);
+    c.arc(w * 0.8, h * 0.18, Math.min(w, h) * 0.01, 0, Math.PI * 2);
+    c.fill();
+
+    const gateY = h * 0.66;
+    const gateW = Math.min(w * 0.46, 520);
+    c.fillStyle = "#b5121d";
+    c.fillRect(gx - gateW / 2, gateY - gateW * 0.5, 14, gateW * 0.62);
+    c.fillRect(gx + gateW / 2 - 14, gateY - gateW * 0.5, 14, gateW * 0.62);
+    for (const tier of [0, 1]) {
+      const yy = gateY - gateW * 0.5 - tier * 26;
+      c.fillStyle = "#ffd166";
+      c.beginPath();
+      c.moveTo(gx - gateW * 0.62, yy + 10);
+      c.quadraticCurveTo(gx, yy - 28 - tier * 4, gx + gateW * 0.62, yy + 10);
+      c.lineTo(gx + gateW * 0.62, yy + 18);
+      c.quadraticCurveTo(gx, yy - 16 - tier * 4, gx - gateW * 0.62, yy + 18);
+      c.closePath();
+      c.fill();
+    }
+    // Upside-down 福 diamond, swaying slightly.
+    c.save();
+    c.translate(gx, gateY - gateW * 0.24);
+    c.rotate(Math.PI / 4 + Math.sin(t * 1.4) * 0.05);
+    c.fillStyle = "#ffd166";
+    c.fillRect(-26, -26, 52, 52);
+    c.rotate(Math.PI);
+    c.fillStyle = "#7a0a14";
+    c.font = "bold 34px serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("福", 0, 0);
+    c.restore();
+    // Vertical spring couplets (chūnlián).
+    for (const side of [-1, 1]) {
+      c.fillStyle = "#9e101b";
+      c.fillRect(gx + side * gateW * 0.33 - 9, gateY - gateW * 0.3, 18, gateW * 0.45);
+      c.strokeStyle = "#ffd97a";
+      c.strokeRect(gx + side * gateW * 0.33 - 9, gateY - gateW * 0.3, 18, gateW * 0.45);
+    }
+    // Ground and lacquer pond reflections.
+    c.fillStyle = "#2b0509";
+    c.fillRect(0, gateY + gateW * 0.12, w, h);
+    c.strokeStyle = "rgba(255,209,102,0.35)";
+    c.lineWidth = 1;
     for (let i = 0; i < 5; i += 1) {
-      const pulse = (Math.sin(t * 0.9 + i * 1.2) + 1) * 0.5;
-      ctx.beginPath();
-      ctx.ellipse(w * 0.62, cy, (w * 0.07 + i * w * 0.045) * (0.9 + pulse * 0.14), 18 + i * 10, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      const rr = ((t * 30 + i * 40) % 160) + 10;
+      c.beginPath();
+      c.ellipse(gx, gateY + gateW * 0.3, rr * 1.8, rr * 0.25, 0, 0, Math.PI * 2);
+      c.stroke();
     }
-    // Paifang silhouette with gold shimmer.
-    ctx.fillStyle = "rgba(130,14,24,0.72)";
-    ctx.fillRect(w * 0.46, h * 0.44, w * 0.012, h * 0.36);
-    ctx.fillRect(w * 0.78, h * 0.44, w * 0.012, h * 0.36);
-    ctx.fillStyle = "#ffd166";
-    ctx.fillRect(w * 0.44, h * 0.42, w * 0.36, 7);
-    ctx.fillRect(w * 0.47, h * 0.36, w * 0.3, 6);
-    // Catenary lantern string.
-    ctx.strokeStyle = "rgba(255,209,102,0.65)";
-    ctx.beginPath();
-    for (let i = 0; i <= 40; i += 1) {
-      const u = i / 40;
-      const x = u * w;
-      const y = h * 0.16 + Math.sin(u * Math.PI) * h * 0.08;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+
+    // Ribbed lanterns on two catenary strings, swaying.
+    for (let i = 0; i < 9; i += 1) {
+      const lx = (i / 8) * w;
+      const sag = Math.sin((i / 8) * Math.PI) * h * 0.08;
+      const ly = h * 0.12 + sag;
+      drawLantern(lx, ly + h * 0.04, Math.min(w, h) / 620, i * 0.8);
     }
-    ctx.stroke();
-    for (let i = 0; i < 6; i += 1) {
-      const u = (i + 0.5) / 6;
-      drawLantern(u * w, h * 0.16 + Math.sin(u * Math.PI) * h * 0.08, Math.min(1.25, w / 1100 + 0.55), i * 0.9);
+    // Dragon dance: articulated serpent weaving across the canvas after a pearl.
+    const pearlA = t * 0.55;
+    const px = gx + Math.cos(pearlA) * w * 0.33;
+    const py = h * 0.3 + Math.sin(pearlA * 2) * h * 0.06;
+    c.fillStyle = "#fff6d8";
+    c.shadowColor = "#ffd166";
+    c.shadowBlur = 18;
+    c.beginPath();
+    c.arc(px, py, Math.min(w, h) * 0.018, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
+    for (let i = 0; i < 20; i += 1) {
+      const a = pearlA - i * 0.14;
+      const x = gx + Math.cos(a) * w * 0.33;
+      const y = h * 0.3 + Math.sin(a * 2 - i * 0.42) * h * 0.06;
+      const r = Math.min(w, h) * (0.026 - i * 0.0008);
+      c.fillStyle = i % 3 === 0 ? "#ffd166" : i % 3 === 1 ? "#d91f2c" : "#ff8a3d";
+      c.beginPath();
+      c.arc(x, y, Math.max(2, r), 0, Math.PI * 2);
+      c.fill();
     }
-    // Rising gold dust & envelopes.
-    for (let i = 0; i < 34; i += 1) {
-      const x = ((i * 97 + t * 12) % (w + 40)) - 20;
-      const y = (h - ((t * (24 + (i % 5) * 8) + i * 53) % (h + 40)));
-      ctx.fillStyle = i % 4 === 0 ? "rgba(230,57,46,0.8)" : "rgba(255,233,168,0.85)";
-      ctx.fillRect(x + pointerX * 10, y, i % 4 === 0 ? 7 : 2.5, i % 4 === 0 ? 9 : 2.5);
-    }
+    // Lion head offering a lettuce-and-envelope bob.
+    const lionX = w * 0.16;
+    const lionY = h * 0.72 + Math.abs(Math.sin(t * 2.8)) * -10;
+    c.fillStyle = "#ffcd5c";
+    c.beginPath();
+    c.arc(lionX, lionY, Math.min(w, h) * 0.05, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#b5121d";
+    c.fillRect(lionX - 28, lionY + 16 + Math.abs(Math.sin(t * 3.6)) * -4, 56, 7);
+    c.fillStyle = Math.sin(t * 2.4) > 0.95 ? "#ffcd5c" : "#fff8d6";
+    c.fillRect(lionX - 14, lionY - 6, 6, 6);
+    c.fillRect(lionX + 8, lionY - 6, 6, 6);
   };
 
   const drawChristmas = () => {
@@ -264,145 +327,327 @@ export function createCanvas2DScene(
 
   const drawHalloween = () => {
     if (!ctx) return;
-    // Glowing moon + halo.
-    const mx = w * 0.74;
-    const my = h * 0.24;
-    const halo = ctx.createRadialGradient(mx, my, 10, mx, my, Math.min(w, h) * 0.26);
-    halo.addColorStop(0, "rgba(245,230,200,0.45)");
-    halo.addColorStop(1, "rgba(192,132,252,0)");
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(mx, my, Math.min(w, h) * 0.26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f5e6c8";
-    ctx.beginPath();
-    ctx.arc(mx, my, Math.min(w, h) * 0.085, 0, Math.PI * 2);
-    ctx.fill();
-    // Ground + gravestones.
-    ctx.fillStyle = "rgba(20,10,32,0.9)";
-    ctx.fillRect(0, h * 0.84, w, h * 0.16);
-    ctx.fillStyle = "#4a4059";
-    for (let i = 0; i < 7; i += 1) {
-      const gx = w * 0.06 + i * w * 0.13;
-      ctx.fillRect(gx, h * 0.76 + (i % 2) * 12, 24, 60);
-    }
-    // Jack-o'-lanterns with flickering carved faces.
+    const c = ctx;
+    const base = h * 0.78;
+    // Full moon with drifting cloud banks.
+    c.fillStyle = "#fff1c4";
+    c.beginPath();
+    c.arc(w * 0.72, h * 0.2, Math.min(w, h) * 0.085, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "rgba(60,40,100,0.45)";
     for (let i = 0; i < 3; i += 1) {
-      const px = w * (0.26 + i * 0.24);
-      const py = h * 0.84;
-      const r = (34 - i * 4) * Math.min(1.2, w / 1000 + 0.6);
-      const flicker = 0.8 + Math.sin(t * 9 + i * 2) * 0.2 + flash.value * 0.3;
-      ctx.save();
-      ctx.translate(px, py);
-      const glow = ctx.createRadialGradient(0, -r, 2, 0, -r, r * 3);
-      glow.addColorStop(0, `rgba(255,140,43,${0.35 * flicker})`);
-      glow.addColorStop(1, "rgba(255,140,43,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(-r * 3, -r * 4, r * 6, r * 6);
-      ctx.fillStyle = "#ff8c2b";
-      ctx.beginPath();
-      ctx.ellipse(0, -r, r * 1.2, r, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = `rgba(255,242,178,${flicker})`;
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.45, -r * 1.1);
-      ctx.lineTo(-r * 0.15, -r * 1.1);
-      ctx.lineTo(-r * 0.3, -r * 0.7);
-      ctx.moveTo(r * 0.15, -r * 1.1);
-      ctx.lineTo(r * 0.45, -r * 1.1);
-      ctx.lineTo(r * 0.3, -r * 0.7);
-      ctx.fill();
-      ctx.fillRect(-r * 0.45, -r * 0.48, r * 0.9, r * 0.14);
-      ctx.restore();
+      const cx = ((t * (14 + i * 6) + i * 260) % (w + 280)) - 140;
+      c.beginPath();
+      c.ellipse(cx, h * (0.18 + i * 0.07), 120, 12, 0, 0, Math.PI * 2);
+      c.fill();
     }
-    // Flapping bats.
-    for (let i = 0; i < 14; i += 1) {
-      const a = t * (0.35 + (i % 4) * 0.08) + i * 0.7;
-      const bx = w * 0.5 + Math.cos(a) * w * (0.16 + (i % 5) * 0.05) + pointerX * 14;
-      const by = h * 0.34 + Math.sin(a * 1.3) * h * 0.12 + (i % 4) * 12;
-      const flap = Math.sin(t * 9 + i) * 6;
-      ctx.strokeStyle = "#12091c";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(bx - 11, by - flap);
-      ctx.quadraticCurveTo(bx - 5, by + 4, bx, by);
-      ctx.quadraticCurveTo(bx + 5, by + 4, bx + 11, by - flap);
-      ctx.stroke();
+    // Gothic manor with flickering windows.
+    const mx = w * 0.7;
+    c.fillStyle = "#1d1530";
+    c.fillRect(mx - 120, base - 120, 240, 120);
+    c.fillRect(mx - 170, base - 190, 60, 190);
+    c.beginPath();
+    c.moveTo(mx - 200, base - 190);
+    c.lineTo(mx - 140, base - 270);
+    c.lineTo(mx - 80, base - 190);
+    c.fill();
+    for (let i = 0; i < 6; i += 1) {
+      const wx = mx - 90 + (i % 3) * 60;
+      const wy = base - 100 + Math.floor(i / 3) * 44;
+      const on = 0.55 + Math.sin(t * (2 + i * 0.7) + i * 2.1) * 0.35;
+      c.fillStyle = `rgba(255,179,71,${Math.max(0.15, on)})`;
+      c.fillRect(wx, wy, 14, 26);
     }
-    // Drifting fireflies.
-    for (let i = 0; i < 40; i += 1) {
-      const x = ((i * 91 + Math.sin(t + i) * 18) % w);
-      const y = (h * 0.3 + ((i * 47 + t * 12) % (h * 0.6)));
-      ctx.fillStyle = i % 2 === 0 ? "rgba(163,230,53,0.7)" : "rgba(255,140,43,0.7)";
-      ctx.fillRect(x, y, 2, 2);
+    // Bare trees silhouette.
+    c.strokeStyle = "#0d0814";
+    c.lineWidth = 4;
+    for (const tx of [w * 0.12, w * 0.9]) {
+      c.beginPath();
+      c.moveTo(tx, base);
+      c.lineTo(tx + Math.sin(t * 0.9 + tx) * 3, base - h * 0.32);
+      c.stroke();
+      for (let b = 0; b < 5; b += 1) {
+        c.beginPath();
+        c.moveTo(tx, base - b * h * 0.05 - 20);
+        c.lineTo(tx + (b % 2 ? 40 : -40), base - b * h * 0.05 - 60);
+        c.stroke();
+      }
+    }
+    // Ground with fog.
+    c.fillStyle = "#120a1c";
+    c.fillRect(0, base, w, h);
+    c.fillStyle = "rgba(75,58,114,0.3)";
+    c.fillRect(((t * 20) % w) - w / 2, base - 10, w * 2, 26);
+
+    // Jack-o'-lanterns with candle-flicker faces.
+    for (const [px, s] of [
+      [w * 0.2, 1],
+      [w * 0.34, 0.75],
+      [w * 0.88, 0.8],
+    ] as const) {
+      const r = Math.min(w, h) * 0.06 * s;
+      const bob = Math.sin(t * 1.3 + px) * 3;
+      c.fillStyle = "#ff7a1a";
+      c.shadowColor = "#ff5a00";
+      c.shadowBlur = 20 + Math.sin(t * 9 + px) * 6;
+      c.beginPath();
+      c.ellipse(px, base - r * 0.6 + bob, r * 1.15, r * 0.9, 0, 0, Math.PI * 2);
+      c.fill();
+      c.shadowBlur = 0;
+      c.fillStyle = "#ffe08a";
+      c.fillRect(px - r * 0.5, base - r * 0.8 + bob, r * 0.35, r * 0.3);
+      c.fillRect(px + r * 0.15, base - r * 0.8 + bob, r * 0.35, r * 0.3);
+      c.fillRect(px - r * 0.35, base - r * 0.3 + bob, r * 0.7, r * 0.18);
+    }
+
+    // Bubbling cauldron with lime steam.
+    const cx = w * 0.46;
+    c.fillStyle = "#0c0c0e";
+    c.beginPath();
+    c.arc(cx, base - 26, Math.min(w, h) * 0.05, Math.PI, 0);
+    c.fill();
+    c.fillStyle = "rgba(157,255,74,0.9)";
+    c.beginPath();
+    c.ellipse(cx, base - 52, Math.min(w, h) * 0.05, 5, 0, 0, Math.PI * 2);
+    c.fill();
+    for (let i = 0; i < 4; i += 1) {
+      const sy = base - 60 - ((t * 60 + i * 30) % 140);
+      c.fillStyle = `rgba(157,255,74,${0.18 - (base - sy) / 1000})`;
+      c.beginPath();
+      c.arc(cx + Math.sin(t * 2 + i) * 10, sy, 14 + i * 3, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Witch on broomstick circling the moon.
+    const orbit = t * 0.42;
+    const wx = w * 0.72 + Math.cos(orbit) * w * 0.18;
+    const wy = h * 0.2 + Math.sin(orbit * 2) * h * 0.08;
+    c.save();
+    c.translate(wx, wy);
+    c.rotate(Math.sin(orbit) * 0.15);
+    c.strokeStyle = "#6b4a2a";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-26, 12);
+    c.lineTo(22, -4);
+    c.stroke();
+    c.fillStyle = "#d9a441";
+    c.beginPath();
+    c.moveTo(-26, 12);
+    c.lineTo(-40, 18);
+    c.lineTo(-30, 6);
+    c.fill();
+    c.fillStyle = "#1c0f2e";
+    c.beginPath();
+    c.moveTo(-8, -20);
+    c.lineTo(4, 10);
+    c.lineTo(-12, 10);
+    c.fill();
+    c.fillStyle = "#0c0612";
+    c.beginPath();
+    c.moveTo(-18, -12);
+    c.lineTo(0, -16);
+    c.lineTo(-4, -44);
+    c.fill();
+    c.restore();
+
+    // Black cat on the fence with glowing eyes and swishing tail.
+    const catX = w * 0.9 - 40;
+    const catY = base - 2;
+    c.fillStyle = "#050308";
+    c.beginPath();
+    c.ellipse(catX, catY - 14, 16, 10, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.arc(catX + 14, catY - 26, 9, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "#050308";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(catX - 14, catY - 14);
+    c.quadraticCurveTo(catX - 30, catY - 30 + Math.sin(t * 2.2) * 8, catX - 34, catY - 8);
+    c.stroke();
+    c.fillStyle = Math.sin(t * 3) > -0.3 ? "#9dff4a" : "#4a7a22";
+    c.fillRect(catX + 17, catY - 29, 3, 3);
+    c.fillRect(catX + 21, catY - 29, 3, 3);
+
+    // Spider on silk, swaying up and down.
+    const spY = h * 0.3 + Math.sin(t * 0.7) * h * 0.06;
+    const spX = w * 0.25;
+    c.strokeStyle = "rgba(232,226,255,0.55)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(spX, 0);
+    c.lineTo(spX, spY);
+    c.stroke();
+    c.fillStyle = "#0b0710";
+    c.beginPath();
+    c.arc(spX, spY + 8, 7, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "#140c1c";
+    for (let i = 0; i < 4; i += 1) {
+      const sw = Math.sin(t * 6 + i) * 3;
+      c.beginPath();
+      c.moveTo(spX, spY + 8);
+      c.lineTo(spX - 14 - i * 2, spY + 4 + sw + i * 5);
+      c.moveTo(spX, spY + 8);
+      c.lineTo(spX + 14 + i * 2, spY + 4 - sw + i * 5);
+      c.stroke();
+    }
+
+    // Bat flock wheeling around the moon.
+    c.fillStyle = "#090509";
+    for (let i = 0; i < 18; i += 1) {
+      const a = i * 0.7 + t * (0.45 + (i % 3) * 0.1);
+      const bx = w * 0.72 + Math.cos(a) * (w * 0.14 + (i % 4) * 16);
+      const by = h * 0.22 + Math.sin(a * 1.3) * h * 0.1 + (i % 5) * 8;
+      const flap = 0.4 + Math.abs(Math.sin(t * 14 + i)) * 0.7;
+      c.beginPath();
+      c.moveTo(bx, by);
+      c.quadraticCurveTo(bx - 10, by - 12 * flap, bx - 18, by + 2);
+      c.quadraticCurveTo(bx - 8, by - 2, bx, by + 2);
+      c.quadraticCurveTo(bx + 8, by - 2, bx + 18, by + 2);
+      c.quadraticCurveTo(bx + 10, by - 12 * flap, bx, by);
+      c.fill();
+    }
+
+    // Will-o'-the-wisps.
+    for (let i = 0; i < 4; i += 1) {
+      const a = t * 0.5 + i * 1.6;
+      const x = w * (0.3 + i * 0.12) + Math.cos(a) * 30;
+      const y = base - 60 + Math.sin(a * 1.3) * 26;
+      c.fillStyle = "rgba(157,255,138,0.75)";
+      c.shadowColor = "#9dff8a";
+      c.shadowBlur = 14;
+      c.beginPath();
+      c.arc(x, y, 4, 0, Math.PI * 2);
+      c.fill();
+      c.shadowBlur = 0;
     }
   };
 
   const drawReunion = () => {
     if (!ctx) return;
-    // Skyline with lit windows.
-    ctx.fillStyle = "rgba(43,11,16,0.85)";
-    const heights = [0.14, 0.09, 0.2, 0.12, 0.17, 0.1, 0.22, 0.11];
-    for (let i = 0; i < heights.length; i += 1) {
-      const bw = w * 0.075;
-      const bx = i * bw * 0.95;
-      const bh = h * heights[i];
-      ctx.fillRect(bx, h * 0.84 - bh, bw, bh);
-      ctx.fillStyle = "rgba(255,217,74,0.75)";
-      for (let r = 0; r < 4; r += 1) {
-        for (let c = 0; c < 3; c += 1) {
-          if ((i + r + c) % 3 === 0) continue;
-          ctx.fillRect(bx + 8 + c * 14, h * 0.84 - bh + 12 + r * 16, 5, 7);
-        }
+    const c = ctx;
+    const horizon = h * 0.62;
+    // Sweeping searchlight beams from the boulevard.
+    for (let i = 0; i < 3; i += 1) {
+      const a = Math.sin(t * 0.45 + i * 1.3) * 0.75;
+      const ox = w * (0.2 + i * 0.3);
+      c.save();
+      c.globalAlpha = 0.12;
+      c.fillStyle = "#fff1c8";
+      c.beginPath();
+      c.moveTo(ox, horizon);
+      c.lineTo(ox + Math.sin(a) * h * 0.9 - w * 0.08, horizon - h * 0.95);
+      c.lineTo(ox + Math.sin(a) * h * 0.9 + w * 0.08, horizon - h * 0.95);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+    // Reunification Palace: modernist slabs, columns, stone flower wall, flagpole.
+    const px = w * 0.5;
+    const pw = Math.min(w * 0.46, 480);
+    c.fillStyle = "#d9d4c8";
+    c.fillRect(px - pw / 2, horizon - pw * 0.22, pw, pw * 0.22);
+    c.fillStyle = "#cbc5b6";
+    c.fillRect(px - pw * 0.42, horizon - pw * 0.42, pw * 0.84, pw * 0.2);
+    c.fillStyle = "#bdb6a6";
+    for (let r = 0; r < 3; r += 1) {
+      for (let k = 0; k < 9; k += 1) {
+        c.beginPath();
+        c.arc(px - pw * 0.38 + k * pw * 0.095, horizon - pw * 0.15 + r * pw * 0.05, pw * 0.028, 0, Math.PI * 2);
+        c.fill();
       }
-      ctx.fillStyle = "rgba(43,11,16,0.85)";
     }
-    // River with shimmering reflection.
-    const river = ctx.createLinearGradient(0, h * 0.84, 0, h);
-    river.addColorStop(0, "rgba(120,12,18,0.8)");
-    river.addColorStop(1, "rgba(24,4,6,0.95)");
-    ctx.fillStyle = river;
-    ctx.fillRect(0, h * 0.84, w, h * 0.16);
-    for (let i = 0; i < 24; i += 1) {
-      const x = ((i * 67 + Math.sin(t * 1.5 + i) * 20) % w);
-      const y = h * 0.86 + (i % 5) * h * 0.025;
-      ctx.fillStyle = `rgba(255,213,74,${0.25 + Math.sin(t * 2 + i) * 0.15})`;
-      ctx.fillRect(x, y, 20 + (i % 4) * 10, 2);
+    c.fillStyle = "#c9c2b2";
+    for (let k = 0; k < 6; k += 1) {
+      c.fillRect(px - pw * 0.4 + k * pw * 0.16, horizon - pw * 0.05, pw * 0.03, pw * 0.2);
     }
-    // Waving red flag with gold star (striped wave).
-    const fx = w * 0.56;
-    const fy = h * 0.2;
-    const fw = w * 0.26;
-    const fh = h * 0.17;
-    ctx.fillStyle = "#ffd54a";
-    ctx.fillRect(fx - 3, fy - 18, 4, fh + 48);
-    const cols = 18;
-    for (let c = 0; c < cols; c += 1) {
-      const u = c / cols;
-      const wave = Math.sin(u * 7 - t * 3.4) * 10 * u * (1 + flash.value * 0.6);
-      ctx.fillStyle = `rgb(${220 + u * 20}, ${30 + u * 10}, ${35})`;
-      ctx.fillRect(fx + u * fw, fy + wave, fw / cols + 1, fh);
+    // Flagpole on the terrace.
+    c.strokeStyle = "#d8d8d8";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(px - pw * 0.2, horizon - pw * 0.42);
+    c.lineTo(px - pw * 0.2, horizon - pw * 0.95);
+    c.stroke();
+
+    // Red national flag with yellow star waving from the palace and along the boulevard.
+    const flagW = pw * 0.36;
+    const flagX = px - pw * 0.2;
+    const flagY = horizon - pw * 0.95;
+    c.fillStyle = "#da251d";
+    c.beginPath();
+    c.moveTo(flagX, flagY);
+    for (let i = 0; i <= 12; i += 1) {
+      const u = i / 12;
+      c.lineTo(flagX + u * flagW, flagY + Math.sin(u * 6 - t * 4) * 4 * u);
     }
-    star(fx + fw * 0.5, fy + fh * 0.5 + Math.sin(t * 3.4) * 3, Math.min(fw, fh) * 0.2, Math.min(fw, fh) * 0.085, "#ffd54a");
-    // Floating lotus lanterns.
-    for (let i = 0; i < 7; i += 1) {
-      const lx = w * 0.1 + i * w * 0.12 + Math.sin(t * 0.7 + i) * 14;
-      const ly = h * 0.9 + Math.cos(t * 1.2 + i) * 5;
-      ctx.fillStyle = "#ffd9c2";
-      ctx.beginPath();
-      ctx.ellipse(lx, ly, 12, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffd54a";
-      ctx.beginPath();
-      ctx.arc(lx, ly - 4, 3, 0, Math.PI * 2);
-      ctx.fill();
+    for (let i = 12; i >= 0; i -= 1) {
+      const u = i / 12;
+      c.lineTo(flagX + u * flagW, flagY + 26 + Math.sin(u * 6 - t * 4) * 4 * u);
     }
-    // Confetti ribbons.
-    for (let i = 0; i < 30; i += 1) {
-      const x = ((i * 83 + Math.sin(t + i) * 22) % w);
-      const y = ((t * (20 + (i % 5) * 9) + i * 57) % (h + 20)) - 10;
-      ctx.fillStyle = i % 2 === 0 ? "#ffd54a" : "#e6392e";
-      ctx.fillRect(x, y, 4, 10);
+    c.closePath();
+    c.fill();
+    star(flagX + flagW * 0.5, flagY + 13, 9, 4, "#ffcd00");
+
+    // Boulevard of red flags with garland line.
+    for (let i = 0; i < 12; i += 1) {
+      const bx = (i / 11) * w;
+      const by = h * 0.58 + Math.sin(i) * 4;
+      c.strokeStyle = "rgba(255,205,0,0.6)";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(bx, by - 42);
+      c.lineTo(bx, by + 12);
+      c.stroke();
+      c.fillStyle = "#da251d";
+      c.beginPath();
+      c.moveTo(bx, by - 40);
+      c.lineTo(bx + 30, by - 40 + Math.sin(t * 4 + i) * 3);
+      c.lineTo(bx + 30, by - 12 + Math.sin(t * 4 + i) * 3);
+      c.lineTo(bx, by - 12);
+      c.fill();
+      star(bx + 15, by - 26, 6, 2.6, "#ffcd00", -Math.PI / 2 + Math.sin(t * 2 + i) * 0.1);
+    }
+
+    // Saigon River with shimmering gold reflections and lotus lanterns.
+    c.fillStyle = "#0b2a3a";
+    c.fillRect(0, horizon, w, h - horizon);
+    c.fillStyle = "rgba(255,205,0,0.35)";
+    for (let i = 0; i < 16; i += 1) {
+      const sx = ((i * 97 + t * 30 * (1 + (i % 3) * 0.2)) % (w + 120)) - 60;
+      const sy = horizon + 6 + (i % 5) * ((h - horizon) / 6);
+      c.fillRect(sx, sy, 20 + (i % 4) * 14, 2);
+    }
+    for (let i = 0; i < 5; i += 1) {
+      const lx = ((i * 211 + t * 16) % (w + 60)) - 30;
+      const ly = horizon + 30 + (i % 3) * 22 + Math.sin(t * 1.1 + i) * 3;
+      c.fillStyle = "#ffb7c5";
+      c.beginPath();
+      c.ellipse(lx, ly, 8, 5, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "rgba(255,179,107,0.7)";
+      c.shadowColor = "#ffb36b";
+      c.shadowBlur = 14;
+      c.beginPath();
+      c.arc(lx, ly - 2, 3 + Math.sin(t * 9 + i * 1.7) * 0.8, 0, Math.PI * 2);
+      c.fill();
+      c.shadowBlur = 0;
+    }
+
+    // Drone formation morphing star <-> flag.
+    const dronePhase = (Math.sin(t * 0.52) + 1) / 2;
+    const droneR = Math.min(w, h) * 0.05;
+    for (let i = 0; i < 36; i += 1) {
+      const a = (i / 36) * Math.PI * 2;
+      const starR = droneR * (i % 2 ? 0.55 : 1.0);
+      const x = w * 0.5 + Math.cos(a) * starR * (1 - dronePhase) + Math.cos(a) * droneR * 0.25 * dronePhase;
+      const y = h * 0.18 + Math.sin(a) * starR * (1 - dronePhase) + Math.sin(a) * droneR * 0.15 * dronePhase;
+      c.fillStyle = i % 3 ? "#ffcd00" : "#da251d";
+      c.beginPath();
+      c.arc(x, y, 2, 0, Math.PI * 2);
+      c.fill();
     }
   };
 

@@ -1,76 +1,100 @@
 "use client";
 
 /**
- * Chinese New Year — a living lacquer-red & imperial-gold 3D celebration.
+ * Chinese New Year — a dense, continuously alive lacquer-red & gold 3D festival.
  *
- * Catenary lantern string (per-lantern emissive pulse + pendulum sway),
- * a gold-shimmering paifang gate, koi circling a rippling water disc, drifting
- * gold ingots and red envelopes, an instanced firecracker string that flashes
- * on click, and continuous golden fireworks. Pointer parallax + click bursts.
+ * Cultural motifs (all animated): an articulated dragon dance chasing a glowing
+ * pearl, a bobbling lion-dance head with blinking eyes and a lettuce offering,
+ * a paifang gate bearing upside-down 福 (fortune arrived) and spring couplets,
+ * ribbed silk lanterns on catenary strings, rising Kongming sky lanterns,
+ * plum blossom branches with falling petals, koi circling a rippling pond,
+ * gold sycee ingots and hóngbāo (red envelope) packets, exploding firecracker strings with
+ * smoke, spinning gold coins, and multi-stage firework rockets with trails.
  */
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
 import {
+  MOTION,
+  calligraphyTexture,
   createCamera,
+  createFireworkSystem,
   createRenderer,
   createSparkPool,
+  createVapour,
   disposeScene,
   glowTexture,
   killSceneTweens,
   seeded,
   skyDome,
-  type SparkPool,
+  type FireworkSystem,
 } from "./three-utils";
 import type { FestiveSceneHandle, PointerState, SceneConfig } from "./types";
 
 const GOLD = 0xffd166;
 const BRIGHT_GOLD = 0xffe9a8;
 const RED = 0xc81d2b;
-const DEEP_RED = 0x6e0b16;
 const ORANGE = 0xff8a3d;
+const PEARL = 0xfff6d8;
 
 export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): FestiveSceneHandle {
   const { width, height, dpr, reduced, entrance } = config;
   const rand = seeded(20260217);
-  const speed = reduced ? 0.45 : 1;
+  const speed = reduced ? MOTION.reducedSpeed : 1;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x23060a, 0.021);
+  scene.fog = new THREE.FogExp2(0x23060a, 0.018);
   const camera = createCamera(width, height);
   const renderer = createRenderer(canvas, width, height, dpr);
   const glow = glowTexture();
-  const sparks: SparkPool = createSparkPool(900, 0.4, glow);
-  scene.add(sparks.points);
+  const sparks = createSparkPool(700, 0.32, glow);
+  const fireworks: FireworkSystem = createFireworkSystem(1900, glow);
+  const crackerSmoke = createVapour(110, 0xffcf9e, 1.0);
+  scene.add(sparks.points, fireworks.group, crackerSmoke.points);
 
-  scene.add(skyDome(0x0e0204, 0x4d0710, 0xa83a12));
+  scene.add(skyDome(0x0d0204, 0x4d0710, 0xb23f12));
 
-  // Ambient lacquer glow + golden key light + warm lantern fill (3 lights).
-  scene.add(new THREE.AmbientLight(0xffb88a, 0.75));
-  const key = new THREE.DirectionalLight(0xffd98a, 1.8);
+  // Golden harvest moon behind the gate.
+  const moon = new THREE.Mesh(
+    new THREE.CircleGeometry(2.3, 32),
+    new THREE.MeshBasicMaterial({ color: BRIGHT_GOLD, transparent: true, opacity: 0.72 }),
+  );
+  moon.position.set(-7.5, 8.2, -22);
+  scene.add(moon);
+  const moonHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glow, color: ORANGE, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  moonHalo.scale.set(13, 13, 1);
+  moonHalo.position.copy(moon.position);
+  scene.add(moonHalo);
+
+  // Exactly four lights: ambient, key, lantern glow, firework flash.
+  scene.add(new THREE.AmbientLight(0xffb88a, 0.85));
+  const key = new THREE.DirectionalLight(0xffd98a, 1.85);
   key.position.set(5, 10, 8);
   scene.add(key);
-  const lanternLight = new THREE.PointLight(0xff7a3d, 26, 26, 1.7);
+  const lanternLight = new THREE.PointLight(0xff7a3d, 28, 28, 1.7);
   lanternLight.position.set(-3, 4.5, 3);
   scene.add(lanternLight);
+  const flashLight = new THREE.PointLight(GOLD, 0, 30, 1.5);
+  flashLight.position.set(2, 6, -2);
+  scene.add(flashLight);
 
-  // Rippling lacquer water disc with concentric gold rings.
-  const waterGeo = new THREE.CircleGeometry(9.5, 64);
-  const waterMat = new THREE.MeshStandardMaterial({
-    color: 0x2b0509,
-    metalness: 0.85,
-    roughness: 0.22,
-    emissive: 0x3a080b,
-    emissiveIntensity: 0.5,
-  });
-  const water = new THREE.Mesh(waterGeo, waterMat);
+  const goldMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.88, roughness: 0.24, emissive: 0x7a4a08, emissiveIntensity: 0.55 });
+  const redMat = new THREE.MeshStandardMaterial({ color: RED, roughness: 0.42, metalness: 0.15 });
+  const silkMat = () => new THREE.MeshStandardMaterial({ color: RED, emissive: 0xff3b1f, emissiveIntensity: 0.7, roughness: 0.48 });
+
+  // Rippling lacquer pond with gold reflection rings.
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(11, 64),
+    new THREE.MeshStandardMaterial({ color: 0x2b0509, metalness: 0.85, roughness: 0.2, emissive: 0x3a080b, emissiveIntensity: 0.55 }),
+  );
   water.rotation.x = -Math.PI / 2;
   water.position.y = -1.6;
   scene.add(water);
-
   const rings: THREE.Mesh[] = [];
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 6; i += 1) {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.5 + i * 1.35, 0.025, 6, 72),
-      new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.36 - i * 0.05 }),
+      new THREE.TorusGeometry(1.4 + i * 1.3, 0.028, 6, 72),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? GOLD : ORANGE, transparent: true, opacity: 0.35 }),
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = -1.55;
@@ -78,171 +102,368 @@ export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): Fes
     scene.add(ring);
   }
 
-  // Paifang gate: crimson pillars, gold capitals and double upturned eaves.
+  // Paifang gate: 4 pillars, 3-tier upturned eaves, upside-down 福 diamond + spring couplets.
   const gate = new THREE.Group();
-  gate.position.set(0, -1.5, -8.5);
-  const pillarMat = new THREE.MeshStandardMaterial({ color: RED, roughness: 0.42, metalness: 0.18 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.26, metalness: 0.9, emissive: 0x7a4a08, emissiveIntensity: 0.5 });
-  for (const x of [-3.6, -1.65, 1.65, 3.6]) {
-    const h = Math.abs(x) < 2 ? 6.4 : 5.2;
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, h, 10), pillarMat);
+  gate.position.set(0, -1.5, -9.2);
+  for (const x of [-4.1, -1.9, 1.9, 4.1]) {
+    const h = Math.abs(x) < 2 ? 6.6 : 5.4;
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, h, 12), redMat);
     pillar.position.set(x, h / 2, 0);
     gate.add(pillar);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.24, 10), goldMat);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.36, 10), goldMat);
+    base.position.set(x, 0.18, 0);
+    gate.add(base);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.26, 0.26, 12), goldMat);
     cap.position.set(x, h + 0.1, 0);
     gate.add(cap);
   }
   for (const [y, span, lift] of [
-    [5.25, 8.6, 0.32],
-    [6.7, 4.6, 0.42],
+    [5.35, 9.4, 0.36],
+    [6.85, 5.0, 0.46],
+    [7.8, 2.4, 0.3],
   ]) {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(span, 0.24, 0.42), pillarMat);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(span, 0.24, 0.45), redMat);
     beam.position.set(0, y, 0);
     gate.add(beam);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(span + 0.9, 0.12, 0.75), goldMat);
-    roof.position.set(0, y + 0.22, 0);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(span + 1.0, 0.13, 0.85), goldMat);
+    roof.position.set(0, y + 0.24, 0);
     gate.add(roof);
     for (const side of [-1, 1]) {
-      const eave = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.7), goldMat);
-      eave.position.set(side * (span / 2 + 0.35), y + 0.22 + lift, 0);
-      eave.rotation.z = side * -0.32;
+      const eave = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.13, 0.8), goldMat);
+      eave.position.set(side * (span / 2 + 0.42), y + 0.24 + lift, 0);
+      eave.rotation.z = side * -0.34;
       gate.add(eave);
+      const bell = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 8), goldMat);
+      bell.rotation.x = Math.PI;
+      bell.position.set(side * (span / 2 + 0.85), y + lift - 0.1, 0.2);
+      gate.add(bell);
     }
   }
-  const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.62, 0.12), goldMat);
-  plaque.position.set(0, 5.95, 0.26);
-  gate.add(plaque);
+  // Upside-down 福 (dào fú = "fortune has arrived") diamond.
+  const fuTex = calligraphyTexture("福", { upsideDown: true, square: true });
+  const fu = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.35, 1.35),
+    new THREE.MeshStandardMaterial({ map: fuTex, emissive: 0x6b1a0a, emissiveIntensity: 0.5, roughness: 0.5 }),
+  );
+  fu.rotation.z = Math.PI / 4;
+  fu.position.set(0, 6.0, 0.32);
+  gate.add(fu);
+  // Vertical spring couplets (chūnlián) flanking the central entrance.
+  const couplets: [number, string][] = [
+    [-2.95, "春\n回\n大\n地"],
+    [2.95, "福\n满\n人\n间"],
+  ];
+  for (const [x, text] of couplets) {
+    const tex = calligraphyTexture(text, { bg: "#9e101b", fg: "#ffd97a" });
+    const couplet = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.55, 3.2),
+      new THREE.MeshStandardMaterial({ map: tex, emissive: 0x5a0f08, emissiveIntensity: 0.4, roughness: 0.6 }),
+    );
+    couplet.position.set(x, 3.0, 0.28);
+    gate.add(couplet);
+  }
+  // Swaying hanging tassels on the lower eaves.
+  const gateTassels: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.6, 6), goldMat);
+    t.rotation.x = Math.PI;
+    t.position.set(-4 + i * 1.14, 5.05 - (i % 2) * 0.12, 0.35);
+    gate.add(t);
+    gateTassels.push(t);
+  }
   scene.add(gate);
 
-  // Catenary lantern string — 6 swinging, pulsing paper lanterns.
-  type Lantern = { group: THREE.Group; body: THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>; phase: number; tassel: THREE.Mesh };
+  // Ribbed silk lanterns on two crossing catenary strings + large palace lantern.
+  type Lantern = { group: THREE.Group; body: THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>; tassel: THREE.Mesh; phase: number };
   const lanterns: Lantern[] = [];
-  const stringPts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 40; i += 1) {
-    const u = i / 40;
-    const x = -8 + u * 16;
-    const sag = -2.1 * (1 - (2 * u - 1) ** 2);
-    stringPts.push(new THREE.Vector3(x, 6.6 + sag, 1.6));
-  }
-  const cord = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(stringPts),
-    new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.65 }),
-  );
-  scene.add(cord);
-
-  for (let i = 0; i < 6; i += 1) {
-    const u = (i + 0.5) / 6;
-    const x = -8 + u * 16;
-    const sag = -2.1 * (1 - (2 * u - 1) ** 2);
+  const buildLantern = (x: number, y: number, z: number, scale: number, phase: number, withRibs: boolean) => {
     const group = new THREE.Group();
-    group.position.set(x, 6.6 + sag, 1.6);
-
-    const bodyMat = new THREE.MeshStandardMaterial({
-      color: RED,
-      emissive: 0xff3b1f,
-      emissiveIntensity: 0.65,
-      roughness: 0.5,
-    });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 12), bodyMat);
-    body.scale.set(1, 1.18, 1);
-    body.position.y = -0.72;
+    group.position.set(x, y, z);
+    group.scale.setScalar(scale);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), silkMat());
+    body.scale.set(1, 1.2, 1);
+    body.position.y = -0.78;
     group.add(body);
-
-    for (const cy of [-0.18, -1.26]) {
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 12), goldMat);
+    if (withRibs) {
+      for (let r = 0; r < 6; r += 1) {
+        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.555 * Math.sin(((r + 1) / 7) * Math.PI) + 0.04, 0.018, 5, 20), goldMat);
+        rib.rotation.x = Math.PI / 2;
+        rib.position.y = -0.78 + (((r + 1) / 7) - 0.5) * 1.15;
+        group.add(rib);
+      }
+    }
+    for (const cy of [-0.18, -1.38]) {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.11, 12), goldMat);
       cap.position.y = cy;
       group.add(cap);
     }
-    const tassel = new THREE.Mesh(
-      new THREE.ConeGeometry(0.11, 0.58, 8),
-      new THREE.MeshStandardMaterial({ color: GOLD, emissive: 0x8a4900, emissiveIntensity: 0.4 }),
-    );
+    const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.65, 8), goldMat);
     tassel.rotation.x = Math.PI;
-    tassel.position.y = -1.58;
+    tassel.position.y = -1.75;
     group.add(tassel);
-
     scene.add(group);
-    lanterns.push({ group, body, phase: i * 0.9, tassel });
+    lanterns.push({ group, body, tassel, phase });
+  };
+  for (const [z, count, sag] of [
+    [1.8, 7, 2.1],
+    [-3.6, 6, 1.5],
+  ] as const) {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 40; i += 1) {
+      const u = i / 40;
+      pts.push(new THREE.Vector3(-9 + u * 18, 7.0 + sag - 2.1 * (1 - (2 * u - 1) ** 2), z));
+    }
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.6 })));
+    for (let i = 0; i < count; i += 1) {
+      const u = (i + 0.5) / count;
+      buildLantern(-9 + u * 18, 7.0 + sag - 2.1 * (1 - (2 * u - 1) ** 2), z, i % 3 === 0 ? 0.95 : 0.72, i * 0.9, true);
+    }
+  }
+  const palaceLantern = new THREE.Group();
+  palaceLantern.position.set(0, 5.6, 4.6);
+  const plBody = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 1.1, 8), silkMat());
+  palaceLantern.add(plBody);
+  for (const y of [-0.58, 0.58]) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.1, 8), goldMat);
+    cap.position.y = y;
+    palaceLantern.add(cap);
+  }
+  const plTassel = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.9, 8), goldMat);
+  plTassel.rotation.x = Math.PI;
+  plTassel.position.y = -1.1;
+  palaceLantern.add(plTassel);
+  scene.add(palaceLantern);
+
+  // Rising Kongming sky lanterns (warm paper balloons drifting into the night).
+  const skyLanterns: { group: THREE.Group; phase: number; rate: number }[] = [];
+  const paperMat = new THREE.MeshStandardMaterial({ color: 0xff9a44, emissive: 0xff6b1f, emissiveIntensity: 1.1, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+  for (let i = 0; i < 12; i += 1) {
+    const g = new THREE.Group();
+    const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.22, 0.62, 8, 1, true), paperMat);
+    g.add(bag);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), new THREE.MeshBasicMaterial({ color: BRIGHT_GOLD }));
+    flame.position.y = -0.2;
+    g.add(flame);
+    g.position.set((rand() - 0.5) * 20, -1 + rand() * 10, -5 - rand() * 10);
+    g.scale.setScalar(0.65 + rand() * 0.6);
+    scene.add(g);
+    skyLanterns.push({ group: g, phase: rand() * 6.28, rate: 0.38 + rand() * 0.42 });
   }
 
-  // Koi circling the water disc with swaying tails.
-  const koi: { group: THREE.Group; tail: THREE.Mesh; radius: number; phase: number; speedK: number }[] = [];
-  for (let i = 0; i < 3; i += 1) {
-    const group = new THREE.Group();
-    const bodyColor = [0xff7b29, 0xffe0a3, 0xff4b2b][i];
-    const body = new THREE.Mesh(
-      new THREE.SphereGeometry(0.28, 12, 10),
-      new THREE.MeshStandardMaterial({ color: bodyColor, emissive: bodyColor, emissiveIntensity: 0.28, roughness: 0.35 }),
-    );
+  // Articulated dragon dance: 22 scales + dorsal fins chasing a glowing pearl.
+  const dragon = new THREE.Group();
+  const segCount = 22;
+  const scales = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.44, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.6, roughness: 0.3, emissive: 0x5a1805, emissiveIntensity: 0.45 }),
+    segCount,
+  );
+  const fins = new THREE.InstancedMesh(
+    new THREE.ConeGeometry(0.18, 0.52, 4),
+    goldMat,
+    segCount,
+  );
+  for (let i = 0; i < segCount; i += 1) {
+    scales.setColorAt(i, new THREE.Color(i % 3 === 0 ? GOLD : i % 3 === 1 ? 0xd91f2c : ORANGE));
+  }
+  if (scales.instanceColor) scales.instanceColor.needsUpdate = true;
+  dragon.add(scales, fins);
+  // Dragon head: snout, horns, mane, glowing eyes, whiskers.
+  const dragonHead = new THREE.Group();
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), redMat);
+  headMesh.scale.set(1.15, 0.9, 1.3);
+  dragonHead.add(headMesh);
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.36, 0.75), goldMat);
+  snout.position.set(0, -0.16, 0.72);
+  dragonHead.add(snout);
+  for (const s of [-1, 1]) {
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.68, 6), goldMat);
+    horn.position.set(s * 0.32, 0.62, -0.1);
+    horn.rotation.set(-0.35, 0, s * 0.3);
+    dragonHead.add(horn);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: BRIGHT_GOLD }));
+    eye.position.set(s * 0.42, 0.14, 0.44);
+    dragonHead.add(eye);
+    const whisker = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.3, 5), goldMat);
+    whisker.position.set(s * 0.6, -0.1, 0.9);
+    whisker.rotation.set(0.4, 0, s * 1.1);
+    dragonHead.add(whisker);
+  }
+  for (let m = 0; m < 7; m += 1) {
+    const a = (m / 7) * Math.PI * 2;
+    const mane = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 5), goldMat);
+    mane.position.set(Math.cos(a) * 0.55, Math.sin(a) * 0.45, -0.45);
+    mane.rotation.z = -a;
+    dragonHead.add(mane);
+  }
+  dragon.add(dragonHead);
+  scene.add(dragon);
+  // Glowing pearl chased by the dragon.
+  const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), new THREE.MeshBasicMaterial({ color: PEARL }));
+  const pearlHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: GOLD, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pearlHalo.scale.set(2.4, 2.4, 1);
+  const pearlGroup = new THREE.Group();
+  pearlGroup.add(pearl, pearlHalo);
+  scene.add(pearlGroup);
+
+  // Lion-dance head (foreground left): blinking eyes, flapping ears, bobbing jaw.
+  const lion = new THREE.Group();
+  lion.position.set(-5.0, -0.5, 2.4);
+  const lionFace = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffcd5c, roughness: 0.6 }));
+  lionFace.scale.set(1.1, 0.95, 0.85);
+  lion.add(lionFace);
+  const maneRing = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.22, 8, 20), redMat);
+  lion.add(maneRing);
+  const lionNose = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), goldMat);
+  lionNose.position.set(0, -0.05, 0.68);
+  lion.add(lionNose);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.14, 0.5), redMat);
+  jaw.position.set(0, -0.45, 0.42);
+  lion.add(jaw);
+  const lionEyes: THREE.Mesh[] = [];
+  const lionEars: THREE.Mesh[] = [];
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff8d6 }));
+    eye.position.set(s * 0.32, 0.22, 0.58);
+    lion.add(eye);
+    lionEyes.push(eye);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 6), redMat);
+    ear.position.set(s * 0.65, 0.55, 0);
+    ear.rotation.z = s * -0.4;
+    lion.add(ear);
+    lionEars.push(ear);
+  }
+  const lionHorn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 7), goldMat);
+  lionHorn.position.y = 0.85;
+  lion.add(lionHorn);
+  scene.add(lion);
+  // Lettuce + red envelope offering that the lion "eats" (shēngcài = wealth).
+  const offering = new THREE.Group();
+  const lettuce = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26, 0), new THREE.MeshStandardMaterial({ color: 0x7ac74f, roughness: 0.8 }));
+  offering.add(lettuce);
+  const redPacket = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.04), new THREE.MeshStandardMaterial({ color: RED, emissive: 0x5a0b0b, emissiveIntensity: 0.5 }));
+  redPacket.position.set(0.28, -0.1, 0);
+  offering.add(redPacket);
+  offering.position.set(-3.4, 1.4, 2.6);
+  scene.add(offering);
+
+  // Koi circling the pond, gold ingots, envelopes and lotus candles.
+  const koi: { group: THREE.Group; tail: THREE.Mesh; radius: number; phase: number; rate: number }[] = [];
+  for (let i = 0; i < 4; i += 1) {
+    const g = new THREE.Group();
+    const c = [0xff7b29, 0xffe0a3, 0xff4b2b, GOLD][i];
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.35 }));
     body.scale.set(0.6, 0.55, 1.9);
-    group.add(body);
-    const tail = new THREE.Mesh(
-      new THREE.ConeGeometry(0.28, 0.5, 4),
-      new THREE.MeshStandardMaterial({ color: i === 1 ? GOLD : 0xfff1d6, side: THREE.DoubleSide, roughness: 0.4 }),
-    );
+    g.add(body);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.52, 4), new THREE.MeshStandardMaterial({ color: i % 2 ? GOLD : 0xfff1d6, side: THREE.DoubleSide }));
     tail.rotation.x = Math.PI / 2;
-    tail.position.z = -0.66;
-    group.add(tail);
-    group.position.y = -1.3;
-    scene.add(group);
-    koi.push({ group, tail, radius: 2.3 + i * 1.15, phase: i * 2.1, speedK: 0.38 + i * 0.07 });
+    tail.position.z = -0.68;
+    g.add(tail);
+    g.position.y = -1.3;
+    scene.add(g);
+    koi.push({ group: g, tail, radius: 2.1 + i * 0.95, phase: i * 1.6, rate: 0.36 + i * 0.06 });
   }
-
-  // Floating gold ingots (sycee) and rising red envelopes.
   const ingotGeo = new THREE.TorusGeometry(0.24, 0.11, 6, 12, Math.PI);
   const ingots: THREE.Mesh[] = [];
-  for (let i = 0; i < 7; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     const ingot = new THREE.Mesh(ingotGeo, goldMat);
-    const angle = rand() * Math.PI * 2;
-    const r = 2.2 + rand() * 5;
-    ingot.position.set(Math.cos(angle) * r, -1.25 + rand() * 0.35, Math.sin(angle) * r - 1);
+    const a = rand() * Math.PI * 2;
+    const r = 2.0 + rand() * 5.5;
+    ingot.position.set(Math.cos(a) * r, -1.25 + rand() * 0.3, Math.sin(a) * r - 1);
     ingot.rotation.x = Math.PI;
-    ingot.scale.setScalar(0.8 + rand() * 0.5);
+    ingot.scale.setScalar(0.7 + rand() * 0.55);
     scene.add(ingot);
     ingots.push(ingot);
   }
-
   const envelopeGeo = new THREE.BoxGeometry(0.42, 0.58, 0.045);
-  const envelopeMat = new THREE.MeshStandardMaterial({ color: 0xd91f2c, emissive: 0x5a0910, emissiveIntensity: 0.55, roughness: 0.6 });
+  const envelopeMat = new THREE.MeshStandardMaterial({ color: 0xd91f2c, emissive: 0x6a0d10, emissiveIntensity: 0.6, roughness: 0.55 });
   const envelopes: THREE.Mesh[] = [];
-  for (let i = 0; i < 9; i += 1) {
-    const env = new THREE.Mesh(envelopeGeo, envelopeMat);
-    env.position.set((rand() - 0.5) * 14, -1 + rand() * 8, (rand() - 0.5) * 9 - 1);
-    env.rotation.set(rand(), rand(), rand());
-    scene.add(env);
-    envelopes.push(env);
+  for (let i = 0; i < 16; i += 1) {
+    const e = new THREE.Mesh(envelopeGeo, envelopeMat);
+    e.position.set((rand() - 0.5) * 16, -1 + rand() * 9, (rand() - 0.5) * 10 - 1);
+    e.rotation.set(rand(), rand(), rand());
+    scene.add(e);
+    envelopes.push(e);
+  }
+  // Spinning gold coins with square holes.
+  const coinGeo = new THREE.TorusGeometry(0.16, 0.075, 6, 10);
+  const coins: THREE.Mesh[] = [];
+  for (let i = 0; i < 18; i += 1) {
+    const coin = new THREE.Mesh(coinGeo, goldMat);
+    coin.position.set((rand() - 0.5) * 16, rand() * 9 - 1, (rand() - 0.5) * 10);
+    scene.add(coin);
+    coins.push(coin);
   }
 
-  // Instanced firecracker string on the right — flashes on click.
-  const crackerCount = 36;
-  const crackerGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.34, 7);
-  const crackerMat = new THREE.MeshStandardMaterial({ color: 0xe0202b, emissive: 0xff5a1f, emissiveIntensity: 0.25, roughness: 0.45 });
-  const crackers = new THREE.InstancedMesh(crackerGeo, crackerMat, crackerCount);
+  // Two plum blossom branches with falling petals.
+  const branchMat = new THREE.MeshStandardMaterial({ color: 0x2e1014, roughness: 0.95 });
+  const blossomMat = new THREE.MeshStandardMaterial({ color: 0xff9ebb, emissive: 0x8a2244, emissiveIntensity: 0.45, side: THREE.DoubleSide });
+  const petals: THREE.Mesh[] = [];
+  for (const [bx, by, bz, dir] of [
+    [-8.5, 2.0, -3, 1],
+    [8.5, 2.4, -4, -1],
+  ]) {
+    const branch = new THREE.Group();
+    branch.position.set(bx, by, bz);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 5.5, 7), branchMat);
+    trunk.rotation.z = dir * 0.65;
+    trunk.position.set(dir * 1.4, 1.8, 0);
+    branch.add(trunk);
+    for (let b = 0; b < 6; b += 1) {
+      const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.07, 2.0, 5), branchMat);
+      twig.position.set(dir * (1.6 + b * 0.42), 2.2 + (b % 3) * 0.7, (b % 2 ? 0.35 : -0.35));
+      twig.rotation.set(0.4, 0, dir * (0.9 + b * 0.12));
+      branch.add(twig);
+      for (let p = 0; p < 3; p += 1) {
+        const blossom = new THREE.Mesh(new THREE.CircleGeometry(0.12 + rand() * 0.06, 5), blossomMat);
+        blossom.position.set(dir * (2.0 + b * 0.45 + rand() * 0.4), 2.3 + (b % 3) * 0.7 + rand() * 0.5, (b % 2 ? 0.35 : -0.35) + (rand() - 0.5) * 0.4);
+        branch.add(blossom);
+      }
+    }
+    scene.add(branch);
+  }
+  for (let i = 0; i < 26; i += 1) {
+    const petal = new THREE.Mesh(new THREE.CircleGeometry(0.09, 5), blossomMat);
+    petal.position.set((rand() - 0.5) * 18, rand() * 9 - 1, (rand() - 0.5) * 10);
+    scene.add(petal);
+    petals.push(petal);
+  }
+
+  // Two firecracker strings (instanced) that flash and puff smoke on click.
+  const crackerCount = 64;
+  const crackers = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.075, 0.075, 0.34, 7),
+    new THREE.MeshStandardMaterial({ color: 0xe0202b, emissive: 0xff5a1f, emissiveIntensity: 0.25, roughness: 0.45 }),
+    crackerCount,
+  );
   const dummy = new THREE.Object3D();
   for (let i = 0; i < crackerCount; i += 1) {
     const side = i % 2 === 0 ? -1 : 1;
-    dummy.position.set(5.6 + side * 0.22, 5.6 - i * 0.16, 1.8 + Math.sin(i * 0.4) * 0.15);
+    const stringX = i < crackerCount / 2 ? 6.4 : -6.6;
+    const idx = i % (crackerCount / 2);
+    dummy.position.set(stringX + side * 0.22, 5.8 - idx * 0.16, 2.2 + Math.sin(idx * 0.4) * 0.15);
     dummy.rotation.set(0, 0, side * 0.45);
     dummy.updateMatrix();
     crackers.setMatrixAt(i, dummy.matrix);
   }
   crackers.instanceMatrix.needsUpdate = true;
   scene.add(crackers);
+  const crackerMat = crackers.material as THREE.MeshStandardMaterial;
   const flash = { value: 0 };
 
-  // Golden dust field drifting upward.
-  const dustCount = 260;
+  // Gold dust field.
+  const dustCount = 340;
   const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i += 1) {
-    dustPos[i * 3] = (rand() - 0.5) * 20;
-    dustPos[i * 3 + 1] = rand() * 10 - 2;
+    dustPos[i * 3] = (rand() - 0.5) * 22;
+    dustPos[i * 3 + 1] = rand() * 11 - 2;
     dustPos[i * 3 + 2] = (rand() - 0.5) * 14 - 2;
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
   const dust = new THREE.Points(
     dustGeo,
-    new THREE.PointsMaterial({ color: BRIGHT_GOLD, map: glow, size: 0.14, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+    new THREE.PointsMaterial({ color: BRIGHT_GOLD, map: glow, size: 0.15, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   scene.add(dust);
 
@@ -250,15 +471,22 @@ export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): Fes
     [GOLD, BRIGHT_GOLD, ORANGE, RED],
     [BRIGHT_GOLD, 0xfff4cc, ORANGE],
     [RED, GOLD, 0xff4b2b],
+    [GOLD, 0xfff0b0, 0xffb84d],
   ];
-  let nextFirework = 0.8;
+  const styles = ["peony", "willow", "ring", "double"] as const;
+  let nextRocket = 0.5;
+  let nextSmoke = 0.7;
   let t = 0;
   let pointerX = 0;
   let pointerY = 0;
+  const dragonSurge = { value: 0 };
+  const lionJump = { value: 0 };
 
-  // GSAP entrance: gate and lanterns rise into place.
-  gsap.fromTo(entrance, { value: 0 }, { value: 1, duration: 1.5, ease: "power3.out" });
-  const intro = gsap.fromTo(gate.position, { y: -5.5 }, { y: -1.5, duration: 1.6, ease: "power3.out" });
+  // Coherent GSAP entrance using MOTION tokens.
+  gsap.fromTo(entrance, { value: 0 }, { value: 1, duration: MOTION.entrance, ease: MOTION.easeEmphasized });
+  const intro = gsap.fromTo(gate.position, { y: -6 }, { y: -1.5, duration: MOTION.entrance, ease: MOTION.easeEmphasized });
+  fireworks.launch(-3, -7, palettes[0], "peony");
+  fireworks.launch(4, -8, palettes[1], "willow");
 
   return {
     update(dt, elapsed, pointer: PointerState) {
@@ -266,84 +494,163 @@ export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): Fes
       pointerX += (pointer.x - pointerX) * Math.min(1, dt * 2.5);
       pointerY += (pointer.y - pointerY) * Math.min(1, dt * 2.5);
 
-      // Gentle orbiting camera + pointer parallax.
-      camera.position.x = Math.sin(t * 0.24) * 1.3 + pointerX * 1.4;
-      camera.position.y = 2.4 + Math.cos(t * 0.31) * 0.32 + pointerY * 0.7;
-      camera.position.z = 14 - entrance.value * 1.1;
-      camera.lookAt(pointerX * 0.45, 1.45 + pointerY * 0.3, 0);
+      camera.position.x = Math.sin(t * 0.24) * 1.35 + pointerX * 1.45;
+      camera.position.y = 2.5 + Math.cos(t * 0.31) * 0.35 + pointerY * 0.7;
+      camera.position.z = 14 - entrance.value * 1.2;
+      camera.lookAt(pointerX * 0.45, 1.5 + pointerY * 0.3, 0);
 
-      // Lantern pendulum sway + emissive pulse + tassel trail.
+      // Lantern pendulum sway + emissive pulse + rib shimmer.
       for (const l of lanterns) {
-        l.group.rotation.z = Math.sin(t * 1.25 + l.phase) * 0.09 + pointer.vx * 0.04;
-        l.group.rotation.x = Math.cos(t * 0.85 + l.phase) * 0.05;
-        l.body.material.emissiveIntensity = 0.5 + Math.sin(elapsed * 2.4 + l.phase) * 0.3 + flash.value * 1.8;
-        l.tassel.rotation.z = Math.sin(t * 1.7 + l.phase) * 0.18;
+        l.group.rotation.z = Math.sin(t * 1.25 + l.phase) * 0.1 + pointer.vx * 0.05;
+        l.group.rotation.x = Math.cos(t * 0.85 + l.phase) * 0.06;
+        l.body.material.emissiveIntensity = 0.55 + Math.sin(elapsed * 2.4 + l.phase) * 0.32 + flash.value * 1.6;
+        l.tassel.rotation.z = Math.sin(t * 1.8 + l.phase) * 0.22;
       }
-      lanternLight.intensity = 24 + Math.sin(elapsed * 2.1) * 6 + flash.value * 30;
+      palaceLantern.rotation.z = Math.sin(t * 1.1) * 0.06;
+      palaceLantern.position.y = 5.6 + Math.sin(t * 1.3) * 0.12;
+      lanternLight.intensity = 26 + Math.sin(elapsed * 2.1) * 7 + flash.value * 28;
+      moonHalo.material.opacity = 0.4 + Math.sin(elapsed * 1.4) * 0.08;
+      for (let i = 0; i < gateTassels.length; i += 1) {
+        gateTassels[i].rotation.z = Math.sin(t * 1.6 + i * 0.7) * 0.16;
+      }
 
-      // Water rings breathe outward, koi swim with tail sway.
+      // Sky lanterns drift upward continuously and recycle.
+      for (const s of skyLanterns) {
+        s.group.position.y += dt * speed * s.rate;
+        s.group.position.x += Math.sin(t * 0.7 + s.phase) * dt * speed * 0.28;
+        s.group.rotation.z = Math.sin(t * 1.2 + s.phase) * 0.12;
+        if (s.group.position.y > 11.5) {
+          s.group.position.y = -1.5;
+          s.group.position.x = (rand() - 0.5) * 20;
+        }
+      }
+
+      // Dragon dance: serpentine wave traveling along the body, chasing the pearl.
+      const surge = 1 + dragonSurge.value * 1.4;
+      if (dragonSurge.value > 0) dragonSurge.value = Math.max(0, dragonSurge.value - dt * 0.8);
+      const pearlAngle = t * 0.55 * surge;
+      const px = Math.cos(pearlAngle) * 5.6 + pointerX * 0.4;
+      const py = 3.4 + Math.sin(pearlAngle * 2) * 0.7 + pointerY * 0.35;
+      const pz = -1.2 + Math.sin(pearlAngle) * 2.2;
+      pearlGroup.position.set(px, py, pz);
+      pearlHalo.scale.setScalar(2.2 + Math.sin(elapsed * 4) * 0.35);
+      for (let i = 0; i < segCount; i += 1) {
+        const lag = i * 0.14;
+        const a = pearlAngle - lag;
+        const x = Math.cos(a) * 5.6;
+        const y = 2.9 + Math.sin(a * 2 - i * 0.42) * 0.85 + Math.sin(t * 3.2 - i * 0.6) * 0.18;
+        const z = -1.6 + Math.sin(a) * 2.2;
+        const scale = 1 - i / (segCount * 1.8);
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(0, -a, Math.sin(t * 2.6 - i * 0.5) * 0.2);
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        scales.setMatrixAt(i, dummy.matrix);
+        dummy.position.y = y + 0.34 * scale;
+        dummy.rotation.set(0.3, -a, 0);
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        fins.setMatrixAt(i, dummy.matrix);
+      }
+      scales.instanceMatrix.needsUpdate = true;
+      fins.instanceMatrix.needsUpdate = true;
+      const headAngle = pearlAngle + 0.04;
+      dragonHead.position.set(Math.cos(headAngle) * 5.6, 3.0 + Math.sin(headAngle * 2) * 0.85, -1.6 + Math.sin(headAngle) * 2.2);
+      dragonHead.rotation.set(0, -headAngle, Math.sin(t * 3) * 0.12);
+
+      // Lion dance: bounce, head turn toward pointer, blinking eyes, jaw chomp.
+      const bounce = Math.abs(Math.sin(t * 2.8)) * 0.4 + lionJump.value;
+      lion.position.y = -0.5 + bounce;
+      lion.rotation.y = Math.sin(t * 1.4) * 0.25 + pointerX * 0.25;
+      lion.rotation.z = Math.sin(t * 2.8) * 0.08;
+      const blink = Math.sin(elapsed * 1.9) > 0.96 ? 0.15 : 1;
+      for (const eye of lionEyes) eye.scale.y = blink;
+      for (let i = 0; i < lionEars.length; i += 1) lionEars[i].rotation.z = (i ? 1 : -1) * (-0.4 + Math.sin(t * 5 + i) * 0.18);
+      jaw.position.y = -0.45 - Math.abs(Math.sin(t * 3.6)) * 0.16;
+      offering.position.y = 1.4 + Math.sin(t * 1.6) * 0.22;
+      offering.rotation.y += dt * speed * 0.7;
+
+      // Pond rings, koi, ingots, envelopes, coins, petals.
       for (let i = 0; i < rings.length; i += 1) {
-        const pulse = (Math.sin(t * 0.8 + i * 1.25) + 1) * 0.5;
-        rings[i].scale.setScalar(0.9 + pulse * 0.16);
-        (rings[i].material as THREE.MeshBasicMaterial).opacity = 0.12 + pulse * 0.3;
+        const pulse = (Math.sin(t * 0.9 + i * 1.15) + 1) * 0.5;
+        rings[i].scale.setScalar(0.88 + pulse * 0.18);
+        (rings[i].material as THREE.MeshBasicMaterial).opacity = 0.12 + pulse * 0.32;
       }
       for (const fish of koi) {
-        const a = t * fish.speedK + fish.phase;
+        const a = t * fish.rate + fish.phase;
         fish.group.position.x = Math.cos(a) * fish.radius;
         fish.group.position.z = Math.sin(a) * fish.radius - 1;
         fish.group.position.y = -1.3 + Math.sin(a * 2) * 0.08;
         fish.group.rotation.y = -a + Math.PI / 2;
-        fish.tail.rotation.y = Math.sin(t * 9 + fish.phase) * 0.42;
+        fish.tail.rotation.y = Math.sin(t * 9 + fish.phase) * 0.45;
       }
-
-      // Ingots bob, envelopes spiral upward and recycle.
       for (let i = 0; i < ingots.length; i += 1) {
         ingots[i].position.y = -1.25 + Math.sin(t * 1.6 + i) * 0.18;
-        ingots[i].rotation.y += dt * speed * 0.55;
+        ingots[i].rotation.y += dt * speed * 0.6;
       }
       for (let i = 0; i < envelopes.length; i += 1) {
-        const env = envelopes[i];
-        env.position.y += dt * speed * (0.35 + (i % 3) * 0.12);
-        env.rotation.y += dt * speed * 0.7;
-        env.rotation.z = Math.sin(t + i) * 0.2;
-        if (env.position.y > 8.5) env.position.y = -1.5;
+        const e = envelopes[i];
+        e.position.y += dt * speed * (0.38 + (i % 3) * 0.12);
+        e.position.x += Math.sin(t + i) * dt * speed * 0.16;
+        e.rotation.y += dt * speed * 0.75;
+        e.rotation.z = Math.sin(t + i) * 0.24;
+        if (e.position.y > 9.5) e.position.y = -1.5;
       }
-
-      // Firecracker flash decay.
-      if (flash.value > 0) flash.value = Math.max(0, flash.value - dt * 2.8);
-      crackerMat.emissiveIntensity = 0.25 + flash.value * 3;
-
-      // Gold dust drift.
+      for (let i = 0; i < coins.length; i += 1) {
+        const c = coins[i];
+        c.position.y -= dt * speed * (0.45 + (i % 4) * 0.14);
+        c.rotation.x += dt * speed * 2.4;
+        c.rotation.y += dt * speed * 3.1;
+        if (c.position.y < -1.5) c.position.y = 9.5;
+      }
+      for (let i = 0; i < petals.length; i += 1) {
+        const p = petals[i];
+        p.position.y -= dt * speed * (0.32 + (i % 5) * 0.07);
+        p.position.x += Math.sin(t * 1.2 + i) * dt * speed * 0.4;
+        p.rotation.z += dt * speed * 1.4;
+        if (p.position.y < -1.7) p.position.y = 9.5;
+      }
       const arr = dustGeo.attributes.position.array as Float32Array;
       for (let i = 0; i < dustCount; i += 1) {
-        arr[i * 3 + 1] += dt * speed * (0.35 + (i % 5) * 0.08);
-        arr[i * 3] += Math.sin(t + i) * dt * speed * 0.08;
-        if (arr[i * 3 + 1] > 8.5) arr[i * 3 + 1] = -1.8;
+        arr[i * 3 + 1] += dt * speed * (0.38 + (i % 5) * 0.09);
+        arr[i * 3] += Math.sin(t + i) * dt * speed * 0.09;
+        if (arr[i * 3 + 1] > 9.5) arr[i * 3 + 1] = -1.8;
       }
       dustGeo.attributes.position.needsUpdate = true;
 
-      // Continuous celebratory fireworks.
-      nextFirework -= dt * speed;
-      if (nextFirework <= 0) {
-        nextFirework = 0.85 + Math.random() * 1.1;
-        sparks.burst(
-          new THREE.Vector3((Math.random() - 0.5) * 11, 4 + Math.random() * 3.5, -5 + Math.random() * 4),
-          65,
-          palettes[Math.floor(Math.random() * palettes.length)],
-          5.2,
-        );
+      // Firecracker flash, smoke and continuous rocket/firework choreography.
+      if (flash.value > 0) flash.value = Math.max(0, flash.value - dt * 2.6);
+      crackerMat.emissiveIntensity = 0.25 + flash.value * 3.2;
+      flashLight.intensity = flash.value * 55;
+      nextSmoke -= dt * speed;
+      if (nextSmoke <= 0) {
+        nextSmoke = 0.22;
+        crackerSmoke.emit(new THREE.Vector3(6.4 + (rand() - 0.5) * 0.4, 4.8 - rand() * 2, 2.2), 0.5);
       }
+      crackerSmoke.update(dt * speed);
+      nextRocket -= dt * speed;
+      if (nextRocket <= 0) {
+        nextRocket = 0.55 + Math.random() * 0.65;
+        fireworks.launch((Math.random() - 0.5) * 12, -5 - Math.random() * 4, palettes[Math.floor(Math.random() * palettes.length)], styles[Math.floor(Math.random() * styles.length)]);
+      }
+      fireworks.update(dt * speed);
       sparks.update(dt * speed);
       renderer.render(scene, camera);
     },
     burst(nx, ny) {
-      const origin = new THREE.Vector3(nx * 6.5, 2.6 + ny * 3.5, 1);
-      sparks.burst(origin, 130, [GOLD, BRIGHT_GOLD, ORANGE, RED, 0xfff6d8], 7);
-      gsap.fromTo(flash, { value: 1.4 }, { value: 0, duration: 0.55, ease: "power2.out" });
-      // Lantern gust on click.
+      const origin = new THREE.Vector3(nx * 6.5, 2.8 + ny * 3.6, 0.5);
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      fireworks.burstAt(origin, palette, "double", 150);
+      fireworks.launch(nx * 5, -4, palettes[(Math.floor(Math.random() * 3) + 1) % palettes.length], "willow");
+      sparks.burst(origin, 90, [GOLD, BRIGHT_GOLD, ORANGE, RED], 6.2);
+      flashLight.position.copy(origin);
+      gsap.fromTo(flash, { value: 1.4 }, { value: 0, duration: MOTION.base, ease: MOTION.easeStandard });
+      gsap.fromTo(dragonSurge, { value: 1 }, { value: 0, duration: MOTION.slow, ease: MOTION.easeStandard });
+      gsap.fromTo(lionJump, { value: 0.75 }, { value: 0, duration: MOTION.slow, ease: MOTION.easeElastic });
       for (const l of lanterns) {
-        gsap.fromTo(l.group.rotation, { z: l.group.rotation.z + 0.24 }, { z: 0, duration: 1.3, ease: "elastic.out(1, 0.4)" });
+        gsap.fromTo(l.group.rotation, { z: l.group.rotation.z + 0.22 }, { z: 0, duration: MOTION.slow, ease: MOTION.easeElastic });
       }
+      for (let i = 0; i < 6; i += 1) crackerSmoke.emit(new THREE.Vector3(6.4, 4.6 - i * 0.4, 2.2), 0.6);
     },
     resize(w, h, nextDpr) {
       camera.aspect = Math.max(w, 1) / Math.max(h, 1);
@@ -355,7 +662,10 @@ export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): Fes
       intro.kill();
       killSceneTweens(entrance);
       killSceneTweens(flash);
+      killSceneTweens(dragonSurge);
+      killSceneTweens(lionJump);
       for (const l of lanterns) killSceneTweens(l.group.rotation);
+      fuTex.dispose();
       disposeScene(scene);
       renderer.dispose();
     },

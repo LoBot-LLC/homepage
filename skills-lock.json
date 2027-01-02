@@ -1,10 +1,10 @@
 {
   "skills": {
-    "immersive-3d-web": {
-      "commit": "ed1afe7d05f593c6737d79145ba79c270cc5469b",
-      "computedHash": "34be393536b3c9b8d7991911b58ad0b49da7d806be7bacbd3c47c41cd9041ee0",
-      "skillPath": "skills/immersive-3d-web/SKILL.md",
-      "source": "flaeren/immersive-3d-web",
+    "enhance-motion": {
+      "commit": "080dda5281a4289774c0fd583edf540487d721f5",
+      "computedHash": "a5e6844fa1499cfec00ad6b93c62297e2bfa20730df0b3d6596acfd5a11e0696",
+      "skillPath": "skills/enhance-motion/SKILL.md",
+      "source": "kensaurus/skills",
       "sourceType": "github"
     },
     "frontend-design": {
@@ -12,6 +12,13 @@
       "computedHash": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "immersive-3d-web": {
+      "commit": "ed1afe7d05f593c6737d79145ba79c270cc5469b",
+      "computedHash": "34be393536b3c9b8d7991911b58ad0b49da7d806be7bacbd3c47c41cd9041ee0",
+      "skillPath": "skills/immersive-3d-web/SKILL.md",
+      "source": "flaeren/immersive-3d-web",
       "sourceType": "github"
     },
     "next-dev-loop": {

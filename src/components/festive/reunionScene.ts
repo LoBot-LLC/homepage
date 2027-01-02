@@ -1,258 +1,330 @@
 "use client";
 
 /**
- * Vietnamese Reunion Day (30/4/1975) — a red, gold & sunrise 3D celebration.
+ * Vietnamese Reunion Day (30 April) — Ngày Giải phóng miền Nam, thống nhất đất nước.
  *
- * A shader-waved flag bearing a golden five-pointed star, an illuminated
- * Saigon / Independence Palace skyline, lotus lanterns drifting on a rippling
- * river, celebratory fireworks, confetti ribbons and a ring of smaller flags.
- * Pointer parallax + click-launched fireworks.
+ * Accurate, animated scene: a modernist Reunification Palace (Independence Palace)
+ * with its stone "flower" lattice wall, oval lawn and semicircular lotus pool;
+ * red flags with yellow five-point stars waving along Nguyễn Huệ boulevard and
+ * over the palace; searchlight sweeps; Saigon River reflections; floating lotus
+ * lanterns; firework shells over the river; and a drone-style light formation
+ * that morphs between a star, a national flag and a dove of peace.
  */
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
 import {
+  MOTION,
   createCamera,
+  createFireworkSystem,
   createRenderer,
   createSparkPool,
+  createVapour,
   disposeScene,
   glowTexture,
   killSceneTweens,
   seeded,
   skyDome,
-  type SparkPool,
+  wavingBanner,
+  type FireworkSystem,
 } from "./three-utils";
 import type { FestiveSceneHandle, PointerState, SceneConfig } from "./types";
 
-const FLAG_RED = 0xe6392e;
-const STAR_GOLD = 0xffd54a;
-const SUNSET = 0xff8a3d;
+// Official flag colours (Vietnam national flag: red #DA251D, star #FFCD00).
+const RED = 0xda251d;
+const YELLOW = 0xffcd00;
+const CONCRETE = 0xd9d4c8;
+const WATER = 0x0b2a3a;
+const WARM = 0xffd98a;
+
+/** Build a yellow five-point star texture on the red flag ground. */
+function starTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.fillStyle = "#ffcd00";
+  ctx.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const r = i % 2 === 0 ? 118 : 48;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = 128 + Math.cos(a) * r;
+    const y = 128 + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
 
 export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): FestiveSceneHandle {
   const { width, height, dpr, reduced, entrance } = config;
-  const rand = seeded(4301975);
-  const speed = reduced ? 0.45 : 1;
+  const rand = seeded(19750430);
+  const speed = reduced ? MOTION.reducedSpeed : 1;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x3b080c, 0.02);
+  scene.fog = new THREE.FogExp2(0x061420, 0.014);
   const camera = createCamera(width, height);
   const renderer = createRenderer(canvas, width, height, dpr);
   const glow = glowTexture();
-  const sparks: SparkPool = createSparkPool(1000, 0.42, glow);
-  scene.add(sparks.points);
+  const sparks = createSparkPool(600, 0.3, glow);
+  const fireworks: FireworkSystem = createFireworkSystem(1600, glow);
+  const mist = createVapour(80, 0xffe2a8, 1.6);
+  scene.add(sparks.points, fireworks.group, mist.points);
 
-  scene.add(skyDome(0x180406, 0x7a0a12, 0xff9f45));
+  scene.add(skyDome(0x02060f, 0x0a2440, 0x33203a));
 
-  scene.add(new THREE.AmbientLight(0xffc49a, 0.85));
-  const sun = new THREE.DirectionalLight(0xffd98a, 1.65);
-  sun.position.set(5, 8, -6);
-  scene.add(sun);
-  const fireworkLight = new THREE.PointLight(STAR_GOLD, 22, 26, 1.6);
-  fireworkLight.position.set(0, 5, 2);
-  scene.add(fireworkLight);
-
-  // Waving flag with a golden five-pointed star, drawn in one shader pass.
-  const flagUniforms = { uTime: { value: 0 }, uGust: { value: 0 } };
-  const flagMat = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    uniforms: flagUniforms,
-    vertexShader: `
-      uniform float uTime;
-      uniform float uGust;
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        vec3 p = position;
-        float free = clamp(uv.x, 0.0, 1.0);
-        p.z += (sin(uv.x * 7.0 - uTime * 3.4) * 0.34 + sin(uv.x * 13.0 - uTime * 5.0) * 0.1) * free * (1.0 + uGust);
-        p.y += sin(uv.x * 5.0 - uTime * 2.6) * 0.08 * free;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      varying vec2 vUv;
-      void main() {
-        vec2 p = (vUv - vec2(0.5)) * vec2(1.5, 1.0);
-        float r = length(p);
-        float theta = atan(p.y, p.x) + 1.5707963;
-        float starR = 0.14 + 0.20 * pow(0.5 + 0.5 * cos(5.0 * theta), 1.35);
-        float star = 1.0 - smoothstep(starR - 0.012, starR + 0.012, r);
-        vec3 red = mix(vec3(0.72, 0.045, 0.06), vec3(0.95, 0.16, 0.12), vUv.x * 0.5 + 0.5);
-        float sheen = 0.1 * sin(vUv.x * 7.0 - uTime * 3.4);
-        red += sheen * vec3(1.0, 0.6, 0.3);
-        vec3 gold = vec3(1.0, 0.84, 0.29) * (0.92 + 0.1 * sin(uTime * 2.0));
-        gl_FragColor = vec4(mix(red, gold, star), 1.0);
-      }
-    `,
-  });
-  const flagGroup = new THREE.Group();
-  flagGroup.position.set(-4.6, 4.4, -3.6);
-  const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.075, 0.09, 6.2, 10),
-    new THREE.MeshStandardMaterial({ color: STAR_GOLD, metalness: 0.85, roughness: 0.25 }),
-  );
-  pole.position.set(0, -0.3, 0);
-  flagGroup.add(pole);
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.1, 28, 18), flagMat);
-  flag.position.set(2.45, 0.95, 0);
-  flagGroup.add(flag);
-  scene.add(flagGroup);
-
-  // Illuminated skyline (Independence Palace + surrounding Saigon towers).
-  const skyline = new THREE.Group();
-  skyline.position.set(0, -1.8, -10);
-  const buildingMat = new THREE.MeshStandardMaterial({ color: 0x2b0b10, roughness: 0.9 });
-  const windowMat = new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.85 });
-  const windowGeo = new THREE.BoxGeometry(0.12, 0.16, 0.04);
-  const buildings: { w: number; h: number; x: number; z: number }[] = [
-    { w: 2.6, h: 1.7, x: -1.2, z: 0.6 }, // Palace central hall
-    { w: 1.4, h: 1.2, x: -3.0, z: 0.4 },
-    { w: 1.4, h: 1.2, x: 0.6, z: 0.4 },
-    { w: 1.1, h: 3.4, x: 3.2, z: -1.2 },
-    { w: 1.0, h: 2.6, x: 4.8, z: -1.8 },
-    { w: 1.2, h: 2.1, x: -5.2, z: -1.4 },
-    { w: 0.9, h: 3.0, x: -7.0, z: -2.2 },
-    { w: 1.1, h: 2.4, x: 7.0, z: -2.5 },
-  ];
-  for (const b of buildings) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, 1.1), buildingMat);
-    mesh.position.set(b.x, b.h / 2, b.z);
-    skyline.add(mesh);
-    const cols = Math.max(1, Math.floor(b.w / 0.35));
-    const rows = Math.max(1, Math.floor(b.h / 0.42));
-    for (let c = 0; c < cols; c += 1) {
-      for (let r = 0; r < rows; r += 1) {
-        if (rand() > 0.55) continue;
-        const win = new THREE.Mesh(windowGeo, windowMat);
-        win.position.set(b.x - b.w / 2 + (c + 0.5) * (b.w / cols), 0.35 + r * 0.42, b.z + 0.58);
-        skyline.add(win);
-      }
-    }
+  // Night city skyline silhouettes with lit windows, for Ho Chi Minh City's Saigon River skyline.
+  const skylineMat = new THREE.MeshBasicMaterial({ color: 0x0a1624 });
+  for (let i = 0; i < 26; i += 1) {
+    const h = 2 + rand() * 7;
+    const w = 0.8 + rand() * 1.4;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.6), skylineMat);
+    b.position.set(-22 + i * 1.75, -1.6 + h / 2, -24 - rand() * 5);
+    scene.add(b);
   }
-  scene.add(skyline);
+  const windowMat = new THREE.MeshBasicMaterial({ color: WARM, transparent: true, opacity: 0.85 });
+  const cityWindows: THREE.Mesh[] = [];
+  for (let i = 0; i < 70; i += 1) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.12), windowMat.clone());
+    w.position.set((rand() - 0.5) * 44, -1 + rand() * 7, -23.3);
+    scene.add(w);
+    cityWindows.push(w);
+  }
 
-  // Rippling river with red/gold reflection streaks.
-  const riverGeo = new THREE.PlaneGeometry(44, 24, 36, 20);
-  const riverMat = new THREE.ShaderMaterial({
-    transparent: true,
-    uniforms: { uTime: { value: 0 } },
-    vertexShader: `
-      uniform float uTime;
-      varying vec2 vUv;
-      varying float vWave;
-      void main() {
-        vUv = uv;
-        vec3 p = position;
-        float w = sin(p.x * 0.7 + uTime * 1.8) * 0.08 + cos(p.y * 1.1 - uTime * 1.3) * 0.06;
-        p.z += w;
-        vWave = w;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      varying vec2 vUv;
-      varying float vWave;
-      void main() {
-        vec3 deep = vec3(0.11, 0.01, 0.03);
-        vec3 glow = vec3(0.85, 0.18, 0.10);
-        float streak = pow(max(0.0, sin(vUv.x * 60.0 + uTime * 1.2) * sin(vUv.y * 28.0 - uTime * 2.0)), 4.0);
-        vec3 c = mix(deep, glow, streak * 0.65 + max(0.0, vWave) * 1.2);
-        gl_FragColor = vec4(c, 0.94);
-      }
-    `,
-  });
-  const river = new THREE.Mesh(riverGeo, riverMat);
+  // Exactly four lights: ambient, warm key, palace floodlight, flash.
+  scene.add(new THREE.AmbientLight(0x8fb7d9, 0.7));
+  const key = new THREE.DirectionalLight(0xffe4b0, 1.4);
+  key.position.set(-4, 10, 8);
+  scene.add(key);
+  const floodLight = new THREE.PointLight(WARM, 26, 30, 1.6);
+  floodLight.position.set(0, 4, 6);
+  scene.add(floodLight);
+  const flashLight = new THREE.PointLight(YELLOW, 0, 30, 1.5);
+  flashLight.position.set(0, 7, -4);
+  scene.add(flashLight);
+
+  // Saigon River: dark water with shimmering gold reflection stripes.
+  const river = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 12, 1, 1),
+    new THREE.MeshStandardMaterial({ color: WATER, metalness: 0.8, roughness: 0.18, emissive: 0x041a28, emissiveIntensity: 0.5 }),
+  );
   river.rotation.x = -Math.PI / 2;
-  river.position.set(0, -1.75, 2);
+  river.position.set(0, -1.7, -12);
   scene.add(river);
-
-  // Floating lotus lanterns on the river.
-  const petalGeo = new THREE.ConeGeometry(0.22, 0.44, 5);
-  const petalMat = new THREE.MeshStandardMaterial({ color: 0xffd9c2, emissive: 0xff8a3d, emissiveIntensity: 0.55, roughness: 0.6, side: THREE.DoubleSide });
-  const lotus: { group: THREE.Group; baseX: number; baseZ: number; phase: number }[] = [];
-  for (let i = 0; i < 10; i += 1) {
-    const g = new THREE.Group();
-    for (let p = 0; p < 6; p += 1) {
-      const a = (p / 6) * Math.PI * 2;
-      const petal = new THREE.Mesh(petalGeo, petalMat);
-      petal.position.set(Math.cos(a) * 0.22, 0.08, Math.sin(a) * 0.22);
-      petal.rotation.z = -Math.cos(a) * 0.5;
-      petal.rotation.x = Math.sin(a) * 0.5;
-      g.add(petal);
-    }
-    const candle = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 8, 6),
-      new THREE.MeshBasicMaterial({ color: STAR_GOLD }),
+  const stripes: THREE.Mesh[] = [];
+  for (let i = 0; i < 18; i += 1) {
+    const s = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.9 + rand() * 1.8, 0.06),
+      new THREE.MeshBasicMaterial({ color: i % 3 ? YELLOW : RED, transparent: true, opacity: 0.4, depthWrite: false }),
     );
-    candle.position.y = 0.18;
-    g.add(candle);
-    const baseX = (rand() - 0.5) * 13;
-    const baseZ = 0.5 + rand() * 5.5;
-    g.position.set(baseX, -1.6, baseZ);
-    scene.add(g);
-    lotus.push({ group: g, baseX, baseZ, phase: rand() * 6.28 });
+    s.rotation.x = -Math.PI / 2;
+    s.position.set((rand() - 0.5) * 40, -1.68, -9 - rand() * 6);
+    scene.add(s);
+    stripes.push(s);
   }
 
-  // Golden "30/4" celebration arch (five-star monument) + small flags.
-  const monument = new THREE.Group();
-  monument.position.set(4.4, -1.8, -4.2);
-  const plinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.9, 1.1, 1.2, 10),
-    new THREE.MeshStandardMaterial({ color: 0x8c1018, roughness: 0.6 }),
+  // Grounds: lawn with the oval lawn & semicircular lotus lake in front of the palace.
+  const lawn = new THREE.Mesh(new THREE.CircleGeometry(12, 48), new THREE.MeshStandardMaterial({ color: 0x1b4a2a, roughness: 0.95 }));
+  lawn.rotation.x = -Math.PI / 2;
+  lawn.scale.set(1.1, 1, 0.9);
+  lawn.position.set(0, -1.62, 1.8);
+  scene.add(lawn);
+  const lotusPool = new THREE.Mesh(
+    new THREE.CircleGeometry(3.2, 40, 0, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x0e3a52, metalness: 0.6, roughness: 0.15, emissive: 0x062838, emissiveIntensity: 0.6 }),
   );
-  plinth.position.y = 0.6;
-  monument.add(plinth);
-  const monumentStar = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.85, 0),
-    new THREE.MeshStandardMaterial({ color: STAR_GOLD, emissive: STAR_GOLD, emissiveIntensity: 0.9, metalness: 0.75, roughness: 0.25 }),
-  );
-  monumentStar.position.y = 2.0;
-  monument.add(monumentStar);
-  scene.add(monument);
+  lotusPool.rotation.set(-Math.PI / 2, 0, 0);
+  lotusPool.position.set(0, -1.6, 3.6);
+  scene.add(lotusPool);
 
-  const miniFlagMat = new THREE.MeshStandardMaterial({ color: FLAG_RED, emissive: 0x5a0d0d, emissiveIntensity: 0.4, side: THREE.DoubleSide });
-  const miniFlags: THREE.Mesh[] = [];
-  for (let i = 0; i < 8; i += 1) {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4, 4, 2), miniFlagMat);
-    f.position.set(-8 + i * 2.3, 3.4 + (i % 3) * 0.5, -7 - (i % 2) * 1.5);
-    scene.add(f);
-    miniFlags.push(f);
+  // Reunification Palace: modernist slabs, columns, stone flower wall, roof terrace with flagpole.
+  const palace = new THREE.Group();
+  palace.position.set(0, -1.6, -5.5);
+  const concrete = new THREE.MeshStandardMaterial({ color: CONCRETE, roughness: 0.7, metalness: 0.05, emissive: 0x2a2418, emissiveIntensity: 0.25 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(13, 0.7, 6.5), concrete);
+  base.position.y = 0.35;
+  palace.add(base);
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(11, 2.8, 4.2), concrete);
+  ground.position.y = 2.1;
+  palace.add(ground);
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(12, 1.6, 5.6), concrete);
+  upper.position.y = 4.7;
+  palace.add(upper);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.35, 6.4), concrete);
+  roof.position.y = 5.7;
+  palace.add(roof);
+  // Hallmark "stone flower" curtain: a lattice of stone blocks shaped like burning bamboo.
+  const latticeMat = new THREE.MeshStandardMaterial({ color: 0xbdb6a6, roughness: 0.85 });
+  for (let r = 0; r < 4; r += 1) {
+    for (let c = 0; c < 9; c += 1) {
+      const block = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.22), latticeMat);
+      block.position.set(-4.0 + c * 1.0, 1.0 + r * 0.7, 2.25);
+      block.rotation.z = (c + r) % 2 ? Math.PI / 4 : 0;
+      palace.add(block);
+    }
+  }
+  // Ground-floor columns and entrance canopy.
+  for (let c = 0; c < 6; c += 1) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 2.4, 8), concrete);
+    col.position.set(-5.2 + c * 2.08, 1.35, 2.35);
+    palace.add(col);
+  }
+  const stairs = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.3, 1.6), concrete);
+  stairs.position.set(0, 0.15, 4.2);
+  palace.add(stairs);
+  // Helicopter on the roof (UH-1, the 30 April 1975 symbol on the palace terrace).
+  const heli = new THREE.Group();
+  heli.position.set(3.5, 6.2, -1);
+  const fuselage = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.2, 4, 8), new THREE.MeshStandardMaterial({ color: 0x4f6b42, roughness: 0.7 }));
+  fuselage.rotation.z = Math.PI / 2;
+  heli.add(fuselage);
+  const rotor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.03, 0.18), new THREE.MeshBasicMaterial({ color: 0x1b1b1b, transparent: true, opacity: 0.85 }));
+  rotor.position.y = 0.3;
+  heli.add(rotor);
+  palace.add(heli);
+  // Flagpole on the terrace, and a row of banners on the roof edge.
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 6.5, 8), new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 0.7, roughness: 0.3 }));
+  pole.position.set(-1.6, 9.3, 0);
+  palace.add(pole);
+  scene.add(palace);
+
+  // Flags: the palace flag and a row of red flags along Nguyễn Huệ boulevard.
+  const starTex = starTexture();
+  const palaceFlag = wavingBanner(2.8, 1.8, RED, 0xb81c17, starTex);
+  palaceFlag.position.set(-0.6, 8.3, 0.2);
+  palaceFlag.geometry.translate(1.4, 0, 0);
+  scene.add(palaceFlag);
+  const boulevardFlags: { mesh: THREE.Mesh; baseX: number; z: number }[] = [];
+  for (let i = 0; i < 16; i += 1) {
+    const x = -10 + i * 1.33;
+    const side = i % 2 === 0 ? -1 : 1;
+    const mesh = wavingBanner(1.25, 0.75, RED, 0xb81c17, starTex);
+    mesh.geometry.translate(0.62, 0, 0);
+    mesh.position.set(x, 2.3 + (i % 3) * 0.12, -3.2 + side * 0.4);
+    scene.add(mesh);
+    boulevardFlags.push({ mesh, baseX: x, z: -3.2 });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.2, 5), new THREE.MeshStandardMaterial({ color: 0x8c8c8c, metalness: 0.7 }));
+    post.position.set(x, 0.3, -3.2);
+    scene.add(post);
+  }
+  // Red-flag canopy overhead — a garland line tying the flags together.
+  const garlandPts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 50; i += 1) {
+    const u = i / 50;
+    garlandPts.push(new THREE.Vector3(-10 + u * 20.8, 3.5 + Math.sin(u * Math.PI) * 0.5, -3.2));
+  }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(garlandPts), new THREE.LineBasicMaterial({ color: YELLOW, transparent: true, opacity: 0.55 })));
+
+  // Searchlights sweeping from the boulevard.
+  const beams: { mesh: THREE.Mesh; phase: number; origin: THREE.Vector3 }[] = [];
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (let i = 0; i < 4; i += 1) {
+    const mesh = new THREE.Mesh(new THREE.ConeGeometry(2.2, 22, 16, 1, true), beamMat.clone());
+    mesh.geometry.translate(0, -11, 0);
+    const origin = new THREE.Vector3(-8 + i * 5.3, -1.6, 0.5);
+    mesh.position.copy(origin);
+    scene.add(mesh);
+    beams.push({ mesh, phase: i * 1.3, origin });
   }
 
-  // Confetti ribbons drifting down.
-  const ribbonCount = 70;
-  const ribbons = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(0.12, 0.42),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
-    ribbonCount,
-  );
-  const dummy = new THREE.Object3D();
-  const ribbonData = Array.from({ length: ribbonCount }, () => ({
-    x: (rand() - 0.5) * 18,
-    y: rand() * 10 - 1,
-    z: (rand() - 0.5) * 12 - 2,
-    rate: 0.6 + rand() * 1.1,
-    phase: rand() * 6.28,
-  }));
-  for (let i = 0; i < ribbonCount; i += 1) {
-    ribbons.setColorAt(i, new THREE.Color(rand() > 0.45 ? STAR_GOLD : FLAG_RED));
+  // Lotus lanterns drifting on the river: petal halo + flame core that flickers.
+  const lanterns: { group: THREE.Group; core: THREE.Mesh; halo: THREE.Sprite; phase: number; x: number }[] = [];
+  const petalMat = new THREE.MeshStandardMaterial({ color: 0xffb7c5, emissive: 0xff6b8a, emissiveIntensity: 0.9, roughness: 0.4, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i += 1) {
+    const group = new THREE.Group();
+    for (let p = 0; p < 8; p += 1) {
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), petalMat);
+      petal.scale.set(0.5, 1, 0.3);
+      const a = (p / 8) * Math.PI * 2;
+      petal.position.set(Math.cos(a) * 0.18, 0, Math.sin(a) * 0.18);
+      petal.rotation.y = -a;
+      group.add(petal);
+    }
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff0b0 }));
+    core.position.y = 0.12;
+    group.add(core);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffb36b, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.scale.set(1.2, 1.2, 1);
+    group.add(halo);
+    group.position.set(-9 + rand() * 18, -1.55, -6 + rand() * 8);
+    scene.add(group);
+    lanterns.push({ group, core, halo, phase: rand() * 6.28, x: group.position.x });
   }
-  if (ribbons.instanceColor) ribbons.instanceColor.needsUpdate = true;
-  scene.add(ribbons);
 
+  // Drone-style light formation: one point per drone, morphing between three shapes.
+  const droneCount = 140;
+  const dronePos = new Float32Array(droneCount * 3);
+  const droneCol = new Float32Array(droneCount * 3);
+  const shapeStar = new Float32Array(droneCount * 3);
+  const shapeFlag = new Float32Array(droneCount * 3);
+  const shapeDove = new Float32Array(droneCount * 3);
+  const starShapeVerts: [number, number][] = [];
+  for (let i = 0; i < 10; i += 1) {
+    const r = i % 2 === 0 ? 2.4 : 1.0;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    starShapeVerts.push([Math.cos(a) * r, Math.sin(a) * r]);
+  }
+  for (let i = 0; i < droneCount; i += 1) {
+    const u = i / droneCount;
+    // Star: points on a jittered perimeter walk.
+    const seg = Math.floor(u * 10) % 10;
+    const f = (u * 10) % 1;
+    const [ax, ay] = starShapeVerts[seg];
+    const [bx, by] = starShapeVerts[(seg + 1) % 10];
+    shapeStar[i * 3] = ax + (bx - ax) * f;
+    shapeStar[i * 3 + 1] = ay + (by - ay) * f;
+    shapeStar[i * 3 + 2] = 0;
+    // Flag: a filled 3:2 rectangle grid.
+    const col = i % 14;
+    const row = Math.floor(i / 14);
+    shapeFlag[i * 3] = (col / 13 - 0.5) * 3.6;
+    shapeFlag[i * 3 + 1] = (row / 9.9 - 0.5) * 2.4;
+    shapeFlag[i * 3 + 2] = 0;
+    // Dove: body ellipse + wing arcs, sampled along a parametric curve.
+    const a = u * Math.PI * 2;
+    const wing = i % 2 === 0;
+    shapeDove[i * 3] = wing ? Math.cos(a) * 2.1 : Math.cos(a) * 0.55;
+    shapeDove[i * 3 + 1] = wing ? Math.sin(a) * 0.9 + 0.2 : Math.sin(a) * 0.45;
+    shapeDove[i * 3 + 2] = 0;
+    const warm = new THREE.Color(i % 3 === 0 ? RED : YELLOW);
+    droneCol[i * 3] = warm.r;
+    droneCol[i * 3 + 1] = warm.g;
+    droneCol[i * 3 + 2] = warm.b;
+    dronePos[i * 3] = shapeStar[i * 3];
+    dronePos[i * 3 + 1] = shapeStar[i * 3 + 1] + 4.2;
+    dronePos[i * 3 + 2] = -8;
+  }
+  const droneGeo = new THREE.BufferGeometry();
+  droneGeo.setAttribute("position", new THREE.BufferAttribute(dronePos, 3));
+  droneGeo.setAttribute("color", new THREE.BufferAttribute(droneCol, 3));
+  const drones = new THREE.Points(
+    droneGeo,
+    new THREE.PointsMaterial({ size: 0.24, map: glow, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  scene.add(drones);
+  const shapes = [shapeStar, shapeFlag, shapeDove];
+  const morph = { from: 0, to: 0, t: 1 };
+  const flashBurst = { value: 0 };
+
+  // Saigon River firework shells.
   const palettes = [
-    [STAR_GOLD, FLAG_RED, SUNSET, 0xfff0b3],
-    [FLAG_RED, 0xff6b57, STAR_GOLD],
-    [STAR_GOLD, 0xfff0b3, 0xff9f45],
+    [RED, YELLOW, 0xffffff],
+    [YELLOW, 0xffe9a8, 0xffa94d],
+    [0xff4a4a, YELLOW, WARM],
   ];
-  let nextFirework = 0.6;
+  const styles = ["peony", "willow", "ring", "double"] as const;
+  let nextFirework = 0.8;
+  let t = 0;
   let pointerX = 0;
   let pointerY = 0;
-  let t = 0;
-  const gust = { value: 0 };
+  let morphTimer = 0;
 
-  gsap.fromTo(entrance, { value: 0 }, { value: 1, duration: 1.5, ease: "power3.out" });
-  const intro = gsap.fromTo(flagGroup.position, { y: 1.2 }, { y: 4.4, duration: 1.6, ease: "power3.out" });
+  gsap.fromTo(entrance, { value: 0 }, { value: 1, duration: MOTION.entrance, ease: MOTION.easeEmphasized });
+  const palaceIntro = gsap.fromTo(palace.position, { y: -4 }, { y: -1.6, duration: MOTION.entrance, ease: MOTION.easeEmphasized });
+  fireworks.launch(-4, -6, palettes[0], "peony");
 
   return {
     update(dt, elapsed, pointer: PointerState) {
@@ -260,60 +332,106 @@ export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): Fes
       pointerX += (pointer.x - pointerX) * Math.min(1, dt * 2.5);
       pointerY += (pointer.y - pointerY) * Math.min(1, dt * 2.5);
 
-      camera.position.x = Math.sin(t * 0.22) * 1.2 + pointerX * 1.3;
-      camera.position.y = 2.4 + Math.cos(t * 0.28) * 0.3 + pointerY * 0.6;
-      camera.position.z = 14 - entrance.value * 1.0;
-      camera.lookAt(pointerX * 0.4, 1.35 + pointerY * 0.25, 0);
+      camera.position.x = Math.sin(t * 0.22) * 1.3 + pointerX * 1.35;
+      camera.position.y = 2.4 + Math.cos(t * 0.3) * 0.3 + pointerY * 0.6;
+      camera.position.z = 14 - entrance.value * 1.3;
+      camera.lookAt(pointerX * 0.35, 1.5 + pointerY * 0.3, -2);
 
-      flagUniforms.uTime.value = elapsed * speed;
-      flagUniforms.uGust.value = gust.value;
-      if (gust.value > 0) gust.value = Math.max(0, gust.value - dt * 1.2);
-      riverMat.uniforms.uTime.value = elapsed * speed;
-      monumentStar.rotation.y += dt * speed * 0.8;
-      monumentStar.material.emissiveIntensity = 0.8 + Math.sin(elapsed * 2.5) * 0.35;
-      (windowMat as THREE.MeshBasicMaterial).opacity = 0.72 + Math.sin(elapsed * 1.7) * 0.15;
+      // Flags wave: sync the shader uniforms with the global clock and a gust pulse.
+      const gust = 0.25 + Math.sin(t * 0.45) * 0.25 + pointer.vx * 0.03;
+      (palaceFlag.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
+      (palaceFlag.material as THREE.ShaderMaterial).uniforms.uGust.value = gust;
+      for (const f of boulevardFlags) {
+        const mat = f.mesh.material as THREE.ShaderMaterial;
+        mat.uniforms.uTime.value = t + f.baseX * 0.1;
+        mat.uniforms.uGust.value = gust * 0.8;
+        f.mesh.position.y = 2.3 + Math.sin(t * 1.3 + f.baseX) * 0.05;
+      }
 
-      for (let i = 0; i < lotus.length; i += 1) {
-        const item = lotus[i];
-        item.group.position.x = item.baseX + Math.sin(t * 0.55 + item.phase) * 0.5;
-        item.group.position.z = item.baseZ + Math.cos(t * 0.4 + item.phase) * 0.35;
-        item.group.position.y = -1.6 + Math.sin(t * 1.6 + item.phase) * 0.06;
-        item.group.rotation.y += dt * speed * 0.25;
-      }
-      for (let i = 0; i < miniFlags.length; i += 1) {
-        miniFlags[i].rotation.y = Math.sin(t * 2.1 + i) * 0.3;
-      }
-      for (let i = 0; i < ribbonCount; i += 1) {
-        const d = ribbonData[i];
-        d.y -= dt * speed * d.rate;
-        if (d.y < -2) d.y = 9;
-        dummy.position.set(d.x + Math.sin(t + d.phase) * 0.6, d.y, d.z);
-        dummy.rotation.set(t * 1.5 + d.phase, t * 0.9 + d.phase, Math.sin(t * 2 + d.phase) * 0.8);
-        dummy.updateMatrix();
-        ribbons.setMatrixAt(i, dummy.matrix);
-      }
-      ribbons.instanceMatrix.needsUpdate = true;
+      // Palace lights breathe and the helicopter rotor spins.
+      floodLight.intensity = 26 + Math.sin(elapsed * 0.8) * 3 + flashBurst.value * 20;
+      rotor.rotation.y += dt * speed * 22;
+      heli.position.x = 3.5 + Math.sin(t * 0.3) * 0.6;
+      heli.rotation.y = Math.sin(t * 0.3) * 0.25;
 
+      // Saigon River: shimmering reflection stripes scroll along the water.
+      for (let i = 0; i < stripes.length; i += 1) {
+        const s = stripes[i];
+        s.position.x += dt * speed * (0.45 + (i % 4) * 0.08);
+        if (s.position.x > 20) s.position.x = -20;
+        (s.material as THREE.MeshBasicMaterial).opacity = 0.2 + (Math.sin(t * 2 + i) + 1) * 0.15;
+      }
+
+      // Searchlights sweep the sky in slow arcs.
+      for (const b of beams) {
+        const a = Math.sin(t * 0.45 + b.phase) * 0.75;
+        const tilt = Math.sin(t * 0.3 + b.phase * 2) * 0.35;
+        b.mesh.rotation.set(tilt, 0, -a);
+        (b.mesh.material as THREE.MeshBasicMaterial).opacity = 0.09 + (Math.sin(t * 1.3 + b.phase) + 1) * 0.04;
+      }
+
+      // Lotus lanterns drift on the river; petals open and close, flame flickers.
+      for (const l of lanterns) {
+        l.group.position.x += dt * speed * 0.18;
+        l.group.position.z += Math.sin(t * 0.6 + l.phase) * dt * speed * 0.05;
+        l.group.position.y = -1.55 + Math.sin(t * 1.1 + l.phase) * 0.06;
+        if (l.group.position.x > 10) l.group.position.x = -10;
+        const bloom = 0.85 + Math.sin(t * 0.9 + l.phase) * 0.15;
+        l.group.scale.set(bloom, 1, bloom);
+        l.core.scale.setScalar(0.9 + Math.sin(elapsed * 12 + l.phase) * 0.15);
+        l.halo.material.opacity = 0.45 + Math.sin(elapsed * 3 + l.phase) * 0.18;
+      }
+
+      // Windows across the river flicker on and off.
+      for (let i = 0; i < cityWindows.length; i += 1) {
+        const m = cityWindows[i].material as THREE.MeshBasicMaterial;
+        m.opacity = 0.35 + Math.sin(elapsed * (0.6 + (i % 7) * 0.1) + i) * 0.35;
+      }
+
+      // Drone formation morphs between star → flag → dove on a 6 s cycle.
+      morphTimer += dt * speed;
+      if (morphTimer > 6) {
+        morphTimer = 0;
+        morph.from = morph.to;
+        morph.to = (morph.to + 1) % shapes.length;
+        morph.t = 0;
+      }
+      morph.t = Math.min(1, morph.t + dt * speed * 0.7);
+      const ease = morph.t * morph.t * (3 - 2 * morph.t);
+      const A = shapes[morph.from];
+      const B = shapes[morph.to];
+      const sway = Math.sin(t * 0.8) * 0.35 + pointerX * 0.6;
+      for (let i = 0; i < droneCount; i += 1) {
+        const bob = Math.sin(t * 2 + i * 0.3) * 0.05;
+        dronePos[i * 3] = A[i * 3] + (B[i * 3] - A[i * 3]) * ease + sway;
+        dronePos[i * 3 + 1] = A[i * 3 + 1] + (B[i * 3 + 1] - A[i * 3 + 1]) * ease + 4.2 + bob;
+        dronePos[i * 3 + 2] = -8 + Math.sin(t + i) * 0.2;
+      }
+      droneGeo.attributes.position.needsUpdate = true;
+
+      // Firework shells over the river with mist plume.
+      mist.emit(new THREE.Vector3((rand() - 0.5) * 12, -1.5, -10), 0.8);
+      mist.update(dt * speed);
       nextFirework -= dt * speed;
       if (nextFirework <= 0) {
-        nextFirework = 0.75 + Math.random() * 0.95;
-        sparks.burst(
-          new THREE.Vector3((Math.random() - 0.5) * 12, 4 + Math.random() * 3.5, -5 + Math.random() * 4),
-          85,
-          palettes[Math.floor(Math.random() * palettes.length)],
-          5.8,
-        );
-        fireworkLight.intensity = 34;
+        nextFirework = 1.7 + Math.random() * 1.2;
+        fireworks.launch((Math.random() - 0.5) * 16, -4, palettes[Math.floor(Math.random() * palettes.length)], styles[Math.floor(Math.random() * styles.length)]);
       }
-      fireworkLight.intensity += (18 - fireworkLight.intensity) * Math.min(1, dt * 2.5);
+      fireworks.update(dt * speed);
       sparks.update(dt * speed);
+      if (flashBurst.value > 0) flashBurst.value = Math.max(0, flashBurst.value - dt * 2.4);
+      flashLight.intensity = flashBurst.value * 60;
       renderer.render(scene, camera);
     },
     burst(nx, ny) {
-      const origin = new THREE.Vector3(nx * 6.5, 2.6 + ny * 3.8, 0.5);
-      sparks.burst(origin, 160, [STAR_GOLD, FLAG_RED, SUNSET, 0xfff0b3], 7.2);
-      fireworkLight.intensity = 65;
-      gsap.fromTo(gust, { value: 1.4 }, { value: 0, duration: 1.4, ease: "power2.out" });
+      const origin = new THREE.Vector3(nx * 7, 3.5 + ny * 3.8, -4);
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      fireworks.burstAt(origin, palette, "peony", 140);
+      sparks.burst(origin, 90, [RED, YELLOW, 0xffffff], 6);
+      flashLight.position.copy(origin);
+      gsap.fromTo(flashBurst, { value: 1.2 }, { value: 0, duration: MOTION.base, ease: MOTION.easeStandard });
+      // Kick the drone formation into the next shape immediately.
+      morphTimer = 6;
     },
     resize(w, h, nextDpr) {
       camera.aspect = Math.max(w, 1) / Math.max(h, 1);
@@ -322,9 +440,10 @@ export function createScene(canvas: HTMLCanvasElement, config: SceneConfig): Fes
       renderer.setSize(w, h, false);
     },
     dispose() {
-      intro.kill();
+      palaceIntro.kill();
       killSceneTweens(entrance);
-      killSceneTweens(gust);
+      killSceneTweens(flashBurst);
+      starTex.dispose();
       disposeScene(scene);
       renderer.dispose();
     },

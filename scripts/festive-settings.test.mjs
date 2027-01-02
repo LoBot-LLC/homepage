@@ -218,7 +218,8 @@ test("each theme's hues and motifs match its description", () => {
   assert.match(read(SCENE_FILES.halloween), /0xff8c2b|0xa3e635/);
   assert.match(read(SCENE_FILES.reunion), /flag|Flag/);
   assert.match(read(SCENE_FILES.reunion), /lotus|Lotus/);
-  assert.match(read(SCENE_FILES.reunion), /0xe6392e|0xffd54a/);
+  assert.match(read(SCENE_FILES.reunion), /0xda251d|0xe6392e/);
+  assert.match(read(SCENE_FILES.reunion), /0xffcd00|0xffd54a/);
 });
 
 test("the festive layer takes over the world stage beneath the reading layer", () => {

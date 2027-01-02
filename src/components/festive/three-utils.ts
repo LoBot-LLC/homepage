@@ -3,6 +3,22 @@
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
 
+/**
+ * Motion-token SSOT (see .agents/skills/enhance-motion/SKILL.md).
+ * All seasonal GSAP choreography references these tokens rather than ad-hoc
+ * numbers, so entrances, bursts and recovers share one coherent timing scale.
+ */
+export const MOTION = {
+  fast: 0.28,
+  base: 0.55,
+  slow: 1.2,
+  entrance: 1.5,
+  easeStandard: "power2.out",
+  easeEmphasized: "power3.out",
+  easeElastic: "elastic.out(1, 0.45)",
+  reducedSpeed: 0.45,
+} as const;
+
 /** Deterministic PRNG so each theme's layout is stable across reloads. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;
@@ -180,6 +196,359 @@ export function createSparkPool(max = 900, size = 0.34, texture?: THREE.Texture)
         }
       }
       if (dirty) geometry.attributes.position.needsUpdate = true;
+    },
+  };
+}
+
+/** Canvas-drawn calligraphy / emblem texture for banners, diamonds and plaques. */
+export function calligraphyTexture(
+  text: string,
+  options: { bg?: string; fg?: string; upsideDown?: boolean; square?: boolean } = {},
+): THREE.CanvasTexture {
+  const { bg = "#b7121d", fg = "#ffd166", upsideDown = false, square = false } = options;
+  const canvas = document.createElement("canvas");
+  canvas.width = square ? 256 : 128;
+  canvas.height = square ? 256 : 320;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = fg;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  if (upsideDown) ctx.rotate(Math.PI);
+  ctx.fillStyle = fg;
+  ctx.font = `bold ${square ? 150 : 84}px "Noto Serif CJK SC", "Songti SC", "SimSun", serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = fg;
+  ctx.shadowBlur = 12;
+  const lines = text.split("\n");
+  lines.forEach((line, i) => {
+    ctx.fillText(line, 0, (i - (lines.length - 1) / 2) * (square ? 1 : 96));
+  });
+  ctx.restore();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Waving banner shader shared by CNY couplets and Reunion street canopies. */
+export function wavingBanner(
+  width: number,
+  height: number,
+  colorA: number,
+  colorB: number,
+  emblem?: THREE.Texture,
+): THREE.Mesh {
+  const uniforms = {
+    uTime: { value: 0 },
+    uGust: { value: 0 },
+    uA: { value: new THREE.Color(colorA) },
+    uB: { value: new THREE.Color(colorB) },
+    uEmblem: { value: emblem ?? null },
+    uHasEmblem: { value: emblem ? 1 : 0 },
+  };
+  const material = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uGust;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        float free = clamp(uv.x, 0.0, 1.0);
+        p.z += (sin(uv.x * 8.0 - uTime * 3.6) * 0.24 + sin(uv.x * 15.0 - uTime * 5.4) * 0.08) * free * (1.0 + uGust);
+        p.y += sin(uv.x * 5.0 - uTime * 2.8) * 0.05 * free;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uA;
+      uniform vec3 uB;
+      uniform float uTime;
+      uniform float uHasEmblem;
+      uniform sampler2D uEmblem;
+      varying vec2 vUv;
+      void main() {
+        vec3 c = mix(uA, uB, vUv.x * 0.5 + 0.5) + 0.06 * sin(vUv.x * 8.0 - uTime * 3.6);
+        if (uHasEmblem > 0.5) {
+          vec2 e = (vUv - vec2(0.5)) / vec2(0.42, 0.72) + 0.5;
+          if (e.x > 0.0 && e.x < 1.0 && e.y > 0.0 && e.y < 1.0) {
+            vec4 tex = texture2D(uEmblem, e);
+            c = mix(c, tex.rgb, tex.a * smoothstep(0.0, 0.1, tex.a));
+          }
+        }
+        gl_FragColor = vec4(c, 1.0);
+      }
+    `,
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height, 22, 10), material);
+}
+
+/** Firework system with visible ascending rockets, trails and four shell styles. */
+export type FireworkSystem = {
+  group: THREE.Group;
+  launch: (x: number, z: number, palette: number[], style?: "peony" | "willow" | "ring" | "double") => void;
+  burstAt: (origin: THREE.Vector3, palette: number[], style?: "peony" | "willow" | "ring" | "double", count?: number) => void;
+  update: (dt: number) => void;
+};
+
+export function createFireworkSystem(maxSparks = 1800, texture?: THREE.Texture): FireworkSystem {
+  const glow = texture ?? glowTexture();
+  const sparkGeo = new THREE.BufferGeometry();
+  const sPos = new Float32Array(maxSparks * 3);
+  const sCol = new Float32Array(maxSparks * 3);
+  const sVel = new Float32Array(maxSparks * 3);
+  const sLife = new Float32Array(maxSparks);
+  const sMax = new Float32Array(maxSparks);
+  const sDrag = new Float32Array(maxSparks);
+  const sGravity = new Float32Array(maxSparks);
+  sPos.fill(-999);
+  sparkGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+  sparkGeo.setAttribute("color", new THREE.BufferAttribute(sCol, 3));
+  const sparkPoints = new THREE.Points(
+    sparkGeo,
+    new THREE.PointsMaterial({ size: 0.34, map: glow, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  sparkPoints.frustumCulled = false;
+
+  const maxRockets = 16;
+  const rocketGeo = new THREE.BufferGeometry();
+  const rPos = new Float32Array(maxRockets * 3);
+  const rCol = new Float32Array(maxRockets * 3);
+  const rVel = new Float32Array(maxRockets * 3);
+  const rApex = new Float32Array(maxRockets);
+  const rPalette: number[][] = Array.from({ length: maxRockets }, () => [GOLD_FALLBACK]);
+  const rStyle: ("peony" | "willow" | "ring" | "double")[] = Array.from({ length: maxRockets }, () => "peony");
+  rPos.fill(-999);
+  rocketGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3));
+  rocketGeo.setAttribute("color", new THREE.BufferAttribute(rCol, 3));
+  const rocketPoints = new THREE.Points(
+    rocketGeo,
+    new THREE.PointsMaterial({ size: 0.42, map: glow, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  rocketPoints.frustumCulled = false;
+
+  const group = new THREE.Group();
+  group.add(sparkPoints, rocketPoints);
+  let cursor = 0;
+  const color = new THREE.Color();
+
+  const putSpark = (x: number, y: number, z: number, vx: number, vy: number, vz: number, hex: number, life: number, drag = 0.975, gravity = 2.6) => {
+    const i = cursor % maxSparks;
+    cursor += 1;
+    sPos[i * 3] = x;
+    sPos[i * 3 + 1] = y;
+    sPos[i * 3 + 2] = z;
+    sVel[i * 3] = vx;
+    sVel[i * 3 + 1] = vy;
+    sVel[i * 3 + 2] = vz;
+    color.setHex(hex);
+    sCol[i * 3] = color.r;
+    sCol[i * 3 + 1] = color.g;
+    sCol[i * 3 + 2] = color.b;
+    sLife[i] = life;
+    sMax[i] = life;
+    sDrag[i] = drag;
+    sGravity[i] = gravity;
+  };
+
+  const burstAt = (origin: THREE.Vector3, palette: number[], style: "peony" | "willow" | "ring" | "double" = "peony", count = 100) => {
+    for (let i = 0; i < count; i += 1) {
+      const u = i / count;
+      let theta = Math.random() * Math.PI * 2;
+      let phi = Math.acos(2 * Math.random() - 1);
+      let mag = 3.5 + Math.random() * 3.2;
+      let life = 1.0 + Math.random() * 0.8;
+      let drag = 0.975;
+      let gravity = 2.8;
+      if (style === "willow") {
+        mag = 2.5 + Math.random() * 2.2;
+        life = 1.8 + Math.random() * 1.1;
+        drag = 0.988;
+        gravity = 3.9;
+      } else if (style === "ring") {
+        theta = u * Math.PI * 2;
+        phi = Math.PI / 2 + (Math.random() - 0.5) * 0.16;
+        mag = 5.4 + Math.random() * 0.5;
+        life = 1.3 + Math.random() * 0.4;
+      } else if (style === "double") {
+        theta = u * Math.PI * 2 * 3;
+        phi = i % 2 === 0 ? 0.55 : 2.4;
+        mag = 3.8 + Math.random() * 1.4;
+        life = 1.3 + Math.random() * 0.7;
+      }
+      const hex = palette[i % palette.length];
+      putSpark(
+        origin.x,
+        origin.y,
+        origin.z,
+        Math.sin(phi) * Math.cos(theta) * mag,
+        Math.cos(phi) * mag,
+        Math.sin(phi) * Math.sin(theta) * mag,
+        hex,
+        life,
+        drag,
+        gravity,
+      );
+    }
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkGeo.attributes.color.needsUpdate = true;
+  };
+
+  return {
+    group,
+    launch(x, z, palette, style = "peony") {
+      for (let i = 0; i < maxRockets; i += 1) {
+        if (rApex[i] > 0) continue;
+        rPos[i * 3] = x;
+        rPos[i * 3 + 1] = -1.7;
+        rPos[i * 3 + 2] = z;
+        rVel[i * 3] = (Math.random() - 0.5) * 1.3;
+        rVel[i * 3 + 1] = 8 + Math.random() * 3.2;
+        rVel[i * 3 + 2] = (Math.random() - 0.5) * 0.9;
+        rApex[i] = 4.2 + Math.random() * 4.4;
+        rPalette[i] = palette;
+        rStyle[i] = style;
+        color.setHex(palette[0]);
+        rCol[i * 3] = color.r;
+        rCol[i * 3 + 1] = color.g;
+        rCol[i * 3 + 2] = color.b;
+        rocketGeo.attributes.position.needsUpdate = true;
+        rocketGeo.attributes.color.needsUpdate = true;
+        return;
+      }
+    },
+    burstAt,
+    update(dt) {
+      // Rockets leave a glittering trail and burst at their apex.
+      for (let i = 0; i < maxRockets; i += 1) {
+        if (rApex[i] <= 0) continue;
+        rPos[i * 3] += rVel[i * 3] * dt;
+        rPos[i * 3 + 1] += rVel[i * 3 + 1] * dt;
+        rPos[i * 3 + 2] += rVel[i * 3 + 2] * dt;
+        rVel[i * 3 + 1] -= 3.6 * dt;
+        putSpark(
+          rPos[i * 3] + (Math.random() - 0.5) * 0.12,
+          rPos[i * 3 + 1] - 0.2,
+          rPos[i * 3 + 2] + (Math.random() - 0.5) * 0.12,
+          (Math.random() - 0.5) * 0.6,
+          -1.2 - Math.random(),
+          (Math.random() - 0.5) * 0.6,
+          rPalette[i][0],
+          0.42 + Math.random() * 0.25,
+          0.94,
+          1.2,
+        );
+        if (rPos[i * 3 + 1] >= rApex[i]) {
+          const origin = new THREE.Vector3(rPos[i * 3], rPos[i * 3 + 1], rPos[i * 3 + 2]);
+          burstAt(origin, rPalette[i], rStyle[i], 110);
+          rApex[i] = 0;
+          rPos[i * 3 + 1] = -999;
+        }
+      }
+      rocketGeo.attributes.position.needsUpdate = true;
+
+      let dirty = false;
+      for (let i = 0; i < maxSparks; i += 1) {
+        if (sLife[i] <= 0) continue;
+        dirty = true;
+        sLife[i] -= dt;
+        sVel[i * 3 + 1] -= sGravity[i] * dt;
+        sVel[i * 3] *= sDrag[i];
+        sVel[i * 3 + 2] *= sDrag[i];
+        sPos[i * 3] += sVel[i * 3] * dt;
+        sPos[i * 3 + 1] += sVel[i * 3 + 1] * dt;
+        sPos[i * 3 + 2] += sVel[i * 3 + 2] * dt;
+        if (sLife[i] <= 0) sPos[i * 3 + 1] = -999;
+      }
+      if (dirty) sparkGeo.attributes.position.needsUpdate = true;
+    },
+  };
+}
+
+const GOLD_FALLBACK = 0xffd166;
+
+/** Rising translucent vapour / smoke puffs (cauldron, firecrackers, fireworks). */
+export function createVapour(count = 90, color = 0xa3e635, size = 1.2): {
+  points: THREE.Points;
+  emit: (origin: THREE.Vector3, spread?: number) => void;
+  update: (dt: number) => void;
+} {
+  const pos = new Float32Array(count * 3);
+  const alpha = new Float32Array(count);
+  const sizes = new Float32Array(count);
+  const vel = new Float32Array(count * 3);
+  pos.fill(-999);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aAlpha", new THREE.BufferAttribute(alpha, 1));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uScale: { value: size } },
+    vertexShader: `
+      attribute float aAlpha;
+      attribute float aSize;
+      varying float vAlpha;
+      uniform float uScale;
+      void main() {
+        vAlpha = aAlpha;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * uScale * (240.0 / max(1.0, -mv.z));
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        float soft = smoothstep(1.0, 0.0, d);
+        gl_FragColor = vec4(uColor, vAlpha * soft * soft * 0.42);
+      }
+    `,
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  let cursor = 0;
+  return {
+    points,
+    emit(origin, spread = 0.35) {
+      const i = cursor % count;
+      cursor += 1;
+      pos[i * 3] = origin.x + (Math.random() - 0.5) * spread;
+      pos[i * 3 + 1] = origin.y;
+      pos[i * 3 + 2] = origin.z + (Math.random() - 0.5) * spread;
+      vel[i * 3] = (Math.random() - 0.5) * 0.5;
+      vel[i * 3 + 1] = 0.8 + Math.random() * 0.9;
+      vel[i * 3 + 2] = (Math.random() - 0.5) * 0.5;
+      alpha[i] = 1;
+      sizes[i] = 0.4 + Math.random() * 0.35;
+    },
+    update(dt) {
+      let dirty = false;
+      for (let i = 0; i < count; i += 1) {
+        if (alpha[i] <= 0) continue;
+        dirty = true;
+        alpha[i] -= dt * 0.42;
+        sizes[i] += dt * 0.55;
+        pos[i * 3] += vel[i * 3] * dt;
+        pos[i * 3 + 1] += vel[i * 3 + 1] * dt;
+        pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+        if (alpha[i] <= 0) pos[i * 3 + 1] = -999;
+      }
+      if (dirty) {
+        geo.attributes.position.needsUpdate = true;
+        geo.attributes.aAlpha.needsUpdate = true;
+        geo.attributes.aSize.needsUpdate = true;
+      }
     },
   };
 }
